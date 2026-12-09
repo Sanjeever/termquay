@@ -12,6 +12,8 @@ import (
 
 	remotefiles "github.com/Sanjeever/termquay/internal/files"
 	appmessage "github.com/Sanjeever/termquay/internal/message"
+	terminal "github.com/Sanjeever/termquay/internal/ssh"
+	"github.com/pkg/sftp"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -48,13 +50,21 @@ func (a *AppService) uploadFiles(id, directory string, locals []string, overwrit
 	return result, nil
 }
 func (a *AppService) uploadPath(id, local, remote string, overwrite bool) (Transfer, error) {
-	size, run, err := a.uploadOperation(id, local, remote, overwrite)
+	return a.uploadPathWithMode(id, local, remote, overwrite, false)
+}
+
+func (a *AppService) uploadPathWithMode(id, local, remote string, overwrite, direct bool) (Transfer, error) {
+	size, run, err := a.uploadOperationWithMode(id, local, remote, overwrite, direct)
 	if err != nil {
 		return Transfer{}, err
 	}
-	return a.startTransfer(id, path.Base(remote), "upload", size, run, transferSpec{workspace: id, local: local, remote: remote, direction: "upload", overwrite: overwrite})
+	return a.startTransfer(id, path.Base(remote), "upload", size, run, transferSpec{workspace: id, local: local, remote: remote, direction: "upload", overwrite: overwrite, direct: direct})
 }
 func (a *AppService) uploadOperation(id, local, remote string, overwrite bool, expected ...transferExpectation) (int64, func(context.Context, func(int64, int64)) error, error) {
+	return a.uploadOperationWithMode(id, local, remote, overwrite, false, expected...)
+}
+
+func (a *AppService) uploadOperationWithMode(id, local, remote string, overwrite, direct bool, expected ...transferExpectation) (int64, func(context.Context, func(int64, int64)) error, error) {
 	if err := a.requireFileWrite(id); err != nil {
 		return 0, nil, err
 	}
@@ -73,6 +83,13 @@ func (a *AppService) uploadOperation(id, local, remote string, overwrite bool, e
 		return 0, nil, appmessage.New("backend:uploadsSupportRegularFiles", "上传支持普通文件")
 	}
 	return info.Size(), func(ctx context.Context, report func(int64, int64)) (result error) {
+		if direct {
+			release, err := a.claimDirectWrite(id, remote)
+			if err != nil {
+				return err
+			}
+			defer release()
+		}
 		c, close, err := a.fileWriteClient(ctx, id)
 		if err != nil {
 			return err
@@ -104,6 +121,10 @@ func (a *AppService) uploadOperation(id, local, remote string, overwrite bool, e
 		}
 		if !os.SameFile(info, current) || info.Size() != current.Size() || !info.ModTime().Equal(current.ModTime()) {
 			return appmessage.New("backend:localSourceFileChangedRetryExplicitly", "本地源文件已变化，请显式重试")
+		}
+		if direct {
+			writer := &transferWriter{ctx: ctx, report: report, total: info.Size(), limit: a.transferRate.Load}
+			return uploadDirect(ctx, owner, c, remote, before, source, info, writer)
 		}
 		staging, err := remotefiles.CreateStaging(c, path.Dir(remote))
 		if err != nil {
@@ -201,4 +222,83 @@ func (a *AppService) uploadOperation(id, local, remote string, overwrite bool, e
 		}
 		return nil
 	}, nil
+}
+
+func uploadDirect(ctx context.Context, owner *terminal.Terminal, client *sftp.Client, remote string, before os.FileInfo, source *os.File, info os.FileInfo, writer *transferWriter) error {
+	if before == nil {
+		// SFTP OPEN can constrain permissions at creation. The v1 client omits those attributes.
+		directClient, err := owner.DirectoryClient(ctx)
+		if err != nil {
+			return err
+		}
+		defer directClient.Close()
+		stop := context.AfterFunc(ctx, func() { directClient.Close() })
+		defer stop()
+		target, err := directClient.OpenFile(remote, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			return err
+		}
+		defer target.Close()
+		created, err := target.Stat()
+		if err != nil {
+			return err
+		}
+		if !created.Mode().IsRegular() || created.Mode().Perm()&0077 != 0 {
+			return appmessage.New("backend:serverDidNotCreatePrivateUpload", "服务器未以私有权限创建上传文件")
+		}
+		if err = streamDirectUpload(writer, source, info, target); err == nil {
+			err = target.Chtimes(info.ModTime(), info.ModTime())
+		}
+		if err == nil {
+			err = target.Chmod(info.Mode().Perm())
+		}
+		if err == nil {
+			err = target.Close()
+		}
+		if err != nil {
+			return remotefiles.DirectWriteError(err)
+		}
+		return nil
+	}
+	target, err := remotefiles.OpenDirectExisting(client, remote, os.O_WRONLY)
+	if err != nil {
+		return err
+	}
+	defer target.Close()
+	current, err := target.Stat()
+	if err != nil {
+		return err
+	}
+	if !sameTransferVersion(before, current, false) {
+		return appmessage.New("backend:destinationChangedDuringUploadOverwriteBlocked", "目标在上传期间已变化，覆盖已阻止")
+	}
+	if err = streamDirectUpload(writer, source, info, target); err == nil {
+		err = target.Truncate(info.Size())
+	}
+	if err == nil {
+		err = target.Close()
+	}
+	if err != nil {
+		return remotefiles.DirectWriteError(err)
+	}
+	return nil
+}
+
+func streamDirectUpload(writer *transferWriter, source *os.File, info os.FileInfo, target io.Writer) error {
+	writer.writer = target
+	writer.report(0, info.Size())
+	if _, err := io.CopyBuffer(writer, io.LimitReader(source, info.Size()), make([]byte, 64<<10)); err != nil {
+		return err
+	}
+	if err := writer.ctx.Err(); err != nil {
+		return err
+	}
+	current, err := source.Stat()
+	if err != nil {
+		return err
+	}
+	if writer.completed != info.Size() || !sameTransferVersion(info, current, true) {
+		return appmessage.New("backend:localSourceFileChangedDuringUpload", "上传期间本地源文件已变化")
+	}
+	return nil
 }

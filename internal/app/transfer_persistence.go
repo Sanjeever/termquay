@@ -85,7 +85,7 @@ func validateSavedTransfer(item savedTransferResume) error {
 	}
 	if item.View.Direction == "upload" {
 		token := strings.TrimPrefix(path.Base(item.Staging), ".termquay-")
-		if _, err := hex.DecodeString(token); err != nil || len(token) != 32 || path.Dir(item.Staging) != path.Dir(item.Remote) || item.Temporary != path.Join(item.Staging, "data") || item.Source.LocalID == "" {
+		if _, err := hex.DecodeString(token); err != nil || len(token) != 32 || !strings.HasPrefix(path.Base(item.Staging), ".termquay-") || validateRemotePaths([]string{item.Staging}) != nil || item.Temporary != path.Join(item.Staging, "data") || item.Staging == item.Remote || item.Temporary == item.Remote || item.Source.LocalID == "" {
 			return appmessage.New("backend:invalidUploadStagingPathOrSourceFileIdentity", "上传续传暂存路径或源文件身份无效")
 		}
 	} else if item.View.Direction == "download" {

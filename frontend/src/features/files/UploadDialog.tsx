@@ -10,6 +10,7 @@ import { Events } from '@wailsio/runtime';
 import {
   ChooseUploadFiles,
   ConfirmUpload,
+  ConfirmUploadDirect,
   DiscardUpload,
   ReadDirectory,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
@@ -35,6 +36,7 @@ export default function UploadDialog({
   const [directory, setDirectory] = useState('');
   const [listing, setListing] = useState<Directory>();
   const [overwrite, setOverwrite] = useState(false);
+  const [direct, setDirect] = useState(false);
   const [busy, setBusy] = useState(false);
   const [browsing, setBrowsing] = useState(false);
   const [error, setError] = useMessageState('');
@@ -51,6 +53,7 @@ export default function UploadDialog({
       setPreview(value);
       setDirectory(value.directory);
       setOverwrite(false);
+      setDirect(false);
       setListing(undefined);
       setError('');
       setSubmitted(0);
@@ -109,6 +112,7 @@ export default function UploadDialog({
       if (pending.current === request) {
         setListing(value);
         setDirectory(value.path);
+        setDirect(false);
       }
     } catch (e) {
       if (pending.current === request) setError(e);
@@ -148,7 +152,8 @@ export default function UploadDialog({
             setBusy(true);
             setError('');
             try {
-              const result = await ConfirmUpload(preview.id, directory, overwrite);
+              const submit = direct ? ConfirmUploadDirect : ConfirmUpload;
+              const result = await submit(preview.id, directory, overwrite);
               const items = result.batch.items || [];
               if (items.length) {
                 onSubmitted(items);
@@ -203,6 +208,7 @@ export default function UploadDialog({
                         pending.current = undefined;
                         setBrowsing(false);
                         setDirectory(event.target.value);
+                        setDirect(false);
                         setListing(undefined);
                       }}
                     />
@@ -290,6 +296,20 @@ export default function UploadDialog({
                 {overwrite && (
                   <p className="error">{translate('files:regularFilesWithTheSameNameInThe')}</p>
                 )}
+                {!preview.source && (
+                  <label className="form-field">
+                    {translate('files:uploadWriteMode')}
+                    <SelectControl
+                      value={direct ? 'direct' : 'staged'}
+                      disabled={busy}
+                      onChange={(event) => setDirect(event.target.value === 'direct')}
+                    >
+                      <option value="staged">{translate('files:stagedUpload')}</option>
+                      <option value="direct">{translate('files:directUpload')}</option>
+                    </SelectControl>
+                  </label>
+                )}
+                {direct && <p className="error">{translate('files:directWritePartialWarning')}</p>}
                 {!!submitted && (
                   <p role="status">
                     {submitted} {translate('files:filesQueuedTheFilesBelowWereNotQueued')}

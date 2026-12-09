@@ -76,6 +76,30 @@ func (a *AppService) fileWriteClient(ctx context.Context, id string) (*sftp.Clie
 	return a.fileClient(ctx, id)
 }
 
+type directWriteTarget struct{ identity, target, path string }
+
+func (a *AppService) claimDirectWrite(id, remote string) (func(), error) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	owner := a.workspaces[id]
+	if owner == nil {
+		return nil, appmessage.New("backend:sSHWorkspaceClosed", "SSH 工作区已关闭")
+	}
+	key := directWriteTarget{owner.identity, owner.target, path.Clean(remote)}
+	if _, busy := a.directWrites[key]; busy {
+		return nil, appmessage.New("backend:directWriteAlreadyRunning", "此文件正在直接写入")
+	}
+	if a.directWrites == nil {
+		a.directWrites = make(map[directWriteTarget]struct{})
+	}
+	a.directWrites[key] = struct{}{}
+	return func() {
+		a.mu.Lock()
+		delete(a.directWrites, key)
+		a.mu.Unlock()
+	}, nil
+}
+
 func (a *AppService) ReadDirectory(ctx context.Context, id, remote string) (files.Directory, error) {
 	c, close, err := a.fileClient(ctx, id)
 	if err != nil {
@@ -109,6 +133,22 @@ func (a *AppService) DownloadFileDraft(document files.Document) error {
 	return os.WriteFile(filename, data, 0600)
 }
 func (a *AppService) SaveRemoteFile(ctx context.Context, id string, document files.Document) (files.Document, error) {
+	return a.saveRemoteFile(ctx, id, document, false)
+}
+
+func (a *AppService) SaveRemoteFileDirect(ctx context.Context, id string, document files.Document) (files.Document, error) {
+	if err := validateRemotePaths([]string{document.Path}); err != nil {
+		return files.Document{}, err
+	}
+	release, err := a.claimDirectWrite(id, document.Path)
+	if err != nil {
+		return files.Document{}, err
+	}
+	defer release()
+	return a.saveRemoteFile(ctx, id, document, true)
+}
+
+func (a *AppService) saveRemoteFile(ctx context.Context, id string, document files.Document, direct bool) (files.Document, error) {
 	c, close, err := a.fileWriteClient(ctx, id)
 	if err != nil {
 		return files.Document{}, err
@@ -133,6 +173,9 @@ func (a *AppService) SaveRemoteFile(ctx context.Context, id string, document fil
 		if err := a.recordFileVersion(id, previous); err != nil {
 			return files.Document{}, err
 		}
+	}
+	if direct {
+		return files.SaveDirect(c, document)
 	}
 	return files.Save(c, document)
 }

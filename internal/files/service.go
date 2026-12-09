@@ -171,6 +171,10 @@ func readRaw(client *sftp.Client, remote string) (Document, []byte, error) {
 		return Document{}, nil, err
 	}
 	defer f.Close()
+	return readFileContent(f, remote, info)
+}
+
+func readFileContent(f io.Reader, remote string, info os.FileInfo) (Document, []byte, error) {
 	data, err := io.ReadAll(io.LimitReader(f, MaxEditSize+1))
 	if err != nil {
 		return Document{}, nil, err

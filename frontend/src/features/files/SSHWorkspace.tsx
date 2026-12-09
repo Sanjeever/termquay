@@ -209,12 +209,12 @@ const SSHWorkspace = forwardRef<
       return next;
     });
   }
-  async function save(path: string) {
+  async function save(path: string, direct = false) {
     if (browseOnly) {
       setError(uiMessage('files:theWorkspaceIsInFileBrowsingModeAllow'));
       return false;
     }
-    return saveFile(path);
+    return saveFile(path, direct);
   }
   async function downloadDraft(path: string) {
     const draft = draftsRef.current.find((item) => item.path === path);
@@ -342,6 +342,7 @@ const SSHWorkspace = forwardRef<
   const [tunnelsWidth, setTunnelsWidth] = useState(360);
   const [tunnelCount, setTunnelCount] = useState(0);
   const [closing, setClosing] = useState('');
+  const [directSavePath, setDirectSavePath] = useState('');
   const [conflict, applyConflict] = useState('');
   const [sudoPrompt, setSudoPrompt] = useState<{
     path: string;
@@ -2216,6 +2217,16 @@ const SSHWorkspace = forwardRef<
                           <Button
                             size="sm"
                             variant="light"
+                            isDisabled={d.saving || state !== 'connected' || browseOnly}
+                            onPress={() => setDirectSavePath(d.path)}
+                          >
+                            {translate('files:saveDirectly')}
+                          </Button>
+                        )}
+                        {recovery === 'save' && !d.sudo && (
+                          <Button
+                            size="sm"
+                            variant="light"
                             isDisabled={d.saving}
                             onPress={() => void openSudo(d.path)}
                           >
@@ -2545,6 +2556,29 @@ const SSHWorkspace = forwardRef<
       {sudoPrompt && (
         <SudoAuthorizationDialog {...sudoPrompt} target={target} onAnswer={answerSudo} />
       )}
+      <Modal isOpen={!!directSavePath} onClose={() => setDirectSavePath('')} className="app-dialog">
+        <ModalContent>
+          <ModalHeader>{translate('files:saveDirectly')}</ModalHeader>
+          <ModalBody>
+            <p className="file-path">{directSavePath}</p>
+            <p>{translate('files:directWritePartialWarning')}</p>
+          </ModalBody>
+          <ModalFooter>
+            <Button autoFocus variant="light" onPress={() => setDirectSavePath('')}>
+              {translate('files:cancel')}
+            </Button>
+            <Button
+              color="danger"
+              onPress={() => {
+                void save(directSavePath, true);
+                setDirectSavePath('');
+              }}
+            >
+              {translate('files:saveDirectly')}
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
       <Modal
         isOpen={!!closingDraft}
         onClose={() => !closingDraft?.saving && setClosing('')}

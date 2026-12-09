@@ -92,6 +92,7 @@ type AppService struct {
 	snapshotPruneCancel    context.CancelFunc
 	snapshotPruneID        string
 	fileSlots              chan struct{}
+	directWrites           map[directWriteTarget]struct{}
 	imageMu                sync.Mutex
 	imageSlots             chan struct{}
 	imagePending           int

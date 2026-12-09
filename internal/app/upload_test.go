@@ -145,6 +145,52 @@ func uploadTestClient(t *testing.T) (*AppService, *sftp.Client, string) {
 	return a, client, remote
 }
 
+func TestDirectUploadCreatesExclusivelyAndCanReplaceProtectedFile(t *testing.T) {
+	a, client, remote := uploadTestClient(t)
+	canonical, err := filepath.EvalSymlinks(remote)
+	if err != nil {
+		t.Fatal(err)
+	}
+	local := filepath.Join(t.TempDir(), "config")
+	destination := canonical + "/config"
+	for _, step := range []struct {
+		content, state, remoteContent string
+		overwrite                     bool
+	}{
+		{content: "original", state: "done", remoteContent: "original"},
+		{content: "skip", state: "skipped", remoteContent: "original"},
+		{content: "new", state: "done", remoteContent: "new", overwrite: true},
+	} {
+		if err := os.WriteFile(local, []byte(step.content), 0600); err != nil {
+			t.Fatal(err)
+		}
+		view, err := a.uploadPathWithMode("workspace", local, destination, step.overwrite, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a.mu.Lock()
+		task := a.transfers[view.ID]
+		a.mu.Unlock()
+		select {
+		case <-task.done:
+		case <-time.After(5 * time.Second):
+			t.Fatal("direct upload did not finish")
+		}
+		if task.view.State != step.state {
+			t.Fatalf("direct upload state %q, want %q: %s", task.view.State, step.state, task.view.Error)
+		}
+		file, err := client.Open(destination)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := io.ReadAll(file)
+		file.Close()
+		if err != nil || string(data) != step.remoteContent {
+			t.Fatalf("direct upload left %q, want %q: %v", data, step.remoteContent, err)
+		}
+	}
+}
+
 func TestConfirmUploadPublishesAndRetainsUnqueuedFiles(t *testing.T) {
 	a, client, remote := uploadTestClient(t)
 	local := t.TempDir()

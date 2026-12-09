@@ -147,6 +147,9 @@ func (a *AppService) resumeTransferOperation(ctx context.Context, workspace stri
 		if !sameTransferVersion(state.before, destination, false) {
 			return appmessage.New("backend:remoteDestinationChangedAfterInterruption", "远端目标自中断后已变化")
 		}
+		if err := files.ValidateStaging(client, state.staging); err != nil {
+			return err
+		}
 		partial, err := client.Lstat(state.temporary)
 		if err != nil {
 			return err

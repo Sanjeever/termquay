@@ -220,6 +220,10 @@ export function ConfirmUpload(id: string, directory: string, overwrite: boolean)
     return $Call.ByID(3543393483, id, directory, overwrite);
 }
 
+export function ConfirmUploadDirect(id: string, directory: string, overwrite: boolean): $CancellablePromise<$models.UploadSubmission> {
+    return $Call.ByID(2827713066, id, directory, overwrite);
+}
+
 export function ContinueCommandRun(id: string): $CancellablePromise<void> {
     return $Call.ByID(829999593, id);
 }
@@ -986,6 +990,10 @@ export function SaveRecoveryDrafts(updates: $models.WorkspaceDraftUpdate[] | nul
 
 export function SaveRemoteFile(id: string, document: files$0.Document): $CancellablePromise<files$0.Document> {
     return $Call.ByID(1076501247, id, document);
+}
+
+export function SaveRemoteFileDirect(id: string, document: files$0.Document): $CancellablePromise<files$0.Document> {
+    return $Call.ByID(2456027798, id, document);
 }
 
 export function SaveSnippet(value: $models.Snippet): $CancellablePromise<$models.Snippet> {

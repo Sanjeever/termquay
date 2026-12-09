@@ -115,6 +115,14 @@ func (a *AppService) DiscardUpload(id string) error {
 }
 
 func (a *AppService) ConfirmUpload(ctx context.Context, id, directory string, overwrite bool) (UploadSubmission, error) {
+	return a.confirmUpload(ctx, id, directory, overwrite, false)
+}
+
+func (a *AppService) ConfirmUploadDirect(ctx context.Context, id, directory string, overwrite bool) (UploadSubmission, error) {
+	return a.confirmUpload(ctx, id, directory, overwrite, true)
+}
+
+func (a *AppService) confirmUpload(ctx context.Context, id, directory string, overwrite, direct bool) (UploadSubmission, error) {
 	a.mu.Lock()
 	pending := a.uploadPreview
 	if pending == nil || pending.view.ID != id || pending.submitting {
@@ -129,6 +137,9 @@ func (a *AppService) ConfirmUpload(ctx context.Context, id, directory string, ov
 	a.mu.Unlock()
 	defer func() { a.mu.Lock(); pending.submitting = false; a.mu.Unlock() }()
 	if pending.sourceWorkspace != "" {
+		if direct {
+			return UploadSubmission{}, appmessage.New("backend:directUploadRequiresLocalSource", "直接上传需要本地文件作为来源")
+		}
 		owner, err := a.terminal(pending.sourceWorkspace)
 		if err != nil {
 			return UploadSubmission{}, err
@@ -169,13 +180,13 @@ func (a *AppService) ConfirmUpload(ctx context.Context, id, directory string, ov
 					run = a.remoteCopyOperation(pending.sourceWorkspace, pending.paths[i], pending.view.Workspace, remote, overwrite, true, pending.sourceOwner, targetOwner, pending.sourceFiles[i], nil)
 				}
 			} else if err == nil {
-				size, run, err = a.uploadOperation(pending.view.Workspace, pending.paths[i], remote, overwrite)
+				size, run, err = a.uploadOperationWithMode(pending.view.Workspace, pending.paths[i], remote, overwrite, direct)
 			}
 			if err == nil {
 				if pending.sourceWorkspace != "" {
 					view, err = a.startTransfer(pending.view.Workspace, file.Name, "copy", size, run, transferSpec{workspace: pending.view.Workspace, remote: pending.paths[i], local: remote, direction: "copy", batchID: id})
 				} else {
-					view, err = a.startTransfer(pending.view.Workspace, file.Name, "upload", size, run, transferSpec{workspace: pending.view.Workspace, local: pending.paths[i], remote: remote, direction: "upload", overwrite: overwrite, batchID: id})
+					view, err = a.startTransfer(pending.view.Workspace, file.Name, "upload", size, run, transferSpec{workspace: pending.view.Workspace, local: pending.paths[i], remote: remote, direction: "upload", overwrite: overwrite, direct: direct, batchID: id})
 				}
 			}
 			if err == nil {

@@ -5,6 +5,7 @@ import {
   ReadRemoteFileEncoded,
   ReadSudoFile,
   SaveRemoteFile,
+  SaveRemoteFileDirect,
   SaveSudoFile,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 
@@ -42,7 +43,7 @@ export default function useFileDrafts({
     setDrafts(next);
   }, []);
 
-  async function save(path: string): Promise<boolean> {
+  async function save(path: string, direct = false): Promise<boolean> {
     const pending = saves.current.get(path);
     if (pending) return pending;
     const draft = draftsRef.current.find((draft) => draft.path === path);
@@ -82,9 +83,10 @@ export default function useFileDrafts({
           original_encoding: savedEncoding(draft),
           ...documentFormat(draft),
         };
+        const saveDocument = direct ? SaveRemoteFileDirect : SaveRemoteFile;
         const result = authorization
           ? await SaveSudoFile(sessionID, document, authorization.password)
-          : await SaveRemoteFile(sessionID, document);
+          : await saveDocument(sessionID, document);
         if (disposed.current || instance.current !== sessionID) return false;
         updateDrafts((previous) =>
           previous.map((draft) => (draft.path === path ? withSavedDocument(draft, result) : draft)),

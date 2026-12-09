@@ -58,6 +58,7 @@ type transferTask struct {
 type transferSpec struct {
 	workspace, local, remote, direction string
 	overwrite                           bool
+	direct                              bool
 	syncPlanID                          string
 	nameMessage                         *appmessage.Descriptor
 	batchID                             string
@@ -440,7 +441,7 @@ func (a *AppService) RetryTransfer(id, newName string, overwrite bool) (Transfer
 		}
 	}
 	if spec.direction == "upload" {
-		return a.uploadPath(spec.workspace, spec.local, spec.remote, overwrite)
+		return a.uploadPathWithMode(spec.workspace, spec.local, spec.remote, overwrite, spec.direct)
 	}
 	return a.downloadPath(spec.workspace, spec.remote, spec.local, overwrite)
 }
