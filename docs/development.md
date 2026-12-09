@@ -335,6 +335,14 @@ Report unit tests, local protocol integration, browser substitutes, native deskt
 
 Historical evidence and unresolved gaps remain in the [Chinese acceptance ledger](development.zh-CN.md#已有验收记录与缺口), including [AI acceptance](development.zh-CN.md#内置-ai-验收2026-11-06) and [Windows SSH AI adaptation](development.zh-CN.md#windows-ssh-ai-适配验收2026-11-09). Platform input/IME, RDP clipboard/concurrency, native menus/dialogs, real multi-hop reconnect, provider behavior and sustained application-wide resource measurements need environment-specific evidence. Do not present historical results as current checks.
 
+### Release 1.4.12 verification (2026-12-09)
+
+Candidate `053f1b3` passed the three-platform CI matrix and the Linux race suite. Local SFTP tests covered shared-directory staging, cross-filesystem rejection, direct save truncation and revision conflicts. Chromium fixtures verified upload mode selection and the direct save confirmation with substituted Wails and SSH calls. [CI](https://github.com/Sanjeever/termquay/actions/runs/48254941681)
+
+The Windows amd64 executable built with Go 1.26.10 reported 1.4.12 in its file resources and CLI. The local build started with isolated application and WebView data and answered the CLI status request. The downloaded Windows candidate executable also reported 1.4.12. Real remote write behavior, native editor interaction and in-app upgrade behavior remain unverified.
+
+All three candidate archives matched their `SHA256SUMS` and contained the expected application entry points. The tag workflow published the same commit as the latest stable version. GitHub's published archive digests matched the downloaded public `SHA256SUMS`, and the public notes matched the repository's bilingual release log. [Candidate workflow](https://github.com/Sanjeever/termquay/actions/runs/48254945735) · [Tag workflow](https://github.com/Sanjeever/termquay/actions/runs/48256541070) · [Public release](https://github.com/Sanjeever/termquay/releases/tag/v1.4.12)
+
 ### Release 1.4.11 verification (2026-11-28)
 
 Candidate `b769aec` passed version consistency, the license audit, `pnpm check` and `pnpm verify` on macOS 27.2.1 / arm64 with Go 1.26.10, Node 26.11.0 and pnpm 11.20.0. The frontend suite passed 153 tests with 5 skips. Chromium passed 92 tests with 2 skips.
