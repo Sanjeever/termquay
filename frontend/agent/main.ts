@@ -1,4 +1,5 @@
 import { createInterface } from 'node:readline';
+import { McpClient, StreamableHttpTransport } from '@earendil-works/pi-mcp';
 import { runAgentLoop, type AgentTool } from '@earendil-works/pi-agent-core';
 import {
   createAssistantMessageEventStream,
@@ -10,6 +11,12 @@ const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
 const replies = input[Symbol.asyncIterator]();
 
 interface Reply {
+  /** An isolated, approved MCP operation. */
+  mcp?: { tool: string; args: Record<string, unknown>; search: string };
+  /** HTTP status from the host transport. */
+  status: number;
+  /** Filtered MCP response headers. */
+  headers: Record<string, string>;
   /** Model identifier, without provider credentials. */
   model: string;
   /** Host-approved tool declarations. */
@@ -34,6 +41,11 @@ async function exchange(kind: string, id?: string): Promise<Reply> {
 
 async function main() {
   const init = await exchange('start');
+  if (init.mcp) {
+    await invokeMcp(init.mcp);
+    process.stdout.write('{"kind":"done"}\n');
+    return;
+  }
   const cost = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
   const model: Model<'termquay'> = {
     id: init.model,
@@ -111,6 +123,42 @@ async function main() {
     },
   );
   process.stdout.write('{"kind":"done"}\n');
+}
+
+async function invokeMcp(action: NonNullable<Reply['mcp']>) {
+  const client = new McpClient({ name: 'termquay', version: '1', requestTimeoutMs: 20000 });
+  const transport = new StreamableHttpTransport({
+    url: 'https://mcp.invalid/',
+    openGetStream: false,
+    reconnect: { maxRetries: 0 },
+    maxMessageBytes: 512 * 1024,
+    fetch: async (_url, init) => {
+      const headers = Object.fromEntries(new Headers(init?.headers).entries());
+      const r = await exchange(
+        'http',
+        JSON.stringify({ method: init?.method, headers, body: init?.body }),
+      );
+      return new Response(r.text || null, { status: r.status, headers: r.headers });
+    },
+  });
+  try {
+    await client.connect(transport);
+    const value = action.tool
+      ? await client.callTool(action.tool, action.args)
+      : (await client.listTools()).filter((t) =>
+          (t.name + ' ' + (t.description ?? ''))
+            .toLowerCase()
+            .includes(action.search.toLowerCase()),
+        );
+    const text = JSON.stringify(value);
+    if (Buffer.byteLength(text) > 16384)
+      throw new Error('MCP result exceeds 16 KiB. Narrow the search.');
+    await exchange('mcp_result', text);
+  } catch (e) {
+    await exchange('mcp_error', e instanceof Error ? e.message.slice(0, 1024) : 'MCP failed');
+  } finally {
+    await client.close();
+  }
 }
 
 try {

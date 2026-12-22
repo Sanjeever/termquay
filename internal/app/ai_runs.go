@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"time"
 
@@ -37,7 +38,7 @@ func repeatedAIFailures(history []aiToolFailure) bool {
 		tail := history[len(history)-size*aiFailureRepetitions:]
 		matched := true
 		for i := size; i < len(tail); i++ {
-			if tail[i] != tail[i%size] {
+			if !reflect.DeepEqual(tail[i], tail[i%size]) {
 				matched = false
 				break
 			}
@@ -117,6 +118,19 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 	if run.view.Mode != "ask" {
 		run.environment = a.aiEnvironment(ctx, run)
 		for _, tool := range aiToolsForEnvironment(run.environment) {
+			if strings.HasPrefix(tool.Name, "mcp_") {
+				servers := run.library.mcpServers()
+				if len(servers) == 0 {
+					continue
+				}
+				names := make([]string, 0, len(servers))
+				for _, item := range run.library.Items {
+					if item.Kind == "mcp" {
+						names = append(names, item.Name+" "+item.Description)
+					}
+				}
+				tool.Description += " Servers: " + strings.Join(names, ", ")
+			}
 			if run.allows(tool.Name) {
 				tools = append(tools, tool)
 			}

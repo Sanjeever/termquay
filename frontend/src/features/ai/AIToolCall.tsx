@@ -183,6 +183,7 @@ export default function AIToolCall({
                   : translate('ai:interruptedExecutionWasNotResumed')}
           </span>
         </summary>
+        {pending && call.name.startsWith('mcp_') && <pre>{shell}</pre>}
         {script ? (
           <>
             <pre className="ai-script">{script}</pre>

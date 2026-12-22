@@ -222,6 +222,8 @@ SFTP uploads and saves normally use [automatic staging](architecture.md#remote-f
 
 See [AI ownership and approvals](architecture.md#ai-ownership-and-approvals) for run budgets, repeated failure handling and command approvals.
 
+To connect an unauthenticated Streamable HTTP MCP service, add **MCP · HTTP** in **Host library**. Enter a name, a description for the model and a credential-free HTTPS endpoint in Content. HTTP is limited to loopback. Agent mode asks separately before tool discovery and each call. Check the destination and arguments. Results go to the selected model. A failed call can have an unknown external outcome.
+
 Open **Host library** to inspect [bundled Pi skills](../frontend/agent/skills), import a reviewed SKILL.md, create a note from a reply or save a prompt template. Use `/name arguments` to expand a template, with `$ARGUMENTS` marking the insertion point. Investigation and execution expose skill and note descriptions to the selected provider and load their text on demand. Imported files do not install scripts. Local additions are encrypted and scoped to the target and verified SSH route.
 
 With the run idle, choose **Branch here** on a complete answer to create an independent conversation through that answer. Deleting the original does not delete the branch. Each copy counts toward encrypted history limits.

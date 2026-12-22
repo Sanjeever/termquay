@@ -102,7 +102,7 @@ func Run(ctx context.Context, handle func(Event) (any, error)) (err error) {
 		}
 	}()
 	scan := bufio.NewScanner(out)
-	scan.Buffer(make([]byte, 4096), 64<<10)
+	scan.Buffer(make([]byte, 4096), 256<<10)
 	enc := json.NewEncoder(in)
 	for scan.Scan() {
 		var event Event

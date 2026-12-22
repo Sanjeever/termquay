@@ -15,6 +15,8 @@ import (
 )
 
 var aiTools = []ai.Tool{
+	{Name: "mcp_search", Description: "Find available MCP tools by server and optional keyword. Obtain the schema before use.", Parameters: json.RawMessage(`{"type":"object","properties":{"server":{"type":"string"},"search":{"type":"string"}},"required":["server"],"additionalProperties":false}`)},
+	{Name: "mcp_call", Description: "Request approval to call a named external MCP tool with exact arguments.", Parameters: json.RawMessage(`{"type":"object","properties":{"server":{"type":"string"},"tool":{"type":"string","minLength":1},"args":{"type":"object"}},"required":["server","tool","args"],"additionalProperties":false}`)},
 	skillTool,
 	{Name: "ask_user", Description: "Ask the operator a focused question when required information is missing. Never request credentials.", Parameters: json.RawMessage(`{"type":"object","properties":{"question":{"type":"string","minLength":1,"maxLength":2048}},"required":["question"],"additionalProperties":false}`)},
 	{Name: "propose_plan", Description: "Request review of a numbered plan before a multi-step change. Acceptance does not authorize individual operations.", Parameters: json.RawMessage(`{"type":"object","properties":{"plan":{"type":"string","minLength":1,"maxLength":4096}},"required":["plan"],"additionalProperties":false}`)},
@@ -37,6 +39,12 @@ var aiTools = []ai.Tool{
 }
 
 type aiToolArguments struct {
+	// Server names a reviewed MCP endpoint.
+	Server string `json:"server"`
+	// Tool is the external tool name.
+	Tool string `json:"tool"`
+	// Args preserves the external tool parameters.
+	Args json.RawMessage `json:"args"`
 	// Name selects a resource from this host's library.
 	Name string `json:"name"`
 	// Question asks for operator input.
@@ -168,6 +176,19 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 	if err := aiToolUnavailable(run.environment, call.Name); err != nil {
 		return boundedAIToolResult(nil, err)
 	}
+	if call.Name == "mcp_search" || call.Name == "mcp_call" {
+		endpoint := run.library.mcpServers()[args.Server]
+		if endpoint == "" {
+			return boundedAIToolResult(nil, appmessage.New("backend:invalidAgentLibrary", "无效的助手资源"))
+		}
+		approved, err := a.awaitAIApproval(ctx, run, call, 30)
+		if err != nil {
+			return boundedAIToolResult(nil, err)
+		}
+		if !approved {
+			return AIToolResult{Status: "not_executed", ErrorCode: "rejected", Error: "Operator declined"}, "rejected"
+		}
+	}
 	if call.Name == "ask_user" || call.Name == "propose_plan" {
 		approved, err := a.awaitAIApproval(ctx, run, call, 0)
 		if err != nil {
@@ -216,6 +237,11 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 	var err error
 	workspace := run.view.Workspace
 	switch call.Name {
+	case "mcp_search", "mcp_call":
+		value, err = runMCP(ctx, run.library.mcpServers()[args.Server], args)
+		if err != nil && call.Name == "mcp_call" {
+			return AIToolResult{StatusUnknown: true, Status: "error", ErrorCode: "execution_unknown", Error: err.Error()}, "unknown"
+		}
 	case "load_skill":
 		err = appmessage.New("backend:invalidAgentLibrary", "无效的助手资源")
 		for _, item := range run.library.Items {
@@ -399,6 +425,16 @@ func (a *AppService) awaitAIApproval(ctx context.Context, run *aiRun, call ai.To
 		return false, context.Cause(ctx)
 	}
 	run.view.Pending = &AIPendingApproval{Token: aiID(), Call: call, TimeoutSeconds: timeout, Shell: run.environment.Shell}
+	if call.Name == "mcp_search" || call.Name == "mcp_call" {
+		var args aiToolArguments
+		if err := json.Unmarshal([]byte(call.Arguments), &args); err != nil {
+			run.view.Pending = nil
+			run.resumeBudgetLocked()
+			run.mu.Unlock()
+			return false, err
+		}
+		run.view.Pending.Shell = run.library.mcpServers()[args.Server]
+	}
 	run.view.State = "awaiting_approval"
 	run.view.Revision++
 	run.mu.Unlock()
