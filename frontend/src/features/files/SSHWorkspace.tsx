@@ -23,6 +23,7 @@ import {
 import {
   Button,
   DropdownTrigger,
+  DropdownSection,
   DropdownMenu,
   DropdownItem,
   ModalBody,
@@ -341,7 +342,12 @@ const SSHWorkspace = forwardRef<
   >({});
   const [preparing, setPreparing] = useState(false);
   const [tunnelsOpen, setTunnelsOpen] = useState(false);
-  const [tunnelsWidth, setTunnelsWidth] = useState(360);
+  const [tunnelsWidth, setTunnelsWidth] = useState(() =>
+    Math.max(
+      280,
+      Math.min(520, Number(localStorage.getItem('termquay.layout.tunnels-width')) || 360),
+    ),
+  );
   const [tunnelCount, setTunnelCount] = useState(0);
   const [closing, setClosing] = useState('');
   const [directSavePath, setDirectSavePath] = useState('');
@@ -476,7 +482,8 @@ const SSHWorkspace = forwardRef<
   const [creating, setCreating] = useState(false);
   const [filesOpen, setFilesOpen] = useState(initialLayout?.files_open ?? false);
   const [filesWidth, setFilesWidth] = useState(
-    initialLayout?.files_width ??
+    () =>
+      initialLayout?.files_width ??
       Math.max(
         200,
         Math.min(
@@ -970,6 +977,16 @@ const SSHWorkspace = forwardRef<
     if (!narrowPanel) panelReturnFocus.current = lastContentFocus.current;
     setNarrowPanel(toggle && narrowPanel === panel ? null : panel);
   }
+  function applyPanelPreset(preset: 'development' | 'operations' | 'diagnostics') {
+    const preferred = preset === 'development' ? 'files' : 'monitor';
+    setFocus(false);
+    setAIOpen(false);
+    setTunnelsOpen(false);
+    setPreferredDock(preferred);
+    setFilesOpen(preset !== 'operations');
+    setMonitorOpen(preset !== 'development');
+    if (narrow) showNarrowPanel(preferred);
+  }
   function showFiles(focusPath = false) {
     setFocus(false);
     setPreferredDock('files');
@@ -1058,12 +1075,23 @@ const SSHWorkspace = forwardRef<
       setError(e);
     }
   }
+  // Persist only widths changed in this workspace, after a drag settles.
+  const savedWidths = useRef({ ai: aiWidth, files: filesWidth, tunnels: tunnelsWidth });
   useEffect(() => {
-    localStorage.setItem('termquay.layout.ai-width', String(aiWidth));
-  }, [aiWidth]);
-  useEffect(() => {
-    localStorage.setItem('termquay.layout.files-width', String(filesWidth));
-  }, [filesWidth]);
+    const timer = window.setTimeout(() => {
+      const widths = { ai: aiWidth, files: filesWidth, tunnels: tunnelsWidth };
+      try {
+        for (const key of ['ai', 'files', 'tunnels'] as const) {
+          if (savedWidths.current[key] === widths[key]) continue;
+          localStorage.setItem(`termquay.layout.${key}-width`, String(widths[key]));
+          savedWidths.current[key] = widths[key];
+        }
+      } catch (error) {
+        setError(error);
+      }
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [aiWidth, filesWidth, tunnelsWidth, setError]);
   useLayoutEffect(() => {
     const element = panels.current;
     const reserve = terminalWidth.current;
@@ -1812,6 +1840,8 @@ const SSHWorkspace = forwardRef<
               ...(!split ? ['maximize', 'merge'] : []),
             ]}
             onAction={(key) => {
+              if (key === 'development' || key === 'operations' || key === 'diagnostics')
+                applyPanelPreset(key);
               if (key === 'rows' || key === 'columns') applyTwoPanes(key);
               if (key === 'bottom' || key === 'grid') applyColumns(key);
               if (key === 'new') void newTerminal(splitColumns ? activePane : 1);
@@ -1860,7 +1890,14 @@ const SSHWorkspace = forwardRef<
                 ? translate('files:restoreSplitPanes')
                 : translate('files:maximizeCurrentPane')}
             </DropdownItem>
-            <DropdownItem key="merge">{translate('files:mergePanes')}</DropdownItem>
+            <DropdownItem key="merge" showDivider>
+              {translate('files:mergePanes')}
+            </DropdownItem>
+            <DropdownSection title={translate('files:panelPresets')}>
+              <DropdownItem key="development">{translate('files:developmentPanels')}</DropdownItem>
+              <DropdownItem key="operations">{translate('files:operationsPanels')}</DropdownItem>
+              <DropdownItem key="diagnostics">{translate('files:diagnosticPanels')}</DropdownItem>
+            </DropdownSection>
           </DropdownMenu>
         </Dropdown>
         <Tooltip content={translate('files:focusMode')}>

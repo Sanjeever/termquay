@@ -35,32 +35,10 @@ textarea:not([data-slot='input']):focus-visible,
 [role='menu']:focus-visible {
   outline: none;
 }
-[data-slot='trigger'][data-focus-visible='true'] {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-[data-slot='input-wrapper'] input,
-[data-slot='input-wrapper'] textarea {
+.ui-field__control input {
   outline: none;
   outline-width: 0 !important;
   box-shadow: none;
-}
-.select-control {
-  display: inline-flex;
-  flex-shrink: 0;
-  min-width: 0;
-  width: max-content;
-  max-width: 100%;
-}
-.select-trigger {
-  height: var(--control-height);
-  min-height: var(--control-height);
-  gap: 8px;
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-control);
-  padding: 0 10px;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-control);
 }
 .form-field > .select-control {
   width: 100%;
@@ -106,7 +84,7 @@ input[type='checkbox'] {
 }
 button,
 summary,
-[data-slot='input-wrapper'],
+.ui-field__control,
 .select-trigger {
   transition:
     background-color var(--motion-fast) ease,
@@ -116,23 +94,6 @@ summary,
 }
 button:active:not(:disabled):not([role='tab']) {
   filter: brightness(0.93);
-}
-.app-tooltip {
-  background: var(--color-elevated);
-  color: var(--color-text);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-floating);
-  font-size: 11px;
-  border-radius: 6px;
-  padding: 5px 8px;
-  max-width: min(440px, calc(100vw - 24px));
-}
-.app-tooltip-body {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  user-select: text;
-  max-height: min(360px, 60vh);
-  overflow: auto;
 }
 .app-shell {
   height: 100dvh;
@@ -304,7 +265,7 @@ button:active:not(:disabled):not([role='tab']) {
   border-radius: var(--radius);
   color: var(--color-muted);
   flex-shrink: 0;
-  max-width: 240px;
+  max-width: clamp(220px, 20vw, 300px);
 }
 .workspace-tab.active {
   color: var(--color-text);

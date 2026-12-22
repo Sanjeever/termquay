@@ -38,7 +38,10 @@ function OpenDialog({
 }: ModalProps) {
   useTranslation();
   // Dialogs are opened by commands and asynchronous events as well as buttons.
-  const [opener] = useState(() => document.activeElement);
+  const [opener] = useState(() => {
+    const active = document.activeElement;
+    return active instanceof HTMLElement && active !== document.body ? active : null;
+  });
   return (
     <Dialog.Root
       open
@@ -52,6 +55,7 @@ function OpenDialog({
             {...children.props}
             className={className}
             aria-label={label}
+            aria-describedby={children.props['aria-describedby']}
             aria-modal="true"
             data-open="true"
             data-size={size}
@@ -76,9 +80,8 @@ function OpenDialog({
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               if (
-                opener instanceof HTMLElement &&
-                opener.isConnected &&
-                document.activeElement === document.body
+                opener?.isConnected &&
+                opener.ownerDocument.activeElement === opener.ownerDocument.body
               ) {
                 opener.focus({ preventScroll: true });
               }

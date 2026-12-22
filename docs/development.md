@@ -162,6 +162,8 @@ Follow the [localization contract](architecture.md#localization-and-collaboratio
 <a id="内置-ai-助手"></a>
 ## Using the workbench
 
+In an SSH workspace, **Pane layout → Panel presets** opens files for development, monitoring for operations, or both for diagnostics. Diagnostics prioritizes monitoring when space is limited. Presets preserve open tabs and pane assignments. Files, monitoring, port forwarding and AI panels remember their widths on this device.
+
 The status bar shows the active SSH destination and connection state. Open **Task center** to review transfers, command and inspection runs, and automatic backup status. Select a run to see its results or review a pending confirmation. Select **Automatic backup** to open backup settings. An active, queued or failed transfer also has a direct status bar shortcut. Scrolling the transfer list keeps its controls in view.
 
 Multi-source logs show filters when at least one source is present and retain your filter text when you remove the last source. The RDP toolbar wraps on narrow windows to keep the destination and desktop controls accessible.

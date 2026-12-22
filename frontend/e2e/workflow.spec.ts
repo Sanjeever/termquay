@@ -762,6 +762,32 @@ test('explicit SSH pane layouts preserve the editor and live terminal', async ({
   await page.screenshot({ path: test.info().outputPath('ssh-stacked-workspace.png') });
 });
 
+test('panel presets change the SSH docks without replacing the active terminal', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await sshWorkflow(page, 'en', false, false, false);
+  const terminal = page.locator('.terminal-tab:visible .xterm');
+  const original = await terminal.elementHandle();
+  for (const [preset, files, monitoring] of [
+    ['Development · Files', true, false],
+    ['Operations · Monitoring', false, true],
+    ['Diagnostics · Files and monitoring', true, true],
+  ] as const) {
+    await page.getByRole('button', { name: 'Pane layout', exact: true }).click();
+    await page.getByRole('menuitem', { name: preset, exact: true }).click();
+    await expect(page.locator('.file-dock')).toBeVisible({ visible: files });
+    await expect(page.locator('.monitor-dock')).toBeVisible({ visible: monitoring });
+    expect(await terminal.evaluate((node, before) => node === before, original)).toBe(true);
+  }
+  const divider = page.getByRole('separator', { name: 'File panel width' });
+  await divider.press('ArrowRight');
+  const width = await divider.getAttribute('aria-valuenow');
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('termquay.layout.files-width')))
+    .toBe(width);
+});
+
 test('compact SSH starts with a wide terminal and supports docking and splitting', async ({
   page,
 }) => {

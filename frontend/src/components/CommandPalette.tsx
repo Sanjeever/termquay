@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { ModalContent, Input } from './ui';
 import { Kbd } from './ui/kbd';
+import { Title } from '@radix-ui/react-dialog';
 import Icon from './Icon';
 import { commandResults, commandKinds, type CommandKind } from '../lib/commands';
 
@@ -112,6 +113,7 @@ export default function CommandPalette({
           }
         }}
       >
+        <Title className="sr-only">{translate('common:commandSearch2')}</Title>
         <Input
           ref={input}
           autoFocus

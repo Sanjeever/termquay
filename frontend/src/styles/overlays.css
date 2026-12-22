@@ -17,6 +17,11 @@
   max-height: calc(100dvh - 32px);
   outline: none;
 }
+.app-dialog > form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 :where(.app-dialog[data-size='lg']) {
   max-width: 580px;
 }
@@ -160,9 +165,22 @@
   background: var(--color-selected);
 }
 .select-control {
+  display: inline-flex;
   flex-direction: column;
+  flex-shrink: 0;
+  min-width: 0;
+  width: max-content;
+  max-width: 100%;
 }
 .select-trigger {
+  height: var(--control-height);
+  min-height: var(--control-height);
+  gap: 8px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-control);
+  padding: 0 10px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-control);
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -198,9 +216,23 @@
   justify-content: space-between;
 }
 .app-tooltip {
+  background: var(--color-elevated);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-floating);
+  border-radius: var(--radius-menu);
+  padding: 5px 8px;
+  max-width: min(440px, calc(100vw - 24px));
   z-index: 120;
   font-size: 12px;
   animation: panel-enter var(--motion-fast) var(--ease-out);
+}
+.app-tooltip-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  max-height: min(360px, 60vh);
+  overflow: auto;
 }
 @media (forced-colors: active) {
   .app-menu [data-highlighted],

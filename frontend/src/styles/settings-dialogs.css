@@ -253,7 +253,7 @@
   align-items: center;
   gap: 14px;
 }
-.backup-import-toolbar > [data-slot='base'] {
+.backup-import-toolbar > .ui-field {
   flex: 1;
 }
 .backup-import-toolbar > label,

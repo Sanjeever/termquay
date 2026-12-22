@@ -21,7 +21,8 @@ Choose **Settings → Appearance → Language** to follow the system or select E
 ## Features
 
 - **Connections** — groups, filters, configuration imports, connection playbooks, encrypted credentials and master password protection.
-- **[SSH and local terminals](docs/development.md#using-the-workbench)** — multi-pane workspaces, jump hosts, SOCKS5, port forwarding, reconnect and diagnostics.
+- **[SSH and local terminals](docs/development.md#using-the-workbench)** — split panes, pinned SSH tabs and tools, jump hosts, SOCKS5, port forwarding, reconnect and diagnostics.
+- **Task center** — review transfer progress, inspect command and check results, and see the latest automatic backup status.
 - **Files and transfers** — a dedicated dual-pane transfer tab for local/remote and cross-host copies, search, batch transfers, explicit resume, directory sync and comparisons.
 - **Remote editing** — encodings and line endings, completion, conflict merging, encrypted version history and explicit validation/reload commands. Preview Markdown and common image formats.
 - **Terminal tools** — snippets, shell completion, tmux, recording/playback, background multi-host tasks, inspections and result comparisons.
@@ -50,7 +51,7 @@ Omit `-g` for a project installation. Specify `--skill termquay` to avoid instal
 <a id="界面预览"></a>
 ## Screenshots
 
-These screenshots show the English interface in browser demo mode. See [workspace controls](docs/development.md#using-the-workbench) for current layouts and tool placement.
+These screenshots show Graphite in light mode with the English interface and sample data. See [workspace controls](docs/development.md#using-the-workbench) for panel presets and shortcuts.
 
 ![Connection center with groups, protocol filters and latency probes](docs/images/screenshots/connection-center-en.png)
 

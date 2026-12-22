@@ -10,6 +10,7 @@ import CodeEditor from '../src/features/files/CodeEditor';
 import FileHistoryDialog from '../src/features/files/FileHistoryDialog';
 import FileBrowser from '../src/features/files/FileBrowser';
 import SSHWorkspace from '../src/features/files/SSHWorkspace';
+import WorkspaceToolbar from '../src/components/layout/WorkspaceToolbar';
 import type { TransferBrowserRequest } from '../src/features/files/TransferBrowser';
 import DemoWorkbench from '../src/features/demo/DemoWorkbench';
 import { defaultShortcuts } from '../src/lib/shortcuts';
@@ -137,17 +138,25 @@ function Fixture() {
         </div>
       )}
       <div className="ssh-workspace" hidden={editor || (files && filesCreated)}>
-        <div className="workspace-toolbar">
+        <WorkspaceToolbar
+          files={{
+            id: 'files',
+            icon: 'files',
+            label: i18n.t('files:files'),
+            active: fileTree,
+            onClick: () => setFileTree(!fileTree),
+          }}
+          monitor={{
+            id: 'monitor',
+            icon: 'monitor',
+            label: i18n.t('files:monitoring'),
+            active: monitor,
+            onClick: () => setMonitor(!monitor),
+          }}
+          tabs={null}
+        >
           <span className="session-target">deploy@long-application-host.example.invalid:22</span>
-          <span className="connection-environment production">Production</span>
-          <button className="session-tool">Files</button>
-          <div className="workspace-auxiliary">
-            <button className="session-tool" onClick={() => setMonitor(!monitor)}>
-              Monitoring
-            </button>
-            <button className="session-tool">AI assistant</button>
-          </div>
-        </div>
+        </WorkspaceToolbar>
         {tunnels && (
           <TunnelPanel
             id="fixture"
@@ -173,7 +182,7 @@ function Fixture() {
           <div className="terminal-pane" style={{ flex: 1, minWidth: 0 }} />
           <MonitorPanel
             id="fixture"
-            visible={monitor}
+            visible={monitor && !editor && !(files && filesCreated)}
             demoSamples={parameters.get('monitor') === 'runtime' ? undefined : demoSamples}
             onClose={() => setMonitor(false)}
           />

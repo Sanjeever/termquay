@@ -1242,9 +1242,8 @@ const TerminalView = forwardRef<
   useEffect(() => {
     const term = terminal.current;
     if (!term) return;
-    const family = fontFamily;
-    if (term.options.fontFamily !== family) {
-      term.options.fontFamily = family;
+    if (term.options.fontFamily !== fontFamily) {
+      term.options.fontFamily = fontFamily;
       requestFit.current?.();
     }
   }, [id, fontFamily]);

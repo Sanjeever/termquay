@@ -50,7 +50,7 @@
 .catalog-toolbar button {
   font-size: 12px;
 }
-.catalog-toolbar > [data-slot='base'] {
+.catalog-toolbar > .ui-field {
   flex: 1 1 150px;
   max-width: 400px;
   min-width: 130px;
@@ -521,7 +521,7 @@
   }
 }
 @container (max-width: 620px) {
-  .catalog-toolbar > [data-slot='base'] {
+  .catalog-toolbar > .ui-field {
     flex-basis: 100%;
     max-width: none;
   }
@@ -809,7 +809,7 @@
   align-items: flex-end;
   gap: 8px;
 }
-.quick-address > [data-slot='base'] {
+.quick-address > .ui-field {
   flex: 1;
   min-width: 0;
 }

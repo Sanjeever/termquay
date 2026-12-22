@@ -3,6 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { LoaderCircle, X } from 'lucide-react';
 import { forwardRef, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { t } from '../../i18n';
 import { cn } from '../../lib/utils';
 
 const buttonVariants = cva(
@@ -114,13 +115,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   },
   ref,
 ) {
-  const { t } = useTranslation('settings');
+  useTranslation();
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const [invalid, setInvalid] = useState(false);
   const errorId = invalid && errorMessage ? inputId + '-error' : undefined;
   return (
-    <div className={cn('ui-field flex min-w-0 flex-col gap-1', className)} data-slot="base">
+    <div className={cn('ui-field flex min-w-0 flex-col gap-1', className)}>
       {label && (
         <label htmlFor={inputId} className="ui-field__label" data-placement={labelPlacement}>
           {label}
@@ -134,7 +135,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       )}
       <div
         className="ui-field__control flex min-w-0 items-center gap-1.5 px-2"
-        data-slot="input-wrapper"
         data-size={size}
         data-invalid={invalid || undefined}
         data-disabled={disabled || undefined}
@@ -164,7 +164,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           <button
             type="button"
             className="ui-field__clear inline-flex items-center justify-center"
-            aria-label={t('clear')}
+            aria-label={t('settings:clear')}
             onClick={(event) => {
               event.currentTarget.parentElement?.querySelector('input')?.focus();
               onClear?.();
