@@ -253,7 +253,10 @@ test('custom font editing updates the preview and editors, persists across remou
   );
   const history = undoDepth(view.state);
   fireEvent.change(window.document.querySelector('select')!, { target: { value: 'custom' } });
-  await user.type(screen.getByRole('textbox', { name: 'Font family' }), 'FiraCode Nerd Font Mono');
+  const family = screen.getByRole('textbox', { name: 'Font family' });
+  await user.click(family);
+  await user.paste('FiraCode Nerd Font Mon');
+  await user.keyboard('o');
   expect(window.document.documentElement.style.getPropertyValue('--font-mono')).toContain(
     '"FiraCode Nerd Font Mono"',
   );
