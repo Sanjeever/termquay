@@ -83,6 +83,8 @@ pnpm --dir frontend check
 pnpm --dir frontend build
 ```
 
+The frontend build runs `pnpm --dir frontend build:agent`. Run that step separately before backend AI tests if you have not built the frontend. It bundles the Pi worker and compresses the native Node executable for Go embedding. Use a native build for each target OS and architecture. The worker assets live outside the WebView bundle.
+
 Do not edit [generated bindings](../frontend/bindings) manually. Choose backend checks proportional to the change:
 
 ```sh

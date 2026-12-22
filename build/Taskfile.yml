@@ -76,6 +76,7 @@ tasks:
     dir: frontend
     sources:
       - src/**/*
+      - agent/**/*
       - bindings/**/*
       - public/**/*
       - package.json
@@ -86,6 +87,7 @@ tasks:
       - ../build/appicon.svg
     generates:
       - dist/**/*
+      - ../internal/pi/dist/agent.mjs
     deps:
       - task: install:frontend:deps
       - task: generate:bindings

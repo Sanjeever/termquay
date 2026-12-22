@@ -18,6 +18,8 @@
 
 ## 首次运行
 
+前端构建会执行 `pnpm --dir frontend build:agent`。未构建前端时，先单独运行这一步再测试 AI 后端。它打包 Pi 子进程代码和当前平台的 Node 可执行文件，由 Go 内嵌。请在各目标系统和架构上原生构建。
+
 按 [First run](development.md#first-run) 安装依赖、构建前端并启动桌面。其他入口见 [开发命令](development.md#development-commands)。
 
 ## 日常修改与验证

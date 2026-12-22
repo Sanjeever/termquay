@@ -10,15 +10,24 @@
     "test:unit": "vitest run --project unit",
     "test:components": "vitest run --project components",
     "test:watch": "vitest --watch",
-    "dev": "vite",
+    "dev": "pnpm build:agent && vite",
     "check": "tsc --noEmit",
     "lint": "cd .. && node frontend/node_modules/oxlint/bin/oxlint --config .oxlintrc.json frontend scripts",
     "format": "cd .. && node frontend/node_modules/oxfmt/bin/oxfmt --config .oxfmtrc.json frontend scripts package.json .oxlintrc.json .oxfmtrc.json .github/workflows/ci.yml",
     "format:check": "cd .. && node frontend/node_modules/oxfmt/bin/oxfmt --check --config .oxfmtrc.json frontend scripts package.json .oxlintrc.json .oxfmtrc.json .github/workflows/ci.yml",
     "test:ui": "playwright test",
-    "build:dev": "tsc && vite build --minify false --mode development",
-    "build": "tsc && vite build --mode production",
+    "build:agent": "node agent/build.mjs",
+    "build:dev": "tsc && pnpm build:agent && vite build --minify false --mode development",
+    "build": "tsc && pnpm build:agent && vite build --mode production",
     "preview": "vite preview --host 127.0.0.1"
+  },
+  "optionalDependencies": {
+    "node-bin-darwin-arm64": "26.15.0",
+    "node-darwin-x64": "26.15.0",
+    "node-linux-arm64": "26.15.0",
+    "node-linux-x64": "26.15.0",
+    "node-win-arm64": "26.15.0",
+    "node-win-x64": "26.15.0"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -80,6 +89,10 @@
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@earendil-works/pi-agent-core": "1.11.0",
+    "@earendil-works/pi-ai": "1.11.0",
+    "@earendil-works/pi-coding-agent": "1.11.0",
+    "@earendil-works/pi-mcp": "1.11.0",
     "@playwright/test": "1.64.0",
     "@tailwindcss/vite": "4.3.3",
     "@testing-library/dom": "10.4.2",

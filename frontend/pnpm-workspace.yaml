@@ -1,5 +1,6 @@
 allowBuilds:
   '@tailwindcss/oxide': true
+  protobufjs: false
 minimumReleaseAgeExclude:
   - '@oxfmt/binding-android-arm-eabi@0.78.0'
   - '@oxfmt/binding-android-arm64@0.78.0'
@@ -41,6 +42,14 @@ minimumReleaseAgeExclude:
   - '@oxlint/binding-win32-x64-msvc@1.93.0'
   - oxfmt@0.78.0
   - oxlint@1.93.0
+  - '@earendil-works/pi-agent-core@1.11.0'
+  - '@earendil-works/pi-ai@1.11.0'
+  - '@earendil-works/pi-codemode@1.11.0'
+  - '@earendil-works/pi-coding-agent@1.11.0'
+  - '@earendil-works/pi-mcp@1.11.0'
+  - '@earendil-works/pi-schema@1.11.0'
+  - '@earendil-works/pi-telemetry@1.11.0'
+  - '@earendil-works/pi-tui@1.11.0'
 patchedDependencies:
   '@devolutions/iron-remote-desktop@0.11.0': patches/@devolutions__iron-remote-desktop@0.11.0.patch
   '@xterm/addon-webgl@0.19.0': patches/@xterm__addon-webgl@0.19.0.patch

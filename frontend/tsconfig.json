@@ -22,5 +22,5 @@
     "noImplicitAny": false,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "bindings", "e2e", "playwright.config.ts"]
+  "include": ["src", "bindings", "agent", "e2e", "playwright.config.ts"]
 }
