@@ -1,8 +1,3 @@
-.command-check-editor {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
-}
 .command-recording-setup {
   display: flex;
   align-items: center;
@@ -85,24 +80,6 @@
   margin-right: 6px;
   border-radius: 50%;
   background: var(--color-danger);
-}
-.recording-duration {
-  font-variant-numeric: tabular-nums;
-}
-.recording-toolbar {
-  position: sticky;
-  top: -4px;
-  z-index: 1;
-  min-height: var(--workspace-toolbar-height);
-  flex-wrap: wrap;
-  background: var(--color-elevated);
-  padding-block: 4px;
-  font-size: 12px;
-}
-.recording-player:not(:empty) {
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--color-background);
 }
 .recording-file {
   color: var(--color-muted);

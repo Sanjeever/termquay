@@ -38,7 +38,6 @@ export default function useTerminalInput(view: ReturnType<typeof useTerminalStat
     setIntegrationOpen,
     setIntegrationMode,
     setupConsumed,
-    setHelp,
     setPathCompletion,
     setSetupToken,
     integratedShell,
@@ -53,7 +52,7 @@ export default function useTerminalInput(view: ReturnType<typeof useTerminalStat
     terminal,
     send: sendFrame,
     fail: (message) => reportError('completion', message),
-    help: () => setHelp({}),
+    enableIntegration: () => openIntegration(),
   });
   const complete = useRef(completion);
   complete.current = completion;
@@ -206,12 +205,6 @@ export default function useTerminalInput(view: ReturnType<typeof useTerminalStat
       term.focus();
       if (integratedShell.current === 'powershell') sendFrame('\t');
       else completion.request();
-      return;
-    }
-    if (name === 'commandHelp') {
-      const command = completion.view?.context.command?.name;
-      completion.dismiss();
-      setHelp({ command });
       return;
     }
     if (name === 'copy' && term.hasSelection()) {

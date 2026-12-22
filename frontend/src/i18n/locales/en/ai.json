@@ -12,7 +12,6 @@
   "searchLogs": "Search log",
   "editProposal": "File change proposal",
   "needsAction": "Needs input",
-  "activeCount": "{{count}} active",
   "jobWaiting": "Pending",
   "confirmDiscard": "Discard changes",
   "library": "Host library",

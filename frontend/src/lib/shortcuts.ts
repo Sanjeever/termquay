@@ -211,14 +211,6 @@ export const shortcutDefinitions = [
     key: '',
   },
   {
-    id: 'commandHelp',
-    get label() {
-      return translate('common:pOSIXCommandReference');
-    },
-    scope: 'terminal',
-    key: '',
-  },
-  {
     id: 'copy',
     get label() {
       return translate('common:copyTerminalSelection');
@@ -303,7 +295,11 @@ export function shortcutKey(key: string) {
   return mac ? key : key.replace(/^Ctrl\+/, 'Mod+');
 }
 export function mergeShortcuts(stored: Partial<Shortcuts>): Shortcuts {
-  const values = { ...defaultShortcuts, ...stored };
+  const values = { ...defaultShortcuts };
+  for (const { id } of shortcutDefinitions) {
+    const value = stored[id];
+    if (value !== undefined) values[id] = value;
+  }
   const assigned = shortcutDefinitions.filter((d) =>
     Object.prototype.hasOwnProperty.call(stored, d.id),
   );

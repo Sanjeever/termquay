@@ -10,7 +10,6 @@ import { Dropdown } from '../../components/Popover';
 import type { CommandAttention } from './commandAttention';
 import { type ProgramStatus } from './programStatus';
 import TerminalCompletion from './TerminalCompletionPanel';
-import CommandHelpDialog from './CommandHelpDialog';
 import Icon from '../../components/Icon';
 import ErrorNotice from '../../components/ErrorNotice';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
@@ -32,7 +31,6 @@ export type TerminalAction =
   | 'find'
   | 'terminalCompletion'
   | 'directoryReporting'
-  | 'commandHelp'
   | 'copy'
   | 'paste'
   | 'selectAll'
@@ -108,12 +106,10 @@ const TerminalView = forwardRef<TerminalHandle, TerminalViewProps>(
       cwd,
       exitCode,
       setupInserted,
-      help,
-      setHelp,
       inputStream,
     } = view;
     const { logError, logErrorDismissed, setLogErrorDismissed, logConfirm } = recording;
-    const { completion, sendFrame, openIntegration, insert, appendQuickInput, action } = input;
+    const { completion, sendFrame, insert, appendQuickInput, action } = input;
     useImperativeHandle(ref, () => ({
       appendQuickInput,
       action,
@@ -235,27 +231,7 @@ const TerminalView = forwardRef<TerminalHandle, TerminalViewProps>(
             {translate('terminal:newOutput')}
           </button>
         )}
-        <TerminalCompletion
-          completion={completion}
-          onHelp={(command) => {
-            completion.dismiss();
-            setHelp({ command });
-          }}
-        />
-        {help && (
-          <CommandHelpDialog
-            initial={help.command}
-            enabled={completion.enabled}
-            onEnable={() => {
-              setHelp(undefined);
-              openIntegration();
-            }}
-            onClose={() => {
-              setHelp(undefined);
-              terminal.current?.focus();
-            }}
-          />
-        )}
+        <TerminalCompletion completion={completion} />
         <TerminalRecording view={view} recording={recording} />
         <ErrorNotice
           message={logConfirm && error?.source === 'log' ? '' : errorMessage(error?.message || '')}

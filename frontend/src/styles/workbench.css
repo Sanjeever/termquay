@@ -379,57 +379,6 @@ button:active:not(:disabled):not([role='tab']) {
 .status-spacer {
   flex: 1;
 }
-.task-center {
-  width: min(360px, calc(100vw - 20px));
-  padding: 5px;
-}
-.task-center button {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 10px;
-  padding: 9px 10px;
-  text-align: start;
-  border-radius: var(--radius);
-}
-.task-center button:hover,
-.task-center button:focus-visible {
-  background: var(--color-hover);
-}
-.task-center button > span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.task-center svg,
-.task-center small:not(.error) {
-  color: var(--color-muted);
-}
-.task-center small {
-  display: block;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.task-center .task-center__run {
-  padding: 5px 10px 5px 36px;
-  font-size: 12px;
-}
-.task-center .task-center__run span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.task-center__waiting,
-.task-center small[data-state='awaiting_confirmation'] {
-  color: var(--color-warning);
-}
-.task-center small:is([data-state='failed'], [data-state='check_failed']) {
-  color: var(--color-danger);
-}
-.task-center button:last-child {
-  margin-top: 4px;
-  border-top: 1px solid var(--color-border);
-}
 .workbench-status .session-target {
   flex: 0 1 auto;
   margin-right: 0;

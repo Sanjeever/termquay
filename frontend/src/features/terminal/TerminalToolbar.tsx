@@ -286,9 +286,6 @@ export default function TerminalToolbar({
               >
                 {translate('terminal:commandCompletion')}
               </DropdownItem>
-              <DropdownItem key="commandHelp">
-                {translate('terminal:pOSIXCommandReference2')}
-              </DropdownItem>
               <DropdownItem
                 key="tmux"
                 className={local || containerConsole ? 'hidden' : ''}

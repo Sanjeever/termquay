@@ -12,7 +12,6 @@
   "searchLogs": "搜索日志",
   "editProposal": "文件修改提案",
   "needsAction": "待处理",
-  "activeCount": "{{count}} 项运行中",
   "jobWaiting": "等待中",
   "confirmDiscard": "放弃修改",
   "library": "主机资源",

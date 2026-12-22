@@ -33,7 +33,7 @@ type Options = {
   terminal: MutableRefObject<Terminal | undefined>;
   send(frame: string): boolean;
   fail(message: unknown): void;
-  help(): void;
+  enableIntegration(): void;
 };
 
 export default function useTerminalCompletion(options: Options) {
@@ -101,9 +101,9 @@ export default function useTerminalCompletion(options: Options) {
     } else dismiss();
   }
   function request() {
-    const { terminal, send, fail, help } = latest.current;
+    const { terminal, send, fail, enableIntegration } = latest.current;
     if (!configuration.current) {
-      help();
+      enableIntegration();
       return;
     }
     if (!editing.current || terminal.current?.buffer.active.type !== 'normal') {
@@ -156,7 +156,7 @@ export default function useTerminalCompletion(options: Options) {
     const initial: CompletionView = {
       snapshot,
       context,
-      candidates: context.candidates,
+      candidates: [],
       selected: 0,
       loading: !!context.path && config.paths,
       truncated: false,
@@ -167,14 +167,14 @@ export default function useTerminalCompletion(options: Options) {
     publish(initial);
     if (!context.path || !config.paths) return;
     const path = context.path;
-    const key = JSON.stringify([path.directory, path.prefix, context.argument?.kind]);
+    const key = JSON.stringify([path.directory, path.prefix, context.directoriesOnly]);
     const update = (entries: { name: string; directory: boolean }[], truncated: boolean) => {
       if (version.current !== current) return;
       publish({
         ...initial,
         loading: false,
         truncated,
-        candidates: [...initial.candidates, ...pathCandidates(context, entries)].slice(0, 64),
+        candidates: pathCandidates(context, entries).slice(0, 64),
       });
     };
     const saved = cache.current.get(key);
@@ -187,7 +187,7 @@ export default function useTerminalCompletion(options: Options) {
       latest.current.id,
       path.directory,
       path.prefix,
-      context.argument?.kind === 'directory',
+      !!context.directoriesOnly,
     );
     read.current = pending;
     void pending

@@ -173,7 +173,6 @@ export default function useTerminalState(props: TerminalViewProps) {
   const [setupInserted, setSetupInserted] = useState(false);
   const setupPending = useRef(false);
   const directorySetupToken = useRef('');
-  const [help, setHelp] = useState<{ command?: string }>();
   const [pathCompletion, setPathCompletion] = useState(false);
   const [setupToken, setSetupToken] = useState(() =>
     Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) =>
@@ -310,8 +309,6 @@ export default function useTerminalState(props: TerminalViewProps) {
     setSetupInserted,
     setupPending,
     directorySetupToken,
-    help,
-    setHelp,
     pathCompletion,
     setPathCompletion,
     setupToken,

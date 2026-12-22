@@ -3,18 +3,8 @@ import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type useTerminalCompletion from './useTerminalCompletion';
-import { commandContext } from './terminalCompletion';
 
 const kinds = {
-  get command() {
-    return translate('terminal:command');
-  },
-  get option() {
-    return translate('terminal:options');
-  },
-  get value() {
-    return translate('terminal:parameter');
-  },
   get file() {
     return translate('terminal:file');
   },
@@ -24,10 +14,8 @@ const kinds = {
 };
 export default function TerminalCompletion({
   completion,
-  onHelp,
 }: {
   completion: ReturnType<typeof useTerminalCompletion>;
-  onHelp(command?: string): void;
 }) {
   useTranslation();
   const { view } = completion;
@@ -73,12 +61,7 @@ export default function TerminalCompletion({
     list.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
   }, [view?.selected, view?.snapshot.sequence]);
   if (!view) return null;
-  const currentContext = commandContext(view.snapshot);
-  const candidates = view.candidates.map(
-    (candidate) =>
-      currentContext.candidates.find((item) => item.text === candidate.text) || candidate,
-  );
-  const selected = candidates[view.selected];
+  const candidates = view.candidates;
   return (
     <section
       ref={panel}
@@ -88,10 +71,7 @@ export default function TerminalCompletion({
       onPointerDown={(event) => event.preventDefault()}
     >
       <div className="terminal-completion-heading">
-        <span>{view.context.command?.name || translate('terminal:commandCompletion')}</span>
-        <button className="session-tool" onClick={() => onHelp(view.context.command?.name)}>
-          {translate('terminal:help')}
-        </button>
+        <span>{translate('terminal:commandCompletion')}</span>
         <button
           className="session-tool"
           aria-label={translate('terminal:closeTerminalCompletion')}
@@ -117,18 +97,10 @@ export default function TerminalCompletion({
               onClick={() => completion.accept(index)}
             >
               <code>{item.label}</code>
-              <span>{item.description}</span>
               <small>{kinds[item.kind]}</small>
             </li>
           ))}
         </ul>
-        {selected && (
-          <div className="terminal-completion-detail">
-            <strong>{selected.label}</strong>
-            {selected.description && <p>{selected.description}</p>}
-            {view.context.command && <code>{view.context.command.synopsis}</code>}
-          </div>
-        )}
       </div>
       {view.loading && (
         <p className="terminal-completion-status" role="status">

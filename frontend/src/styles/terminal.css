@@ -75,38 +75,15 @@
   background: var(--color-selected);
 }
 .terminal-completion [role='option'] code {
-  flex-shrink: 0;
-  font: 12px var(--font-mono);
-}
-.terminal-completion [role='option'] > span {
   flex: 1;
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--color-muted);
-  font-size: 11px;
+  font: 12px var(--font-mono);
 }
 .terminal-completion [role='option'] small {
   color: var(--color-muted);
   font-size: 10px;
-}
-.terminal-completion-detail {
-  width: 230px;
-  flex-shrink: 0;
-  padding: 10px;
-  overflow: auto;
-  border-left: 1px solid var(--color-border);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-.terminal-completion-detail p {
-  margin: 6px 0 10px;
-}
-.terminal-completion-detail code {
-  font: 11px/1.6 var(--font-mono);
-  color: var(--color-muted);
-  white-space: pre-wrap;
 }
 .terminal-completion-status {
   padding: 5px 10px;
@@ -124,133 +101,6 @@
 }
 .terminal-path-confirm input {
   margin-top: 2px;
-}
-@container (max-width: 520px) {
-  .terminal-completion-detail {
-    display: none;
-  }
-}
-.app-dialog.command-help-dialog {
-  max-width: min(960px, calc(100vw - 24px));
-}
-.command-help-enable {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.command-help-search {
-  min-height: var(--control-height);
-  padding: 0 10px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 5px;
-  background: var(--color-control);
-}
-.command-help-layout {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  min-height: 0;
-  height: min(58vh, 560px);
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  overflow: hidden;
-}
-.command-help-layout nav {
-  overflow: auto;
-  padding: 5px;
-  border-right: 1px solid var(--color-border);
-}
-.command-help-layout nav button {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  text-align: left;
-  padding: 6px 8px;
-  border-radius: 4px;
-}
-.command-help-layout nav button:hover {
-  background: var(--color-hover);
-}
-.command-help-layout nav button[aria-current='page'] {
-  background: var(--color-selected);
-}
-.command-help-layout nav code {
-  font: 12px var(--font-mono);
-}
-.command-help-layout nav span {
-  color: var(--color-muted);
-  font-size: 11px;
-}
-.command-help-layout article {
-  min-width: 0;
-  padding: 16px;
-  overflow: auto;
-  user-select: text;
-  font-size: 12px;
-}
-.command-help-layout h2 {
-  font: 600 17px var(--font-mono);
-  margin-bottom: 6px;
-}
-.command-help-layout h3 {
-  font-size: 12px;
-  margin-top: 18px;
-}
-.command-help-layout pre {
-  overflow: auto;
-  padding: 8px;
-  margin: 10px 0;
-  background: var(--color-control);
-  border-radius: 4px;
-  font: 12px/1.6 var(--font-mono);
-}
-.command-help-layout table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 14px;
-}
-.command-help-layout caption {
-  text-align: left;
-  font-weight: 600;
-  padding-bottom: 6px;
-}
-.command-help-layout th,
-.command-help-layout td {
-  text-align: left;
-  vertical-align: top;
-  padding: 5px 6px;
-  border-bottom: 1px solid var(--color-border);
-}
-.command-help-layout th {
-  width: 38%;
-  font-weight: 400;
-}
-.command-help-layout th code {
-  overflow-wrap: anywhere;
-  font-family: var(--font-mono);
-}
-.command-help-arguments > div {
-  display: grid;
-  grid-template-columns: 110px minmax(0, 1fr);
-  gap: 10px;
-  padding: 4px 0;
-}
-.command-help-arguments dd {
-  color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-@media (max-width: 620px) {
-  .command-help-layout {
-    grid-template-columns: 120px minmax(0, 1fr);
-  }
-  .command-help-layout article {
-    padding: 10px;
-  }
-  .command-help-arguments > div {
-    grid-template-columns: 1fr;
-    gap: 2px;
-  }
 }
 .terminal-tools {
   display: flex;
