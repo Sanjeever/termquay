@@ -9,14 +9,12 @@ import {
   terminalTheme,
 } from './appearance.ts';
 
-test('Graphite uses bundled fonts and teal while saved customizations survive', () => {
-  const { accent, ...legacy } = defaultAppearance;
-  assert.equal(accent, 'teal');
-  assert.match(monospaceFont(defaultAppearance), /Geist Mono/);
-  assert.equal(parseAppearance(JSON.stringify({ ...legacy, accent: 'blue' })).accent, 'blue');
-  assert.equal(parseAppearance(JSON.stringify(legacy)).accent, accent);
-  assert.equal(parseAppearance(JSON.stringify({ ...legacy, accent: 'green' })).accent, 'green');
-  assert.throws(() => parseAppearance(JSON.stringify({ ...legacy, accent: 'unknown' })));
+test('Slate drops obsolete overrides and keeps font selections', () => {
+  const legacy = { ...defaultAppearance, accent: 'green', compactSSH: true, uiFont: 'system' };
+  const migrated = parseAppearance(JSON.stringify(legacy));
+  assert.deepEqual(migrated, { ...defaultAppearance, uiFont: 'system' });
+  assert.match(monospaceFont(migrated), /Geist Mono/);
+  assert.equal(terminalTheme('theme', true).background, '#101113');
 });
 
 test('local editor defaults migrate and invalid editor identifiers are rejected', () => {

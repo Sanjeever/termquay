@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { Input } from '../../components/ui';
 import Icon from '../../components/Icon';
 
-function categories() {
+function pages() {
   return [
     [
       'appearance',
@@ -13,11 +13,8 @@ function categories() {
       [
         t('language'),
         t('settings:theme'),
-        t('settings:accentColor'),
         t('settings:interfaceFont'),
         t('settings:interfaceZoom'),
-        t('settings:compactSSH'),
-        t('settings:demoMode'),
       ],
     ],
     [
@@ -85,6 +82,43 @@ function categories() {
   ] as const;
 }
 
+function groups() {
+  return [
+    { label: t('settings:general'), ids: ['appearance', 'about'] },
+    { label: t('settings:terminalCategory'), ids: ['terminal', 'snippets'] },
+    { label: t('settings:keyboardShortcuts'), ids: ['keyboard'] },
+    { label: t('settings:aIAssistant'), ids: ['ai'] },
+    { label: t('settings:security'), ids: ['credentials', 'trust', 'cli'] },
+    { label: t('settings:dataBackup'), ids: ['backup', 'recovery'] },
+  ];
+}
+
+export function SettingsPages({
+  section,
+  onSelect,
+}: {
+  section: string;
+  onSelect(section: string): void;
+}) {
+  useTranslation();
+  const group = groups().find((g) => g.ids.includes(section));
+  if (!group || group.ids.length < 2) return null;
+  const entries = pages();
+  return (
+    <nav className="settings-pages" aria-label={group.label}>
+      {group.ids.map((id) => (
+        <button
+          key={id}
+          aria-current={section === id ? 'page' : undefined}
+          onClick={() => onSelect(id)}
+        >
+          {entries.find((page) => page[0] === id)?.[1]}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 export default function SettingsNavigation({
   section,
   onSelect,
@@ -98,11 +132,25 @@ export default function SettingsNavigation({
   const [query, setQuery] = useState('');
   const navigation = useRef<HTMLElement>(null);
   const term = query.trim().toLowerCase();
-  const results = categories().filter(
-    ([id, label, , topics]) =>
-      (!demo || id === 'appearance' || id === 'terminal') &&
-      [label, ...topics].some((value) => value.toLowerCase().includes(term)),
-  );
+  const entries = pages();
+  const results = groups().flatMap(({ label, ids }) => {
+    const options = entries.filter(
+      ([id]) => ids.includes(id) && (!demo || id === 'appearance' || id === 'terminal'),
+    );
+    if (!options.length) return [];
+    const byTitle = label.toLowerCase().includes(term);
+    const entry = byTitle
+      ? options[0]
+      : options.find(([, name, , topics]) =>
+          [name, ...topics].some((value) => value.toLowerCase().includes(term)),
+        );
+    if (!entry) return [];
+    const [id, name, , topics] = entry;
+    const match = byTitle
+      ? undefined
+      : [name, ...topics].find((topic) => topic.toLowerCase().includes(term));
+    return [{ id, label, icon: options[0][2], match, selected: ids.includes(section) }];
+  });
   const search = t('settings:searchSettings');
   return (
     <>
@@ -123,7 +171,7 @@ export default function SettingsNavigation({
           } else if ((event.key === 'Enter' || event.key === 'ArrowDown') && results.length) {
             event.preventDefault();
             navigation.current?.querySelector('button')?.focus();
-            if (event.key === 'Enter') onSelect(results[0][0]);
+            if (event.key === 'Enter') onSelect(results[0].id);
           }
         }}
       />
@@ -147,18 +195,14 @@ export default function SettingsNavigation({
         }}
       >
         {!results.length && <p role="status">{t('settings:noMatchingSettings')}</p>}
-        {results.map(([id, label, icon, topics]) => {
-          const match =
-            term && !label.toLowerCase().includes(term)
-              ? topics.find((topic) => topic.toLowerCase().includes(term))
-              : undefined;
+        {results.map(({ id, label, icon, match, selected }) => {
           return (
             <button
               key={id}
-              className={section === id ? 'selected' : ''}
+              className={selected ? 'selected' : ''}
               data-section={id}
               aria-label={match ? `${label} ${match}` : label}
-              aria-current={section === id ? 'page' : undefined}
+              aria-current={selected ? 'page' : undefined}
               onClick={() => onSelect(id)}
             >
               <Icon name={icon} width="16" />

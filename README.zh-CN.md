@@ -8,7 +8,7 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 
 ## 界面语言
 
-在“设置 → 外观 → 语言”选择跟随系统、简体中文或 English。两种语言均可离线使用，解锁前也可切换。
+在“设置 → 通用 → 外观 → 语言”选择跟随系统、简体中文或 English。两种语言均可离线使用，解锁前也可切换。
 
 <a id="对比其他工具"></a>
 <a id="openssh--putty"></a>
@@ -41,7 +41,7 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 
 ## 界面预览
 
-以下截图展示 Graphite 深色主题和中文界面，使用浏览器演示模式的示例数据。面板预设和快捷操作见[使用说明](docs/development.zh-CN.md#使用说明)。
+以下截图展示 Slate 深色主题和中文界面，使用浏览器演示模式的示例数据。面板预设和快捷操作见[使用说明](docs/development.zh-CN.md#使用说明)。
 
 ![连接中心，支持分组、协议筛选与延迟探测](docs/images/screenshots/connection-center.png)
 

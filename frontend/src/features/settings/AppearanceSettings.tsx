@@ -69,20 +69,6 @@ export default function AppearanceSettings({
             </SelectControl>
           </div>
           <div className="settings-row">
-            <label htmlFor="appearance-accent">{translate('settings:accentColor')}</label>
-            <SelectControl
-              id="appearance-accent"
-              value={appearance.accent ?? defaultAppearance.accent}
-              onChange={(event) =>
-                update({ ...appearance, accent: event.target.value as Appearance['accent'] })
-              }
-            >
-              <option value="teal">{translate('settings:tealAccent')}</option>
-              <option value="blue">{translate('settings:blueAccent')}</option>
-              <option value="green">{translate('settings:greenAccent')}</option>
-            </SelectControl>
-          </div>
-          <div className="settings-row">
             <label htmlFor="appearance-ui-font">{translate('settings:interfaceFont')}</label>
             <SelectControl
               id="appearance-ui-font"
@@ -108,15 +94,6 @@ export default function AppearanceSettings({
                 <option key={zoom} value={String(zoom)}>{`${Math.round(zoom * 100)}%`}</option>
               ))}
             </SelectControl>
-          </div>
-          <div className="settings-row">
-            <span id="compact-ssh-label">{translate('settings:compactSSH')}</span>
-            <Switch
-              size="sm"
-              aria-labelledby="compact-ssh-label"
-              isSelected={appearance.compactSSH}
-              onValueChange={(compactSSH) => update({ ...appearance, compactSSH })}
-            />
           </div>
         </div>
       ) : (
@@ -304,10 +281,8 @@ export default function AppearanceSettings({
             update({
               ...appearance,
               theme: defaultAppearance.theme,
-              accent: defaultAppearance.accent,
               uiFont: defaultAppearance.uiFont,
               uiZoom: defaultAppearance.uiZoom,
-              compactSSH: defaultAppearance.compactSSH,
             });
           else {
             update({

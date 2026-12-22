@@ -10,7 +10,6 @@ import {
 import useAISettings from '../ai/useAISettings';
 import { addAIReference } from '../ai/references';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
-import { useAppearance } from '../settings/AppearanceProvider';
 
 export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace>) {
   const {
@@ -48,8 +47,6 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
         ),
       ),
   );
-  const { appearance } = useAppearance();
-  const compact = appearance.compactSSH;
   const [monitorOpen, setMonitorOpen] = useState(initialLayout?.monitor_open ?? false);
   const aiSettings = useAISettings();
   const aiEnabled = !!aiSettings.settings?.enabled && !aiSettings.locked;
@@ -282,7 +279,6 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     filesOpen,
     filesWidth,
     setFilesWidth,
-    compact,
     monitorOpen,
     aiSettings,
     aiEnabled,

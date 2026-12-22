@@ -8,7 +8,7 @@ Download the macOS, Windows or Linux archive from [GitHub Releases](https://gith
 
 ## Interface languages
 
-Choose **Settings → Appearance → Language** to follow the system or select English or Simplified Chinese. Both languages are available offline, including before unlock.
+Choose **Settings → General → Appearance → Language** to follow the system or select English or Simplified Chinese. Both languages are available offline, including before unlock.
 
 <a id="当前能力"></a>
 <a id="comparison-with-other-tools"></a>
@@ -50,7 +50,7 @@ Omit `-g` for a project installation. Specify `--skill termquay` to avoid instal
 <a id="界面预览"></a>
 ## Screenshots
 
-These screenshots show Graphite in light mode with the English interface and sample data. See [workspace controls](docs/development.md#using-the-workbench) for panel presets and shortcuts.
+These screenshots show Slate in light mode with the English interface and sample data. See [workspace controls](docs/development.md#using-the-workbench) for panel presets and shortcuts.
 
 ![Connection center with groups, protocol filters and latency probes](docs/images/screenshots/connection-center-en.png)
 

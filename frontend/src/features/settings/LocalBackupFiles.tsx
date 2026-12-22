@@ -13,7 +13,6 @@ export default function LocalBackupFiles({
     connections,
     preferences,
     busy,
-    setRestoring,
     allConnections,
     setAllConnections,
     connectionIDs,
@@ -150,14 +149,6 @@ export default function LocalBackupFiles({
                 isDisabled={!!busy}
               >
                 {translate('settings:exportEncryptedFile')}
-              </Button>
-              <Button
-                size="sm"
-                variant="light"
-                isDisabled={!!busy}
-                onPress={() => setRestoring('')}
-              >
-                {translate('settings:restoreFromFile')}
               </Button>
             </div>
           </form>

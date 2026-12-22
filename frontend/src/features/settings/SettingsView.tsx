@@ -12,7 +12,7 @@ import type useAutomaticBackup from './useAutomaticBackup';
 import type useUpdates from './useUpdates';
 import type { Connection } from '../../../bindings/github.com/Sanjeever/termquay/internal/store/models';
 import Icon from '../../components/Icon';
-import SettingsNavigation from './SettingsNavigation';
+import SettingsNavigation, { SettingsPages } from './SettingsNavigation';
 
 const CLISettings = lazy(() => import('./CLISettings'));
 const AISettings = lazy(() => import('./AISettings'));
@@ -86,6 +86,7 @@ export default function SettingsView({
           <SettingsNavigation section={section} onSelect={setSection} />
         </aside>
         <div className="settings-content" ref={content}>
+          <SettingsPages section={section} onSelect={setSection} />
           <Suspense
             fallback={
               <div className="view-loading" role="status">

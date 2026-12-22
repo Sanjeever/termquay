@@ -119,7 +119,6 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
     const { save, openResource, openSudo } = files;
     const {
       filesWidth,
-      compact,
       setFocus,
       dockSpace,
       narrow,
@@ -228,7 +227,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
     }));
     return (
       <div
-        className={compact ? 'ssh-workspace compact-ssh' : 'ssh-workspace'}
+        className="ssh-workspace"
         onKeyDown={(event) => {
           if (
             event.key === 'Escape' &&
@@ -313,7 +312,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
               maximized={maximized}
               ratio={ratio}
               onRatio={setRatio}
-              tabHeight={inlineTabs ? 0 : compact ? 30 : 34}
+              tabHeight={inlineTabs ? 0 : 32}
               columns={
                 splitColumns
                   ? { mode: splitColumns, ratio: columnRatio, onRatio: setColumnRatio }

@@ -19,10 +19,8 @@ export const uiZoomLevels = [1, 1.1, 1.25, 1.5, 1.75, 2];
 export type Appearance = {
   language: LanguagePreference;
   theme: 'dark' | 'light' | 'system';
-  accent?: 'teal' | 'blue' | 'green';
   uiFont: 'geist' | 'system' | 'yahei' | 'pingfang';
   uiZoom: number;
-  compactSSH: boolean;
   monoFont: 'geist' | 'system' | 'cascadia' | 'consolas' | 'jetbrains' | 'custom';
   customMonoFont: string;
   terminalPalette: keyof typeof terminalPalettes;
@@ -35,10 +33,8 @@ export type Appearance = {
 export const defaultAppearance: Appearance = {
   language: 'auto',
   theme: 'system',
-  accent: 'teal',
   uiFont: 'geist',
   uiZoom: 1,
-  compactSSH: false,
   monoFont: 'geist',
   customMonoFont: '',
   terminalPalette: 'theme',
@@ -76,14 +72,12 @@ export function parseAppearance(value: string | null): Appearance {
   const settings = JSON.parse(value);
   if (
     !settings ||
-    (settings.accent !== undefined && !['teal', 'blue', 'green'].includes(settings.accent)) ||
     !['dark', 'light', 'system'].includes(settings.theme) ||
     !Object.prototype.hasOwnProperty.call(uiFonts, settings.uiFont) ||
     (settings.monoFont !== 'custom' &&
       !Object.prototype.hasOwnProperty.call(monoFonts, settings.monoFont)) ||
     (settings.customMonoFont !== undefined && typeof settings.customMonoFont !== 'string') ||
     !Object.prototype.hasOwnProperty.call(terminalPalettes, settings.terminalPalette) ||
-    (settings.compactSSH !== undefined && typeof settings.compactSSH !== 'boolean') ||
     (settings.terminalLogHighlight !== undefined &&
       typeof settings.terminalLogHighlight !== 'boolean') ||
     (settings.terminalCopyOnSelect !== undefined &&
@@ -112,10 +106,8 @@ export function parseAppearance(value: string | null): Appearance {
   return {
     language: settings.language ?? 'auto',
     theme: settings.theme,
-    accent: settings.accent ?? defaultAppearance.accent,
     uiFont: settings.uiFont,
     uiZoom: settings.uiZoom ?? defaultAppearance.uiZoom,
-    compactSSH: settings.compactSSH ?? defaultAppearance.compactSSH,
     monoFont: settings.monoFont,
     customMonoFont: settings.customMonoFont ?? defaultAppearance.customMonoFont,
     terminalPalette: settings.terminalPalette,
@@ -178,10 +170,10 @@ export function terminalTheme(palette: Appearance['terminalPalette'], dark: bool
   const useDark = palette === 'theme' ? dark : palette === 'dark';
   return useDark
     ? {
-        background: '#101214',
-        foreground: '#e8ebed',
-        cursor: '#82d9cc',
-        selectionBackground: '#24443f',
+        background: '#101113',
+        foreground: '#e6e7ea',
+        cursor: '#91aeff',
+        selectionBackground: '#29395a',
         black: '#282c34',
         red: '#e88b88',
         green: '#8ed6b2',
@@ -201,9 +193,9 @@ export function terminalTheme(palette: Appearance['terminalPalette'], dark: bool
       }
     : {
         background: '#ffffff',
-        foreground: '#191d21',
-        cursor: '#006d68',
-        selectionBackground: '#c9eae6',
+        foreground: '#202126',
+        cursor: '#365fc7',
+        selectionBackground: '#cedbff',
         black: '#202633',
         red: '#a52131',
         green: '#22613f',

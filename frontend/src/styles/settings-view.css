@@ -54,9 +54,6 @@
   color: var(--color-muted);
   margin-bottom: 2px;
 }
-.settings-navigation button + button:is([data-section='credentials'], [data-section='about']) {
-  margin-top: 12px;
-}
 .settings-navigation button:hover {
   background: var(--color-hover);
 }
@@ -70,6 +67,28 @@
   flex: 1;
   min-width: 0;
   overflow: auto;
+}
+.settings-pages {
+  display: flex;
+  gap: 16px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.settings-pages button {
+  padding: 10px 0;
+  color: var(--color-muted);
+  border-bottom: 2px solid transparent;
+}
+.settings-pages button:hover {
+  color: var(--color-text);
+}
+.settings-pages [aria-current] {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 .settings-section {
   max-width: 800px;

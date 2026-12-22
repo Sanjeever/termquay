@@ -55,6 +55,66 @@ export default function AutomaticBackupSettings({
               </Button>
             )}
           </div>
+          <div className="backup-automatic-row">
+            {(!backupEditing || preferences.recovery_saved) && (
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  aria-label={translate('settings:automaticBackup')}
+                  checked={!!status?.enabled}
+                  disabled={
+                    !!busy ||
+                    !preferences.configured ||
+                    !preferences.recovery_saved ||
+                    backupEditing ||
+                    locationEditing
+                  }
+                  onChange={(event) => {
+                    const enabled = event.target.checked;
+                    void run('backup', async () => {
+                      await SetAutomaticBackupEnabled(enabled);
+                      await automaticBackup.refresh();
+                    });
+                  }}
+                />
+                {translate('settings:automaticBackup')}
+                <span className="muted">{automaticLabel}</span>
+              </label>
+            )}
+            <Button
+              size="sm"
+              variant="bordered"
+              isLoading={busy === 'backup' || !!status?.running}
+              isDisabled={
+                !!busy ||
+                !!status?.running ||
+                !preferences.configured ||
+                !preferences.recovery_saved ||
+                backupEditing ||
+                locationEditing
+              }
+              onPress={() =>
+                void run('backup', async () => {
+                  if (preferences.selection.settings) await SavePortableUI(capturePortableUI());
+                  await BackupNow();
+                  await automaticBackup.refresh();
+                  setHistoryRevision((value) => value + 1);
+                })
+              }
+            >
+              {errorMessage(eventError(status))
+                ? translate('settings:retryBackup')
+                : translate('settings:backUpNow')}
+            </Button>
+          </div>
+          <p className="muted backup-last-success">
+            {status?.last_success
+              ? translate('settings:lastSuccess', {
+                  value1: new Date(status.last_success).toLocaleString(currentLocale()),
+                })
+              : translate('settings:noSuccessfulBackupsYet')}
+          </p>
           {backupEditing ? (
             <form onSubmit={(event) => void saveBackup(event)}>
               <Input
@@ -198,66 +258,6 @@ export default function AutomaticBackupSettings({
               </div>
             </dl>
           )}
-          <div className="backup-automatic-row">
-            {(!backupEditing || preferences.recovery_saved) && (
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  aria-label={translate('settings:automaticBackup')}
-                  checked={!!status?.enabled}
-                  disabled={
-                    !!busy ||
-                    !preferences.configured ||
-                    !preferences.recovery_saved ||
-                    backupEditing ||
-                    locationEditing
-                  }
-                  onChange={(event) => {
-                    const enabled = event.target.checked;
-                    void run('backup', async () => {
-                      await SetAutomaticBackupEnabled(enabled);
-                      await automaticBackup.refresh();
-                    });
-                  }}
-                />
-                {translate('settings:automaticBackup')}
-                <span className="muted">{automaticLabel}</span>
-              </label>
-            )}
-            <Button
-              size="sm"
-              variant="bordered"
-              isLoading={busy === 'backup' || !!status?.running}
-              isDisabled={
-                !!busy ||
-                !!status?.running ||
-                !preferences.configured ||
-                !preferences.recovery_saved ||
-                backupEditing ||
-                locationEditing
-              }
-              onPress={() =>
-                void run('backup', async () => {
-                  if (preferences.selection.settings) await SavePortableUI(capturePortableUI());
-                  await BackupNow();
-                  await automaticBackup.refresh();
-                  setHistoryRevision((value) => value + 1);
-                })
-              }
-            >
-              {errorMessage(eventError(status))
-                ? translate('settings:retryBackup')
-                : translate('settings:backUpNow')}
-            </Button>
-          </div>
-          <p className="muted backup-last-success">
-            {status?.last_success
-              ? translate('settings:lastSuccess', {
-                  value1: new Date(status.last_success).toLocaleString(currentLocale()),
-                })
-              : translate('settings:noSuccessfulBackupsYet')}
-          </p>
           {!!coverage.length && (
             <details className="backup-coverage">
               <summary>
