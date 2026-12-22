@@ -3,6 +3,8 @@ import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
+import { ArrowUp, Square } from 'lucide-react';
+import { Button } from '../../components/ui';
 import useAIConversation, { aiRunning } from './useAIConversation';
 import AIConversation from './AIConversation';
 import AIHistory from './AIHistory';
@@ -308,19 +310,22 @@ export default function AIPanel({
             />
             <div className="ai-composer-actions">
               {running ? (
-                <button
+                <Button
                   type="button"
-                  className="session-tool"
-                  disabled={ai.busy}
-                  onClick={() => void ai.stop()}
+                  size="sm"
+                  variant="bordered"
+                  isDisabled={ai.busy}
+                  onPress={() => void ai.stop()}
                 >
+                  <Square size={12} aria-hidden />
                   {translate('ai:stop')}
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   type="submit"
-                  className="session-tool ai-send"
-                  disabled={
+                  size="sm"
+                  color="primary"
+                  isDisabled={
                     !visible ||
                     ai.busy ||
                     ai.loading ||
@@ -328,8 +333,9 @@ export default function AIPanel({
                     (targetChanged && !acceptTarget)
                   }
                 >
+                  <ArrowUp size={14} aria-hidden />
                   {translate('ai:send')}
-                </button>
+                </Button>
               )}
             </div>
           </form>

@@ -10,9 +10,11 @@
 .docker-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 6px;
+  min-height: var(--workspace-toolbar-height);
+  padding: 4px 10px;
   border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
   flex-shrink: 0;
 }
 .docker-toolbar > .select-control {
@@ -55,7 +57,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
+  padding: 10px;
   border-bottom: 1px solid var(--color-border);
 }
 .docker-filters > input {
@@ -63,7 +65,7 @@
   min-width: 0;
   height: var(--control-height);
   border: 1px solid var(--color-border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--color-control);
   padding: 6px 9px;
   font-size: 12px;
@@ -79,14 +81,16 @@
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 4px 6px 12px;
+  padding: 4px 6px 8px;
+  overscroll-behavior: contain;
 }
 .docker-project > summary {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 6px 6px;
-  font-size: 11px;
+  min-height: var(--row-height);
+  padding-inline: 6px;
+  font-size: 12px;
   color: var(--color-muted);
   cursor: pointer;
   overflow-wrap: anywhere;
@@ -96,6 +100,7 @@
   font-size: 15px;
   width: 12px;
   transform: rotate(0deg);
+  transition: transform var(--motion-normal) var(--ease-out);
 }
 .docker-project[open] > summary::before {
   transform: rotate(90deg);
@@ -108,10 +113,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   width: 100%;
-  gap: 4px 10px;
-  padding: 10px 9px;
-  border: 1px solid transparent;
-  border-radius: 5px;
+  gap: 2px 8px;
+  padding: max(4px, calc((var(--row-height) - 20px) / 2)) 8px;
+  border-radius: var(--radius);
   text-align: start;
   background: transparent;
   cursor: pointer;
@@ -120,15 +124,15 @@
   background: var(--color-hover);
 }
 .docker-container-row[aria-pressed='true'] {
-  background: var(--color-hover);
-  border-color: var(--color-border-strong);
+  background: var(--color-selected);
+  box-shadow: inset 2px 0 var(--color-primary);
 }
 .docker-container-name {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 .docker-container-name > svg {
@@ -138,7 +142,7 @@
 .docker-container-image {
   grid-column: 1;
   grid-row: 2;
-  font-size: 11px;
+  font: 12px/1.45 var(--font-mono);
   color: var(--color-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -149,7 +153,7 @@
   align-items: center;
   gap: 5px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   white-space: nowrap;
 }
@@ -180,7 +184,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 16px 10px;
+  padding: 12px 14px 6px;
   flex-shrink: 0;
 }
 .docker-container-header > div {
@@ -191,8 +195,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 15px;
-  margin: 0 0 5px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 3px;
   overflow-wrap: anywhere;
 }
 .docker-container-header .file-path {
@@ -201,23 +207,26 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11px;
+  font: 12px/1.5 var(--font-mono);
 }
 .docker-tabs {
   display: flex;
-  gap: 14px;
-  padding: 0 16px;
+  gap: 16px;
+  padding: 0 14px;
+  overflow-x: auto;
   border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
 }
 .docker-tabs > button {
   border-radius: 0;
-  padding: 9px 0;
+  min-height: var(--workspace-toolbar-height);
+  padding: 4px 0;
+  font-size: 13px;
   border-bottom: 2px solid transparent;
   color: var(--color-muted);
 }
 .docker-tabs > button[aria-current='page'] {
-  border-bottom-color: var(--color-text);
+  border-bottom-color: var(--color-primary);
   color: var(--color-text);
 }
 .docker-detail > .operation-error {
@@ -239,19 +248,19 @@
 .docker-properties {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px 24px;
-  padding-bottom: 18px;
-  margin: 0 0 18px;
+  gap: 12px 20px;
+  padding-bottom: 14px;
+  margin: 0 0 14px;
   border-bottom: 1px solid var(--color-border);
 }
 .docker-properties dt {
   color: var(--color-muted);
-  font-size: 11px;
-  margin-bottom: 6px;
+  font-size: 12px;
+  margin-bottom: 3px;
 }
 .docker-properties dd {
   margin: 0;
-  font-size: 12px;
+  font: 12px/1.6 var(--font-mono);
   overflow-wrap: anywhere;
 }
 .docker-page table {
@@ -262,15 +271,21 @@
 }
 .docker-page th,
 .docker-page td {
-  padding: 8px 10px;
+  height: var(--row-height);
+  padding: 5px 8px;
   border-bottom: 1px solid var(--color-border);
   overflow-wrap: anywhere;
-  vertical-align: top;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
 }
 .docker-page th {
   text-align: start;
   color: var(--color-muted);
   font-weight: 500;
+  background: var(--color-surface);
+}
+.docker-page tr:hover td {
+  background: var(--color-selection-muted);
 }
 .docker-health-log {
   max-height: 240px;
@@ -281,7 +296,8 @@
 .docker-action-confirm {
   padding: 12px 16px;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-warning) 7%, var(--color-background));
+  box-shadow: inset 2px 0 var(--color-warning);
 }
 .docker-action-confirm p {
   margin: 0 0 8px;
@@ -289,7 +305,7 @@
 }
 .docker-action-confirm code {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
   color: var(--color-muted);
   margin-bottom: 10px;
@@ -302,7 +318,8 @@
   gap: 8px 12px;
 }
 .docker-terminal-toolbar {
-  padding: 8px 16px;
+  min-height: var(--workspace-toolbar-height);
+  padding: 4px 14px;
   border-bottom: 1px solid var(--color-border);
 }
 .docker-terminal-toolbar > .select-control {
@@ -333,7 +350,7 @@
   min-height: 0;
 }
 .docker-log-options {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 .docker-log-options > summary {

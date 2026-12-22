@@ -52,7 +52,11 @@ export default function AIHistory({
     <div className="ai-history">
       {items.map((item) => (
         <div className={`ai-history-row${current === item.id ? ' selected' : ''}`} key={item.id}>
-          <button disabled={busy || loading} onClick={() => void onOpen(item.id)}>
+          <button
+            aria-current={current === item.id ? 'true' : undefined}
+            disabled={busy || loading}
+            onClick={() => void onOpen(item.id)}
+          >
             <span>{item.title}</span>
             <small className="muted">
               {new Date(item.updated_at).toLocaleString(currentLocale())}

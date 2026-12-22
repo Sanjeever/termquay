@@ -120,7 +120,7 @@ export default function TransferPanel({
       .then(setRate)
       .catch((e) => setRateError(e));
   }, [setRateError]);
-  const visible = tasks.items.filter((t) => filter === 'all' || t.state === filter);
+  const hasMatchingTasks = tasks.items.some((t) => filter === 'all' || t.state === filter);
   const ended = tasks.items.filter((t) =>
     ['done', 'cancelled', 'failed', 'skipped'].includes(t.state),
   );
@@ -193,7 +193,10 @@ export default function TransferPanel({
                   </button>
                 </Tooltip>
               </PopoverTrigger>
-              <PopoverContent className="transfer-options">
+              <PopoverContent
+                className="transfer-options"
+                aria-label={translate('files:transferOptions')}
+              >
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
@@ -266,7 +269,7 @@ export default function TransferPanel({
             {translate('files:itemsCanResumeAfterRestart')}
           </p>
         )}
-        {visible.length === 0 ? (
+        {!hasMatchingTasks ? (
           <p className="sidebar-empty">
             {tasks.items.length
               ? translate('files:noMatchingTasks')
@@ -342,6 +345,7 @@ export default function TransferPanel({
                     <tr
                       key={t.id}
                       data-transfer-id={t.id}
+                      data-transfer-state={t.state}
                       className={t.id === reveal ? 'transfer-revealed' : undefined}
                     >
                       <td className="transfer-file">

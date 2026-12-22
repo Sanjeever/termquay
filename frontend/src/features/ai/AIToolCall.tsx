@@ -1,6 +1,7 @@
 import { eventError, errorMessage } from '../../lib/errors.ts';
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
+import { Button } from '../../components/ui';
 import type { ToolCall } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 import type {
   AIMessage,
@@ -172,16 +173,12 @@ export default function AIToolCall({
       </details>
       {pending && (
         <div className="ai-approval-actions">
-          <button className="session-tool" disabled={busy} onClick={() => onDecide(false)}>
+          <Button size="sm" variant="light" isDisabled={busy} onPress={() => onDecide(false)}>
             {translate('ai:deny')}
-          </button>
-          <button
-            className="session-tool ai-approve"
-            disabled={busy}
-            onClick={() => onDecide(true)}
-          >
+          </Button>
+          <Button size="sm" variant="bordered" isDisabled={busy} onPress={() => onDecide(true)}>
             {translate('ai:approveExecution')}
-          </button>
+          </Button>
         </div>
       )}
     </div>

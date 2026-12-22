@@ -2,6 +2,7 @@ import Modal from '../../components/Modal';
 import { t as translate } from '../../i18n/index.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
+import { FolderOpen } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import { create, type Player } from 'asciinema-player';
@@ -154,8 +155,9 @@ export default function RecordingPlayer({
           {recording && ` · ${recording.name}`}
         </ModalHeader>
         <ModalBody>
-          <div className="button-row">
+          <div className="button-row recording-toolbar">
             <Button size="sm" variant="light" isLoading={busy} onPress={() => void choose()}>
+              <FolderOpen size={15} aria-hidden />
               {recording
                 ? translate('terminal:openAnotherRecording')
                 : translate('terminal:selectCastFile')}

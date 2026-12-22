@@ -2,6 +2,7 @@ import { t as translate } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
+import { Plus, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui';
 import { Events } from '@wailsio/runtime';
@@ -200,6 +201,7 @@ export default function LogWorkspace({
           aria-expanded={adding}
           onPress={() => setAdding((value) => !value)}
         >
+          <Plus size={15} aria-hidden />
           {translate('logs:addSource')}
         </Button>
         <Button
@@ -208,6 +210,7 @@ export default function LogWorkspace({
           isDisabled={!sources.length}
           onPress={() => setRefresh((value) => value + 1)}
         >
+          <RefreshCw size={14} aria-hidden />
           {translate('logs:readAgain')}
         </Button>
         <label className="checkbox-label">
@@ -316,7 +319,7 @@ export default function LogWorkspace({
           )}
         </form>
       )}
-      <div className="remote-log-filters log-workspace-filters">
+      <div className="remote-log-filters log-workspace-filters" hidden={!sources.length}>
         {(['filter', 'exclude', 'highlight'] as const).map((field) => (
           <input
             key={field}
@@ -342,7 +345,7 @@ export default function LogWorkspace({
           />
         ))}
       </div>
-      <div className="log-workspace-toolbar">
+      <div className="log-workspace-toolbar" hidden={!sources.length}>
         <label className="checkbox-label">
           <input
             type="checkbox"

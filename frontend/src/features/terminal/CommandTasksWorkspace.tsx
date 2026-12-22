@@ -5,6 +5,7 @@ import { t as translate, currentLocale } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
+import { ClipboardCheck, History, Terminal } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import { Events } from '@wailsio/runtime';
@@ -40,10 +41,16 @@ const CommandRunComparison = lazy(() => import('./CommandRunComparison'));
 type Section = 'execute' | 'inspect' | 'history';
 type TaskDraft = CommandTask & { steps: CommandStep[] };
 export type CommandTasksRequest = {
+  /** Distinguishes repeated requests for the same view. */
   id: number;
+  /** Operation or history view to reveal. */
   section: Section;
+  /** Preselected live workspaces. */
   targets?: string[];
+  /** Saved task template, never a historical execution. */
   task?: string;
+  /** Execution selected in the task center. */
+  run?: string;
 };
 const emptyTask = (inspect = false): TaskDraft => ({
   id: '',
@@ -327,6 +334,7 @@ export default function CommandTasksWorkspace({
       setError('');
       setRunID(
         (
+          runs.find((item) => item.id === request.run) ||
           runs.find((item) => item.state_code === 'awaiting_confirmation') ||
           runs.find((item) => !item.finished_at) ||
           runs[0]
@@ -588,24 +596,25 @@ export default function CommandTasksWorkspace({
   return (
     <div className="command-tasks-workspace" aria-label={translate('terminal:multiHostOperations')}>
       <header className="command-workspace-header">
-        <h1>{translate('terminal:multiHostOperations')}</h1>
+        <h1 className="sr-only">{translate('terminal:multiHostOperations')}</h1>
         <nav
           className="command-workspace-sections"
           aria-label={translate('terminal:multiHostOperationsView')}
         >
           {(
             [
-              ['execute', translate('terminal:executeCommands')],
-              ['inspect', translate('terminal:inspect')],
-              ['history', translate('terminal:runHistory')],
+              ['execute', translate('terminal:executeCommands'), Terminal],
+              ['inspect', translate('terminal:inspect'), ClipboardCheck],
+              ['history', translate('terminal:runHistory'), History],
             ] as const
-          ).map(([value, label]) => (
+          ).map(([value, label, SectionIcon]) => (
             <button
               key={value}
               aria-current={section === value ? 'page' : undefined}
               disabled={submitting}
               onClick={() => switchSection(value)}
             >
+              <SectionIcon size={15} aria-hidden />
               {label}
               {value === 'history' && runs.some((item) => !item.finished_at) && (
                 <span>{runs.filter((item) => !item.finished_at).length}</span>

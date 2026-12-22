@@ -2,6 +2,7 @@ import Modal from '../../components/Modal';
 import { t as translate, currentLocale } from '../../i18n/index.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
+import { ArrowUp, RefreshCw, Server, Monitor } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import {
@@ -50,6 +51,7 @@ function Pane({
   const [error, setError] = useMessageState('');
   const [revision, setRevision] = useState(0);
   const { workspace, directory } = side;
+  const selectedNames = useMemo(() => new Set(side.selected), [side.selected]);
   const available = !workspace || targets.some((target) => target.id === workspace);
   const changed = useRef(onChange);
   changed.current = onChange;
@@ -77,22 +79,27 @@ function Pane({
   }, [workspace, directory, revision, visible, available, setError]);
   return (
     <section className="transfer-browser-pane" aria-label={label}>
-      <SelectControl
-        aria-label={translate('files:fileLocation')}
-        value={side.workspace}
-        disabled={disabled}
-        onChange={(event) =>
-          onChange({ workspace: event.target.value, directory: '', selected: [] })
-        }
-      >
-        <option value="">{translate('files:local')}</option>
-        {!available && <option value={workspace}>{translate('files:disconnectedLocation')}</option>}
-        {targets.map((target) => (
-          <option key={target.id} value={target.id}>
-            {target.name}
-          </option>
-        ))}
-      </SelectControl>
+      <div className="transfer-location">
+        {workspace ? <Server size={15} aria-hidden /> : <Monitor size={15} aria-hidden />}
+        <SelectControl
+          aria-label={translate('files:fileLocation')}
+          value={side.workspace}
+          disabled={disabled}
+          onChange={(event) =>
+            onChange({ workspace: event.target.value, directory: '', selected: [] })
+          }
+        >
+          <option value="">{translate('files:local')}</option>
+          {!available && (
+            <option value={workspace}>{translate('files:disconnectedLocation')}</option>
+          )}
+          {targets.map((target) => (
+            <option key={target.id} value={target.id}>
+              {target.name}
+            </option>
+          ))}
+        </SelectControl>
+      </div>
       <form
         className="transfer-path-bar"
         onSubmit={(event) => {
@@ -108,6 +115,7 @@ function Pane({
           onChange={(event) => setPath(event.target.value)}
         />
         <Button size="sm" variant="light" type="submit" isDisabled={disabled || !available}>
+          <RefreshCw size={14} aria-hidden />
           {translate('files:openRefresh')}
         </Button>
         <Button
@@ -116,6 +124,7 @@ function Pane({
           isDisabled={disabled || !available || !list || list.parent === list.path}
           onPress={() => onChange({ ...side, directory: list!.parent, selected: [] })}
         >
+          <ArrowUp size={14} aria-hidden />
           {translate('files:parent')}
         </Button>
       </form>
@@ -147,7 +156,7 @@ function Pane({
           <tbody>
             {available &&
               list?.entries?.map((entry) => (
-                <tr key={entry.path} data-selected={side.selected.includes(entry.name)}>
+                <tr key={entry.path} data-selected={selectedNames.has(entry.name)}>
                   <td>
                     <input
                       type="checkbox"
@@ -157,7 +166,7 @@ function Pane({
                         entry.symlink ||
                         (!entry.directory && !entry.mode.startsWith('-'))
                       }
-                      checked={side.selected.includes(entry.name)}
+                      checked={selectedNames.has(entry.name)}
                       onChange={(event) =>
                         onChange({
                           ...side,
@@ -196,7 +205,9 @@ function Pane({
         <span>
           {translate('files:entryCount', { count: available ? list?.entries?.length || 0 : 0 })}
         </span>
-        <span>{translate('files:selectedCount', { count: side.selected.length })}</span>
+        <span data-active={side.selected.length > 0}>
+          {translate('files:selectedCount', { count: side.selected.length })}
+        </span>
       </div>
     </section>
   );
@@ -354,12 +365,12 @@ export default function TransferBrowser({
             }}
           />
         </details>
-        <div className="button-row">
+        <div className="button-row transfer-preview-actions">
           {[false, true].map((reverse) => (
             <Button
               key={String(reverse)}
               size="sm"
-              variant="light"
+              variant="bordered"
               isDisabled={
                 busy ||
                 !endpointsAvailable ||

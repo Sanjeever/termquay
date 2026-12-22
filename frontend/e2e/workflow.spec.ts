@@ -1519,10 +1519,11 @@ test('the file tool owns its task view while transfers survive closing the tool'
   await expect(route).toContainText('/remote/archive.zip');
   await expect(page.locator('.transfer-panel')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Connection center', exact: true }).click();
-  await page
-    .locator('.workbench-status')
-    .getByRole('button', { name: /transfer/i })
-    .click();
+  await page.getByRole('button', { name: /Task center/ }).click();
+  const center = page.getByRole('dialog', { name: 'Task center' });
+  await expect(center.getByRole('button', { name: /Automatic backup/ })).toBeVisible();
+  await center.getByRole('button', { name: /Transfers/ }).click();
+  await expect(center).toHaveCount(0);
   await expect(page.locator('.transfer-panel')).toBeVisible();
   await page.getByRole('tab', { name: 'File transfers', exact: true }).click();
   await expect(page.locator('.file-tool-workspace .transfer-panel')).toBeVisible();

@@ -62,7 +62,7 @@ import type { SSHWorkspaceHandle } from './features/files/SSHWorkspace';
 import type { RDPHandle, RDPOptions } from './features/rdp/RDPView';
 import UploadDialog from './features/files/UploadDialog';
 import useTransfers from './features/files/useTransfers';
-import { bytes } from './features/files/transferFormat';
+import TaskCenter from './components/layout/TaskCenter';
 import Workbench from './components/layout/Workbench';
 import WorkspaceTabs from './components/layout/WorkspaceTabs';
 import ConnectionCenter from './features/connections/ConnectionCenter';
@@ -643,11 +643,13 @@ export default function App() {
     section: CommandTasksRequest['section'] = 'execute',
     targets?: string[],
     task?: string,
+    run?: string,
   ) {
     setCommandTasksTab(true);
     setCommandTasksRequest({
       id: ++commandTasksRequestID.current,
       section,
+      run,
       targets:
         targets ??
         (section !== 'history' && current?.ssh && current.sessionID
@@ -2415,63 +2417,21 @@ export default function App() {
                   {translate('common:interfaceSettingsNotSaved')}
                 </button>
               )}
-              {(errorMessage(eventError(automaticBackup)) ||
-                errorMessage(eventError(automaticBackup.status))) && (
-                <button
-                  className="error"
-                  onClick={() => {
-                    setSettingsSection('backup');
-                    setSettings(true);
-                  }}
-                >
-                  {translate('common:backupFailed')}
-                </button>
-              )}
-              <button
-                className={errorMessage(eventError(commandRuns)) ? 'error' : ''}
-                aria-expanded={commandTasksOpen}
-                onClick={() => openCommandTasks('history')}
-              >
-                <Icon name="list" width="14" />
-                {commandRuns.waiting
-                  ? translate('common:tasksAwaitingConfirmation', { value1: commandRuns.waiting })
-                  : commandRuns.active
-                    ? translate('common:tasksRunning', { value1: commandRuns.active })
-                    : translate('common:taskHistory')}
-                {errorMessage(eventError(commandRuns)) ? translate('common:readFailed') : ''}
-              </button>
-              <Tooltip content={transfers.summary}>
-                <button
-                  className={transfers.failed || errorMessage(eventError(transfers)) ? 'error' : ''}
-                  aria-expanded={filesOpen ? filesTransfersOpen : transfersOpen}
-                  onClick={() =>
-                    filesOpen
-                      ? setFilesTransfersOpen(!filesTransfersOpen)
-                      : setTransfersOpen(!transfersOpen)
-                  }
-                >
-                  <Icon name="transfer" width="14" />
-                  {transfers.running
-                    ? translate('common:transfersActive', { value1: transfers.running })
-                    : transfers.waiting
-                      ? translate('common:transfers')
-                      : transfers.items.length
-                        ? translate('common:transfersFinished')
-                        : translate('common:transfers')}
-                  {transfers.running > 0 && (
-                    <span aria-hidden="true"> · {bytes(transfers.speed)}/s</span>
-                  )}
-                  {transfers.waiting
-                    ? translate('common:waiting', { value1: transfers.waiting })
-                    : !transfers.running && transfers.items.length
-                      ? ` · ${transfers.summary}`
-                      : ''}
-                  {transfers.running > 0 && transfers.failed
-                    ? translate('common:failed', { value1: transfers.failed })
-                    : ''}
-                  {errorMessage(eventError(transfers)) ? translate('common:loadFailed') : ''}
-                </button>
-              </Tooltip>
+              <TaskCenter
+                transfers={transfers}
+                runs={commandRuns}
+                backup={automaticBackup}
+                expanded={filesOpen ? filesTransfersOpen : transfersOpen}
+                onTransfers={(open) => {
+                  if (filesOpen) setFilesTransfersOpen(open);
+                  else setTransfersOpen(open);
+                }}
+                onHistory={(run) => openCommandTasks('history', undefined, undefined, run)}
+                onBackup={() => {
+                  setSettingsSection('backup');
+                  setSettings(true);
+                }}
+              />
             </>
           }
         >

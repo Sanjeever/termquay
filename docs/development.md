@@ -162,6 +162,10 @@ Follow the [localization contract](architecture.md#localization-and-collaboratio
 <a id="内置-ai-助手"></a>
 ## Using the workbench
 
+The status bar shows the active SSH destination and connection state. Open **Task center** to review transfers, command and inspection runs, and automatic backup status. Select a run to see its results or review a pending confirmation. Select **Automatic backup** to open backup settings. An active, queued or failed transfer also has a direct status bar shortcut. Scrolling the transfer list keeps its controls in view.
+
+Multi-source logs show filters when at least one source is present and retain your filter text when you remove the last source. The RDP toolbar wraps on narrow windows to keep the destination and desktop controls accessible.
+
 Open **Files** and **Monitoring** from the SSH toolbar. **More workspace tools** offers file transfers, snippets, port forwarding, Docker and the AI assistant when enabled. Use the pin beside a tool to keep it on the toolbar across SSH workspaces on this device. Active panels and running forwards remain visible even when unpinned. Use Tab to navigate the toolbar or Left and Right to move between tool buttons. The toolbar also includes **Pane layout**, focus mode and session actions.
 
 Command search lists the active and recent workspaces first, then favorite and recently connected hosts and contextual actions. With a search term, exact names and name prefixes rank ahead of other matches across all results. Search a saved connection by name to switch to its open workspace or choose **New workspace for …** to make a separate connection. Search for **demo** to find the demo scenes.

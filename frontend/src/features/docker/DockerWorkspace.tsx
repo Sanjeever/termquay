@@ -540,6 +540,7 @@ export default function DockerWorkspace({
           <aside className="docker-sidebar" aria-label={translate('docker:dockerContainers')}>
             <div className="docker-filters">
               <input
+                type="search"
                 aria-label={translate('docker:filter')}
                 placeholder={translate('docker:searchContainers')}
                 value={filter}
@@ -671,7 +672,9 @@ export default function DockerWorkspace({
                       }}
                     >
                       <DropdownItem key="start">{translate('docker:start')}</DropdownItem>
-                      <DropdownItem key="stop">{translate('docker:stop')}</DropdownItem>
+                      <DropdownItem key="stop" color="danger">
+                        {translate('docker:stop')}
+                      </DropdownItem>
                       <DropdownItem key="restart">{translate('docker:restart')}</DropdownItem>
                     </DropdownMenu>
                   </Dropdown>
@@ -717,7 +720,7 @@ export default function DockerWorkspace({
                   </Button>
                   <Button
                     size="sm"
-                    color="danger"
+                    color={action.kind === 'start' ? 'primary' : 'danger'}
                     isLoading={changing}
                     isDisabled={!targets.some((item) => item.id === action.target.id)}
                     onPress={() => void changeState()}

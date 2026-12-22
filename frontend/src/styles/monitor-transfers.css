@@ -3,13 +3,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
+  justify-content: safe center;
+  gap: 12px;
   padding: 24px;
   overflow: auto;
 }
 .rdp-failure h2 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
 }
 .rdp-failure details {
@@ -300,14 +300,21 @@
   border-top: 0;
 }
 .transfer-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-block-size: var(--workspace-toolbar-height);
-  margin-bottom: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .transfer-heading h2 {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
 }
 .transfer-heading-actions {
@@ -384,7 +391,8 @@
   min-height: 100px;
   flex-shrink: 0;
   overflow: auto;
-  padding: 8px 16px;
+  padding: 0 12px 8px;
+  scroll-padding-block-start: calc(var(--workspace-toolbar-height) + 8px);
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -397,23 +405,20 @@
 .transfer-panel th {
   color: var(--color-muted);
   font-weight: 500;
-  padding: 6px 12px;
+  padding: 5px 8px;
 }
 .transfer-panel td {
-  padding: 8px 12px;
+  padding: 6px 8px;
+  height: var(--row-height);
   border-top: 1px solid var(--color-border);
 }
-.transfer-heading select {
-  font-size: 12px;
+.transfer-heading .select-trigger {
+  min-height: var(--compact-control-height);
+  height: var(--compact-control-height);
 }
 .transfer-options {
   width: 240px;
-  padding: 16px;
-  color: var(--color-text);
-  background: var(--color-elevated);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-menu);
-  box-shadow: var(--shadow-floating);
+  padding: 12px;
   font-size: 12px;
 }
 .transfer-options form {
@@ -423,7 +428,7 @@
 }
 .transfer-options input {
   width: 120px;
-  min-height: 32px;
+  min-height: var(--control-height);
   padding: 4px 8px;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
@@ -524,17 +529,29 @@
 }
 .transfer-file details {
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 3px;
 }
 .transfer-target {
   max-width: 180px;
   overflow-wrap: anywhere;
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
 }
-.transfer-panel td:last-child button {
-  margin-right: 8px;
+.transfer-panel [data-transfer-id] td:last-child button {
+  min-height: var(--compact-control-height);
+  border-radius: var(--radius);
+  padding: 2px 6px;
   white-space: nowrap;
+}
+.transfer-panel [data-transfer-id] td:last-child button:hover:enabled {
+  color: var(--color-primary);
+  background: var(--color-hover);
+}
+.transfer-panel [data-transfer-state='done'] .transfer-state {
+  color: var(--color-success);
+}
+.transfer-panel [data-transfer-state='running'] .transfer-state {
+  color: var(--color-primary);
 }
 .transfer-panel progress {
   display: block;
@@ -548,7 +565,7 @@
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 4px;
   color: var(--color-muted);
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
   margin-top: 4px;
 }
 .transfer-route > span {
@@ -575,7 +592,7 @@
   gap: 12px;
   margin-top: 5px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 .transfer-batch-summary {
   margin: 2px 12px 8px;
@@ -584,11 +601,12 @@
 }
 .transfer-reason {
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .transfer-revealed {
-  background: color-mix(in srgb, var(--color-selected) 45%, transparent);
+  background: var(--color-selected);
+  box-shadow: inset 2px 0 var(--color-primary);
 }
 .transfer-group {
   background: var(--color-selection-muted);
@@ -614,12 +632,12 @@
 }
 .transfer-group-heading .file-path {
   color: var(--color-muted);
-  font: 11px var(--font-mono);
+  font: 12px var(--font-mono);
   overflow-wrap: anywhere;
 }
 .transfer-group-heading > span {
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 @container transfers (max-width: 968px) {
   .transfer-target {
@@ -633,14 +651,14 @@
     white-space: nowrap;
     margin-top: 4px;
     color: var(--color-muted);
-    font: 11px var(--font-mono);
+    font: 12px var(--font-mono);
   }
   .transfer-heading {
     flex-wrap: wrap;
     gap: 8px;
   }
   .transfer-panel :is(td, th) {
-    padding-inline: 8px;
+    padding-inline: 5px;
   }
 }
 .diagnostic-content {

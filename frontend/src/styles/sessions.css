@@ -745,31 +745,39 @@
 .tunnel-panel {
   flex: 1;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 0 12px 10px;
   overflow: auto;
+  overscroll-behavior: contain;
 }
 .tunnel-heading {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 12px;
+  min-height: var(--workspace-toolbar-height);
+  margin-inline: -12px;
+  padding-inline: 12px 6px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 .tunnel-heading h2 {
   flex: 1;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
 }
 .tunnel-route-summary {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  font: 11px var(--font-mono);
+  font: 12px/1.5 var(--font-mono);
   overflow-wrap: anywhere;
 }
 .tunnel-panel summary {
   cursor: pointer;
   padding: 8px 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 .tunnel-form {
@@ -777,7 +785,16 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: end;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+.tunnel-form .select-control {
+  width: 100%;
+}
+.tunnel-form .ui-button {
+  white-space: normal;
+  height: auto;
+  min-height: var(--control-height);
 }
 .tunnel-form > label:first-child,
 .tunnel-advanced {
@@ -790,12 +807,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
+  gap: 4px;
   margin: 0 0 12px;
-  padding: 10px 12px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  padding: 4px 12px;
+  border-inline-start: 2px solid var(--color-primary);
   font-size: 12px;
 }
 .tunnel-route li:not(.tunnel-route-link) {
@@ -811,6 +826,10 @@
 .tunnel-route small,
 .tunnel-route-link {
   color: var(--color-muted);
+}
+.tunnel-route-link {
+  width: max-content;
+  transform: rotate(90deg);
 }
 .service-editor {
   display: grid;
@@ -870,11 +889,15 @@
 }
 .command-index-table th,
 .command-index-table td {
-  padding: 10px 8px;
+  padding: 6px 8px;
+  height: var(--row-height);
   border-bottom: 1px solid var(--color-border);
   vertical-align: top;
 }
 .command-index-table th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
   color: var(--color-muted);
   font-weight: 500;
   white-space: nowrap;
@@ -911,6 +934,21 @@
 .recording-duration {
   font-variant-numeric: tabular-nums;
 }
+.recording-toolbar {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  min-height: var(--workspace-toolbar-height);
+  flex-wrap: wrap;
+  background: var(--color-elevated);
+  padding-block: 4px;
+  font-size: 12px;
+}
+.recording-player:not(:empty) {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-background);
+}
 .recording-file {
   color: var(--color-muted);
 }
@@ -936,15 +974,10 @@
   align-items: center;
   flex-wrap: wrap;
   flex-shrink: 0;
-  gap: 24px;
-  padding: 0 20px;
-  min-height: 52px;
+  padding: 0 14px;
+  min-height: var(--workspace-toolbar-height);
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
-}
-.command-workspace-header h1 {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
 }
 .command-workspace-sections {
   display: flex;
@@ -955,17 +988,21 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 12px 0;
+  padding: 4px 0;
   color: var(--color-muted);
   border-bottom: 2px solid transparent;
-  font-size: 12px;
+  font-size: 13px;
+}
+.command-workspace-sections > button:enabled:hover {
+  color: var(--color-text);
 }
 .command-workspace-sections > button[aria-current='page'] {
   color: var(--color-text);
   border-bottom-color: var(--color-primary);
 }
 .command-workspace-sections > button > span {
-  font-size: 11px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--color-primary);
 }
 .command-tasks-workspace > .operation-error {
@@ -981,9 +1018,9 @@
 .command-targets-pane {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   min-height: 0;
-  padding: 16px 12px;
+  padding: 12px 10px;
   border-right: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -994,12 +1031,13 @@
   gap: 8px;
 }
 .command-pane-heading h2 {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   margin: 0;
 }
 .command-pane-heading > span {
-  font-size: 11px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .command-target-picker {
   display: flex;
@@ -1031,7 +1069,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 .command-target-selection button:hover:not(:disabled) {
@@ -1046,14 +1084,14 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 9px 6px;
+  padding: max(4px, calc((var(--row-height) - 22px) / 2)) 8px;
   border-radius: var(--radius);
 }
 .command-target-row:hover {
   background: var(--color-hover);
 }
 .command-target-row.selected {
-  background: var(--color-selection-muted);
+  background: var(--color-selected);
 }
 .command-target-row > label {
   display: flex;
@@ -1069,9 +1107,9 @@
 .command-target-row label > span {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 1px;
   min-width: 0;
-  font-size: 12px;
+  font-size: 13px;
 }
 .command-target-name {
   display: flex;
@@ -1081,7 +1119,7 @@
   overflow-wrap: anywhere;
 }
 .command-target-row small {
-  font-size: 10px;
+  font: 12px/1.5 var(--font-mono);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1093,15 +1131,15 @@
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  padding: 18px 24px 24px;
+  padding: 12px 16px 16px;
 }
 .command-editor-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-bottom: 20px;
-  font-size: 11px;
+  margin-bottom: 12px;
+  font-size: 12px;
 }
 .command-editor-toolbar > .select-control {
   max-width: min(100%, 320px);
@@ -1139,8 +1177,8 @@
   background: var(--color-control);
 }
 .command-script {
-  font-size: 13px;
-  line-height: 1.65;
+  font: 13px/1.65 var(--font-mono);
+  tab-size: 4;
   padding: 12px;
   margin-top: 2px;
 }
@@ -1149,7 +1187,7 @@
 }
 .command-step-options {
   margin-top: 10px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-muted);
 }
 .command-step-options > .form-field {
@@ -1215,7 +1253,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 12px 20px;
+  padding: 8px 14px;
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }
@@ -1231,16 +1269,16 @@
 .command-history-list {
   min-height: 0;
   overflow: auto;
-  padding: 12px;
+  padding: 6px;
   border-right: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 .command-history-item {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
   width: 100%;
-  padding: 12px;
+  padding: 8px 10px;
   text-align: left;
   border-radius: var(--radius);
   margin-bottom: 4px;
@@ -1251,14 +1289,17 @@
 }
 .command-history-item.selected {
   background: var(--color-selected);
+  box-shadow: inset 2px 0 var(--color-primary);
 }
 .command-history-item strong {
+  font-size: 13px;
   font-weight: 500;
   overflow-wrap: anywhere;
 }
 .command-history-item small {
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 .command-history-empty {
   padding: 20px 8px;
@@ -1268,7 +1309,7 @@
   min-height: 0;
   min-width: 0;
   overflow: auto;
-  padding: 20px;
+  padding: 14px 16px;
 }
 .command-run-heading {
   display: flex;
@@ -1301,7 +1342,8 @@
   gap: 10px;
   padding: 12px;
   margin-bottom: 16px;
-  border: 1px solid var(--color-primary);
+  border: 1px solid var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 5%, var(--color-background));
   border-radius: var(--radius);
   font-size: 12px;
 }
@@ -1348,11 +1390,16 @@
 }
 .command-results-table td,
 .command-results-table th {
-  padding: 9px 10px;
+  padding: 5px 8px;
+  height: var(--row-height);
+  font-variant-numeric: tabular-nums;
   border-bottom: 1px solid var(--color-border);
 }
 .command-results-table tr.selected {
-  background: var(--color-selection-muted);
+  background: var(--color-selected);
+}
+.command-results-table tbody tr:not(.selected):hover {
+  background: var(--color-hover);
 }
 .command-results-table thead {
   position: sticky;
@@ -1372,7 +1419,7 @@
   background: var(--color-surface);
 }
 .command-result-group h3 > span {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
 }
 .command-result-select {
@@ -1410,7 +1457,7 @@
   overflow-wrap: anywhere;
 }
 .command-result-detail h4 {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-muted);
   margin: 16px 0 8px;
@@ -1560,11 +1607,12 @@
   padding: 4px 0;
 }
 .tunnel-presets > input {
-  max-width: 160px;
+  max-width: min(160px, 100%);
+  min-height: var(--control-height);
   padding: 5px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  background: var(--color-background);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-control);
 }
 .tunnel-form > label:not(.checkbox-label) {
   display: flex;
@@ -1572,13 +1620,14 @@
   gap: 3px;
   min-width: 0;
 }
-.tunnel-form input,
-.tunnel-form select {
-  padding: 4px 6px;
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
+.tunnel-form input:not([type='checkbox']) {
+  padding: 4px 8px;
+  min-height: var(--control-height);
+  background: var(--color-control);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
   min-width: 0;
+  font: 12px/1.5 var(--font-mono);
 }
 .tunnel-row {
   display: flex;
@@ -1598,6 +1647,20 @@
 .tunnel-row small {
   display: block;
   color: var(--color-muted);
+  font-size: 12px;
+}
+.tunnel-row .tunnel-destination {
+  font-family: var(--font-mono);
+}
+.tunnel-row[data-state='running'] .tunnel-state {
+  color: var(--color-success);
+}
+.tunnel-row[data-state='starting'] .tunnel-state,
+.tunnel-row[data-state='closing'] .tunnel-state {
+  color: var(--color-warning);
+}
+.tunnel-heading + .tunnel-row {
+  border-top: 0;
 }
 .app-dialog.file-conflict-dialog {
   max-width: min(1100px, calc(100vw - 24px));
@@ -1723,6 +1786,12 @@
   border-bottom: 1px solid var(--color-border);
   background: var(--color-background);
   flex-shrink: 0;
+  container-type: inline-size;
+}
+@container (width < 840px) {
+  .local-quick-split {
+    display: none;
+  }
 }
 .local-terminal-tabs {
   display: flex;
@@ -1744,6 +1813,9 @@
 }
 .local-terminal-tab.active {
   color: var(--color-text);
+  box-shadow: inset 0 -2px var(--color-primary);
+}
+.local-terminal-tab:hover {
   background: var(--color-hover);
 }
 .local-terminal-tab-select {
@@ -1786,12 +1858,6 @@
 .local-workspace-toolbar > .session-tool {
   display: inline-flex;
   align-items: center;
-  container-type: inline-size;
-}
-@container (width < 840px) {
-  .local-quick-split {
-    display: none;
-  }
   gap: 4px;
   white-space: nowrap;
 }
@@ -1813,9 +1879,6 @@
   overflow: hidden;
   box-shadow: inset 0 0 0 1px transparent;
 }
-  box-shadow: inset 0 -2px var(--color-primary);
-}
-.local-terminal-tab:hover {
 .local-terminal-pane[hidden] {
   display: none;
 }

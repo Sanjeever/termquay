@@ -378,7 +378,7 @@ export default function TunnelPanel({
               {translate('tunnels:allowNonLoopbackListenersExposingForwardingToThe')}
             </label>
           </details>
-          <Button size="sm" type="submit" isDisabled={busy}>
+          <Button size="sm" type="submit" color="primary" isDisabled={busy}>
             {translate('tunnels:startForwarding')}
           </Button>
           {busy && (
@@ -416,21 +416,21 @@ export default function TunnelPanel({
         </button>
       )}
       {items.map((t) => (
-        <div className="tunnel-row" key={t.id}>
+        <div className="tunnel-row" key={t.id} data-state={t.info.state}>
           <span>
             {t.spec.kind === 'dynamic'
               ? 'SOCKS5'
               : t.spec.kind === 'remote'
                 ? translate('tunnels:remote')
                 : translate('tunnels:local')}{' '}
-            · {t.info.address}
-            <small>
+            · <code>{t.info.address}</code>
+            <small className="tunnel-destination">
               →{' '}
               {t.spec.kind === 'dynamic'
                 ? 'SOCKS5'
                 : `${t.spec.target_host.includes(':') ? `[${t.spec.target_host}]` : t.spec.target_host}:${t.spec.target_port}`}
             </small>
-            <small>
+            <small className="tunnel-state">
               {
                 (
                   {
