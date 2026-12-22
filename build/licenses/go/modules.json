@@ -88,6 +88,10 @@
     "version": "v1.6.0"
   },
   {
+    "module": "github.com/klauspost/compress",
+    "version": "v1.21.0"
+  },
+  {
     "module": "github.com/kr/fs",
     "version": "v0.1.0"
   },
