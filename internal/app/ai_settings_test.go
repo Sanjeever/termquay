@@ -9,6 +9,39 @@ import (
 	"github.com/Sanjeever/termquay/internal/localapi"
 )
 
+func TestAINamedProfiles(t *testing.T) {
+	a := NewAppService(BuildInfo{}, nil)
+	if err := a.UseSessionStorage(); err != nil {
+		t.Fatal(err)
+	}
+	defer a.ServiceShutdown()
+	aiTestConfigure(t, a, "https://example.invalid/default", true)
+	u := AISettingsUpdate{Profile: "custom", Endpoint: "https://example.invalid/custom", Protocol: "responses", Model: "other", Effort: "high", APIKeyAction: "keep"}
+	v, err := a.SaveAISettings(u)
+	if err != nil || v.Profiles["custom"].HasAPIKey || !v.HasAPIKey {
+		t.Fatal(v, err)
+	}
+	c, err := a.aiConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := selectAIProfile(c, "custom")
+	if err != nil || !p.ConfirmExec || p.APIKey != "" || p.Effort != "high" || p.Endpoint != u.Endpoint {
+		t.Fatal("incorrect selection", err)
+	}
+	u.RemoveProfile = true
+	if _, err := a.SaveAISettings(u); err != nil {
+		t.Fatal(err)
+	}
+	c, err = a.aiConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = selectAIProfile(c, "custom"); err == nil {
+		t.Fatal("deleted profile selected")
+	}
+}
+
 func TestAISettingsSecretsAndIndependentCLI(t *testing.T) {
 	a := NewAppService(BuildInfo{}, nil)
 	if err := a.UseSessionStorage(); err != nil {

@@ -222,6 +222,8 @@ SFTP uploads and saves normally use [automatic staging](architecture.md#remote-f
 
 See [AI ownership and approvals](architecture.md#ai-ownership-and-approvals) for run budgets, repeated failure handling and command approvals.
 
+In **Settings → AI assistant**, save a default provider and optionally add named profiles with separate endpoints, models and keys. Choose a profile beside the composer. The next turn sends conversation context to that provider. Set reasoning effort only for compatible Chat Completions or Responses models. Approval policy applies across profiles.
+
 **Investigate** starts with structured read-only queries. **Ask** uses the conversation and attachments without probing SSH. **Agent** adds remote execution under the configured approval policy. During a run, **Steer** delivers text at the next tool-batch boundary and **Queue** waits for pending work to finish. Queued input stays in memory until delivery and expires with the run. Token counters use reported usage, including compaction.
 
 **Terminal shortcuts:** **Settings → Keyboard shortcuts → WezTerm** applies the supported Control-based bindings for new local tabs, tab switching/search, copy/paste, close, find and font size. Existing custom bindings stay until explicitly replaced. Control and Command are distinct on macOS. New local terminals and new terminals inside SSH workspaces have separate actions. Terminal search starts with the current selection.

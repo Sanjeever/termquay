@@ -8,6 +8,10 @@ import (
 )
 
 type Config struct {
+	// Profiles holds named model endpoints inside the same encrypted setting.
+	Profiles map[string]Config `json:"profiles,omitempty"`
+	// Effort is an explicit provider option. Empty preserves the provider default.
+	Effort                string `json:"effort,omitempty"`
 	Enabled               bool   `json:"enabled"`
 	Protocol              string `json:"protocol"`
 	Endpoint              string `json:"endpoint"`
@@ -33,6 +37,9 @@ func (c Config) RequestTimeout() time.Duration {
 }
 
 func (c Config) Validate() error {
+	if c.Effort != "" && (c.Protocol == "messages" || (c.Effort != "low" && c.Effort != "medium" && c.Effort != "high")) {
+		return appmessage.New("backend:invalidModelProfile", "模型配置无效")
+	}
 	if c.RequestTimeoutMinutes < 0 || c.RequestTimeoutMinutes > MaxRequestTimeoutMinutes {
 		return appmessage.New("backend:modelTimeoutMustBeFrom1To30", "模型最长等待时间须为 1 至 30 分钟")
 	}

@@ -12,6 +12,7 @@ import {
 import type {
   AIConnectionTest,
   AISettingsUpdate,
+  AISettings as Settings,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import SelectControl from '../../components/SelectControl';
 
@@ -24,6 +25,31 @@ const examples: Record<string, string> = {
 export default function AISettings() {
   useTranslation();
   const [draft, setDraft] = useState<AISettingsUpdate>();
+  const [saved, setSaved] = useState<Settings>();
+  const [profile, setProfile] = useState('');
+  const [creating, setCreating] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  function select(value: Settings, name: string, newProfile = false) {
+    const selected = name ? value.profiles?.[name] : value;
+    setSaved(value);
+    setTest(undefined);
+    setRemoving(false);
+    setCreating(newProfile);
+    setProfile(name);
+    setHasKey(!newProfile && !!selected?.has_api_key);
+    setDraft({
+      enabled: value.enabled,
+      confirm_exec: value.confirm_exec,
+      protocol: newProfile ? 'chat_completions' : (selected?.protocol ?? 'chat_completions'),
+      endpoint: newProfile ? '' : (selected?.endpoint ?? ''),
+      model: newProfile ? '' : (selected?.model ?? ''),
+      request_timeout_minutes: selected?.request_timeout_minutes ?? 10,
+      effort: newProfile ? '' : selected?.effort,
+      api_key: '',
+      api_key_action: 'keep',
+    });
+    setDirty(newProfile);
+  }
   const [hasKey, setHasKey] = useState(false);
   const [busy, setBusy] = useState('');
   const [dirty, setDirty] = useState(false);
@@ -34,8 +60,7 @@ export default function AISettings() {
     GetAISettings()
       .then((value) => {
         if (active) {
-          setHasKey(value.has_api_key);
-          setDraft({ ...value, api_key: '', api_key_action: 'keep' });
+          select(value, '');
         }
       })
       .catch((e) => {
@@ -50,15 +75,13 @@ export default function AISettings() {
     setDirty(true);
     setTest(undefined);
   }
-  async function save() {
+  async function save(remove = false) {
     if (!draft || busy) return;
     setBusy('save');
     setError('');
     try {
-      const value = await SaveAISettings(draft);
-      setHasKey(value.has_api_key);
-      setDraft({ ...value, api_key: '', api_key_action: 'keep' });
-      setDirty(false);
+      const value = await SaveAISettings({ ...draft, profile, remove_profile: remove });
+      select(value, remove ? '' : profile);
     } catch (e) {
       setError(e);
     } finally {
@@ -71,13 +94,18 @@ export default function AISettings() {
     setError('');
     setTest(undefined);
     try {
-      setTest(await TestAIConnection(draft));
+      setTest(await TestAIConnection({ ...draft, profile }));
     } catch (e) {
       setError(e);
     } finally {
       setBusy('');
     }
   }
+  const invalidName =
+    creating &&
+    (!profile.trim() ||
+      profile !== profile.trim() ||
+      Object.keys(saved?.profiles ?? {}).includes(profile));
   return (
     <section className="settings-section ai-settings">
       <h2>{translate('settings:aIAssistant')}</h2>
@@ -85,23 +113,79 @@ export default function AISettings() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            void save();
+            if (!invalidName) void save();
           }}
         >
           <fieldset disabled={!!busy}>
-            <label className="settings-row">
-              <input
-                type="checkbox"
-                checked={draft.enabled}
-                onChange={(event) => update({ enabled: event.target.checked })}
-              />
-              {translate('settings:enableAIAssistant')}
-            </label>
+            {saved && (
+              <div className="ai-settings-actions">
+                <SelectControl
+                  aria-label={translate('ai:profile')}
+                  value={creating ? '' : profile}
+                  disabled={dirty}
+                  onChange={(event) => select(saved, event.target.value)}
+                >
+                  <option value="">{translate('ai:defaultProfile')}</option>
+                  {Object.keys(saved.profiles ?? {}).map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </SelectControl>
+                {dirty ? (
+                  <Button
+                    size="sm"
+                    type="button"
+                    onPress={() => select(saved, creating ? '' : profile)}
+                  >
+                    {translate('ai:cancel')}
+                  </Button>
+                ) : (
+                  <>
+                    <Button type="button" size="sm" onPress={() => select(saved, '', true)}>
+                      {translate('ai:addProfile')}
+                    </Button>
+                    {profile && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        color="danger"
+                        onPress={() => (removing ? void save(true) : setRemoving(true))}
+                      >
+                        {translate(removing ? 'ai:confirmRemove' : 'ai:removeProfile')}
+                      </Button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+            {creating && (
+              <label>
+                {translate('ai:profileName')}
+                <input
+                  required
+                  maxLength={48}
+                  value={profile}
+                  aria-invalid={invalidName}
+                  onChange={(e) => setProfile(e.target.value)}
+                />
+              </label>
+            )}
+            {!profile && !creating && (
+              <label className="settings-row">
+                <input
+                  type="checkbox"
+                  checked={draft.enabled}
+                  onChange={(event) => update({ enabled: event.target.checked })}
+                />
+                {translate('settings:enableAIAssistant')}
+              </label>
+            )}
             <label>
               {translate('settings:aPIType')}
               <SelectControl
                 value={draft.protocol}
-                onChange={(event) => update({ protocol: event.target.value })}
+                onChange={(event) => update({ protocol: event.target.value, effort: '' })}
               >
                 <option value="chat_completions">Chat Completions</option>
                 <option value="messages">Messages</option>
@@ -146,6 +230,20 @@ export default function AISettings() {
                 }
               />
             </label>
+            {draft.protocol !== 'messages' && (
+              <label>
+                {translate('ai:effort')}
+                <SelectControl
+                  value={draft.effort ?? ''}
+                  onChange={(e) => update({ effort: e.target.value })}
+                >
+                  <option value="">{translate('ai:defaultProfile')}</option>
+                  <option value="low">{translate('ai:low')}</option>
+                  <option value="medium">{translate('ai:medium')}</option>
+                  <option value="high">{translate('ai:high')}</option>
+                </SelectControl>
+              </label>
+            )}
             <div className="ai-key-row">
               <label>
                 API Key
@@ -184,14 +282,16 @@ export default function AISettings() {
                 </Button>
               )}
             </div>
-            <label className="settings-row">
-              <input
-                type="checkbox"
-                checked={draft.confirm_exec}
-                onChange={(event) => update({ confirm_exec: event.target.checked })}
-              />
-              {translate('settings:confirmBeforeExecutingShellCommands')}
-            </label>
+            {!profile && !creating && (
+              <label className="settings-row">
+                <input
+                  type="checkbox"
+                  checked={draft.confirm_exec}
+                  onChange={(event) => update({ confirm_exec: event.target.checked })}
+                />
+                {translate('settings:confirmBeforeExecutingShellCommands')}
+              </label>
+            )}
             <p className="muted">
               {translate('settings:questionsExplicitlyAttachedTerminalReferencesAndFilesAnd')}
             </p>
@@ -200,7 +300,7 @@ export default function AISettings() {
                 type="submit"
                 size="sm"
                 color="primary"
-                isDisabled={!dirty}
+                isDisabled={!dirty || invalidName}
                 isLoading={busy === 'save'}
               >
                 {dirty ? translate('settings:save') : translate('settings:saved')}
@@ -209,6 +309,7 @@ export default function AISettings() {
                 size="sm"
                 variant="bordered"
                 isLoading={busy === 'test'}
+                isDisabled={invalidName}
                 onPress={() => void probe()}
               >
                 {translate('settings:testConnection')}

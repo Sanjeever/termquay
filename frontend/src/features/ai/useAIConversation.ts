@@ -167,12 +167,14 @@ export default function useAIConversation(
     references: Reference[],
     acceptTargetChange: boolean,
     mode: string,
+    profile: string,
   ) {
     return act(async () => {
       let id = current.current?.conversation_id;
       if (!id) id = (await CreateAIConversation(workspace)).id;
       const next = await StartAIRun({
         mode,
+        profile,
         workspace,
         conversation_id: id,
         text,

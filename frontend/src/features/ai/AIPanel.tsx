@@ -6,6 +6,7 @@ import Icon from '../../components/Icon';
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/ui';
 import SelectControl from '../../components/SelectControl';
+import useAISettings from './useAISettings';
 import useAIConversation, { aiRunning } from './useAIConversation';
 import AIConversation from './AIConversation';
 import AIHistory from './AIHistory';
@@ -80,6 +81,8 @@ export default function AIPanel({
   const ai = useAIConversation(workspace, visible, configRevision);
   const [text, setText] = useState('');
   const [mode, setMode] = useState('investigate');
+  const { settings } = useAISettings();
+  const [profile, setProfile] = useState('');
   const [history, setHistory] = useState(false);
   const [acceptTarget, setAcceptTarget] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -110,7 +113,7 @@ export default function AIPanel({
       return;
     }
     const sent = references.slice();
-    if (await ai.send(text, sent, acceptTarget, mode)) {
+    if (await ai.send(text, sent, acceptTarget, mode, profile)) {
       setText('');
       onReferencesSent(sent);
       pinned.current = true;
@@ -338,6 +341,21 @@ export default function AIPanel({
                   {translate('ai:agent')}
                 </option>
               </SelectControl>
+              {settings?.profiles && (
+                <SelectControl
+                  aria-label={translate('ai:profile')}
+                  disabled={running || ai.busy}
+                  value={profile}
+                  onChange={(event) => setProfile(event.target.value)}
+                >
+                  <option value="">{settings.model}</option>
+                  {Object.entries(settings.profiles).map(([name, item]) => (
+                    <option key={name} value={name}>
+                      {name} · {item?.model}
+                    </option>
+                  ))}
+                </SelectControl>
+              )}
               {running ? (
                 <>
                   <Button

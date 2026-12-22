@@ -12,6 +12,7 @@ export type {
     AIConversationPage,
     AIMessage,
     AIPendingApproval,
+    AIProfile,
     AIRunView,
     AISettings,
     AISettingsUpdate,

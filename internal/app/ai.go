@@ -81,6 +81,8 @@ type AIRunView struct {
 }
 
 type AIStartRequest struct {
+	// Profile selects the encrypted endpoint for this run.
+	Profile string `json:"profile,omitempty"`
 	// Mode controls the maximum tool set for this request.
 	Mode               string         `json:"mode,omitempty"`
 	Workspace          string         `json:"workspace"`
@@ -278,6 +280,10 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 		return AIRunView{}, appmessage.New("backend:openAConversationForThisWorkspaceFirst", "请先打开当前工作区对话")
 	}
 	config, err := a.aiConfig()
+	if err != nil {
+		return AIRunView{}, err
+	}
+	config, err = selectAIProfile(config, request.Profile)
 	if err != nil {
 		return AIRunView{}, err
 	}

@@ -60,6 +60,38 @@ export interface AIPendingApproval {
     "timeout_seconds": number;
 }
 
+export interface AIProfile {
+    /**
+     * Protocol selects the provider wire format.
+     */
+    "protocol": string;
+
+    /**
+     * Endpoint is the complete model URL.
+     */
+    "endpoint": string;
+
+    /**
+     * Model identifies this provider's deployment.
+     */
+    "model": string;
+
+    /**
+     * HasAPIKey indicates a saved credential without exposing it.
+     */
+    "has_api_key": boolean;
+
+    /**
+     * Effort selects explicit model reasoning.
+     */
+    "effort"?: string;
+
+    /**
+     * RequestTimeoutMinutes bounds a single provider operation.
+     */
+    "request_timeout_minutes": number;
+}
+
 export interface AIRunView {
     /**
      * Mode is fixed for the entire run, including queued messages.
@@ -96,6 +128,15 @@ export interface AIRunView {
 }
 
 export interface AISettings {
+    /**
+     * Profiles contains displayable metadata without saved credentials.
+     */
+    "profiles"?: { [_ in string]?: AIProfile } | null;
+
+    /**
+     * Effort overrides provider reasoning on supported models.
+     */
+    "effort"?: string;
     "enabled": boolean;
     "protocol": string;
     "endpoint": string;
@@ -106,6 +147,20 @@ export interface AISettings {
 }
 
 export interface AISettingsUpdate {
+    /**
+     * Profile selects a named endpoint, empty updates global settings.
+     */
+    "profile"?: string;
+
+    /**
+     * RemoveProfile explicitly deletes the named endpoint.
+     */
+    "remove_profile"?: boolean;
+
+    /**
+     * Effort selects a supported reasoning level.
+     */
+    "effort"?: string;
     "enabled": boolean;
     "protocol": string;
     "endpoint": string;
@@ -117,6 +172,11 @@ export interface AISettingsUpdate {
 }
 
 export interface AIStartRequest {
+    /**
+     * Profile selects the encrypted endpoint for this run.
+     */
+    "profile"?: string;
+
     /**
      * Mode controls the maximum tool set for this request.
      */

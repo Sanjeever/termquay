@@ -23,6 +23,9 @@ func chatRequest(c Config, r Request) any {
 		messages = append(messages, item)
 	}
 	payload := map[string]any{"model": c.Model, "stream": true, "messages": messages}
+	if c.Effort != "" {
+		payload["reasoning_effort"] = c.Effort
+	}
 	if len(r.Tools) > 0 {
 		tools := []any{}
 		for _, t := range r.Tools {

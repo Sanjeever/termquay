@@ -26,6 +26,9 @@ func (a *AppService) TestAIConnection(ctx context.Context, update AISettingsUpda
 		return AIConnectionTest{}, appmessage.New("backend:applicationLockedExitingOrAlreadyTestingAIConnection", "应用已锁定、退出或正在测试 AI 连接")
 	}
 	config, err := a.aiConfig()
+	if update.Profile != "" {
+		config = config.Profiles[update.Profile]
+	}
 	if err == nil {
 		config, err = updatedAIConfig(config, update)
 	}

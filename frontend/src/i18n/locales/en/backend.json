@@ -1,4 +1,5 @@
 {
+  "invalidModelProfile": "Invalid or unavailable model profile",
   "invalidAgentMode": "Unknown agent mode",
   "agentQueueUnavailable": "The run ended or the queue is full. Message not sent.",
   "invalidLocalFileLink": "Invalid local file link",
