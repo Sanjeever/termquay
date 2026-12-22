@@ -252,6 +252,7 @@ export default function AIPanel({
               </p>
             )}
             <AIConversation
+              onFork={(seq) => void ai.fork(seq)}
               messages={messages}
               run={ai.run}
               busy={ai.busy}

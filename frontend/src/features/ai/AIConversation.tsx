@@ -55,6 +55,7 @@ export default function AIConversation({
   busy,
   onDecide,
   onReview,
+  onFork,
   onError,
 }: {
   messages: AIMessage[];
@@ -62,6 +63,7 @@ export default function AIConversation({
   busy: boolean;
   onDecide(approved: boolean, answer?: string): void;
   onReview?(proposal: EditProposal): void;
+  onFork(seq: number): void;
   onError(error: string): void;
 }) {
   useTranslation();
@@ -108,6 +110,19 @@ export default function AIConversation({
             <div className="ai-message-role">
               {m.role === 'user' ? translate('ai:you') : translate('ai:assistant')}
               {item.state === 'interrupted' ? translate('ai:responseInterrupted') : ''}
+              {m.role === 'assistant' &&
+                item.state === 'complete' &&
+                !m.tool_calls?.length &&
+                !aiRunning(run) && (
+                  <button
+                    type="button"
+                    className="session-tool"
+                    disabled={busy}
+                    onClick={() => onFork(item.seq)}
+                  >
+                    {translate('ai:fork')}
+                  </button>
+                )}
             </div>
             {m.role === 'user' ? (
               <div className="ai-user-text">{m.content}</div>

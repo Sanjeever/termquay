@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Stream } from '@wailsio/runtime';
 import {
   CreateAIConversation,
+  ForkAIConversation,
   DeleteAIConversation,
   GetAIConversation,
   GetAIRun,
@@ -257,6 +258,14 @@ export default function useAIConversation(
     });
   }
   return {
+    fork: (seq: number) =>
+      act(async () => {
+        await ForkAIConversation(workspace, current.current?.conversation_id ?? '', seq);
+        if (mounted.current) {
+          browsing.current = false;
+          reconnect();
+        }
+      }),
     queue: (kind: 'steer' | 'follow_up', text: string) =>
       act(async () => {
         await QueueAIMessage(workspace, current.current?.id ?? '', kind, text);

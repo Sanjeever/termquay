@@ -62,6 +62,7 @@ export default function AIHistory({
               {new Date(item.updated_at).toLocaleString(currentLocale())}
               <br />
               {item.target}
+              {item.parent_id && <> · {translate('ai:branch', { seq: item.parent_seq })}</>}
             </small>
           </button>
           <button

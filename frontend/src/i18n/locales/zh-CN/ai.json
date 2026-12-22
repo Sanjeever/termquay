@@ -1,4 +1,6 @@
 {
+  "fork": "从此处分支",
+  "branch": "分支自 #{{seq}}",
   "metrics": "资源快照",
   "processes": "进程排行",
   "ports": "监听端口",

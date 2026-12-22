@@ -18,6 +18,10 @@ const (
 )
 
 type AIConversation struct {
+	// ParentID points to the source conversation of an independent fork.
+	ParentID string `json:"parent_id,omitempty"`
+	// ParentSeq is the last complete reply copied into this fork.
+	ParentSeq      int    `json:"parent_seq,omitempty"`
 	ID             string `json:"id"`
 	Archive        string `json:"archive"`
 	ConnectionID   string `json:"connection_id"`
@@ -76,6 +80,36 @@ func (s *Store) CreateAIConversation(ctx context.Context, c AIConversation) erro
 	}
 	if _, err := tx.ExecContext(ctx, "INSERT INTO ai_conversations VALUES(?,?,?,?)", c.ID, c.Archive, c.UpdatedAt, encoded); err != nil {
 		return err
+	}
+	if c.ParentID != "" {
+		if c.ParentSeq < 1 || c.ParentSeq > MaxAIMessages {
+			return appmessage.New("backend:invalidAIMessagePagination", "AI 消息分页参数无效")
+		}
+		var size int
+		if err := tx.QueryRowContext(ctx, "SELECT coalesce(sum(length(ciphertext)),0) FROM ai_messages").Scan(&size); err != nil {
+			return err
+		}
+		for seq := 1; seq <= c.ParentSeq; seq++ {
+			var original string
+			if err := tx.QueryRowContext(ctx, "SELECT ciphertext FROM ai_messages WHERE conversation_id=? AND seq=?", c.ParentID, seq).Scan(&original); err != nil {
+				return err
+			}
+			var data json.RawMessage
+			if err := s.openAIValue(fmt.Sprintf("ai:message:%s:%d", c.ParentID, seq), original, &data); err != nil {
+				return err
+			}
+			ciphertext, err := s.SealSetting(fmt.Sprintf("ai:message:%s:%d", c.ID, seq), string(data))
+			if err != nil {
+				return err
+			}
+			size += len(ciphertext)
+			if size > MaxAIHistoryBytes {
+				return appmessage.New("backend:aIHistorySpaceLimitReachedDeleteOlderConversations", "AI 历史空间达到上限，请删除旧对话")
+			}
+			if _, err = tx.ExecContext(ctx, "INSERT INTO ai_messages(conversation_id,seq,ciphertext) VALUES(?,?,?)", c.ID, seq, ciphertext); err != nil {
+				return err
+			}
+		}
 	}
 	return tx.Commit()
 }

@@ -394,6 +394,10 @@ export function FinishTerminalLog(id: string): $CancellablePromise<ssh$0.Termina
     return $Call.ByID(3901519905, id);
 }
 
+export function ForkAIConversation(workspace: string, id: string, through: number): $CancellablePromise<store$0.AIConversation> {
+    return $Call.ByID(307628007, workspace, id, through);
+}
+
 export function GetAIConversation(workspace: string, id: string, before: number, limit: number): $CancellablePromise<$models.AIConversationPage> {
     return $Call.ByID(2699538183, workspace, id, before, limit);
 }

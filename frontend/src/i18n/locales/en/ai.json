@@ -1,4 +1,6 @@
 {
+  "fork": "Branch here",
+  "branch": "Branch at #{{seq}}",
   "metrics": "Resource snapshot",
   "processes": "Top processes",
   "ports": "Listening ports",

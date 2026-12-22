@@ -10,6 +10,50 @@ import (
 	"github.com/Sanjeever/termquay/internal/store"
 )
 
+func (a *AppService) ForkAIConversation(ctx context.Context, workspace, id string, through int) (store.AIConversation, error) {
+	a.aiMu.Lock()
+	defer a.aiMu.Unlock()
+	owner, err := a.aiAvailable(workspace)
+	if err != nil {
+		return store.AIConversation{}, err
+	}
+	current := a.aiCurrent[workspace]
+	if run := a.aiRuns[workspace]; run != nil {
+		select {
+		case <-run.done:
+		default:
+			return store.AIConversation{}, appmessage.New("backend:thisWorkspaceOrConversationAlreadyHasARunning", "当前工作区或对话已有运行轮次")
+		}
+	}
+	a.storeMu.Lock()
+	defer a.storeMu.Unlock()
+	c, err := a.store.AIConversation(ctx, id)
+	if err != nil {
+		return store.AIConversation{}, err
+	}
+	if current.id != id || current.owner != owner || !aiConversationAllowed(owner, workspace, c) {
+		return store.AIConversation{}, appmessage.New("backend:aIHistoryDoesNotBelongToThisConnection", "AI 历史不属于当前连接")
+	}
+	items, err := a.store.AIMessagesAfter(ctx, id, through-1, 1)
+	if err != nil {
+		return store.AIConversation{}, err
+	}
+	var last AIMessage
+	if len(items) != 1 || items[0].Seq != through || json.Unmarshal([]byte(items[0].Data), &last) != nil || last.State != "complete" || last.Message.Role != "assistant" || len(last.Message.ToolCalls) > 0 {
+		return store.AIConversation{}, appmessage.New("backend:invalidAIMessagePagination", "AI 消息分页参数无效")
+	}
+	c.ID, c.ParentID, c.ParentSeq = aiID(), id, through
+	c.CreatedAt = time.Now().UnixMilli()
+	c.UpdatedAt = c.CreatedAt
+	c.Summary, c.SummaryThrough = "", 0
+	if err := a.store.CreateAIConversation(ctx, c); err != nil {
+		return store.AIConversation{}, err
+	}
+	a.aiCurrent[workspace] = aiWorkspaceConversation{owner: owner, id: c.ID}
+	delete(a.aiRuns, workspace)
+	return c, nil
+}
+
 func (a *AppService) CreateAIConversation(ctx context.Context, workspace string) (store.AIConversation, error) {
 	a.aiMu.Lock()
 	defer a.aiMu.Unlock()

@@ -10,6 +10,37 @@ import (
 	"testing"
 )
 
+func TestAIForkResealsAndRollsBack(t *testing.T) {
+	s, err := Open(t.TempDir(), make([]byte, 32))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	ctx := t.Context()
+	c := AIConversation{ID: "parent", Archive: "a"}
+	if err := s.CreateAIConversation(ctx, c); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.AppendAIMessage(ctx, c.ID, `{"text":"first"}`); err != nil {
+		t.Fatal(err)
+	}
+	c.ID, c.ParentID, c.ParentSeq = "child", "parent", 2
+	if err := s.CreateAIConversation(ctx, c); err == nil {
+		t.Fatal("copied incomplete history")
+	}
+	c.ParentSeq = 1
+	if err := s.CreateAIConversation(ctx, c); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DeleteAIConversation(ctx, "parent"); err != nil {
+		t.Fatal(err)
+	}
+	page, err := s.AIMessages(ctx, "child", 0, 2)
+	if err != nil || len(page) != 1 || page[0].Data != `{"text":"first"}` {
+		t.Fatal(err, page)
+	}
+}
+
 func TestAIMigrationEncryptionPaginationAndDeletion(t *testing.T) {
 	dir := t.TempDir()
 	s, err := Open(dir, make([]byte, 32))
