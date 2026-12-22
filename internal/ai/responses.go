@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	appmessage "github.com/Sanjeever/termquay/internal/message"
+	"strings"
 )
 
 func responsesRequest(c Config, r Request) any {
@@ -109,6 +110,7 @@ func responsesParser(r *Response, delta func(string) error, onSummary func(strin
 				return false, appmessage.New("backend:invalidResponsesOutputIndex", "Responses 输出序号无效")
 			}
 			text := ""
+			var summary strings.Builder
 			for i, raw := range e.Response.Output {
 				var item struct {
 					Type      string `json:"type"`
@@ -146,11 +148,11 @@ func responsesParser(r *Response, delta func(string) error, onSummary func(strin
 				case "reasoning":
 					for _, part := range item.Summary {
 						if part.Type == "summary_text" && part.Text != "" {
-							if r.Summary != "" {
-								r.Summary += "\n"
+							if summary.Len() != 0 {
+								summary.WriteByte('\n')
 							}
-							r.Summary += part.Text
-							if len(r.Summary) > MaxResponseBytes {
+							summary.WriteString(part.Text)
+							if summary.Len() > MaxResponseBytes {
 								return false, appmessage.New("backend:modelResponseExceedsTheLimit", "模型响应超过限制")
 							}
 						}
@@ -167,6 +169,7 @@ func responsesParser(r *Response, delta func(string) error, onSummary func(strin
 				return false, err
 			}
 			r.Message.Native = string(b)
+			r.Summary = summary.String()
 			r.Usage = e.Response.Usage
 			return true, nil
 		}

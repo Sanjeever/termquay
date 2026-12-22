@@ -510,9 +510,11 @@ func (a *AppService) streamAIModel(ctx context.Context, run *aiRun, client *ai.C
 		}
 	}
 	if delta != nil && run.approval != nil {
+		var summary strings.Builder
 		input.OnSummary = func(text string) {
+			summary.WriteString(text)
 			run.mu.Lock()
-			run.view.LiveSummary += text
+			run.view.LiveSummary = summary.String()
 			run.view.Revision++
 			run.mu.Unlock()
 		}
