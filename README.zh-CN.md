@@ -47,7 +47,7 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 
 ![SSH 终端、远端文件树与 Linux 监控](docs/images/screenshots/ssh-workspace.png)
 
-![远端文件编辑器，支持编码、换行符与代码缩略图](docs/images/screenshots/remote-file-editor.png)
+![远端文件编辑器，支持语法高亮、编码与换行符](docs/images/screenshots/remote-file-editor.png)
 
 ## 运行与开发
 

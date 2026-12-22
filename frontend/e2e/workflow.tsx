@@ -1,3 +1,6 @@
+import i18n from '../src/i18n';
+import enDemo from '../src/i18n/locales/en/demo.json';
+import zhDemo from '../src/i18n/locales/zh-CN/demo.json';
 import { useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import { useTranslation } from 'react-i18next';
@@ -14,6 +17,9 @@ import DemoWorkbench from './demo/DemoWorkbench';
 import { defaultShortcuts } from '../src/lib/shortcuts';
 import { demoDirectories, demoSamples } from './demo/data';
 import '../src/style.css';
+
+i18n.addResourceBundle('en', 'demo', enDemo);
+i18n.addResourceBundle('zh-CN', 'demo', zhDemo);
 
 const parameters = new URLSearchParams(location.search);
 const demoScene = parameters.get('scene');
@@ -33,7 +39,6 @@ localStorage.setItem(
     ...defaultAppearance,
     language: parameters.get('language') === 'zh-CN' ? 'zh-CN' : 'en',
     theme: parameters.get('theme') === 'dark' ? 'dark' : 'light',
-    compactSSH: parameters.get('compactSSH') === 'true',
   }),
 );
 

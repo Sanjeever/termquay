@@ -45,7 +45,7 @@ function PlotValues({ id, point }: { id: PlotId; point?: Point }) {
       </div>
     );
   return (
-    <div className="monitor-series-values monitor-dual-series">
+    <div className="monitor-series-values monitor-dual-series" data-metric={id}>
       <span>
         {id === 'network'
           ? t('monitor:downloadRate', { rate: rate(point?.networkRead) })

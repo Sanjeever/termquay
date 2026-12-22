@@ -2,7 +2,7 @@ import type useDemoWorkbench from './useDemoWorkbench';
 
 import { t as translate } from '../../src/i18n/index.ts';
 import { FileTerminal } from 'lucide-react';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Button, DropdownItem, DropdownMenu, DropdownTrigger } from '../../src/components/ui';
 import { Dropdown } from '../../src/components/Popover';
 import Tooltip from '../../src/components/Tooltip';
@@ -62,6 +62,7 @@ export default function DemoSSHWorkspace({
     pairFileAndTerminal,
     paneTabs,
   } = model;
+  const [toolbar, setToolbar] = useState<HTMLDivElement | null>(null);
 
   return (
     <>
@@ -83,6 +84,7 @@ export default function DemoSSHWorkspace({
           }}
           tabs={split ? null : paneTabs(0)}
         >
+          <div className="ssh-terminal-actions" ref={setToolbar} />
           <Tooltip content={translate('files:pairFileAndTerminal')}>
             <button
               className="icon-button"
@@ -178,6 +180,8 @@ export default function DemoSSHWorkspace({
                 >
                   <TerminalView
                     ref={terminal}
+                    toolbarHost={toolbar}
+                    showTools={!!toolbar && shown('terminal')}
                     id={`demo-terminal-${active}`}
                     workspace="demo"
                     demoOutput={

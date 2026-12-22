@@ -50,13 +50,13 @@ Omit `-g` for a project installation. Specify `--skill termquay` to avoid instal
 <a id="界面预览"></a>
 ## Screenshots
 
-These screenshots show Slate in light mode with the English interface and sample data. See [workspace controls](docs/development.md#using-the-workbench) for panel presets and shortcuts.
+These screenshots show Slate in light mode with the English interface and sample data. See [workspace controls](docs/development.md#using-the-workbench) for pane layouts and shortcuts.
 
 ![Connection center with groups, protocol filters and latency probes](docs/images/screenshots/connection-center-en.png)
 
 ![SSH terminal, remote files and Linux monitoring](docs/images/screenshots/ssh-workspace-en.png)
 
-![Remote editor with encoding, line endings and minimap](docs/images/screenshots/remote-file-editor-en.png)
+![Remote editor with syntax highlighting, encoding and line endings](docs/images/screenshots/remote-file-editor-en.png)
 
 <a id="运行与开发"></a>
 ## Build and contribute

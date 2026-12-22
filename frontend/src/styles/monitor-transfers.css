@@ -73,8 +73,37 @@
 .monitor-dock[data-full='true'] .monitor-chart-layout[data-expanded='false'] .monitor-plot {
   height: clamp(84px, 17vh, 210px);
 }
+.monitor-panel .sidebar-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
+  height: auto;
+  min-block-size: var(--workspace-toolbar-height);
+  gap: 3px 5px;
+  padding: 4px 0;
+}
+.monitor-panel .sidebar-heading h2 {
+  grid-area: 1 / 1;
+  font-size: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.monitor-panel .sidebar-heading > .session-tool {
+  grid-column: 1/-1;
+  grid-row: 2;
+  justify-self: start;
+  white-space: normal;
+  text-align: left;
+}
+.monitor-panel .sidebar-heading > button:not(.session-tool) {
+  grid-row: 1;
+}
 .monitor-panel {
-  --color-monitor-secondary: #96baf4;
+  --color-monitor-cpu: #72d2b2;
+  --color-monitor-memory: #b69df6;
+  --color-monitor-networkRead: #80bcff;
+  --color-monitor-networkWrite: #ecaf7d;
+  --color-monitor-diskRead: #60c7d7;
+  --color-monitor-diskWrite: #f494a6;
   --color-monitor-zoom: #96baf430;
   min-width: 0;
   flex: 1;
@@ -85,7 +114,12 @@
   container: monitoring / inline-size;
 }
 :root.light .monitor-panel {
-  --color-monitor-secondary: #385eaa;
+  --color-monitor-cpu: #127d60;
+  --color-monitor-memory: #7652bc;
+  --color-monitor-networkRead: #285fc4;
+  --color-monitor-networkWrite: #a25416;
+  --color-monitor-diskRead: #147583;
+  --color-monitor-diskWrite: #b03858;
   --color-monitor-zoom: #385eaa20;
 }
 .monitor-error {
@@ -212,16 +246,20 @@
 .monitor-series-values > span {
   overflow-wrap: normal;
 }
+.monitor-dual-series[data-metric='disk'] {
+  --color-monitor-networkRead: var(--color-monitor-diskRead);
+  --color-monitor-networkWrite: var(--color-monitor-diskWrite);
+}
 .monitor-dual-series > span::before {
   display: inline-block;
   width: 8px;
   margin-right: 3px;
   vertical-align: middle;
-  border-top: 1px solid var(--color-primary);
+  border-top: 1px solid var(--color-monitor-networkRead);
   content: '';
 }
 .monitor-dual-series > span + span::before {
-  border-top: 1px dashed var(--color-monitor-secondary);
+  border-top: 1px dashed var(--color-monitor-networkWrite);
 }
 .monitor-plot {
   height: calc(var(--row-height) + 9px);

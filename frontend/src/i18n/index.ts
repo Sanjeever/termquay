@@ -18,8 +18,6 @@ import enlogs from './locales/en/logs.json' with { type: 'json' };
 import zhlogs from './locales/zh-CN/logs.json' with { type: 'json' };
 import endocker from './locales/en/docker.json' with { type: 'json' };
 import zhdocker from './locales/zh-CN/docker.json' with { type: 'json' };
-import endemo from './locales/en/demo.json' with { type: 'json' };
-import zhdemo from './locales/zh-CN/demo.json' with { type: 'json' };
 import enconnections from './locales/en/connections.json' with { type: 'json' };
 import zhconnections from './locales/zh-CN/connections.json' with { type: 'json' };
 import enai from './locales/en/ai.json' with { type: 'json' };
@@ -65,7 +63,6 @@ void i18n.use(initReactI18next).init({
       monitor: enmonitor,
       logs: enlogs,
       docker: endocker,
-      demo: endemo,
       connections: enconnections,
       ai: enai,
       settings: enSettings,
@@ -82,7 +79,6 @@ void i18n.use(initReactI18next).init({
       monitor: zhmonitor,
       logs: zhlogs,
       docker: zhdocker,
-      demo: zhdemo,
       connections: zhconnections,
       ai: zhai,
       settings: zhSettings,

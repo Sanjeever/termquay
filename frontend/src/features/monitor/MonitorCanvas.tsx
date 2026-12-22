@@ -98,7 +98,6 @@ export default function MonitorCanvas(props: Props) {
       const color = (name: string) => style.getPropertyValue(`--color-${name}`).trim();
       const border = color('border-strong');
       const muted = color('muted');
-      const colors = [color('primary'), color('monitor-secondary')];
       const timeLabel = new Intl.DateTimeFormat(locale, {
         hour: '2-digit',
         minute: '2-digit',
@@ -205,7 +204,7 @@ export default function MonitorCanvas(props: Props) {
         series: plots.flatMap(({ metrics }, axisIndex) =>
           metrics.map((metric, index) => {
             const data = chartSeries(points, metric);
-            const stroke = metric === 'memory' ? colors[1] : colors[index];
+            const stroke = color(`monitor-${metric}`);
             return {
               id: metric,
               type: 'line',

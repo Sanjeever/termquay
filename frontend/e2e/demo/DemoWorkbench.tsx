@@ -16,7 +16,6 @@ import useDemoWorkbench from './useDemoWorkbench';
 export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>[0]) {
   const model = useDemoWorkbench(props);
   const {
-    onExit,
     items,
     setItems,
     active,
@@ -129,7 +128,6 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
               </span>
             )}
             <span>{translate('demo:demoMode')}</span>
-            <button onClick={onExit}>{translate('demo:exit')}</button>
           </>
         }
       >
