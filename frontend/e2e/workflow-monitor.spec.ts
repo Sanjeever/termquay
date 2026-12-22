@@ -46,6 +46,11 @@ test('monitor trends link sample readouts and expand beside or over the workspac
 
   const panel = page.getByRole('complementary', { name: 'Server monitoring' });
   const plots = panel.locator('.monitor-plot');
+  const full = panel.getByRole('button', { name: 'Full monitoring view' });
+  await full.click();
+  await expect(panel.locator('..')).toHaveAttribute('data-full', 'true');
+  await full.page().keyboard.press('Escape');
+  await expect(full).toHaveAttribute('aria-pressed', 'false');
   const canvas = panel.locator('.monitor-canvas canvas');
   const divider = panel.locator('..').getByRole('separator', { name: 'Monitoring panel width' });
   await expect(canvas).toBeVisible();

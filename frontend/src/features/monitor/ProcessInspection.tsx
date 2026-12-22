@@ -2,6 +2,7 @@ import { t as translate, currentLocale } from '../../i18n/index.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
+import AttachContext from '../ai/AttachContext';
 import { Button } from '../../components/ui';
 import {
   ListLinuxProcesses,
@@ -23,6 +24,7 @@ function ProcessDetails({
   process,
   onDirectory,
   onService,
+  onAttached,
 }: { workspace: string; process: LinuxProcess } & Navigation) {
   useTranslation();
   const [details, setDetails] = useState<LinuxProcessDetails>();
@@ -51,6 +53,11 @@ function ProcessDetails({
         PID {process.pid} {translate('monitor:parentProcess')}
         {process.parent} · {process.user} {translate('monitor:runningFor')}
         {process.elapsed}
+        <AttachContext
+          label={translate('monitor:processDetails', { value1: process.pid })}
+          read={() => JSON.stringify({ process, details }, null, 2)}
+          afterAttach={onAttached}
+        />
       </div>
       <pre className="inspection-command">{process.command}</pre>
       <ErrorNotice message={error} />

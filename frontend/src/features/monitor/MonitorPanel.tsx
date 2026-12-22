@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Maximize2, Minimize2 } from 'lucide-react';
+import AttachContext from '../ai/AttachContext';
 import { Button } from '../../components/ui';
 import { Events } from '@wailsio/runtime';
 import { useTranslation } from 'react-i18next';
@@ -83,6 +85,7 @@ export default function MonitorPanel({
   const [error, setError] = useMessageState('');
   const [retry, setRetry] = useState(0);
   const [now, setNow] = useState(Date.now);
+  const [full, setFull] = useState(false);
   const [expanded, setExpanded] = useState<PlotId>();
   const [width, setWidth] = useState(() =>
     demoSamples
@@ -97,6 +100,7 @@ export default function MonitorPanel({
   useEffect(() => {
     setInspection(undefined);
     setExpanded(undefined);
+    setFull(false);
   }, [id, visible]);
   useEffect(() => {
     history.current = createHistory();
@@ -166,6 +170,13 @@ export default function MonitorPanel({
   return (
     <div
       className={`monitor-dock${expanded ? ' monitor-dock-expanded' : ''}`}
+      data-full={full}
+      onKeyDown={(event) => {
+        if (full && !expanded && !inspection && event.key === 'Escape' && !event.defaultPrevented) {
+          event.preventDefault();
+          setFull(false);
+        }
+      }}
       data-workspace-panel="monitor"
       tabIndex={-1}
       hidden={!visible}
@@ -176,7 +187,7 @@ export default function MonitorPanel({
         } as CSSProperties
       }
     >
-      {!expanded && (
+      {!full && !expanded && (
         <ResizeHandle
           label={t('monitor:monitoringPanelWidth')}
           value={width}
@@ -189,6 +200,29 @@ export default function MonitorPanel({
       <aside ref={content} className="monitor-panel" aria-label={t('monitor:serverMonitoring')}>
         <div className="sidebar-heading">
           <h2>{t('monitor:monitoring')}</h2>
+          <Tooltip content={t(full ? 'monitor:returnSidebar' : 'monitor:fullView')}>
+            <button
+              className="monitor-expand"
+              type="button"
+              aria-label={t(full ? 'monitor:returnSidebar' : 'monitor:fullView')}
+              aria-pressed={full}
+              onClick={() => setFull(!full)}
+            >
+              {full ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            </button>
+          </Tooltip>
+          {current && sample && (
+            <AttachContext
+              label={t('ai:metrics')}
+              read={() =>
+                JSON.stringify(
+                  { ...sample, file_systems: freshFilesystems ? fileSystems : undefined },
+                  null,
+                  2,
+                )
+              }
+            />
+          )}
           <button
             type="button"
             className="session-tool"
@@ -313,8 +347,22 @@ export default function MonitorPanel({
               key={id}
               workspace={id}
               initialOrder={inspection}
-              onDirectory={onDirectory}
-              onFile={onFile}
+              onDirectory={
+                onDirectory
+                  ? (path) => {
+                      setFull(false);
+                      onDirectory(path);
+                    }
+                  : undefined
+              }
+              onFile={
+                onFile
+                  ? async (path) => {
+                      await onFile(path);
+                      setFull(false);
+                    }
+                  : undefined
+              }
               onClose={() => setInspection(undefined)}
             />
           </Suspense>

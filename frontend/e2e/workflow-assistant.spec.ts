@@ -29,6 +29,26 @@ test('assistant restores a pending approval in a narrow panel without executing 
   expect(turns).toEqual([]);
 });
 
+test('editor selection becomes a reviewable attachment without submitting a prompt', async ({
+  page,
+}) => {
+  const turns: unknown[] = [];
+  await sshWorkflow(page, 'en', false, false, true, turns);
+  await page.locator('[data-tree-path="/release.conf"] .file-name').dblclick();
+  const editor = page.locator('.cm-content:visible');
+  await editor.focus();
+  await editor.press('Home');
+  await editor.press('Shift+End');
+  await page
+    .locator('.editor-toolbar')
+    .getByRole('button', { name: 'Attach to AI conversation' })
+    .click();
+  const pending = page.locator('.ai-pending-reference');
+  await expect(pending).toContainText('/release.conf');
+  await expect(pending.locator('pre')).toContainText('original file');
+  expect(turns).toEqual([]);
+});
+
 test('assistant searches and previews skills and disambiguates template names', async ({
   page,
 }) => {

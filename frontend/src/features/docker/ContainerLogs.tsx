@@ -100,7 +100,6 @@ export default function ContainerLogs({
         follow={follow}
         refresh={refresh}
         options={options}
-        compact
       />
     </div>
   );

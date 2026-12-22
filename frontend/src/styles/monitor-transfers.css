@@ -46,6 +46,33 @@
 .monitor-dock-expanded {
   width: min(760px, 56%);
 }
+.ssh-panels > .monitor-dock[data-full='true']:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-inline-size: none;
+  z-index: 8;
+  background: var(--color-background);
+}
+.ssh-panels:has(> .monitor-dock[data-full='true']:not([hidden]))
+  > :is(.ssh-center, .file-dock, .panel-separator) {
+  visibility: hidden;
+}
+.monitor-expand {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--color-muted);
+  border-radius: var(--radius);
+}
+.monitor-expand:is(:hover, :focus-visible) {
+  color: var(--color-text);
+  background: var(--color-hover);
+}
+.monitor-dock[data-full='true'] .monitor-chart-layout[data-expanded='false'] .monitor-plot {
+  height: clamp(84px, 17vh, 210px);
+}
 .monitor-panel {
   --color-monitor-secondary: #96baf4;
   --color-monitor-zoom: #96baf430;

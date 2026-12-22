@@ -1,3 +1,4 @@
+import { AttachmentContext } from '../features/ai/AttachContext';
 import type useWorkbenchState from './useWorkbenchState';
 import type useLocalShells from './useLocalShells';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
@@ -164,50 +165,66 @@ export default function WorkspaceSessions({
                     <Suspense
                       fallback={<div role="status">{translate('common:loadingDocker')}</div>}
                     >
-                      <DockerWorkspace
-                        key={w.sessionID}
-                        open={
-                          w.docker.open &&
-                          active === w.id &&
-                          !settings &&
-                          !state.appLock.status?.locked
-                        }
-                        onBack={() => state.setDockerOpen(w.sessionID!, false)}
-                        targets={
+                      <AttachmentContext.Provider
+                        value={
                           w.state === 'connected'
-                            ? [
-                                {
-                                  id: w.sessionID,
-                                  name: w.name,
-                                  address: `${w.connection?.username}@${w.connection?.host}:${w.connection?.port}`,
-                                  connectionID: state.catalog?.connections.some(
-                                    (item) => item.id === w.connectionID,
-                                  )
-                                    ? w.connectionID
-                                    : undefined,
-                                  socket: preferences[w.connectionID]?.docker_socket,
+                            ? {
+                                workspace: w.sessionID,
+                                attach: (reference) => {
+                                  if (reference.workspace !== w.sessionID || !w.ssh?.current)
+                                    return;
+                                  state.setDockerOpen(w.sessionID, false);
+                                  w.ssh.current.attach(reference);
                                 },
-                              ]
-                            : []
+                              }
+                            : null
                         }
-                        fontSize={fontSize}
-                        onDirectory={(session, path) => {
-                          state.setDockerOpen(session, false);
-                          w.ssh?.current?.locateDirectory(path);
-                        }}
-                        onSocketSaved={(id, socket) =>
-                          state.setPreferences((previous) => ({
-                            ...previous,
-                            [id]: {
-                              favorite: false,
-                              environment: '',
-                              ...previous[id],
-                              docker_socket: socket,
-                            },
-                          }))
-                        }
-                        onError={state.setPreferenceError}
-                      />
+                      >
+                        <DockerWorkspace
+                          key={w.sessionID}
+                          open={
+                            w.docker.open &&
+                            active === w.id &&
+                            !settings &&
+                            !state.appLock.status?.locked
+                          }
+                          onBack={() => state.setDockerOpen(w.sessionID!, false)}
+                          targets={
+                            w.state === 'connected'
+                              ? [
+                                  {
+                                    id: w.sessionID,
+                                    name: w.name,
+                                    address: `${w.connection?.username}@${w.connection?.host}:${w.connection?.port}`,
+                                    connectionID: state.catalog?.connections.some(
+                                      (item) => item.id === w.connectionID,
+                                    )
+                                      ? w.connectionID
+                                      : undefined,
+                                    socket: preferences[w.connectionID]?.docker_socket,
+                                  },
+                                ]
+                              : []
+                          }
+                          fontSize={fontSize}
+                          onDirectory={(session, path) => {
+                            state.setDockerOpen(session, false);
+                            w.ssh?.current?.locateDirectory(path);
+                          }}
+                          onSocketSaved={(id, socket) =>
+                            state.setPreferences((previous) => ({
+                              ...previous,
+                              [id]: {
+                                favorite: false,
+                                environment: '',
+                                ...previous[id],
+                                docker_socket: socket,
+                              },
+                            }))
+                          }
+                          onError={state.setPreferenceError}
+                        />
+                      </AttachmentContext.Provider>
                     </Suspense>
                   </div>
                 )}

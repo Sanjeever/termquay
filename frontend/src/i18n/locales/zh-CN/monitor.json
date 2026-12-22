@@ -1,4 +1,6 @@
 {
+  "fullView": "完整监控视图",
+  "returnSidebar": "返回侧栏",
   "filesystems": "文件系统",
   "cancel": "取消",
   "close": "关闭",

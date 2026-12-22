@@ -3,14 +3,9 @@ import { message as uiMessage } from '../../i18n/messages.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  ReadContainerLogs,
-  ReadLinuxServiceLog,
-  ReadRemoteLog,
-} from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
-import type { RemoteLogSlice } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
+import { ReadContainerLogs } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
+import AttachContext from '../ai/AttachContext';
 import ErrorNotice from '../../components/ErrorNotice';
-import Icon from '../../components/Icon';
 import { eventError } from '../../lib/errors.ts';
 import { retainLogTail, type LogViewOptions, type LogViewResult } from '../files/logView';
 
@@ -18,7 +13,6 @@ export type LogSource = {
   id: string;
   workspace: string;
   host: string;
-  kind: 'file' | 'service' | 'container';
   target: string;
   name: string;
   socket: string;
@@ -31,8 +25,6 @@ export default function LogSourcePane({
   follow,
   refresh,
   options,
-  onRemove,
-  compact = false,
 }: {
   source: LogSource;
   active: boolean;
@@ -40,8 +32,6 @@ export default function LogSourcePane({
   follow: boolean;
   refresh: number;
   options: LogViewOptions;
-  onRemove?(): void;
-  compact?: boolean;
 }) {
   useTranslation();
   const [content, setContent] = useState('');
@@ -54,7 +44,6 @@ export default function LogSourcePane({
   const [filterError, setFilterError] = useMessageState('');
   const [filtering, setFiltering] = useState(false);
   const [autoScroll, setAutoScroll] = useState(true);
-  const slice = useRef<RemoteLogSlice>();
   const loaded = useRef(false);
   const failed = useRef(false);
   const lastRefresh = useRef(-1);
@@ -75,65 +64,23 @@ export default function LogSourcePane({
     let ended = false;
     let timer: ReturnType<typeof setTimeout>;
     let pending: { cancel(): void } | undefined;
-    async function read(first: boolean) {
+    async function read() {
       setBusy(true);
       try {
-        let text: string,
-          note = '',
-          truncated = false;
-        if (source.kind === 'file') {
-          const before = first && reset ? undefined : slice.current;
-          const request = ReadRemoteLog(source.workspace, source.target, before?.end ?? -1, false);
-          pending = request;
-          const value = await request;
-          if (ended) return;
-          const tail = retainLogTail(
-            before && !value.reset && value.start === before.end
-              ? before.content + value.content
-              : value.content,
-          );
-          text = tail.content;
-          slice.current = {
-            ...value,
-            start:
-              before && !value.reset
-                ? before.start + tail.removedBytes
-                : value.start + tail.removedBytes,
-            content: text,
-          };
-          setTrimmed((previous) =>
-            before && !value.reset ? previous || tail.removedBytes > 0 : tail.removedBytes > 0,
-          );
-          if (value.reset) note = translate('logs:fileShortenedReadingRestartedFromTheBeginning');
-        } else if (source.kind === 'service') {
-          const request = ReadLinuxServiceLog(source.workspace, source.target);
-          pending = request;
-          const value = await request;
-          if (ended) return;
-          text = value.stdout;
-          note = value.stderr.trim();
-          truncated = value.truncated;
-        } else {
-          const request = ReadContainerLogs(source.workspace, source.socket, source.target);
-          pending = request;
-          const value = await request;
-          if (ended) return;
-          text = value.text;
-          truncated = value.truncated;
-        }
+        const request = ReadContainerLogs(source.workspace, source.socket, source.target);
+        pending = request;
+        const value = await request;
+        if (ended) return;
+        const text = value.text;
+        setWarning(value.truncated ? translate('logs:sourceOutputTruncated') : '');
         const tail = retainLogTail(text);
-        if (source.kind !== 'file') setTrimmed(tail.removedBytes > 0);
+        setTrimmed(tail.removedBytes > 0);
         setContent(tail.content);
-        setWarning(
-          [note, truncated ? translate('logs:sourceOutputTruncated') : '']
-            .filter(Boolean)
-            .join(' · '),
-        );
         setError('');
         failed.current = false;
         setTime(Date.now());
         loaded.current = true;
-        if (follow && !ended) timer = setTimeout(() => void read(false), 2000);
+        if (follow && !ended) timer = setTimeout(() => void read(), 2000);
       } catch (e) {
         if (!ended) {
           setError(e);
@@ -143,7 +90,7 @@ export default function LogSourcePane({
         if (!ended) setBusy(false);
       }
     }
-    void read(true);
+    void read();
     return () => {
       ended = true;
       clearTimeout(timer);
@@ -235,33 +182,6 @@ export default function LogSourcePane({
   );
   return (
     <section className="log-source-pane" aria-label={`${source.host} · ${source.name}`}>
-      {!compact && (
-        <header>
-          <div>
-            <strong>{source.name}</strong>
-            <span className="file-path">{source.host}</span>
-          </div>
-          {onRemove && (
-            <button
-              className="icon-button"
-              aria-label={translate('logs:removeLogSource', { value1: source.name })}
-              onClick={onRemove}
-            >
-              <Icon name="close" width="14" />
-            </button>
-          )}
-        </header>
-      )}
-      {!compact && (
-        <div className="log-source-path file-path">
-          {source.kind === 'container' ? `${source.socket} · ${source.target}` : source.target}
-        </div>
-      )}
-      {!live && !compact && (
-        <p className="error" role="status">
-          {translate('logs:theOriginalSSHWorkspaceDisconnectedPreviouslyReadContent')}
-        </p>
-      )}
       <ErrorNotice message={error} />
       <ErrorNotice message={filterError} />
       {warning && (
@@ -302,17 +222,32 @@ export default function LogSourcePane({
           {!!view?.unformatted &&
             translate('logs:linesRetainOriginalJSON', { value1: view.unformatted })}
         </span>
-        {compact && (
-          <button
-            className="session-tool"
-            disabled={!content}
-            onClick={() => {
-              navigator.clipboard.writeText(content).catch((error) => setError(error));
-            }}
-          >
-            {translate('docker:copyLogs')}
-          </button>
-        )}
+        <button
+          className="session-tool"
+          disabled={!content}
+          onClick={() => {
+            navigator.clipboard.writeText(content).catch((error) => setError(error));
+          }}
+        >
+          {translate('docker:copyLogs')}
+        </button>
+        <AttachContext
+          label={`${source.name} · ${translate('ai:containerLog')}`}
+          disabled={!live || !view?.rows.length || filtering || !!filterError}
+          read={() => {
+            const tail =
+              view?.rows
+                .slice(-50)
+                .map((row) => (row.gap ? '···\n' : '') + row.text)
+                .join('\n') ?? '';
+            return [
+              source.socket,
+              source.target,
+              new Date(time).toISOString(),
+              tail.length > 4096 ? '…' + tail.slice(-4096) : tail,
+            ].join('\n');
+          }}
+        />
         {!autoScroll && (
           <button className="session-tool" onClick={() => setAutoScroll(true)}>
             {translate('logs:scrollToLatest')}

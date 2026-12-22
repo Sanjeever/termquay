@@ -26,6 +26,8 @@ import SSHFilePanel from './SSHFilePanel';
 import SSHTerminals from './SSHTerminals';
 import SSHDocuments from './SSHDocuments';
 import SSHSidePanels from './SSHSidePanels';
+import { AttachmentContext } from '../ai/AttachContext';
+import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 import SSHFileDialogs from './SSHFileDialogs';
 
 export type SSHWorkspaceHandle = {
@@ -46,6 +48,7 @@ export type SSHWorkspaceHandle = {
   toggleMonitor(): void;
   toggleAI(): void;
   showAI(): void;
+  attach(reference: Reference): void;
   toggleFocus(): void;
   terminalAction(action: TerminalAction): void;
 };
@@ -195,6 +198,15 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
       },
       toggleMonitor,
       toggleAI,
+      attach: (reference) => {
+        if (state !== 'connected' || reference.workspace !== sessionID || docks.aiSettings.locked)
+          return;
+        if (!docks.aiEnabled) {
+          props.onAISettings();
+          return;
+        }
+        docks.queueAIReference(reference);
+      },
       showAI: () => {
         if (!aiShown) toggleAI();
       },
@@ -245,126 +257,141 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
           }
         }}
       >
-        <SSHSessionToolbar
-          workspace={workspace}
-          docks={docks}
-          panes={panes}
-          tabActions={tabActions}
-          tabStrip={tabStrip}
-        />
-        <div
-          ref={panels}
-          className={`ssh-panels ssh-panels-live${narrow ? ' ssh-panels-narrow' : ''}${toolView ? ' ssh-panels-tool-view' : ''}`}
-          style={
-            {
-              '--workspace-dock-space': `${dockSpace}px`,
-              '--workspace-right-dock-space': `${dockSpace - (filesShown ? Math.min(filesWidth, dockSpace) : 0)}px`,
-            } as CSSProperties
+        <AttachmentContext.Provider
+          value={
+            docks.aiEnabled && state === 'connected'
+              ? { workspace: sessionID, attach: docks.queueAIReference }
+              : null
           }
         >
-          <div
-            ref={terminalWidth}
-            className="ssh-terminal-width"
-            aria-hidden="true"
-            style={{ fontSize }}
+          <SSHSessionToolbar
+            workspace={workspace}
+            docks={docks}
+            panes={panes}
+            tabActions={tabActions}
+            tabStrip={tabStrip}
           />
-          <SSHFilePanel workspace={workspace} files={files} docks={docks} panes={panes} />
           <div
-            className="ssh-center"
-            ref={center}
-            aria-hidden={toolView ? true : undefined}
-            onFocusCapture={(event) => {
-              if (
-                event.target instanceof HTMLElement &&
-                event.currentTarget.contains(event.target)
-              ) {
-                lastContentFocus.current = event.target;
-              }
-            }}
+            ref={panels}
+            className={`ssh-panels ssh-panels-live${narrow ? ' ssh-panels-narrow' : ''}${toolView ? ' ssh-panels-tool-view' : ''}`}
+            style={
+              {
+                '--workspace-dock-space': `${dockSpace}px`,
+                '--workspace-right-dock-space': `${dockSpace - (filesShown ? Math.min(filesWidth, dockSpace) : 0)}px`,
+              } as CSSProperties
+            }
           >
-            <ErrorNotice
-              message={error}
-              onDismiss={() => setError('')}
-              className="connection-feedback"
+            <div
+              ref={terminalWidth}
+              className="ssh-terminal-width"
+              aria-hidden="true"
+              style={{ fontSize }}
             />
-            {!restoreReady && !restoring && (
-              <Button
-                size="sm"
-                onPress={() => {
-                  restoreApplied.current = false;
-                  setRestoreEpoch((v) => v + 1);
-                }}
-              >
-                {translate('files:retryLoadingLocalDrafts')}
-              </Button>
-            )}
-            {restoring && (
-              <div className="session-status" role="status">
-                {translate('files:restoringFileAndTerminalEntries')}
-              </div>
-            )}
-            {!tabIDs.length && (
-              <div className="workspace-empty">
-                {translate('files:createATerminalOrOpenAFileFrom')}
-              </div>
-            )}
-            <WorkspacePanes
-              split={split}
-              direction={splitDirection}
-              maximized={maximized}
-              ratio={ratio}
-              onRatio={setRatio}
-              tabHeight={inlineTabs ? 0 : 32}
-              columns={
-                splitColumns
-                  ? { mode: splitColumns, ratio: columnRatio, onRatio: setColumnRatio }
-                  : undefined
-              }
+            <SSHFilePanel workspace={workspace} files={files} docks={docks} panes={panes} />
+            <div
+              className="ssh-center"
+              ref={center}
+              aria-hidden={toolView ? true : undefined}
+              onFocusCapture={(event) => {
+                if (
+                  event.target instanceof HTMLElement &&
+                  event.currentTarget.contains(event.target)
+                ) {
+                  lastContentFocus.current = event.target;
+                }
+              }}
             >
-              {terminals
-                .filter((terminal) => tmuxBindings[terminal] && !tmuxAttached.current.has(terminal))
-                .map((terminal) => (
-                  <div
-                    className="terminal-tab workspace-empty"
-                    data-tab-id={terminal}
-                    key={`tmux-${terminal}`}
-                    hidden={!shown(terminal)}
-                    style={panePosition(paneFor(terminal))}
-                  >
-                    <span>tmux · {tmuxBindings[terminal]}</span>
-                    <Button
-                      size="sm"
-                      isDisabled={state !== 'connected' || creating || restoring}
-                      onPress={() => {
-                        void attachTmux(tmuxBindings[terminal], terminal);
-                      }}
+              <ErrorNotice
+                message={error}
+                onDismiss={() => setError('')}
+                className="connection-feedback"
+              />
+              {!restoreReady && !restoring && (
+                <Button
+                  size="sm"
+                  onPress={() => {
+                    restoreApplied.current = false;
+                    setRestoreEpoch((v) => v + 1);
+                  }}
+                >
+                  {translate('files:retryLoadingLocalDrafts')}
+                </Button>
+              )}
+              {restoring && (
+                <div className="session-status" role="status">
+                  {translate('files:restoringFileAndTerminalEntries')}
+                </div>
+              )}
+              {!tabIDs.length && (
+                <div className="workspace-empty">
+                  {translate('files:createATerminalOrOpenAFileFrom')}
+                </div>
+              )}
+              <WorkspacePanes
+                split={split}
+                direction={splitDirection}
+                maximized={maximized}
+                ratio={ratio}
+                onRatio={setRatio}
+                tabHeight={inlineTabs ? 0 : 32}
+                columns={
+                  splitColumns
+                    ? { mode: splitColumns, ratio: columnRatio, onRatio: setColumnRatio }
+                    : undefined
+                }
+              >
+                {terminals
+                  .filter(
+                    (terminal) => tmuxBindings[terminal] && !tmuxAttached.current.has(terminal),
+                  )
+                  .map((terminal) => (
+                    <div
+                      className="terminal-tab workspace-empty"
+                      data-tab-id={terminal}
+                      key={`tmux-${terminal}`}
+                      hidden={!shown(terminal)}
+                      style={panePosition(paneFor(terminal))}
                     >
-                      {translate('files:reattach')}
-                    </Button>
-                    <Button size="sm" variant="light" onPress={() => closeTab(terminal)}>
-                      {translate('files:closeEntry')}
-                    </Button>
-                  </div>
-                ))}
-              {!inlineTabs && Array.from({ length: paneCount }, (_, pane) => paneTabs(pane))}
-              <SSHTerminals
-                workspace={workspace}
-                docks={docks}
-                panes={panes}
-                files={files}
-                tabActions={tabActions}
-              />
-              <SSHDocuments
-                workspace={workspace}
-                files={files}
-                panes={panes}
-                tabActions={tabActions}
-              />
-            </WorkspacePanes>
+                      <span>tmux · {tmuxBindings[terminal]}</span>
+                      <Button
+                        size="sm"
+                        isDisabled={state !== 'connected' || creating || restoring}
+                        onPress={() => {
+                          void attachTmux(tmuxBindings[terminal], terminal);
+                        }}
+                      >
+                        {translate('files:reattach')}
+                      </Button>
+                      <Button size="sm" variant="light" onPress={() => closeTab(terminal)}>
+                        {translate('files:closeEntry')}
+                      </Button>
+                    </div>
+                  ))}
+                {!inlineTabs && Array.from({ length: paneCount }, (_, pane) => paneTabs(pane))}
+                <SSHTerminals
+                  workspace={workspace}
+                  docks={docks}
+                  panes={panes}
+                  files={files}
+                  tabActions={tabActions}
+                />
+                <SSHDocuments
+                  workspace={workspace}
+                  files={files}
+                  panes={panes}
+                  tabActions={tabActions}
+                />
+              </WorkspacePanes>
+            </div>
+            <SSHSidePanels workspace={workspace} docks={docks} files={files} />
           </div>
-          <SSHSidePanels workspace={workspace} docks={docks} files={files} />
-        </div>
-        <SSHFileDialogs workspace={workspace} files={files} docks={docks} tabActions={tabActions} />
+          <SSHFileDialogs
+            workspace={workspace}
+            files={files}
+            docks={docks}
+            tabActions={tabActions}
+          />
+        </AttachmentContext.Provider>
       </div>
     );
   },

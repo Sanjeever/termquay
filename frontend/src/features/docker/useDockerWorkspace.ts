@@ -429,7 +429,6 @@ export default function useDockerWorkspace({
           id: selection,
           workspace,
           host: `${target.name} · ${target.address}`,
-          kind: 'container',
           target: selected.id,
           name: selected.name,
           socket,

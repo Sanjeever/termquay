@@ -12,6 +12,7 @@ import SelectControl from '../../components/SelectControl';
 import ErrorNotice from '../../components/ErrorNotice';
 import { editorEncodings } from './editorFormat';
 
+import AttachContext from '../ai/AttachContext';
 import useCodeEditor from './useCodeEditor';
 export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
   const model = useCodeEditor(props);
@@ -99,6 +100,16 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
         {action(translate('files:searchF', { value1: mod }), 'search', () => {
           if (view.current) openSearchPanel(view.current);
         })}
+        <AttachContext
+          kind="draft"
+          label={path}
+          disabled={!props.content}
+          read={() => {
+            const editor = view.current?.state;
+            if (!editor || editor.selection.main.empty) return props.content;
+            return editor.sliceDoc(editor.selection.main.from, editor.selection.main.to);
+          }}
+        />
         <Dropdown>
           <DropdownTrigger>
             <Tooltip content={translate('files:editorViewOptions')}>

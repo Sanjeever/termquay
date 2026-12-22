@@ -9,6 +9,7 @@ import ProcessInspection from './ProcessInspection';
 import ServiceInspection from './ServiceInspection';
 
 export type Navigation = {
+  onAttached?(): void;
   onDirectory?(path: string): void;
   onFile?(path: string): Promise<void>;
   onService(unit: string): void;
@@ -87,6 +88,7 @@ export default function LinuxInspectionDialog({
             <>
               {tab === 'processes' ? (
                 <ProcessInspection
+                  onAttached={onClose}
                   workspace={workspace}
                   initialOrder={initialOrder === 'memory' ? 'memory' : 'cpu'}
                   onDirectory={onDirectory ? openDirectory : undefined}

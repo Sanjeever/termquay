@@ -1,4 +1,6 @@
 {
+  "fullView": "Full monitoring view",
+  "returnSidebar": "Return to sidebar",
   "filesystems": "Filesystems",
   "cancel": "Cancel",
   "close": "Close",
