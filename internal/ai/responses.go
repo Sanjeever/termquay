@@ -29,7 +29,11 @@ func responsesRequest(c Config, r Request) any {
 	}
 	payload := map[string]any{"model": c.Model, "stream": true, "instructions": r.System, "input": input, "store": false, "include": []string{"reasoning.encrypted_content"}, "truncation": "disabled"}
 	if c.Effort != "" {
-		payload["reasoning"] = map[string]string{"effort": c.Effort}
+		reasoning := map[string]string{"effort": c.Effort}
+		if r.OnSummary != nil {
+			reasoning["summary"] = "auto"
+		}
+		payload["reasoning"] = reasoning
 	}
 	if len(r.Tools) > 0 {
 		tools := []any{}
@@ -47,8 +51,9 @@ func responsesRequest(c Config, r Request) any {
 	return payload
 }
 
-func responsesParser(r *Response, delta func(string) error) func(string) (bool, error) {
+func responsesParser(r *Response, delta func(string) error, onSummary func(string)) func(string) (bool, error) {
 	arguments := map[int]string{}
+	var previewBytes int
 	return func(data string) (bool, error) {
 		var e struct {
 			Type        string `json:"type"`
@@ -76,6 +81,14 @@ func responsesParser(r *Response, delta func(string) error) func(string) (bool, 
 				message += ": " + e.Response.Error.Message
 			}
 			return false, errors.New(message)
+		case "response.reasoning_summary_text.delta":
+			previewBytes += len(e.Delta)
+			if previewBytes > MaxResponseBytes {
+				return false, appmessage.New("backend:modelResponseExceedsTheLimit", "模型响应超过限制")
+			}
+			if onSummary != nil {
+				onSummary(e.Delta)
+			}
 		case "response.output_text.delta":
 			return false, appendText(r, e.Delta, delta)
 		case "response.refusal.delta":
@@ -102,7 +115,11 @@ func responsesParser(r *Response, delta func(string) error) func(string) (bool, 
 					CallID    string `json:"call_id"`
 					Name      string `json:"name"`
 					Arguments string `json:"arguments"`
-					Content   []struct {
+					Summary   []struct {
+						Type string `json:"type"`
+						Text string `json:"text"`
+					} `json:"summary"`
+					Content []struct {
 						Type string `json:"type"`
 						Text string `json:"text"`
 					} `json:"content"`
@@ -127,6 +144,17 @@ func responsesParser(r *Response, delta func(string) error) func(string) (bool, 
 						return false, appmessage.New("backend:modelToolCallCountExceedsTheLimit", "模型单批工具调用超过协议保护上限")
 					}
 				case "reasoning":
+					for _, part := range item.Summary {
+						if part.Type == "summary_text" && part.Text != "" {
+							if r.Summary != "" {
+								r.Summary += "\n"
+							}
+							r.Summary += part.Text
+							if len(r.Summary) > MaxResponseBytes {
+								return false, appmessage.New("backend:modelResponseExceedsTheLimit", "模型响应超过限制")
+							}
+						}
+					}
 				default:
 					return false, errors.New("Responses 返回不支持的输出类型: " + item.Type)
 				}

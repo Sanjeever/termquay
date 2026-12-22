@@ -159,6 +159,15 @@ export interface AILibrary {
 }
 
 export interface AIMessage {
+    /**
+     * Summary contains public provider text for display outside the transcript sent to models.
+     */
+    "summary"?: string;
+
+    /**
+     * ElapsedMS measures a model request or a tool call including approval time.
+     */
+    "elapsed_ms"?: number;
     "result"?: AIToolResult | null;
     "seq": number;
     "run_id": string;
@@ -234,6 +243,21 @@ export interface AIResource {
 }
 
 export interface AIRunView {
+    /**
+     * LiveSummary is the provider's public preview for the current response.
+     */
+    "live_summary"?: string;
+
+    /**
+     * ToolID identifies the current sequential operation within a batch.
+     */
+    "tool_id"?: string;
+
+    /**
+     * ToolStartedAt is the Unix start time in milliseconds for the active operation.
+     */
+    "tool_started_at"?: number;
+
     /**
      * Model identifies the deployment actually used for this turn.
      */

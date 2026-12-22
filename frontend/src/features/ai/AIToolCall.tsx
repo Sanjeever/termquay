@@ -152,6 +152,7 @@ export default function AIToolCall({
   shell,
   pending,
   active,
+  executing,
   busy,
   onDecide,
   onReview,
@@ -161,6 +162,7 @@ export default function AIToolCall({
   shell?: string;
   pending: boolean;
   active: boolean;
+  executing?: boolean;
   busy: boolean;
   onDecide(approved: boolean, answer?: string): void;
   onReview?(proposal: EditProposal): void;
@@ -205,17 +207,25 @@ export default function AIToolCall({
   }
   const interpreter = shell || result?.result?.shell;
   return (
-    <div className={`ai-tool-call${pending ? ' pending' : ''}`}>
-      <details open={pending || undefined}>
+    <div
+      className={`ai-tool-call${pending ? ' pending' : ''}`}
+      data-state={result?.state || (pending ? 'pending' : executing ? 'running' : 'waiting')}
+    >
+      <details open={pending || (!!result && result.state !== 'complete') || undefined}>
         <summary>
           <span>{names[call.name] || call.name}</span>
+          {!!result?.elapsed_ms && (
+            <span className="ai-duration">
+              {translate('ai:duration', { seconds: (result.elapsed_ms / 1000).toFixed(2) })}
+            </span>
+          )}
           <span className="muted">
             {result
               ? labels[result.state] || result.state
               : pending
                 ? translate('ai:awaitingApproval')
                 : active
-                  ? translate('ai:awaitingResult')
+                  ? translate(executing ? 'ai:awaitingResult' : 'ai:jobWaiting')
                   : translate('ai:interruptedExecutionWasNotResumed')}
           </span>
         </summary>

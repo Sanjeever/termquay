@@ -25,6 +25,10 @@ var errAIRunTimeout = appmessage.New("backend:aITurnExceededItsRuntimeBudgetFurt
 var errAIBudgetSummary = appmessage.New("backend:aiBudgetSummary", "本轮运行预算即将用尽，工具已停止，已转入结果总结")
 
 type AIMessage struct {
+	// Summary contains public provider text for display outside the transcript sent to models.
+	Summary string `json:"summary,omitempty"`
+	// ElapsedMS measures a model request or a tool call including approval time.
+	ElapsedMS int64         `json:"elapsed_ms,omitempty"`
 	Result    *AIToolResult `json:"result,omitempty"`
 	Seq       int           `json:"seq"`
 	RunID     string        `json:"run_id"`
@@ -60,6 +64,12 @@ type AIToolDecision struct {
 }
 
 type AIRunView struct {
+	// LiveSummary is the provider's public preview for the current response.
+	LiveSummary string `json:"live_summary,omitempty"`
+	// ToolID identifies the current sequential operation within a batch.
+	ToolID string `json:"tool_id,omitempty"`
+	// ToolStartedAt is the Unix start time in milliseconds for the active operation.
+	ToolStartedAt int64 `json:"tool_started_at,omitempty"`
 	// Model identifies the deployment actually used for this turn.
 	Model string `json:"model,omitempty"`
 	// Effort reflects the effective request setting, independent of later edits.
@@ -457,7 +467,12 @@ func (run *aiRun) remainingBudget() time.Duration {
 }
 
 func (a *AppService) persistAIMessage(run *aiRun, message ai.Message, state string) (AIMessage, error) {
-	m := AIMessage{RunID: run.view.ID, Message: message, State: state, CreatedAt: time.Now().UnixMilli()}
+	return a.saveAIMessage(run, AIMessage{Message: message, State: state})
+}
+
+func (a *AppService) saveAIMessage(run *aiRun, m AIMessage) (AIMessage, error) {
+	m.RunID = run.view.ID
+	m.CreatedAt = time.Now().UnixMilli()
 	b, err := json.Marshal(m)
 	if err != nil {
 		return m, err

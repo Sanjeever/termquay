@@ -1,5 +1,11 @@
 {
   "toolSearch": "Discover tools",
+  "reasoningSummary": "Reasoning summary",
+  "copyReply": "Copy reply",
+  "copyCode": "Copy code",
+  "requestTime": "Model · {{seconds}}s",
+  "duration": "{{seconds}}s",
+  "timeline": "Tool timeline",
   "askOperator": "Question for you",
   "planReview": "Review plan",
   "mcpSearch": "Discover MCP tools",

@@ -55,6 +55,8 @@ type Tool struct {
 }
 
 type Request struct {
+	// OnSummary receives public provider summary fragments, separate from answer text.
+	OnSummary  func(string)
 	OnActivity func()
 	System     string
 	Messages   []Message
@@ -69,6 +71,8 @@ type Usage struct {
 }
 
 type Response struct {
+	// Summary contains only displayable reasoning summaries.
+	Summary string
 	Message Message
 	Usage   Usage
 }

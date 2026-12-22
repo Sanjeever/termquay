@@ -77,7 +77,7 @@ func (c *Client) Stream(parent context.Context, input Request, delta func(string
 		parse = messagesParser(&r, delta)
 	case "responses":
 		payload = responsesRequest(c.config, input)
-		parse = responsesParser(&r, delta)
+		parse = responsesParser(&r, delta, input.OnSummary)
 	default:
 		return r, appmessage.New("backend:aIProtocolAdapterIsNotAvailableYet", "AI 协议适配尚不可用")
 	}

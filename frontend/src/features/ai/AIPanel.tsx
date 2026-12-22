@@ -10,7 +10,7 @@ import useAISettings from './useAISettings';
 import { AIContext, type EditProposal } from './AIContext';
 import type { Draft } from '../files/fileDrafts';
 import useAIConversation, { aiRunning } from './useAIConversation';
-import AIConversation from './AIConversation';
+import AIConversation, { ReasoningSummary } from './AIConversation';
 import AIHistory from './AIHistory';
 import AILibraryDialog from './AILibraryDialog';
 import { BookOpen } from 'lucide-react';
@@ -33,7 +33,7 @@ const states: Record<string, string> = {
 function AIRequestStatus({ run, visible }: { run?: AIRunView; visible: boolean }) {
   useTranslation();
   const [now, setNow] = useState(Date.now);
-  const started = run?.model_started_at || 0;
+  const started = run?.model_started_at || run?.tool_started_at || 0;
   useEffect(() => {
     if (!visible || !started) return;
     setNow(Date.now());
@@ -41,13 +41,16 @@ function AIRequestStatus({ run, visible }: { run?: AIRunView; visible: boolean }
     return () => clearInterval(timer);
   }, [visible, started]);
   let label = states[run?.state || ''] || '';
-  if (started && run?.state === 'running') {
+  if (run?.model_started_at && run.state === 'running') {
     const idle = now - (run.model_last_activity_at || started);
-    label = !run.live_text
-      ? translate('ai:waitingForModelResponse')
-      : idle >= 30000
-        ? translate('ai:waitingForModelToContinue')
-        : translate('ai:responding');
+    label =
+      run.live_summary && !run.live_text
+        ? translate('ai:reasoningSummary')
+        : !run.live_text
+          ? translate('ai:waitingForModelResponse')
+          : idle >= 30000
+            ? translate('ai:waitingForModelToContinue')
+            : translate('ai:responding');
   }
   const seconds = started ? Math.max(0, Math.floor((now - started) / 1000)) : 0;
   return (
@@ -56,7 +59,10 @@ function AIRequestStatus({ run, visible }: { run?: AIRunView; visible: boolean }
       {started ? (
         <span aria-live="off">
           {' '}
-          · {run?.live_text ? translate('ai:elapsed') : translate('ai:waiting')}{' '}
+          ·{' '}
+          {run?.live_text || run?.live_summary || run?.tool_id
+            ? translate('ai:elapsed')
+            : translate('ai:waiting')}{' '}
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
         </span>
       ) : null}
@@ -308,6 +314,9 @@ export default function AIPanel({
               onDecide={(approved, answer) => void ai.decide(approved, answer)}
               onError={ai.setError}
             />
+            {!ai.browsing && ai.run?.live_summary && (
+              <ReasoningSummary text={ai.run.live_summary} live />
+            )}
             {!ai.browsing && ai.run?.live_text && (
               <article className="ai-message assistant">
                 <div className="ai-message-role">{translate('ai:assistant')}</div>

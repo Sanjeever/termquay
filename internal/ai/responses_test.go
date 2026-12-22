@@ -45,6 +45,29 @@ func TestResponsesEncryptedReasoningAndToolRoundTrip(t *testing.T) {
 	}
 }
 
+func TestPublicSummaryIsSeparateFromAnswerAndContinuation(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Reasoning map[string]string `json:"reasoning"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Reasoning["summary"] != "auto" {
+			t.Error(body, err)
+		}
+		sendEvents(w,
+			`{"type":"response.reasoning_summary_text.delta","delta":"Checked ports"}`,
+			`{"type":"response.output_text.delta","delta":"Done"}`,
+			`{"type":"response.completed","response":{"status":"completed","output":[{"type":"reasoning","encrypted_content":"opaque","summary":[{"type":"summary_text","text":"Checked ports"}]},{"type":"message","content":[{"type":"output_text","text":"Done"}]}]}}`)
+	}))
+	defer s.Close()
+	client := NewClient(Config{Enabled: true, Protocol: "responses", Endpoint: s.URL, Model: "test", Effort: "high"})
+	defer client.Close()
+	var preview string
+	response, err := client.Stream(t.Context(), Request{OnSummary: func(s string) { preview += s }}, nil)
+	if err != nil || preview != "Checked ports" || response.Summary != preview || response.Message.Content != "Done" || !strings.Contains(response.Message.Native, "opaque") {
+		t.Fatal("unexpected summary or continuation", err)
+	}
+}
+
 func TestResponsesErrorsAndMismatch(t *testing.T) {
 	for _, event := range []string{
 		`{"type":"response.failed","response":{"error":{"message":"failed"}}}`,

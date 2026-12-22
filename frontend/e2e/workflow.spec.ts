@@ -556,7 +556,59 @@ async function sshWorkflow(
           other: { model: 'alternate', protocol: 'messages' },
         },
       };
-    else if (method === 3243110741) value = { workspace: 'host-a', state: 'idle' };
+    else if (method === 3243110741)
+      value = { workspace: 'host-a', conversation_id: 'conversation', state: 'idle' };
+    else if (method === 2699538183)
+      value = {
+        current_target: 'alpha',
+        conversation: { id: 'conversation', target: 'alpha' },
+        messages: [
+          {
+            seq: 1,
+            run_id: 'first',
+            state: 'complete',
+            message: { role: 'user', content: 'Check the service' },
+          },
+          {
+            seq: 2,
+            run_id: 'first',
+            state: 'complete',
+            elapsed_ms: 1320,
+            summary: 'Checked the service state.',
+            message: {
+              role: 'assistant',
+              content: '',
+              tool_calls: [
+                { id: 'one', name: 'service_list', arguments: '{}' },
+                { id: 'two', name: 'port_list', arguments: '{}' },
+              ],
+            },
+          },
+          {
+            seq: 3,
+            run_id: 'first',
+            state: 'complete',
+            elapsed_ms: 420,
+            message: { role: 'tool', tool_call_id: 'one' },
+            result: { data: '[]' },
+          },
+          {
+            seq: 4,
+            run_id: 'first',
+            state: 'complete',
+            elapsed_ms: 140,
+            message: { role: 'tool', tool_call_id: 'two' },
+            result: { data: '[]' },
+          },
+          {
+            seq: 5,
+            run_id: 'first',
+            state: 'complete',
+            elapsed_ms: 800,
+            message: { role: 'assistant', content: 'No active listeners were reported.' },
+          },
+        ],
+      };
     else if (method === 3303965895) value = { id: 'conversation' };
     else if (method === 1996449905) {
       assistantTurns?.push(args[0]);
@@ -684,6 +736,20 @@ async function openAssistant(page: Page, language = 'en') {
   await expect(page.locator('.ai-panel')).toBeVisible();
   return turns;
 }
+
+test('assistant separates the summary and timed tools from the reply', async ({ page }) => {
+  await openAssistant(page, 'zh-CN');
+  await expect(page.getByText('Checked the service state.')).toBeHidden();
+  await page.getByText('思考摘要').click();
+  await expect(page.getByText('Checked the service state.')).toBeVisible();
+  await expect(page.getByRole('group', { name: '工具调用时间线' }).locator('details')).toHaveCount(
+    2,
+  );
+  await expect(page.getByText('0.42 秒')).toBeVisible();
+  await expect(page.getByText('模型用时 1.32 秒')).toBeVisible();
+  await expect(page.getByText('No active listeners were reported.')).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('assistant.png') });
+});
 
 test('assistant applies the chosen profile and effort to the next turn', async ({ page }) => {
   const turns = await openAssistant(page);

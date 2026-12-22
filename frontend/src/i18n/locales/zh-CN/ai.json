@@ -1,5 +1,11 @@
 {
   "toolSearch": "发现工具",
+  "reasoningSummary": "思考摘要",
+  "copyReply": "复制回复",
+  "copyCode": "复制代码",
+  "requestTime": "模型用时 {{seconds}} 秒",
+  "duration": "{{seconds}} 秒",
+  "timeline": "工具调用时间线",
   "askOperator": "需要补充信息",
   "planReview": "审查计划",
   "mcpSearch": "查找 MCP 工具",

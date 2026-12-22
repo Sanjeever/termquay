@@ -31,7 +31,7 @@ func TestToolBatchProtocolLimits(t *testing.T) {
 					}
 					events = append(events, map[string]any{"type": "message_delta", "delta": map[string]any{"stop_reason": "tool_use"}}, map[string]any{"type": "message_stop"})
 				case "responses":
-					parse = responsesParser(&response, nil)
+					parse = responsesParser(&response, nil, nil)
 					output := []any{}
 					for i := range count {
 						events = append(events, map[string]any{"type": "response.function_call_arguments.delta", "output_index": i, "delta": "{}"})

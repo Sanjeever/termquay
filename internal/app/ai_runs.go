@@ -102,6 +102,9 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 		}
 		run.mu.Lock()
 		run.view.State = state
+		run.view.LiveSummary = ""
+		run.view.ToolID = ""
+		run.view.ToolStartedAt = 0
 		run.view.Error = ""
 		run.view.ErrorMessage = nil
 		if state != "complete" {
@@ -172,6 +175,7 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 				tools = nil
 				system += "\nThe application is ending this turn: " + stopReason.Error() + ". Tools are disabled. Summarize completed work, actual results, failures, rejected or unexecuted operations, unknown remote state, and remaining work. Do not claim the task is complete unless the results establish it."
 			}
+			started := time.Now()
 			response, err = a.streamAIModel(stepCtx, run, client, ai.Request{System: system, Messages: messages, Tools: tools, TextOnly: stopReason != nil}, func(text string) error {
 				if err := ctx.Err(); err != nil {
 					return err
@@ -182,6 +186,7 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 				run.mu.Unlock()
 				return nil
 			})
+			elapsed := max(1, time.Since(started).Milliseconds())
 			budgetEnded := ctx.Err() == nil && stepCtx.Err() == context.DeadlineExceeded && stopReason == nil
 			cancelStep()
 			if err != nil {
@@ -193,6 +198,7 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 				}
 				run.mu.Lock()
 				run.view.LiveText = ""
+				run.view.LiveSummary = ""
 				run.view.Revision++
 				run.mu.Unlock()
 				if budgetEnded {
@@ -204,11 +210,12 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 			if response.Message.Content == "" && len(response.Message.ToolCalls) == 0 {
 				return appmessage.New("backend:theModelReturnedNoResponseOrToolCall", "模型未返回回复或工具调用")
 			}
-			if _, err := a.persistAIMessage(run, response.Message, "complete"); err != nil {
+			if _, err := a.saveAIMessage(run, AIMessage{Message: response.Message, State: "complete", Summary: response.Summary, ElapsedMS: elapsed}); err != nil {
 				return err
 			}
 			run.mu.Lock()
 			run.view.LiveText = ""
+			run.view.LiveSummary = ""
 			run.view.Revision++
 			run.mu.Unlock()
 			a.emitAIChanged(run)
@@ -269,6 +276,12 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 				return nil, protocolErr
 			}
 			call := batch[0]
+			startedAt := time.Now()
+			run.mu.Lock()
+			run.view.ToolID = call.ID
+			run.view.ToolStartedAt = startedAt.UnixMilli()
+			run.view.Revision++
+			run.mu.Unlock()
 			if stopReason == nil && run.remainingBudget() <= aiSummaryReserve {
 				stopReason = errAIBudgetSummary
 			}
@@ -295,14 +308,20 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 			} else {
 				result, state = a.invokeAITool(ctx, run, call, args)
 			}
+			elapsed := max(1, time.Since(startedAt).Milliseconds())
 			b, err := json.Marshal(result)
 			if err != nil {
 				return nil, err
 			}
 			message := ai.Message{Role: "tool", ToolCallID: call.ID, Content: string(b), IsError: state != "complete"}
-			if _, err := a.persistAIMessage(run, message, state); err != nil {
+			if _, err := a.saveAIMessage(run, AIMessage{Message: message, State: state, ElapsedMS: elapsed}); err != nil {
 				return nil, err
 			}
+			run.mu.Lock()
+			run.view.ToolID = ""
+			run.view.ToolStartedAt = 0
+			run.view.Revision++
+			run.mu.Unlock()
 			if stopReason == nil {
 				if state == "complete" || result.StatusUnknown {
 					failures = nil
@@ -487,6 +506,14 @@ func (a *AppService) streamAIModel(ctx context.Context, run *aiRun, client *ai.C
 		if now-run.view.ModelLastActivityAt >= 1000 {
 			run.view.ModelLastActivityAt = now
 			run.view.Revision++
+		}
+	}
+	if delta != nil && run.approval != nil {
+		input.OnSummary = func(text string) {
+			run.mu.Lock()
+			run.view.LiveSummary += text
+			run.view.Revision++
+			run.mu.Unlock()
 		}
 	}
 	response, err := client.Stream(ctx, input, delta)
