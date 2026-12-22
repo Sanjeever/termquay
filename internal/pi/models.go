@@ -16,7 +16,7 @@ type Model struct {
 }
 
 func Models() ([]Model, error) {
-	b, err := assets.ReadFile("dist/models.json")
+	b, err := assets.ReadFile("catalog/models.json")
 	if err != nil {
 		return nil, err
 	}

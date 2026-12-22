@@ -6,6 +6,8 @@
 
 ## 内置 AI 助手
 
+[原生助手](../frontend/agent/build.mjs) 使用 Bun AOT 编译和裁剪。Go 在首次运行时解压，应用正常退出时清理。[启动器](../internal/pi/sandbox) 在 Windows 使用无额外能力的 AppContainer 和单进程 Job Object，限制提交内存为 256 MiB。Linux 使用 Landlock 和 seccomp，macOS 使用 Seatbelt。隔离或启动失败会结束当前轮次，不调用系统安装的 JavaScript 解释器。
+
 构建时打包固定版本的 Pi `tool_search` 扩展。它从[宿主筛选后的工具集](../internal/app/ai_discovery.go)匹配工具。Go 核验整批结果，新工具从下一次模型请求开始可用。每轮重建工具集，子进程不扫描本机或远端的扩展包。
 
 [任务协调器](../internal/app/ai_jobs.go) 与交互会话共享并发额度。同一工作区的交互轮次和后台调查互斥，所选工作区在调查结束后释放。每个只读子任务绑定一个 SSH 实例，按主机加密保存进度。恢复时用户需重新选择未完成主机，应用校验目标、已验证路由和模型地址。所有子任务成功且用户同意合并发送后才能汇总。中断的命令和审批不会恢复。

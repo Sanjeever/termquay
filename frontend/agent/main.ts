@@ -118,7 +118,7 @@ async function main() {
       model,
       toolExecution: 'sequential',
       // The host already persisted this batch and rebuilds the next request from
-      // its compacted transcript. Do not retain a second full history in Node.
+      // its compacted transcript. Do not retain a second full history in the worker.
       prepareNextTurn: ({ newMessages }) => {
         newMessages.length = 0;
         return { context: { messages: [], tools } };

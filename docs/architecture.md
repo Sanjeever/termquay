@@ -129,6 +129,8 @@ Automatic backup serializes/coalesces bounded pending work. Monitoring/progress/
 <a id="内置-ai-助手"></a>
 ## AI ownership and approvals
 
+The [native worker](../frontend/agent/build.mjs) is a trimmed Bun AOT executable. Go extracts it once per application instance and removes it on normal shutdown. The [launcher](../internal/pi/sandbox) uses a capability-free AppContainer and a single-process job with a 256 MiB commit limit on Windows, Landlock and seccomp on Linux, and a Seatbelt profile on macOS. A failed launch or isolation setup stops the turn. No installed JavaScript interpreter is used.
+
 The build includes Pi's pinned `tool_search` extension. It can rank tools from the [host-filtered catalog](../internal/app/ai_discovery.go) and propose activations. Go validates the entire selection. Newly selected tools become callable on the next model request. Each run starts with a fresh catalog. The worker does not discover local or remote packages.
 
 The [job coordinator](../internal/app/ai_jobs.go) shares the global run budget with interactive sessions. It reserves the selected workspaces until the investigation finishes, so a host cannot run an interactive turn and a background investigation in the same workspace at once. Each read-only child binds to one live SSH owner. The encrypted job checkpoint records outcomes at host boundaries. Recovery requires explicit selection of unfinished hosts and matching target, verified route and model destination. Comparison depends on all children succeeding and the user approving the combined disclosure. Interrupted commands and approvals never resume.

@@ -1,13 +1,13 @@
 {
-  "name": "termquay-agent-runtime",
+  "name": "termquay-agent-compiler",
   "private": true,
   "packageManager": "pnpm@11.20.0",
   "optionalDependencies": {
-    "node-bin-darwin-arm64": "26.15.0",
-    "node-darwin-x64": "26.15.0",
-    "node-linux-arm64": "26.15.0",
-    "node-linux-x64": "26.15.0",
-    "node-win-arm64": "26.15.0",
-    "node-win-x64": "26.15.0"
+    "@oven/bun-darwin-aarch64": "1.5.0",
+    "@oven/bun-darwin-x64": "1.5.0",
+    "@oven/bun-linux-aarch64": "1.5.0",
+    "@oven/bun-linux-x64": "1.5.0",
+    "@oven/bun-windows-aarch64": "1.5.0",
+    "@oven/bun-windows-x64": "1.5.0"
   }
 }

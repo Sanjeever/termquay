@@ -90,11 +90,9 @@ tasks:
       - ../build/appicon.svg
     generates:
       - dist/**/*
-      - ../internal/pi/dist/agent.mjs
-      - ../internal/pi/dist/skills.json
-      - ../internal/pi/dist/models.json
-      - ../internal/pi/runtime/amd64/{{OS}}.gz
-      - ../internal/pi/runtime/arm64/{{OS}}.gz
+      - ../internal/pi/catalog/skills.json
+      - ../internal/pi/catalog/models.json
+      - ../internal/pi/workers/{{ARCH}}/{{OS}}.zst
     deps:
       - task: install:frontend:deps
       - task: generate:bindings
@@ -109,6 +107,14 @@ tasks:
           SCRIPT: '{{if eq .DEV "true"}}build:dev{{else}}build{{end}}'
     env:
       PRODUCTION: '{{if eq .DEV "true"}}false{{else}}true{{end}}'
+
+  check:agent:
+    internal: true
+    preconditions:
+      - sh: 'test -s "internal/pi/workers/{{.CPU}}/{{.PLATFORM}}.zst"'
+        msg: "Missing Pi AOT worker for {{.PLATFORM}}/{{.CPU}}. Build the worker on the target platform first."
+    cmds:
+      - 'echo "Pi AOT worker: {{.PLATFORM}}/{{.CPU}}"'
 
   frontend:run:
     summary: Run a frontend script with selected runner

@@ -4,11 +4,14 @@ import (
 	"context"
 	"errors"
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 )
 
 func TestWorkerToolAndQueue(t *testing.T) {
+	// A packaged installation needs no JavaScript interpreter on PATH.
+	t.Setenv("PATH", t.TempDir())
 	var runtime Runtime
 	t.Cleanup(func() {
 		if err := runtime.Close(); err != nil {
@@ -19,6 +22,10 @@ func TestWorkerToolAndQueue(t *testing.T) {
 		t.Run(phase, func(t *testing.T) { testTurn(t, &runtime) })
 	}
 	path := runtime.binary
+	entries, err := os.ReadDir(filepath.Dir(path))
+	if err != nil || len(entries) != 1 || entries[0].Name() != filepath.Base(path) || entries[0].IsDir() {
+		t.Fatalf("expected only the standalone worker, got %v: %v", entries, err)
+	}
 	if err := runtime.Close(); err != nil {
 		t.Fatal(err)
 	}

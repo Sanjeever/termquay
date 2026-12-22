@@ -3,7 +3,6 @@ package pi
 
 import (
 	"bufio"
-	"compress/gzip"
 	"context"
 	"embed"
 	"encoding/json"
@@ -14,13 +13,16 @@ import (
 	"path/filepath"
 	"runtime"
 	"sync"
+
+	"github.com/Sanjeever/termquay/internal/pi/sandbox"
+	"github.com/klauspost/compress/zstd"
 )
 
-//go:embed all:dist
+//go:embed all:catalog
 var assets embed.FS
 
 func Skills() ([]byte, error) {
-	return assets.ReadFile("dist/skills.json")
+	return assets.ReadFile("catalog/skills.json")
 }
 
 type Event struct {
@@ -33,17 +35,17 @@ type Event struct {
 }
 
 func unpack(dir string) (string, error) {
-	data, err := binaries.Open("runtime/" + runtime.GOARCH + "/" + runtime.GOOS + ".gz")
+	data, err := binaries.Open("workers/" + runtime.GOARCH + "/" + runtime.GOOS + ".zst")
 	if err != nil {
 		return "", fmt.Errorf("Pi runtime unavailable (run pnpm --dir frontend build:agent): %w", err)
 	}
 	defer data.Close()
-	reader, err := gzip.NewReader(data)
+	reader, err := zstd.NewReader(data, zstd.WithDecoderConcurrency(1), zstd.WithDecoderMaxMemory(128<<20))
 	if err != nil {
 		return "", err
 	}
 	defer reader.Close()
-	name := filepath.Join(dir, "node")
+	name := filepath.Join(dir, "termquay-agent")
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}
@@ -55,11 +57,7 @@ func unpack(dir string) (string, error) {
 	if err = errors.Join(err, file.Close()); err != nil {
 		return "", err
 	}
-	script, err := assets.ReadFile("dist/agent.mjs")
-	if err != nil {
-		return "", err
-	}
-	return name, os.WriteFile(filepath.Join(dir, "agent.mjs"), script, 0600)
+	return name, nil
 }
 
 // Runtime shares only immutable worker binaries for the lifetime of the host.
@@ -78,9 +76,12 @@ func (r *Runtime) executable() (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if err := sandbox.Prepare(dir); err != nil {
+		return "", errors.Join(err, os.RemoveAll(dir))
+	}
 	binary, err := unpack(dir)
 	if err != nil {
-		return "", errors.Join(err, os.RemoveAll(dir))
+		return "", errors.Join(err, sandbox.Release(dir), os.RemoveAll(dir))
 	}
 	r.binary = binary
 	return binary, nil
@@ -93,7 +94,8 @@ func (r *Runtime) Close() error {
 	if r.binary == "" {
 		return nil
 	}
-	err := os.RemoveAll(filepath.Dir(r.binary))
+	dir := filepath.Dir(r.binary)
+	err := errors.Join(sandbox.Release(dir), os.RemoveAll(dir))
 	if err == nil {
 		r.binary = ""
 	}
@@ -123,8 +125,7 @@ func (r *Runtime) Run(ctx context.Context, handle func(Event) (any, error)) (err
 		return err
 	}
 	defer out.Close()
-	args := []string{"--permission", "--allow-fs-read=" + filepath.Join(filepath.Dir(binary), "agent.mjs"), "--max-old-space-size=128", "agent.mjs"}
-	wait, err := startWorker(child, binary, args, stdin, stdout)
+	wait, err := sandbox.Start(child, binary, nil, stdin, stdout)
 	stdin.Close()
 	stdout.Close()
 	if err != nil {
@@ -138,10 +139,10 @@ func (r *Runtime) Run(ctx context.Context, handle func(Event) (any, error)) (err
 			err = errors.Join(err, fmt.Errorf("Pi process: %w", waitErr))
 		}
 	}()
-	return exchange(in, out, handle, ctx)
+	return exchange(ctx, in, out, handle)
 }
 
-func exchange(in io.WriteCloser, out io.Reader, handle func(Event) (any, error), ctx context.Context) error {
+func exchange(ctx context.Context, in io.WriteCloser, out io.Reader, handle func(Event) (any, error)) error {
 	scan := bufio.NewScanner(out)
 	scan.Buffer(make([]byte, 4096), 256<<10)
 	enc := json.NewEncoder(in)
