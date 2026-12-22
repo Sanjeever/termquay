@@ -519,6 +519,7 @@ async function sshWorkflow(
   autoForward = false,
   compactSSH = false,
   showFiles = true,
+  assistantTurns?: unknown[],
 ) {
   const calls: { method: number; args: unknown[] }[] = [];
   const forwards: unknown[] = [];
@@ -537,7 +538,7 @@ async function sshWorkflow(
       if (frame[0] === 0) inputs.push(frame.subarray(1).toString('utf8'));
       else if (frame[0] !== 1) entry.id = frame.toString('utf8');
     });
-    socket.send(Buffer.from('\x1b[?2004h'));
+    if (entry.terminal) socket.send(Buffer.from('\x1b[?2004h'));
   });
   await page.route('**/wails/runtime*', async (route) => {
     const body = route.request().postDataJSON();
@@ -545,7 +546,22 @@ async function sshWorkflow(
     const args = body?.args?.args || [];
     let value: unknown = null;
     if (body?.object === 0) calls.push({ method, args });
-    if (method === 504709045 || method === 2404688278) {
+    if (assistantTurns && method === 3529512205)
+      value = {
+        enabled: true,
+        protocol: 'responses',
+        model: 'main',
+        profiles: {
+          small: { model: 'mini', protocol: 'chat_completions' },
+          other: { model: 'alternate', protocol: 'messages' },
+        },
+      };
+    else if (method === 3243110741) value = { workspace: 'host-a', state: 'idle' };
+    else if (method === 3303965895) value = { id: 'conversation' };
+    else if (method === 1996449905) {
+      assistantTurns?.push(args[0]);
+      value = { workspace: 'host-a', state: 'complete' };
+    } else if (method === 504709045 || method === 2404688278) {
       const path = args[1] || (method === 504709045 ? '/' : args[0] ? '/remote' : '/local');
       const prefix = path === '/' ? '' : path;
       value = {
@@ -660,6 +676,31 @@ async function sshWorkflow(
     },
   };
 }
+
+async function openAssistant(page: Page, language = 'en') {
+  const turns: unknown[] = [];
+  await sshWorkflow(page, language, false, false, false, turns);
+  await page.locator('[data-workspace-tool="ai"]').click();
+  await expect(page.locator('.ai-panel')).toBeVisible();
+  return turns;
+}
+
+test('assistant applies the chosen profile and effort to the next turn', async ({ page }) => {
+  const turns = await openAssistant(page);
+  await page.getByRole('button', { name: /Model profile/ }).click();
+  await page.getByRole('option', { name: /alternate/ }).click();
+  await expect(page.getByRole('button', { name: /Reasoning effort/ })).toHaveCount(0);
+  await page.getByRole('button', { name: /Model profile/ }).click();
+  await page.getByRole('option', { name: /mini/ }).click();
+  await page.getByRole('button', { name: /Reasoning effort/ }).click();
+  await page.getByRole('option', { name: 'High' }).click();
+  const input = page.getByRole('textbox', { name: 'Question to send to AI' });
+  await input.fill('Explain');
+  await input.press('Enter');
+  await expect.poll(() => turns.length).toBe(1);
+  expect(turns[0]).toMatchObject({ profile: 'small', effort: 'high', workspace: 'host-a' });
+  await expect(page.getByRole('button', { name: /Auto effort/ })).toBeVisible();
+});
 
 test('the unconfigured SSH assistant opens settings directly from the toolbar', async ({
   page,

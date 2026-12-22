@@ -236,7 +236,7 @@ With the run idle, choose **Branch here** on a complete answer to create an inde
 
 Choose **@** to capture a bounded snapshot of a remote file, directory, service, resource sample, process list, port list, log or container, or attach an open editor draft. Inspect the attachment before sending it. **Review edit** opens an editable comparison for an exact replacement. Apply it to a clean draft, then save in the editor. A changed file revision or unsaved edits require a fresh review. Answer questions and accept or decline plans in the conversation. Plan acceptance never grants command approval.
 
-In **Settings → AI assistant**, save a default provider and optionally add named profiles with separate endpoints, models and keys. Choose a profile beside the composer. The next turn sends conversation context to that provider. Set reasoning effort only for compatible Chat Completions or Responses models. Approval policy applies across profiles.
+In **Settings → AI assistant**, save a default provider and optionally add named profiles with separate endpoints, models and keys. Choose a saved model profile in the composer. A reasoning effort override applies to the next turn and resets after sending. The next turn sends conversation context to that provider. Set reasoning effort only for compatible Chat Completions or Responses models. Approval policy applies across profiles.
 
 The offline Pi catalog filters model suggestions by protocol. Choosing an entry copies the model ID. Enter the complete endpoint and verify compatibility with the provider. The displayed context window is catalog metadata. TermQuay applies its own [byte limits](../internal/ai/types.go).
 

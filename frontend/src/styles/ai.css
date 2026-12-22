@@ -266,6 +266,29 @@
 .ai-composer textarea:focus-visible {
   outline: none;
 }
+.ai-model-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 7px 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.ai-model-row > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-model-row > span:first-of-type {
+  flex: 1;
+}
+.ai-model-row .select-trigger {
+  width: 100%;
+  font-size: 12px;
+}
 .ai-composer-actions {
   display: flex;
   flex-wrap: wrap;

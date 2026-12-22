@@ -94,6 +94,17 @@ export default function AIPanel({
   const [mode, setMode] = useState('investigate');
   const { settings } = useAISettings();
   const [profile, setProfile] = useState('');
+  const [effort, setEffort] = useState<string>();
+  const selected = profile ? settings?.profiles?.[profile] : settings;
+  const levels: Record<string, string> = {
+    low: translate('ai:low'),
+    medium: translate('ai:medium'),
+    high: translate('ai:high'),
+  };
+  function chooseProfile(name: string) {
+    setProfile(name);
+    setEffort(undefined);
+  }
   const [history, setHistory] = useState(false);
   const [library, setLibrary] = useState(false);
   const [acceptTarget, setAcceptTarget] = useState(false);
@@ -125,8 +136,19 @@ export default function AIPanel({
       return;
     }
     const sent = references.slice();
-    if (await ai.send(text, sent, acceptTarget, mode, profile)) {
+    if (!selected) return;
+    if (
+      await ai.send(
+        text,
+        sent,
+        acceptTarget,
+        mode,
+        profile,
+        selected.protocol === 'messages' ? undefined : effort,
+      )
+    ) {
       setText('');
+      setEffort(undefined);
       onReferencesSent(sent);
       pinned.current = true;
       input.current?.focus();
@@ -376,6 +398,64 @@ export default function AIPanel({
                 }
               }}
             />
+            <div className="ai-model-row">
+              {running ? (
+                <span>
+                  {ai.run?.model}
+                  {ai.run?.effort && ' · ' + levels[ai.run.effort]}
+                </span>
+              ) : (
+                <>
+                  <SelectControl
+                    aria-label={translate('ai:profile')}
+                    title={selected?.endpoint}
+                    disabled={ai.busy}
+                    value={profile}
+                    onChange={(event) => chooseProfile(event.target.value)}
+                  >
+                    <option value="">{settings?.model}</option>
+                    {profile && !selected && (
+                      <option disabled value={profile}>
+                        {profile}
+                      </option>
+                    )}
+                    {Object.entries(settings?.profiles ?? {}).map(([name, item]) => (
+                      <option key={name} value={name}>
+                        {name} · {item?.model}
+                      </option>
+                    ))}
+                  </SelectControl>
+                  {selected && selected.protocol !== 'messages' && (
+                    <SelectControl
+                      aria-label={translate('ai:effort')}
+                      title={translate('ai:effortHint')}
+                      disabled={ai.busy}
+                      value={effort ?? 'inherit'}
+                      onChange={(event) =>
+                        setEffort(event.target.value === 'inherit' ? undefined : event.target.value)
+                      }
+                    >
+                      <option value="inherit">
+                        {selected.effort
+                          ? translate('ai:profileLevel', { level: levels[selected.effort] })
+                          : translate('ai:autoEffort')}
+                      </option>
+                      {selected.effort && <option value="">{translate('ai:autoEffort')}</option>}
+                      {Object.entries(levels).map(([key, name]) => (
+                        <option key={key} value={key}>
+                          {name}
+                        </option>
+                      ))}
+                    </SelectControl>
+                  )}
+                </>
+              )}
+            </div>
+            {!running && profile && !selected && (
+              <div role="alert" className="ai-error">
+                {translate('ai:missingProfile')}
+              </div>
+            )}
             <div className="ai-composer-actions">
               {!running && (
                 <button
@@ -405,21 +485,6 @@ export default function AIPanel({
                   {translate('ai:agent')}
                 </option>
               </SelectControl>
-              {settings?.profiles && (
-                <SelectControl
-                  aria-label={translate('ai:profile')}
-                  disabled={running || ai.busy}
-                  value={profile}
-                  onChange={(event) => setProfile(event.target.value)}
-                >
-                  <option value="">{settings.model}</option>
-                  {Object.entries(settings.profiles).map(([name, item]) => (
-                    <option key={name} value={name}>
-                      {name} · {item?.model}
-                    </option>
-                  ))}
-                </SelectControl>
-              )}
               {running ? (
                 <>
                   <Button
@@ -457,6 +522,7 @@ export default function AIPanel({
                   color="primary"
                   isDisabled={
                     !visible ||
+                    !selected ||
                     ai.busy ||
                     ai.loading ||
                     (!text.trim() && !references.length) ||

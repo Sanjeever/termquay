@@ -235,6 +235,16 @@ export interface AIResource {
 
 export interface AIRunView {
     /**
+     * Model identifies the deployment actually used for this turn.
+     */
+    "model"?: string;
+
+    /**
+     * Effort reflects the effective request setting, independent of later edits.
+     */
+    "effort"?: string;
+
+    /**
      * Mode is fixed for the entire run, including queued messages.
      */
     "mode": string;
@@ -313,6 +323,11 @@ export interface AISettingsUpdate {
 }
 
 export interface AIStartRequest {
+    /**
+     * Effort overrides the selected profile for this turn. Empty uses the provider default.
+     */
+    "effort"?: string | null;
+
     /**
      * Profile selects the encrypted endpoint for this run.
      */

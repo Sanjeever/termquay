@@ -60,6 +60,10 @@ type AIToolDecision struct {
 }
 
 type AIRunView struct {
+	// Model identifies the deployment actually used for this turn.
+	Model string `json:"model,omitempty"`
+	// Effort reflects the effective request setting, independent of later edits.
+	Effort string `json:"effort,omitempty"`
 	// Mode is fixed for the entire run, including queued messages.
 	Mode string `json:"mode"`
 	// Queued counts pending steering and follow-up messages.
@@ -84,6 +88,8 @@ type AIRunView struct {
 }
 
 type AIStartRequest struct {
+	// Effort overrides the selected profile for this turn. Empty uses the provider default.
+	Effort *string `json:"effort,omitempty"`
 	// Profile selects the encrypted endpoint for this run.
 	Profile string `json:"profile,omitempty"`
 	// Mode controls the maximum tool set for this request.
@@ -332,11 +338,8 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	if err != nil {
 		return AIRunView{}, err
 	}
-	config, err = selectAIProfile(config, request.Profile)
+	config, err = request.modelConfig(config)
 	if err != nil {
-		return AIRunView{}, err
-	}
-	if err := config.Validate(); err != nil {
 		return AIRunView{}, err
 	}
 	a.storeMu.Lock()
@@ -399,6 +402,8 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	run.prompt = request.Text
 	run.library = library
 	run.view.Mode = request.Mode
+	run.view.Model = config.Model
+	run.view.Effort = config.Effort
 	run.queues = map[string][]string{}
 	run.mu.Lock()
 	run.resumeBudgetLocked()

@@ -87,6 +87,17 @@ func aiSettingsView(c ai.Config) AISettings {
 	return AISettings{Profiles: profiles, Effort: c.Effort, Enabled: c.Enabled, Protocol: c.Protocol, Endpoint: c.Endpoint, Model: c.Model, HasAPIKey: c.APIKey != "", ConfirmExec: c.ConfirmExec, RequestTimeoutMinutes: int(c.RequestTimeout().Minutes())}
 }
 
+func (request AIStartRequest) modelConfig(base ai.Config) (ai.Config, error) {
+	c, err := selectAIProfile(base, request.Profile)
+	if err != nil {
+		return ai.Config{}, err
+	}
+	if request.Effort != nil {
+		c.Effort = *request.Effort
+	}
+	return c, c.Validate()
+}
+
 func selectAIProfile(c ai.Config, name string) (ai.Config, error) {
 	if name != "" {
 		p, ok := c.Profiles[name]
