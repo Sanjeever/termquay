@@ -1,6 +1,4 @@
 import type useWorkbenchState from './useWorkbenchState';
-import type useLocalShells from './useLocalShells';
-import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
 
 import { message as uiMessage } from '../i18n/messages.ts';
 import { useCallback, useEffect } from 'react';
@@ -21,18 +19,9 @@ import {
   shortcutStorageKey,
   type Shortcuts,
 } from '../lib/shortcuts';
-import { type DemoScene } from '../features/demo/scenes';
 
-export default function useWorkbenchPreferences(
-  state: ReturnType<typeof useWorkbenchState>,
-  shells: ReturnType<typeof useLocalShells>,
-  lifecycle: ReturnType<typeof useWorkspaceLifecycle>,
-) {
+export default function useWorkbenchPreferences(state: ReturnType<typeof useWorkbenchState>) {
   const {
-    beginPreview,
-    demoScene,
-    setDemoScene,
-    setDemoRevision,
     catalog,
     setCatalog,
     setStorageError,
@@ -43,23 +32,14 @@ export default function useWorkbenchPreferences(
     setPortableError,
     setPortableFailure,
     portableGeneration,
-    dialog,
-    rdpStart,
     transferHeight,
     fontSize,
     palette,
-    setPalette,
-    setPaletteDraftTarget,
     setSnippets,
     setSnippetError,
-    snippetInsert,
-    commandTasksOpen,
     setShortcuts,
     setShortcutError,
-    restoreDialog,
   } = state;
-  const { openingLocal } = shells;
-  const { closing, quitConfirm, restarting, attempt } = lifecycle;
   const reload = useCallback(async () => {
     setCatalogLoading(true);
     try {
@@ -78,35 +58,11 @@ export default function useWorkbenchPreferences(
       setCatalogLoading(false);
     }
   }, [setPreferenceLoadError, setStorageError, setPreferences, setCatalogLoading, setCatalog]);
-  function showDemo(scene: DemoScene = 'connections') {
-    if (
-      attempt.busy ||
-      openingLocal ||
-      dialog ||
-      rdpStart ||
-      restoreDialog ||
-      snippetInsert ||
-      attempt.trust ||
-      closing ||
-      quitConfirm ||
-      restarting ||
-      document.querySelector('[role=dialog][aria-modal=true]:not(.command-palette)')
-    )
-      return;
-    if (!demoScene) beginPreview();
-    setPalette(false);
-    setPaletteDraftTarget(undefined);
-    selectDemoScene(scene);
-  }
-  function selectDemoScene(scene: DemoScene) {
-    setDemoScene(scene);
-    setDemoRevision((value) => value + 1);
-  }
   useEffect(() => {
     void reload();
   }, [reload]);
   useEffect(() => {
-    if (!palette && !commandTasksOpen) {
+    if (!palette) {
       setSnippets([]);
       return;
     }
@@ -126,7 +82,7 @@ export default function useWorkbenchPreferences(
       ended = true;
       request.cancel();
     };
-  }, [palette, commandTasksOpen, setSnippetError, setSnippets]);
+  }, [palette, setSnippetError, setSnippets]);
   useEffect(() => {
     try {
       const stored = localStorage.getItem(shortcutStorageKey);
@@ -217,5 +173,5 @@ export default function useWorkbenchPreferences(
   useEffect(() => {
     localStorage.setItem('termquay.terminal.font-size', String(fontSize));
   }, [fontSize]);
-  return { reload, showDemo, selectDemoScene, saveShortcuts, savePortable };
+  return { reload, saveShortcuts, savePortable };
 }

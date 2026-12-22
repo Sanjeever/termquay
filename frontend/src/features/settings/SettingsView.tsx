@@ -39,8 +39,6 @@ export default function SettingsView({
   activeTransfers,
   section,
   onSectionChange: setSection,
-  onDemo,
-  demoDisabled,
   connections,
   onEditConnection,
 }: {
@@ -59,8 +57,6 @@ export default function SettingsView({
   activeTransfers: number;
   section: string;
   onSectionChange(section: string): void;
-  onDemo(): void;
-  demoDisabled: boolean;
   connections: Connection[];
   onEditConnection(id: string): void;
 }) {
@@ -103,8 +99,6 @@ export default function SettingsView({
                 section={section}
                 fontSize={fontSize}
                 onFontSize={onFontSize}
-                onDemo={onDemo}
-                demoDisabled={demoDisabled}
               />
             )}
             {section === 'backup' && (

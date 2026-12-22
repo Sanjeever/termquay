@@ -1,21 +1,21 @@
 import type useDemoWorkbench from './useDemoWorkbench';
 
-import { t as translate } from '../../i18n/index.ts';
+import { t as translate } from '../../src/i18n/index.ts';
 import { FileTerminal } from 'lucide-react';
 import { lazy, Suspense } from 'react';
-import { Button, DropdownItem, DropdownMenu, DropdownTrigger } from '../../components/ui';
-import { Dropdown } from '../../components/Popover';
-import Tooltip from '../../components/Tooltip';
-import ResizeHandle from '../../components/layout/ResizeHandle';
-import WorkspaceToolbar from '../../components/layout/WorkspaceToolbar';
-import Icon from '../../components/Icon';
-import FileBrowser from '../files/FileBrowser';
-import WorkspacePanes from '../files/WorkspacePanes';
-import type { EditorFormat } from '../files/editorFormat';
-import MonitorPanel from '../monitor/MonitorPanel';
-import TerminalView from '../terminal/TerminalView';
+import { Button, DropdownItem, DropdownMenu, DropdownTrigger } from '../../src/components/ui';
+import { Dropdown } from '../../src/components/Popover';
+import Tooltip from '../../src/components/Tooltip';
+import ResizeHandle from '../../src/components/layout/ResizeHandle';
+import WorkspaceToolbar from '../../src/components/layout/WorkspaceToolbar';
+import Icon from '../../src/components/Icon';
+import FileBrowser from '../../src/features/files/FileBrowser';
+import WorkspacePanes from '../../src/features/files/WorkspacePanes';
+import type { EditorFormat } from '../../src/features/files/editorFormat';
+import MonitorPanel from '../../src/features/monitor/MonitorPanel';
+import TerminalView from '../../src/features/terminal/TerminalView';
 import { demoDirectories, demoSamples, demoTerminal } from './data';
-const CodeEditor = lazy(() => import('../files/CodeEditor'));
+const CodeEditor = lazy(() => import('../../src/features/files/CodeEditor'));
 export default function DemoSSHWorkspace({
   model,
 }: {

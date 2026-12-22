@@ -19,17 +19,16 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 <a id="xterminal--motty"></a>
 ## 当前能力
 
-- [连接管理](docs/development.zh-CN.md#连接与工作区)：分组与筛选、配置导入、操作手册、加密凭据与主密码保护。
+- [连接管理](docs/development.zh-CN.md#连接与工作区)：分组与筛选、配置导入、加密凭据与主密码保护。
 - [SSH 与本地终端](docs/development.zh-CN.md#ssh-工作区与本地终端)：分屏、固定 SSH 标签与工具、跳板、SOCKS5、端口转发、重连与诊断。
-- [任务中心](docs/development.zh-CN.md#连接与工作区)：查看传输进度、命令和巡检结果，以及自动备份状态。
-- [文件管理与传输](docs/development.zh-CN.md#远端文件与传输)：独立双栏传输标签，支持本地与远端、跨主机复制，以及搜索、批量传输、显式续传、目录同步与文件对比。
+- [文件管理与传输](docs/development.zh-CN.md#远端文件与传输)：搜索、批量上传下载、进度、取消与显式续传。
 - [文件编辑](docs/development.zh-CN.md#文件编辑)：多编码、补全、冲突合并、版本历史与配置验证；[文件预览](docs/development.zh-CN.md#文件预览) 支持 Markdown 与常见图片。
-- [终端工具与多主机操作](docs/development.zh-CN.md#终端工具与命令片段)：片段与补全、tmux、录制回放、后台执行、巡检与结果比较。
-- [Linux 监控与日志](docs/development.zh-CN.md#linux-监控与日志查看)：资源趋势、进程与服务、端口、多来源日志与排障快照。
+- [终端工具](docs/development.zh-CN.md#终端工具与命令片段)：片段与补全、tmux、录制回放。
+- [Linux 监控与日志](docs/development.zh-CN.md#linux-监控与日志查看)：资源趋势、进程与服务、端口、文件与服务日志。
 - [Docker 容器](docs/development.zh-CN.md#docker-containers)：通过 SSH 查看容器、打开终端和管理运行状态。
 - [内置 Pi 助手](docs/development.zh-CN.md#内置-ai-助手) 支持工作区快照、只读调查、运行中插话、文件修改审查、命令审批与本机加密历史。
 - [远程桌面](docs/development.zh-CN.md#远程桌面)：内嵌 RDP、SSH 网关与 Windows 系统客户端。
-- [工作区恢复](docs/development.zh-CN.md#本地草稿与布局恢复)：SSH/RDP 命名工作集、断开布局与加密文件草稿，以及[外观和快捷键](docs/development.zh-CN.md#设置与演示模式)。
+- [工作区恢复](docs/development.zh-CN.md#本地草稿与布局恢复)：断开布局与加密文件草稿，以及[外观和快捷键](docs/development.zh-CN.md#设置与演示模式)。
 - [加密备份](docs/development.zh-CN.md#备份与恢复)：本地文件与 WebDAV 快照、预览恢复与配置迁移。
 
 操作方式与限制见 [使用说明](docs/development.zh-CN.md#使用说明)，内嵌 RDP 的 TLS 兼容边界见 [RDP 设计说明](docs/architecture.zh-CN.md#内嵌-rdp)。

@@ -1,6 +1,3 @@
-import { t as translate } from './i18n/index.ts';
-
-import { lazy, Suspense } from 'react';
 import UploadDialog from './features/files/UploadDialog';
 import ApplicationLockScreen from './features/settings/ApplicationLockScreen';
 import useWorkbenchState from './workbench/useWorkbenchState';
@@ -19,36 +16,22 @@ import WorkbenchPages from './workbench/WorkbenchPages';
 import WorkspaceSessions from './workbench/WorkspaceSessions';
 import WorkbenchDialogs from './workbench/WorkbenchDialogs';
 
-const DemoWorkbench = lazy(() => import('./features/demo/DemoWorkbench'));
 export default function App() {
   const state = useWorkbenchState();
   const lifecycle = useWorkspaceLifecycle(state);
   const shells = useLocalShells(state, lifecycle);
-  const settingsData = useWorkbenchPreferences(state, shells, lifecycle);
+  const settingsData = useWorkbenchPreferences(state);
   const connections = useWorkspaceConnections(state, lifecycle);
-  const keyboard = useWorkbenchShortcuts(state, lifecycle, shells, connections);
-  const serviceActions = useWorkspaceServices(state, lifecycle, keyboard, connections);
+  useWorkbenchShortcuts(state, lifecycle, shells, connections);
+  const serviceActions = useWorkspaceServices(state, lifecycle, connections);
   const workspaceCommands = useWorkspaceCommands(state, connections);
-  const tools = toolCommands(state, serviceActions, shells, lifecycle, settingsData, connections);
+  const tools = toolCommands(state, serviceActions, shells, lifecycle, connections);
   const menu = useWorkbenchCommands(state, shells, lifecycle, workspaceCommands, tools);
   const feedback = workbenchFeedback(state, lifecycle, connections);
-  const {
-    demoScene,
-    demoRevision,
-    workspaces,
-    transfers,
-    setTransferReveal,
-    filesOpen,
-    setFilesTransfersOpen,
-    exitDemo,
-    shortcuts,
-    fontSize,
-    appLock,
-  } = state;
-  const { selectDemoScene } = settingsData;
+  const { workspaces, transfers, setTransferReveal, appLock } = state;
   return (
     <>
-      <div className="live-workbench" hidden={demoScene !== null}>
+      <div className="live-workbench">
         <WorkbenchFrame
           state={state}
           shells={shells}
@@ -78,40 +61,18 @@ export default function App() {
           onSubmitted={(items) => {
             transfers.accept(items);
             setTransferReveal(items[0].id);
-            if (filesOpen) setFilesTransfersOpen(true);
+            state.setTransfersOpen(true);
           }}
         />
-        {!demoScene && (
-          <>
-            <WorkbenchDialogs
-              state={state}
-              serviceActions={serviceActions}
-              lifecycle={lifecycle}
-              settingsData={settingsData}
-              connections={connections}
-              menu={menu}
-            />
-          </>
-        )}
+        <WorkbenchDialogs
+          state={state}
+          serviceActions={serviceActions}
+          lifecycle={lifecycle}
+          settingsData={settingsData}
+          connections={connections}
+          menu={menu}
+        />
       </div>
-      {demoScene && (
-        <Suspense
-          fallback={
-            <div className="view-loading demo-loading" role="status">
-              {translate('common:preparingDemo')}
-            </div>
-          }
-        >
-          <DemoWorkbench
-            key={`${demoScene}-${demoRevision}`}
-            scene={demoScene}
-            onScene={selectDemoScene}
-            onExit={exitDemo}
-            shortcuts={shortcuts}
-            fontSize={fontSize}
-          />
-        </Suspense>
-      )}
       {appLock.status?.locked && <ApplicationLockScreen onUnlock={appLock.update} />}
     </>
   );

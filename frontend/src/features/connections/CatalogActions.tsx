@@ -21,7 +21,6 @@ export default function CatalogActions({
   preferences,
   onEdit,
   onReload,
-  onMultiHost,
   busy,
   loading,
   demo,
@@ -60,20 +59,6 @@ export default function CatalogActions({
           total: connections.length,
         })}
       </span>
-      {onMultiHost &&
-        selectedIDs.length > 0 &&
-        selectedIDs.every((id) =>
-          connections.some((connection) => connection.id === id && connection.protocol === 'ssh'),
-        ) && (
-          <Button
-            size="sm"
-            variant="light"
-            isDisabled={busy || demo}
-            onPress={() => onMultiHost(selectedIDs)}
-          >
-            {translate('connections:multiHostOperations')}
-          </Button>
-        )}
       {selectedConnection ? (
         <>
           <Button

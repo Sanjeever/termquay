@@ -1,13 +1,13 @@
-import { t as translate } from '../../i18n/index.ts';
+import { t as translate } from '../../src/i18n/index.ts';
 
-import Tooltip from '../../components/Tooltip';
-import Workbench from '../../components/layout/Workbench';
-import WorkspaceTabs from '../../components/layout/WorkspaceTabs';
-import CommandPalette from '../../components/CommandPalette';
-import Icon from '../../components/Icon';
-import ConnectionCenter from '../connections/ConnectionCenter';
-import AppearanceSettings from '../settings/AppearanceSettings';
-import SettingsNavigation from '../settings/SettingsNavigation';
+import Tooltip from '../../src/components/Tooltip';
+import Workbench from '../../src/components/layout/Workbench';
+import WorkspaceTabs from '../../src/components/layout/WorkspaceTabs';
+import CommandPalette from '../../src/components/CommandPalette';
+import Icon from '../../src/components/Icon';
+import ConnectionCenter from '../../src/features/connections/ConnectionCenter';
+import AppearanceSettings from '../../src/features/settings/AppearanceSettings';
+import SettingsNavigation from '../../src/features/settings/SettingsNavigation';
 import { demoConnections, demoGroups, demoLatency, demoPreferences } from './data';
 import DemoSSHWorkspace from './DemoSSHWorkspace';
 
@@ -147,8 +147,6 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
                   section={settingsSection}
                   fontSize={fontSize}
                   onFontSize={setFontSize}
-                  demo
-                  onDemo={onExit}
                 />
               </div>
             </div>

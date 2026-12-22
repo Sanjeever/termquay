@@ -127,55 +127,6 @@ test('directory setup errors require the current token and allow retry after exe
   await expect(enable).toBeVisible();
 });
 
-test('selected remote files open in transfers without replacing the other location', async ({
-  page,
-}) => {
-  const ssh = await sshWorkflow(page);
-  const follow = page.getByRole('button', { name: 'Follow terminal directory', exact: true });
-  ssh.directory('/config');
-  await expect(page.locator('.terminal-view .session-status .file-path')).toHaveText('/config');
-  await follow.click();
-  const file = page.locator('[data-tree-path="/config/release.conf"]');
-  await expect(file).toBeVisible();
-  await file.click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Open in file transfers', exact: true }).click();
-  const right = page.getByRole('region', { name: 'Right location' });
-  const left = page.getByRole('region', { name: 'Left location' });
-  await expect(right.getByRole('textbox', { name: 'Directory path' })).toHaveValue('/config');
-  await expect(right.getByRole('checkbox', { name: 'Select release.conf' })).toBeChecked();
-  await left.getByRole('textbox', { name: 'Directory path' }).fill('/local/destination');
-  await left.getByRole('button', { name: 'Open / Refresh' }).click();
-  await page.getByRole('button', { name: 'Back to SSH', exact: true }).click();
-  await expect(page.locator('.file-panel')).toBeVisible();
-  ssh.directory('/config/subdir');
-  await expect(page.getByRole('textbox', { name: 'Remote directory', exact: true })).toHaveValue(
-    '/config/subdir',
-  );
-  await page.getByRole('button', { name: 'More workspace tools' }).click();
-  await page.getByRole('button', { name: 'Pin File transfers to toolbar' }).click();
-  await page.keyboard.press('Escape');
-  await page
-    .locator('.ssh-toolbar')
-    .getByRole('button', { name: 'File transfers', exact: true })
-    .click();
-  await expect(right.getByRole('textbox', { name: 'Directory path' })).toHaveValue(
-    '/config/subdir',
-  );
-  await expect(left.getByRole('textbox', { name: 'Directory path' })).toHaveValue(
-    '/local/destination',
-  );
-  await right.getByRole('checkbox', { name: 'Select release.conf' }).check();
-  await page.getByRole('button', { name: /Preview right → left/i }).click();
-  await expect.poll(() => ssh.calls.filter((call) => call.method === 1375116584).length).toBe(1);
-  expect(ssh.calls.find((call) => call.method === 1375116584)?.args.slice(0, 5)).toEqual([
-    'host-a',
-    '/config/subdir',
-    '',
-    '/local/destination',
-    ['release.conf'],
-  ]);
-});
-
 test('directory readiness belongs to the active terminal and SSH instance', async ({ page }) => {
   const ssh = await sshWorkflow(page);
   const follow = page.getByRole('button', { name: 'Follow terminal directory', exact: true });

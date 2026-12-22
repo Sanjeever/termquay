@@ -11,13 +11,11 @@ export default function ContainerLogs({
   active,
   live,
   hidden,
-  onAdd,
 }: {
   source: LogSource;
   active: boolean;
   live: boolean;
   hidden: boolean;
-  onAdd(): void;
 }) {
   useTranslation();
   const [follow, setFollow] = useState(false);
@@ -46,9 +44,6 @@ export default function ContainerLogs({
           />
           {translate('docker:follow')}
         </label>
-        <Button size="sm" variant="light" onPress={onAdd}>
-          {translate('docker:addToLogs')}
-        </Button>
       </div>
       <div className="remote-log-filters">
         <input

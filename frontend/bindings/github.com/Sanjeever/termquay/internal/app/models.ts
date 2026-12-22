@@ -468,93 +468,6 @@ export interface Catalog {
     "session_only": boolean;
 }
 
-export interface CommandCheck {
-    "kind": string;
-    "source"?: string;
-    "expected"?: string;
-    "pointer"?: string;
-    "operator"?: string;
-    "file_path"?: string;
-}
-
-export interface CommandExportResult {
-    "target": string;
-    "address": string;
-    "step": string;
-    "state": string;
-    "result"?: ssh$0.CommandResult | null;
-    "error"?: string;
-    "error_message"?: message$0.Descriptor | null;
-    "check"?: InspectionCheckResult | null;
-    "baseline"?: string;
-}
-
-export interface CommandRunItem {
-    "target": CommandRunTarget;
-    "index": number;
-    "step": string;
-    "state": string;
-    "state_code": string;
-    "result"?: ssh$0.CommandResult | null;
-    "check"?: InspectionCheckResult | null;
-    "baseline"?: string;
-    "error"?: string;
-    "error_message"?: message$0.Descriptor | null;
-    "revision": number;
-}
-
-export interface CommandRunRecord {
-    "summary": CommandRunSummary;
-    "task": CommandTask;
-    "results": CommandRunItem[] | null;
-}
-
-export interface CommandRunSummary {
-    "id": string;
-    "name": string;
-    "state": string;
-    "state_code": string;
-    "started_at": number;
-    "finished_at": number;
-    "completed": number;
-    "total": number;
-    "error"?: string;
-    "error_message"?: message$0.Descriptor | null;
-    "saved": boolean;
-    "revision": number;
-}
-
-export interface CommandRunTarget {
-    "id": string;
-    "name": string;
-    "address": string;
-    "connection_id"?: string;
-    "identity"?: string;
-}
-
-export interface CommandStep {
-    "name": string;
-    "script": string;
-    "timeout_seconds": number;
-    "check"?: CommandCheck | null;
-}
-
-export interface CommandStepResult {
-    "command"?: ssh$0.CommandResult | null;
-    "check"?: InspectionCheckResult | null;
-}
-
-export interface CommandTask {
-    "id": string;
-    "name": string;
-    "steps": CommandStep[] | null;
-    "stop_on_failure": boolean;
-    "concurrency"?: number;
-    "batch_size"?: number;
-    "first_host_approval"?: boolean;
-    "stop_all_on_failure"?: boolean;
-}
-
 export interface CompletionPath {
     "name": string;
     "directory": boolean;
@@ -582,58 +495,11 @@ export interface ConnectionLatency {
     "error_message"?: message$0.Descriptor | null;
 }
 
-export interface ConnectionPlaybook {
-    "notes": string;
-    "resources": ConnectionResource[] | null;
-}
-
-export interface ConnectionResource {
-    "name": string;
-    "kind": string;
-    "target": string;
-}
-
 export interface CredentialReference {
     "id": string;
     "kind": string;
     "connection_ids": string[] | null;
     "names": string[] | null;
-}
-
-export interface DiagnosticCaptureOptions {
-    "system": boolean;
-    "file_systems": boolean;
-    "processes": boolean;
-    "ports": boolean;
-    "containers": boolean;
-    "docker_socket": string;
-    "services": string[] | null;
-    "service_logs": boolean;
-    "logs": string[] | null;
-}
-
-export interface DiagnosticSection {
-    "kind": string;
-    "name": string;
-    "time": string;
-    "content": string;
-    "error": string;
-    "error_message"?: message$0.Descriptor | null;
-    "truncated": boolean;
-}
-
-export interface DiagnosticSnapshot {
-    "version": number;
-    "info": DiagnosticSnapshotInfo;
-    "sections": DiagnosticSection[] | null;
-}
-
-export interface DiagnosticSnapshotInfo {
-    "id": string;
-    "name": string;
-    "time": string;
-    "target": string;
-    "identity": string;
 }
 
 export interface DirectorySyncPreview {
@@ -685,21 +551,6 @@ export interface ImagePreview {
     "height": number;
     "size": number;
     "format": string;
-}
-
-export interface InspectionBaseline {
-    "workspace": string;
-    "path": string;
-    "revision": string;
-}
-
-export interface InspectionCheckResult {
-    "state": string;
-    "message": string;
-    "message_detail"?: message$0.Descriptor | null;
-    "actual"?: string;
-    "expected"?: string;
-    "expected_code"?: string;
 }
 
 export interface KnownHostsPreview {
@@ -1093,13 +944,6 @@ export interface TransferBatch {
     "errors": string[] | null;
 }
 
-export interface TransferDirectory {
-    "path": string;
-    "parent": string;
-    "entries": files$0.Entry[] | null;
-    "truncated": boolean;
-}
-
 export interface TrustPage {
     "items": TrustRecord[] | null;
     "next": string;
@@ -1199,13 +1043,6 @@ export interface WorkspaceLayoutEntry {
     "name": string;
     "target": WorkspaceTarget;
     "ssh"?: SSHLayout | null;
-}
-
-export interface WorkspaceSet {
-    "id": string;
-    "name": string;
-    "layout": WorkspaceLayout;
-    "updated_at": string;
 }
 
 export interface WorkspaceTabLayout {

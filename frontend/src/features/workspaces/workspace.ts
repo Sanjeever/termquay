@@ -13,6 +13,8 @@ import type { CommandAttention } from '../terminal/commandAttention';
 export type Workspace = {
   id: string;
   sessionID?: string;
+  // Docker views and consoles belong to one verified SSH instance.
+  docker?: { session: string; open: boolean };
   route?: SSHRouteHop[];
   connection?: Connection;
   connectionID: string;

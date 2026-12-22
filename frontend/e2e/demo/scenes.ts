@@ -1,4 +1,4 @@
-import { t } from '../../i18n/index.ts';
+import { t } from '../../src/i18n/index.ts';
 export type DemoScene = 'connections' | 'terminal' | 'editor';
 export const demoScenes: { id: DemoScene; label: string }[] = [
   {

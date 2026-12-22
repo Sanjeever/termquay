@@ -23,13 +23,10 @@ export default function workbenchFeedback(
     settings,
     transfersOpen,
     setTransfersOpen,
-    filesTransfersOpen,
-    setFilesTransfersOpen,
     transferReveal,
     transferHeight,
     setTransferHeight,
     transfers,
-    filesOpen,
     current,
     select,
   } = state;
@@ -37,16 +34,17 @@ export default function workbenchFeedback(
   const { openSaved } = connections;
   const transferPanel = (
     <Suspense fallback={<div role="status">{translate('common:loadingTransfers')}</div>}>
-      {(filesOpen ? filesTransfersOpen : transfersOpen) && (
+      {transfersOpen && (
         <TransferPanel
           tasks={transfers}
           reveal={transferReveal}
           height={transferHeight}
           onHeight={setTransferHeight}
-          onClose={() => (filesOpen ? setFilesTransfersOpen(false) : setTransfersOpen(false))}
+          onClose={() => setTransfersOpen(false)}
           onLocate={(workspace, directory) => {
             const target = workspaces.find((item) => item.sessionID === workspace);
             if (target) {
+              state.setDockerOpen(workspace, false);
               select(target.id);
               target.ssh?.current?.locateDirectory(directory);
             }

@@ -23,7 +23,6 @@ export default function SSHFilePanel({
     connectionID,
     initialLayout,
     visible,
-    onTransfers,
     browseOnly,
     changingMode,
     singleClickPreview,
@@ -70,7 +69,6 @@ export default function SSHFilePanel({
               : undefined
           }
           onTerminalDirectory={locateInTerminal}
-          onTransfers={onTransfers}
           visible={visible && filesShown}
           onOpen={open}
           previewOnClick={singleClickPreview}

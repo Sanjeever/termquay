@@ -74,7 +74,6 @@ function Workbench({ activeTasks = 0 }: { activeTasks?: number }) {
       : [],
     activeTasks,
     flushLocalState: api.flush,
-    beforeQuit: () => {},
     select: api.select,
     onError: () => {},
     remove: (id, keyboard) => {
@@ -147,7 +146,6 @@ function LocalWorkbench({ exited = false }: { exited?: boolean }) {
       : [],
     activeTasks: 0,
     flushLocalState: api.flush,
-    beforeQuit: () => {},
     select: api.select,
     onError: () => {},
     remove: (id, keyboard) => {
@@ -269,7 +267,7 @@ test('pending saves prevent dismissal and explicit discard closes without anothe
   expect(api.remove).toHaveBeenCalledWith('workspace-a', false);
 });
 
-test('a native close request with running tasks waits for confirmation and removes its listener on unmount', async () => {
+test('a native close request with active transfers waits for confirmation and removes its listener on unmount', async () => {
   const user = userEvent.setup();
   const { unmount } = render(<Workbench activeTasks={2} />);
   const onClose = api.on.mock.calls.find(([name]) => name === 'app:close-requested')![1];
@@ -277,7 +275,7 @@ test('a native close request with running tasks waits for confirmation and remov
   const dialog = await screen.findByRole('dialog');
   expect(dialog.textContent).toContain('2');
   expect(api.quit).not.toHaveBeenCalled();
-  await user.click(within(dialog).getByRole('button', { name: 'Cancel tasks and quit' }));
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel transfers and quit' }));
   await waitFor(() => expect(api.quit).toHaveBeenCalledTimes(1));
   expect(api.flush).toHaveBeenCalledTimes(1);
   unmount();

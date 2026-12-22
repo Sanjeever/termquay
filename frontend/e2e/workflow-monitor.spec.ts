@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { demoSamples } from '../src/features/demo/data';
+import { demoSamples } from './demo/data';
 
 test('narrow monitoring and workspace controls remain readable in both languages', async ({
   page,

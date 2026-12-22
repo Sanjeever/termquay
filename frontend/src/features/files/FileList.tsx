@@ -31,7 +31,6 @@ export default function FileList({
   readOnly,
   previewOnClick,
   onPreview,
-  onTransfers,
   demoDirectories,
   listView,
   tree,
@@ -61,20 +60,6 @@ export default function FileList({
   perform,
   keyDown,
 }: FileBrowserViews['fileList']) {
-  function transferSelection(entry: Entry) {
-    const entries = selection.includes(entry.path) ? selectedEntries : [entry];
-    const directory = entry.path.slice(0, entry.path.lastIndexOf('/')) || '/';
-    if (
-      entries.some(
-        (item) =>
-          item.symlink ||
-          (!item.directory && !item.mode.startsWith('-')) ||
-          (item.path.slice(0, item.path.lastIndexOf('/')) || '/') !== directory,
-      )
-    )
-      return;
-    return { directory, selected: entries.map((item) => item.name) };
-  }
   return (
     <ul
       className={`file-list file-tree${listView ? ' directory-list' : ''}`}
@@ -331,10 +316,6 @@ export default function FileList({
                           setAction({ kind: key, path: entry.path });
                         if (key === 'image') void open(entry, 'image');
                         if (key === 'text') void open(entry, 'text');
-                        if (key === 'transfers') {
-                          const request = transferSelection(entry);
-                          if (request) onTransfers?.(request.directory, request.selected);
-                        }
                         if (key === 'download') {
                           if (multiple) batchAction('download', entry);
                           else StartDownload(id, entry.path).catch((e) => setError(e));
@@ -364,12 +345,6 @@ export default function FileList({
                         isDisabled={readOnly || working || !!demoDirectories}
                       >
                         {translate('files:newDirectory')}
-                      </DropdownItem>
-                      <DropdownItem
-                        key="transfers"
-                        isDisabled={!onTransfers || !transferSelection(entry)}
-                      >
-                        {translate('files:openInFileTransfers')}
                       </DropdownItem>
                       <DropdownItem key="image" className={entry.directory ? 'hidden' : ''}>
                         {translate('files:previewAsImage')}

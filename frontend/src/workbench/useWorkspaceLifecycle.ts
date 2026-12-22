@@ -1,13 +1,5 @@
 import type useWorkbenchState from './useWorkbenchState';
-import {
-  loadSSHWorkspace,
-  loadRDPView,
-  commandTasksTabID,
-  agentTabID,
-  logsTabID,
-  dockerTabID,
-  filesTabID,
-} from './workspaceModules';
+import { loadSSHWorkspace, loadRDPView } from './workspaceModules';
 
 import { message as uiMessage } from '../i18n/messages.ts';
 import { createRef, useEffect, useRef } from 'react';
@@ -17,10 +9,7 @@ import {
   RecordConnectionSuccess,
   SetRDPResolution,
 } from '../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
-import type {
-  WorkspaceLayout,
-  WorkspaceLayoutEntry,
-} from '../../bindings/github.com/Sanjeever/termquay/internal/app/models';
+import type { WorkspaceLayoutEntry } from '../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import type { Connection } from '../../bindings/github.com/Sanjeever/termquay/internal/store/models';
 import type { SSHWorkspaceHandle } from '../features/files/SSHWorkspace';
 import type { RDPHandle } from '../features/rdp/RDPView';
@@ -34,7 +23,6 @@ import useWorkbenchClose from '../features/workspaces/useWorkbenchClose';
 
 export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbenchState>) {
   const {
-    demoScene,
     workspaces,
     setWorkspaces,
     active,
@@ -48,36 +36,16 @@ export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbe
     portableGeneration,
     dialog,
     settings,
-    setTransfersOpen,
-    setFilesTransfersOpen,
     recentWorkspaces,
-    filesTab,
-    setFilesTab,
-    setFilesRequest,
-    commandTasksTab,
-    setCommandTasksTab,
-    agentTab,
-    setAgentTab,
-    logsTab,
-    setLogsTab,
-    setLogsRequest,
-    commandRuns,
-    dockerTab,
-    setDockerTab,
-    setDockerResource,
     lastSSH,
-    localOpening,
     latestWorkspaces,
     tabNavigation,
     recovery,
     workspaceRestore,
     restoreDialog,
     setRestoreDialog,
-    workspaceSetLayout,
-    setWorkspaceSetLayout,
     restorePrompted,
     select,
-    exitDemo,
   } = state;
   function notifyRecovery(items = latestWorkspaces.current) {
     if (!recovery.enabled) return;
@@ -96,14 +64,6 @@ export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbe
     const layout = captureWorkspaceLayout(items);
     if (layout) workspaceRestore.queue(layout);
   }
-  function manageWorkspaceSets() {
-    const layout = captureWorkspaceLayout();
-    if (!layout) {
-      setPreferenceError(uiMessage('common:workspaceLayoutIsNotReadyTryAgainShortly'));
-      return;
-    }
-    setWorkspaceSetLayout(layout);
-  }
   async function flushLocalState() {
     if (!catalog) return;
     notifyLocalState();
@@ -116,11 +76,9 @@ export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbe
   const workbenchClose = useWorkbenchClose({
     locked: !!appLock.status?.locked,
     workspaces,
-    activeTasks: commandRuns.active,
+    activeTasks: state.transfers.items.filter((item) => ['queued', 'running'].includes(item.state))
+      .length,
     flushLocalState,
-    beforeQuit: () => {
-      if (demoScene) exitDemo();
-    },
     remove,
     select,
     onError: setPreferenceError,
@@ -132,14 +90,7 @@ export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbe
     localStateChanged.current();
   }, [workspaces, active, recovery.enabled, workspaceRestore.startup]);
   useEffect(() => {
-    if (
-      demoScene ||
-      workspaceSetLayout ||
-      restorePrompted.current ||
-      !catalog ||
-      !workspaceRestore.startup
-    )
-      return;
+    if (restorePrompted.current || !catalog || !workspaceRestore.startup) return;
     restorePrompted.current = true;
     if (workspaceRestore.startup.entries?.length && !workspaces.length && !dialog && !settings)
       setRestoreDialog(workspaceRestore.startup);
@@ -148,8 +99,6 @@ export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbe
     setRestoreDialog,
     restorePrompted,
     workspaceRestore.startup,
-    demoScene,
-    workspaceSetLayout,
     workspaces.length,
     settings,
     dialog,
@@ -175,39 +124,6 @@ export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbe
     if (local) tabNavigation.current = false;
   }
   function closeWorkspace(id = active, keyboard = true) {
-    if ([agentTabID, logsTabID, commandTasksTabID, dockerTabID, filesTabID].includes(id)) {
-      if (id === agentTabID) setAgentTab(false);
-      if (id === filesTabID) {
-        setFilesTab(false);
-        setFilesRequest(undefined);
-        setFilesTransfersOpen(false);
-        setTransfersOpen(false);
-      }
-      if (id === logsTabID) {
-        setLogsTab(false);
-        setLogsRequest(undefined);
-      }
-      if (id === commandTasksTabID) setCommandTasksTab(false);
-      if (id === dockerTabID) {
-        setDockerTab(false);
-        setDockerResource(undefined);
-      }
-      if (active === id)
-        select(
-          recentWorkspaces.current.find(
-            (value) =>
-              value !== id &&
-              (workspaces.some((workspace) => workspace.id === value) ||
-                (commandTasksTab && value === commandTasksTabID) ||
-                (agentTab && value === agentTabID) ||
-                (logsTab && value === logsTabID) ||
-                (dockerTab && value === dockerTabID) ||
-                (filesTab && value === filesTabID)),
-          ) || '',
-          keyboard,
-        );
-      return;
-    }
     if (id) workbenchClose.requestClose(id, keyboard);
   }
   async function recordSuccess(id: string) {
@@ -358,20 +274,9 @@ export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbe
     if (restored.length)
       select(restored.some((w) => w.id === preferredActive) ? preferredActive! : restored[0].id);
   }
-  async function openWorkspaceSet(layout: WorkspaceLayout) {
-    if (attempt.busy || localOpening.current)
-      throw uiMessage('common:waitForTheCurrentConnectionOrLocalTerminal');
-    const entries = layout.entries || [];
-    const ids = new Map(entries.map((entry) => [entry.id, crypto.randomUUID()]));
-    await restoreWorkspaces(
-      entries.map((entry) => ({ ...entry, id: ids.get(entry.id)! })),
-      ids.get(layout.active),
-    );
-  }
   return {
     attempt,
     notifyLocalState,
-    manageWorkspaceSets,
     workbenchClose,
     remove,
     closing,
@@ -380,6 +285,5 @@ export default function useWorkspaceLifecycle(state: ReturnType<typeof useWorkbe
     closeWorkspace,
     saveRDPResolution,
     restoreWorkspaces,
-    openWorkspaceSet,
   };
 }

@@ -13,7 +13,6 @@ import (
 	terminal "github.com/Sanjeever/termquay/internal/ssh"
 	"github.com/Sanjeever/termquay/internal/store"
 	socks "github.com/armon/go-socks5"
-	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 func TestSG1WorkflowReconnectAndProxy(t *testing.T) {
@@ -102,61 +101,6 @@ func TestSG1WorkflowReconnectAndProxy(t *testing.T) {
 	result := proxied.RunCommand(ctx, "printf proxy-ok")
 	if result.Error != "" || result.ExitCode != 0 || result.Stdout != "proxy-ok" {
 		t.Fatal("真实 SOCKS5 路径命令失败")
-	}
-}
-
-func TestSG1WorkflowTaskApproval(t *testing.T) {
-	r := sg1WorkflowRequest(t)
-	application.New(application.Options{})
-	a := testAppStore(t)
-	first := sg1WorkflowWorkspace(t, a, r)
-	second := sg1WorkflowWorkspace(t, a, r)
-	task := CommandTask{Name: "真实首台确认", FirstHostApproval: true, Steps: []CommandStep{{Name: "只读检查", Script: "printf TERMQUAY_TASK_OK", TimeoutSeconds: 10, Check: &CommandCheck{Kind: "text", Expected: "TERMQUAY_TASK_OK"}}}}
-	view, err := a.StartCommandRun(t.Context(), task, []CommandRunTarget{{ID: first}, {ID: second}}, "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	a.mu.Lock()
-	run := a.commandRuns[view.ID]
-	a.mu.Unlock()
-	defer func() { run.cancel(); <-run.done }()
-	deadline := time.NewTimer(20 * time.Second)
-	defer deadline.Stop()
-	ticker := time.NewTicker(50 * time.Millisecond)
-	defer ticker.Stop()
-	for {
-		record, err := a.GetCommandRun(view.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if record.Summary.State == "等待确认" {
-			if record.Summary.Completed != 1 || record.Results[0].Check == nil || record.Results[0].Check.State != "pass" || record.Results[1].Result != nil {
-				t.Fatal("首台确认前执行了其他目标，或首台判定失败")
-			}
-			break
-		}
-		select {
-		case <-ticker.C:
-		case <-deadline.C:
-			t.Fatal("首台未进入等待确认")
-		}
-	}
-	if err := a.ContinueCommandRun(view.ID); err != nil {
-		t.Fatal(err)
-	}
-	select {
-	case <-run.done:
-	case <-time.After(20 * time.Second):
-		t.Fatal("首台确认后任务未结束")
-	}
-	record, err := a.GetCommandRun(view.ID)
-	if err != nil || record.Summary.State != "已完成" || record.Summary.Completed != 2 {
-		t.Fatalf("多工作区真实任务失败: %v, %+v", err, record.Summary)
-	}
-	for _, item := range record.Results {
-		if item.Result == nil || item.Result.Stdout != "TERMQUAY_TASK_OK" || item.Check == nil || item.Check.State != "pass" {
-			t.Fatal("真实任务结果或巡检判定不一致")
-		}
 	}
 }
 

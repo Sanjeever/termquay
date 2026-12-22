@@ -23,7 +23,7 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 			jsonMode = true
 		}
 		switch arg {
-		case "--command", "--script-file", "--workspace", "--timeout", "--protocol", "--group", "--search", "--path", "--encoding", "--unit", "--socket", "--id", "--offset", "--limit", "--revision":
+		case "--command", "--script-file", "--workspace", "--timeout", "--protocol", "--group", "--search", "--path", "--encoding", "--unit", "--socket", "--id":
 			i++
 		}
 	}
@@ -46,7 +46,7 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 	op := args[0]
 	rest := args[1:]
 	switch op {
-	case "connection", "workspace", "file", "service", "port", "container", "task", "run":
+	case "connection", "workspace", "file", "service", "port", "container":
 		if len(rest) == 0 {
 			return help([]string{op}, out)
 		}
@@ -57,7 +57,7 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 		rest = rest[1:]
 	}
 	switch op {
-	case "status", "connection.list", "workspace.list", "exec", "file.list", "file.read", "service.list", "service.inspect", "service.logs", "port.list", "container.list", "container.inspect", "container.logs", "task.list", "task.show", "run.list", "run.show":
+	case "status", "connection.list", "workspace.list", "exec", "file.list", "file.read", "service.list", "service.inspect", "service.logs", "port.list", "container.list", "container.inspect", "container.logs":
 	default:
 		return fail("未知命令，请使用 termquay --help")
 	}
@@ -88,23 +88,16 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 		if op == "file.read" {
 			fs.StringVar(&r.Encoding, "encoding", "UTF-8", "文本编码")
 		}
-	case "service.list", "task.list", "run.list":
+	case "service.list":
 		fs.StringVar(&r.Search, "search", "", "名称筛选；服务支持通配符")
 	case "service.inspect", "service.logs":
 		fs.StringVar(&r.Unit, "unit", "", "完整服务单元名称")
-	case "task.show", "run.show":
-		fs.StringVar(&r.ID, "id", "", "精确任务或执行记录 ID")
 	}
 	if strings.HasPrefix(op, "container.") {
 		fs.StringVar(&r.Socket, "socket", "/var/run/docker.sock", "远端 Docker Unix socket")
 		if op != "container.list" {
 			fs.StringVar(&r.ID, "id", "", "完整容器 ID")
 		}
-	}
-	if op == "run.show" {
-		fs.IntVar(&r.Offset, "offset", 0, "结果起始位置")
-		fs.IntVar(&r.Limit, "limit", 8, "最多返回结果数（1 至 64）")
-		fs.Uint64Var(&r.Revision, "revision", 0, "核对记录修订；0 不核对")
 	}
 	if err := fs.Parse(rest); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -124,11 +117,8 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 	if (op == "service.inspect" || op == "service.logs") && r.Unit == "" {
 		return fail("必须提供 --unit 完整服务单元名称")
 	}
-	if (op == "container.inspect" || op == "container.logs" || op == "task.show" || op == "run.show") && r.ID == "" {
+	if (op == "container.inspect" || op == "container.logs") && r.ID == "" {
 		return fail("必须提供 --id 精确标识")
-	}
-	if op == "run.show" && (r.Offset < 0 || r.Offset > 1024 || r.Limit < 1 || r.Limit > 64) {
-		return fail("--offset 须为 0 至 1024，--limit 须为 1 至 64")
 	}
 	if op == "exec" {
 		seen := map[string]bool{}

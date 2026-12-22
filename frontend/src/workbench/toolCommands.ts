@@ -2,21 +2,18 @@ import type useWorkbenchState from './useWorkbenchState';
 import type useWorkspaceServices from './useWorkspaceServices';
 import type useLocalShells from './useLocalShells';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
-import type useWorkbenchPreferences from './useWorkbenchPreferences';
 import type useWorkspaceConnections from './useWorkspaceConnections';
 
 import { t as translate } from '../i18n/index.ts';
 import { ExportDiagnostics } from '../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import { type WorkbenchCommand } from '../components/CommandPalette';
 import { shortcutDefinitions, shortcutLabel } from '../lib/shortcuts';
-import { demoScenes } from '../features/demo/scenes';
 
 export default function toolCommands(
   state: ReturnType<typeof useWorkbenchState>,
   serviceActions: ReturnType<typeof useWorkspaceServices>,
   shells: ReturnType<typeof useLocalShells>,
   lifecycle: ReturnType<typeof useWorkspaceLifecycle>,
-  settingsData: ReturnType<typeof useWorkbenchPreferences>,
   connections: ReturnType<typeof useWorkspaceConnections>,
 ) {
   const {
@@ -27,23 +24,13 @@ export default function toolCommands(
     setSettings,
     setSettingsSection,
     setTransfersOpen,
-    setFilesTransfersOpen,
-    filesOpen,
-    setRecordingOpen,
-    setDiagnosticSnapshotsOpen,
-    setPlaybookConnection,
     shortcuts,
     current,
     select,
-    openCommandTasks,
-    openLogs,
-    openDocker,
-    openFileTransfers,
   } = state;
   const { setServicesOpen, services, openService } = serviceActions;
   const { localShells, openLocalShell } = shells;
-  const { manageWorkspaceSets, attempt } = lifecycle;
-  const { showDemo } = settingsData;
+  const { attempt } = lifecycle;
   const { openDialog } = connections;
   const commands: WorkbenchCommand[] = [
     {
@@ -59,14 +46,6 @@ export default function toolCommands(
       kind: 'command',
       run: () => openDialog(true),
     },
-    ...demoScenes.map((scene) => ({
-      id: `demo-${scene.id}`,
-      label: scene.label,
-      search: translate('common:demoMode'),
-      kind: 'command' as const,
-      queryOnly: true,
-      run: () => showDemo(scene.id),
-    })),
     ...localShells.map((shell) => ({
       id: `local-${shell.id}`,
       label: translate('common:localTerminal2', { value1: shell.name }),
@@ -81,12 +60,6 @@ export default function toolCommands(
       kind: 'command',
       run: () => select(''),
     },
-    {
-      id: 'workspace-sets',
-      label: translate('common:manageNamedWorkingSets'),
-      kind: 'command',
-      run: manageWorkspaceSets,
-    },
     ...(appLock.status?.available
       ? [
           {
@@ -96,20 +69,6 @@ export default function toolCommands(
             run: () => {
               void appLock.lock();
             },
-          },
-        ]
-      : []),
-    ...(current?.connectionID &&
-    catalog?.connections.find((item) => item.id === current.connectionID)
-      ? [
-          {
-            id: 'playbook',
-            label: translate('common:openConnectionPlaybook'),
-            kind: 'command' as const,
-            run: () =>
-              setPlaybookConnection(
-                catalog.connections.find((item) => item.id === current.connectionID),
-              ),
           },
         ]
       : []),
@@ -179,34 +138,7 @@ export default function toolCommands(
       id: 'transfers',
       label: translate('common:viewTransfers'),
       kind: 'command',
-      run: () => (filesOpen ? setFilesTransfersOpen(true) : setTransfersOpen(true)),
-    },
-    {
-      id: 'command-tasks',
-      label: translate('common:multiHostOperations2'),
-      search: translate('common:executeCommandBatchManageTask'),
-      kind: 'command',
-      run: () => openCommandTasks(),
-    },
-    {
-      id: 'inspections',
-      label: translate('common:multiHostInspection2'),
-      search: translate('common:inspectBaselineCompare'),
-      kind: 'command',
-      run: () => openCommandTasks('inspect'),
-    },
-    {
-      id: 'command-history',
-      label: translate('common:viewTaskHistory'),
-      kind: 'command',
-      run: () => openCommandTasks('history'),
-    },
-    {
-      id: 'multi-source-logs',
-      label: translate('common:multiSourceLogs2'),
-      search: translate('common:logsFilesSystemdDockerCrossHostSideBy'),
-      kind: 'command',
-      run: openLogs,
+      run: () => setTransfersOpen(true),
     },
     {
       id: 'services',
@@ -224,32 +156,17 @@ export default function toolCommands(
         void openService(entry).catch((e) => setPreferenceError(e));
       },
     })),
-    {
-      id: 'docker',
-      label: translate('common:dockerContainerWorkspace'),
-      search: translate('docker:searchKeywords'),
-      kind: 'command',
-      run: () => openDocker(),
-    },
-    {
-      id: 'diagnostic-snapshots',
-      label: translate('common:collectAndCompareDiagnosticSnapshots'),
-      kind: 'command',
-      run: () => setDiagnosticSnapshotsOpen(true),
-    },
-    {
-      id: 'file-compare',
-      label: translate('common:manageCompareAndCopyFilesAcrossWorkspaces'),
-      kind: 'command',
-      run: openFileTransfers,
-    },
-    {
-      id: 'recording-playback',
-      label: translate('common:openTerminalRecording'),
-      search: translate('common:playbackCastLocal'),
-      kind: 'command',
-      run: () => setRecordingOpen(true),
-    },
+    ...(current?.ssh && current.sessionID && current.state === 'connected'
+      ? [
+          {
+            id: 'docker',
+            label: translate('common:dockerContainerWorkspace'),
+            search: translate('docker:searchKeywords'),
+            kind: 'command' as const,
+            run: () => state.setDockerOpen(current.sessionID!, true),
+          },
+        ]
+      : []),
     ...(current?.ssh
       ? [
           {

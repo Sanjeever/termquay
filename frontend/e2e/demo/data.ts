@@ -2,10 +2,10 @@ import type {
   Connection,
   ConnectionPreference,
   Group,
-} from '../../../bindings/github.com/Sanjeever/termquay/internal/store/models';
-import type { Entry } from '../../../bindings/github.com/Sanjeever/termquay/internal/files/models';
-import type { Sample } from '../../../bindings/github.com/Sanjeever/termquay/internal/monitor/models';
-import type useConnectionLatency from '../connections/useConnectionLatency';
+} from '../../bindings/github.com/Sanjeever/termquay/internal/store/models';
+import type { Entry } from '../../bindings/github.com/Sanjeever/termquay/internal/files/models';
+import type { Sample } from '../../bindings/github.com/Sanjeever/termquay/internal/monitor/models';
+import type useConnectionLatency from '../../src/features/connections/useConnectionLatency';
 
 export const demoTime = Date.UTC(2026, 9, 20, 8, 30);
 export const demoGroups: Group[] = [

@@ -21,7 +21,6 @@ export default function ConnectionList({
   sessions,
   onOpen,
   onEdit,
-  onPlaybook,
   busy,
   systemRDP,
   demoLatency,
@@ -389,7 +388,6 @@ export default function ConnectionList({
                   if (key === 'open') onOpen(c);
                   if (key === 'another') onOpen(c, true);
                   if (key === 'system') onOpen(c, true, 'system');
-                  if (key === 'playbook') onPlaybook?.(c);
                   if (key === 'edit') onEdit(c);
                   if (key === 'duplicate') {
                     setError('');
@@ -414,9 +412,6 @@ export default function ConnectionList({
                   isDisabled={busy || !systemRDP || c.protocol !== 'rdp'}
                 >
                   {translate('connections:useSystemClient')}
-                </DropdownItem>
-                <DropdownItem key="playbook" className={onPlaybook ? '' : 'hidden'}>
-                  {translate('connections:playbook')}
                 </DropdownItem>
                 <DropdownItem key="edit">{translate('connections:editConnection')}</DropdownItem>
                 <DropdownItem key="duplicate">

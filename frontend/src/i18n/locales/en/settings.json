@@ -205,7 +205,7 @@
   "openRecoverySafetyCopyDirectory": "Open recovery safety copy directory",
   "localCLI": "Local CLI",
   "allowLocalCLIAccess": "Allow local CLI access",
-  "allowLocalProcessesRunningAsTheSameOS": "Allow local processes running as the same OS user to read connections, remote files, diagnostics, tasks and execution results, and execute commands in connected SSH workspaces. Commands can modify remote systems. Locking the app or disabling this switch blocks new requests.",
+  "allowLocalProcessesRunningAsTheSameOS": "Allow local processes running as the same OS user to read connections, remote files and diagnostics, and execute commands in connected SSH workspaces. Commands can modify remote systems. Locking the app or disabling this switch blocks new requests.",
   "credentials2": "Credentials",
   "noLinkedCredentials": "No linked credentials",
   "privateKey": "Private key",

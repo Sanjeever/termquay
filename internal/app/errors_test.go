@@ -56,18 +56,3 @@ func TestLocalizedFailurePreservesSSHContext(t *testing.T) {
 		t.Fatalf("lost localized failure context: %+v", detail)
 	}
 }
-
-func TestCommandStateCodesPreserveLegacyMachineValues(t *testing.T) {
-	record := commandRecordWithStateCodes(CommandRunRecord{Summary: CommandRunSummary{State: "等待确认"}})
-	data, err := json.Marshal(record.Summary)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var value map[string]any
-	if err := json.Unmarshal(data, &value); err != nil {
-		t.Fatal(err)
-	}
-	if value["state"] != "等待确认" || value["state_code"] != "awaiting_confirmation" {
-		t.Fatalf("state contract changed: %s", data)
-	}
-}

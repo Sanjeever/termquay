@@ -51,7 +51,7 @@ Choose context relevant to the task:
 
 ## Interface conventions
 
-- Outer tabs contain connection workspaces and independent tools such as multi-host operations and multi-source logs. Tool tabs do not own connections or belong to connection layouts or named working sets. SSH inner tabs represent terminals or remote files. Three columns can resize and collapse. The connection center manages groups and protocol filters; preserve workspace operating space.
+- Outer tabs hold connection workspaces and local terminals. Bind monitoring, Docker and the assistant to the current SSH instance. SSH inner tabs represent terminals or remote files. Three columns can resize and collapse. The connection center manages groups and protocol filters; preserve workspace operating space.
 - Keep a compact, restrained professional tool interface. Use layout, alignment and state to convey meaning. Preserve keyboard access and accessible names.
 - Do not add marketing, decorative explanations, duplicate labels or unnecessary success dialogs. Show important errors at the operation site. Handle unsaved drafts and destructive actions explicitly.
 - Bundle English and Simplified Chinese resources for offline use. Translate at display boundaries using stable keys/codes and parameters. Never translate user input, terminal output, remote files/logs, commands, paths, protocol fields, generated model content or third-party license texts.

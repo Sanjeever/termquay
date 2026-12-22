@@ -11,13 +11,13 @@ Keep a single-machine Go/Wails desktop application. React owns views, interactio
 
 Saved connections have no commercial count limit. Runtime sessions, tasks, frames, buffers and queues require bounds. See the [full-directory browsing exception](#remote-files-and-monitoring). Dependencies and compatible combinations come from [go.mod](../go.mod), [frontend/package.json](../frontend/package.json) and lockfiles. Reuse mature protocols, cryptography, SQLite and file-format implementations. CodeMirror serves configuration editing.
 
-The fixed connection center manages groups and connection operations. Outer tabs contain connection workspaces or independent multi-host, log, Docker and file-transfer tools. Tools reference existing SSH connections without owning them and do not enter connection layouts/working sets. SSH inner tabs represent independent terminals or files. Persistent configuration, live owners and local layout are distinct: restoring layout does not restore a remote shell or replay input.
+The fixed connection center manages groups and connection operations. Outer tabs contain connection workspaces and local terminals. Docker runs within the owning SSH workspace. SSH inner tabs represent independent terminals or files. Persistent configuration, live owners and local layout are distinct: restoring layout does not restore a remote shell or replay input.
 
 Local terminals use Go-owned PTYs/processes and terminal consumption acknowledgements. Layout restoration must not automatically start them. Docker uses its HTTP API through a verified SSH-forwarded Unix socket without Docker CLI subprocesses or installed agents. Bound API responses, frames, entries, concurrency and timeouts. Container terminals do not use host filesystem completion. Confirm actual host/container identities before state changes, without automatic retry/elevation.
 
 Image preview is validated in Go with bounded bytes, pixels, tasks and resources. Short-lived credentials bind resources to the SSH owner and travel in headers, not URLs. Hidden/closed views release resources; owner closure cancels reads. External images require explicit loading, receive no SSH credentials and do not become executable HTML. Preview content is excluded from text drafts/backups.
 
-Demo mode uses isolated frontend memory and does not create real connections, PTYs, collection subscriptions or configuration/file/backup writes. Real workspaces remain mounted and hidden. Demo appearance is temporary; demo results do not prove remote integration.
+Browser fixtures use [isolated sample data](../frontend/e2e/demo). They do not establish remote integration.
 
 ## Localization and collaboration
 
@@ -34,7 +34,6 @@ Do not translate user names, commands, paths, terminal output, remote file/log b
 - Bounded queues alone are insufficient. Acknowledge consumed bytes from xterm's parsing completion callback; upstream continues against acknowledgements. Output pressure must not block independent input or silently discard unparsed bytes.
 - A workspace may share an SSH connection, but each terminal owns its PTY. SFTP, monitoring and background commands use independent channels. Closing one terminal must not close its workspace connection.
 - Every owner has a close path. Cancellation, disconnect, workspace closure, frontend destruction and exit release associated channels, goroutines, subscriptions and instances. Switching tabs/settings preserves owners; hiding transfers does not cancel them.
-- Multi-host runs belong to Go after the initiating request completes. Hiding the view does not cancel a run or approve its first-host gate. Events/snapshots use revisions; explicitly saved results are encrypted locally and excluded from normal backups. Restoring history never resumes/replays execution.
 - Explicitly enabled shell hooks verify a random session ID, buffer snapshot and cursor before completion edits. Frames are bounded and removed from recording. Completion never executes/replays commands, and path access needs confirmed filesystem correspondence rather than reusing host paths inside containers/nested SSH.
 - Session command history stores bounded metadata/live markers, not output archives. Unknown command text or exit status remains unknown. Closing a terminal clears it; snippet saving is separate and explicit.
 - Local program status is bounded, PTY-scoped presentation state from OSC 7501, independent of shell command duration and bell acknowledgement. Handle capability probes in terminal parse order. Program reports are untrusted text and never authorize actions; preserve blocked state on focus and apply protocol lifecycle/clear rules without heartbeat polling.
@@ -44,7 +43,7 @@ Do not translate user names, commands, paths, terminal output, remote file/log b
 
 Workspace IDs, SSH instances and PTY IDs are distinct. Reconnect creates a new SSH instance and PTYs, with fresh streams and no replayed input. Keep bounded old buffers and recheck draft baselines before saving. The registered UI workspace retains unsaved-file protection while disconnected. Ignore late callbacks for closed workspaces. Pane moves, merges and maximization must retain editor and terminal instances.
 
-Last-session layouts and named working sets share the same format. Select the format version from the features present in the saved layout so older layouts remain readable. Three- and four-pane SSH layouts require a reader that understands the added pane positions and selections. Older readers reject the newer format instead of flattening panes. See [version selection](../frontend/src/features/workspaces/workspaceLayout.ts), the [storage contract](../internal/app/workspace.go) and [layout tests](../internal/app/workspace_test.go).
+Select the format version from the features present in the saved layout so older layouts remain readable. Three- and four-pane SSH layouts require a reader that understands the added pane positions and selections. Older readers reject the newer format instead of flattening panes. See [version selection](../frontend/src/features/workspaces/workspaceLayout.ts), the [storage contract](../internal/app/workspace.go) and [layout tests](../internal/app/workspace_test.go).
 
 Normal exit coordinates unsaved files, local state, transfer cancellation/resume records and AI persistence before closing storage. Cancellation/timeout does not prove a remote process stopped. Resumable single-file transfers bind destination, user, actual host fingerprint and jump route; reauthenticate and verify source/destination versions plus staging length before explicit continuation. Encrypted resume records stay outside regular backups. Normal exit retains staging tied to saved records; session storage/unsaved records do not guarantee restart recovery. Remote private staging may remain and requires the same verified route for cleanup.
 
@@ -92,9 +91,7 @@ Symlink directory browsing retains logical node identity and displays raw/resolv
 
 Linux monitoring uses independent bounded exec channels, sending scripts over stdin without installing agents/scripts. Compute rates from counter/time differences. First samples, resets, missing/failing/stale metrics remain unknown/errors rather than zero/realtime values. Filesystem capacity uses existing util-linux `findmnt` JSON and fails separately without automatic installation/text-parser fallback.
 
-Process/systemd/port/Docker queries use current-user capabilities and bounded outputs/deadlines. Confirm host/unit/container before state changes. Cancellation does not undo those changes; verify state before retrying. Diagnostic snapshots are explicit partial/time-stamped collections, optionally encrypted locally or selectively exported after review, not atomic system snapshots or normal backups.
-
-Multi-source logs bind actual SSH instances, own no connections and do not automatically rebind after disconnect. Keep bounded caches, one request per source, and stop failed polling until explicit refresh. Filtering/JSON formatting runs in deadline-limited Workers. Hidden/minimized/locked views stop reading/processing; close releases caches. Preserve sources/times, truncation and partial results without promising complete archives or synchronized clocks.
+Process/systemd/port/Docker queries use current-user capabilities and bounded outputs/deadlines. Confirm host/unit/container before state changes. Cancellation does not undo those changes; verify state before retrying.
 
 <a id="内嵌-rdp"></a>
 ## Embedded RDP
@@ -158,7 +155,7 @@ The CLI is a short-lived same-user client; the desktop owns credentials, session
 
 Access defaults off. Require desktop unlock/configuration rather than IPC credential prompts or direct database/vault access. Minimal disabled/locked status does not disclose locked authorization. Saved connections are safe metadata; execution uses exact live SSH owner IDs.
 
-Bound bytes/concurrency/deadlines/pending opens. Queries reuse read contracts without becoming uploads, state changes or task starts. Preserve errors, versions, pagination revisions and truncation without invalid JSON. Disabling/locking blocks new operations; admitted ones retain cancellation/deadline/owner constraints. Cancellation never authorizes replay of unknown-state commands.
+Bound bytes/concurrency/deadlines/pending opens. Queries reuse read contracts without becoming uploads, state changes or task starts. Preserve errors, versions and truncation without invalid JSON. Disabling/locking blocks new operations; admitted ones retain cancellation/deadline/owner constraints. Cancellation never authorizes replay of unknown-state commands.
 
 <a id="发布与应用更新"></a>
 ## Releases and updates

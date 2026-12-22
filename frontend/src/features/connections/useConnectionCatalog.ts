@@ -38,8 +38,6 @@ export type ConnectionCenterProps = {
   loading: boolean;
   loadError: string;
   systemRDP: boolean;
-  onPlaybook?(connection: Connection): void;
-  onMultiHost?(connections: string[]): void;
   localTerminalAction?: ReactNode;
   active: boolean;
   demoLatency?: ReturnType<typeof useConnectionLatency>['measurements'];
@@ -54,8 +52,6 @@ export default function useConnectionCatalog({
   onEdit,
   onNew,
   onReload,
-  onPlaybook,
-  onMultiHost,
   busy,
   loading,
   loadError,
@@ -341,7 +337,6 @@ export default function useConnectionCatalog({
       sessions,
       onOpen,
       onEdit,
-      onPlaybook,
       busy,
       systemRDP,
       demoLatency,
@@ -375,7 +370,6 @@ export default function useConnectionCatalog({
       preferences,
       onEdit,
       onReload,
-      onMultiHost,
       busy,
       loading,
       demo,

@@ -18,7 +18,6 @@ export default function FilePanelHeader({
   directoryFollowStatus,
   onEnableDirectoryReporting,
   onTerminalDirectory,
-  onTransfers,
   demoDirectories,
   directory,
   menu,
@@ -138,7 +137,6 @@ export default function FilePanelHeader({
                 window.dispatchEvent(
                   new CustomEvent('termquay:choose-upload', { detail: { id, directory } }),
                 );
-              if (key === 'transfers') onTransfers?.(directory, []);
               if (key === 'terminal') onTerminalDirectory?.(directory);
               if (key === 'sync') setSyncOpen(true);
               if (key === 'copy')
@@ -212,9 +210,6 @@ export default function FilePanelHeader({
                 {translate('files:singleClickPreview')}
               </DropdownItem>
             )}
-            <DropdownItem key="transfers" isDisabled={!directory || !onTransfers}>
-              {translate('files:fileTransfers')}
-            </DropdownItem>
             <DropdownItem key="terminal" isDisabled={!directory}>
               {translate('files:locateDirectoryInTerminal')}
             </DropdownItem>

@@ -68,7 +68,6 @@ type AppService struct {
 	aiStreams              map[string]*application.StreamConn
 	cliServer              *localapi.Server
 	appLocked              atomic.Bool
-	snapshotCapturing      bool
 	lockMu                 sync.Mutex
 	lockAuthMu             sync.Mutex
 	lockTimer              *time.Timer
@@ -128,7 +127,6 @@ type AppService struct {
 	sshChallenges          map[string]*sshAuthentication
 	transferRate           atomic.Int64
 	commandSlots           chan struct{}
-	commandRuns            map[string]*commandRun
 	containerTerminals     map[string]*containerTerminal
 	automaticMu            sync.Mutex
 	automaticConfig        *automaticBackupConfig
@@ -266,11 +264,6 @@ func (a *AppService) ServiceShutdown() (result error) {
 	defer func() { result = errors.Join(result, a.cleanupLocalTransferResumes()) }()
 	a.mu.Lock()
 	a.closed = true
-	commandRuns := make([]*commandRun, 0, len(a.commandRuns))
-	for _, run := range a.commandRuns {
-		run.cancel()
-		commandRuns = append(commandRuns, run)
-	}
 	for _, probe := range a.latencyProbes {
 		probe.cancel()
 	}
@@ -310,9 +303,6 @@ func (a *AppService) ServiceShutdown() (result error) {
 		case <-transferWait.Done():
 			result = errors.Join(result, appmessage.New("backend:transferRecordsWereNotFullySavedBeforeExit", "退出时传输记录尚未完成保存"))
 		}
-	}
-	for _, run := range commandRuns {
-		<-run.done
 	}
 	if a.rdp != nil {
 		a.rdp.Close()

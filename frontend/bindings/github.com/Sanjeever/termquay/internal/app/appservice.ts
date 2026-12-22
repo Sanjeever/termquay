@@ -58,16 +58,8 @@ export function BackupWebDAVWithSelection(options: backup$0.WebDAVOptions, passw
     return $Call.ByID(1198278701, options, password, selection);
 }
 
-export function BrowseTransferDirectory(workspace: string, directory: string): $CancellablePromise<$models.TransferDirectory> {
-    return $Call.ByID(2404688278, workspace, directory);
-}
-
 export function CancelAndDiscardTransfer(id: string, workspace: string): $CancellablePromise<void> {
     return $Call.ByID(279675370, id, workspace);
-}
-
-export function CancelCommandRun(id: string): $CancellablePromise<void> {
-    return $Call.ByID(634258122, id);
 }
 
 export function CancelDirectorySyncPreview(id: string): $CancellablePromise<void> {
@@ -97,10 +89,6 @@ export function CaptureAIReference(workspace: string, name: string, $arguments: 
     return $Call.ByID(1802899607, workspace, name, $arguments);
 }
 
-export function CaptureDiagnosticSnapshot(workspace: string, options: $models.DiagnosticCaptureOptions): $CancellablePromise<$models.DiagnosticSnapshot> {
-    return $Call.ByID(2033663163, workspace, options);
-}
-
 export function ChangeContainerState(workspace: string, socket: string, id: string, action: string): $CancellablePromise<void> {
     return $Call.ByID(1293882578, workspace, socket, id, action);
 }
@@ -119,10 +107,6 @@ export function CheckSavedWebDAV(): $CancellablePromise<void> {
 
 export function CheckUpdate(): $CancellablePromise<void> {
     return $Call.ByID(3657804223);
-}
-
-export function ChooseComparisonFile(charset: string): $CancellablePromise<files$0.Document | null> {
-    return $Call.ByID(685130488, charset);
 }
 
 export function ChooseLocalTerminalDirectory(): $CancellablePromise<string> {
@@ -237,10 +221,6 @@ export function ConfirmUploadDirect(id: string, directory: string, overwrite: bo
     return $Call.ByID(2827713066, id, directory, overwrite);
 }
 
-export function ContinueCommandRun(id: string): $CancellablePromise<void> {
-    return $Call.ByID(829999593, id);
-}
-
 export function CopyRemoteFile(sourceID: string, sourcePath: string, targetID: string, targetPath: string, overwrite: boolean): $CancellablePromise<$models.Transfer> {
     return $Call.ByID(1619394583, sourceID, sourcePath, targetID, targetPath, overwrite);
 }
@@ -281,20 +261,8 @@ export function DeleteAIJob(id: string): $CancellablePromise<void> {
     return $Call.ByID(2296363666, id);
 }
 
-export function DeleteCommandRun(id: string): $CancellablePromise<void> {
-    return $Call.ByID(146950359, id);
-}
-
-export function DeleteCommandTask(id: string): $CancellablePromise<void> {
-    return $Call.ByID(1666692899, id);
-}
-
 export function DeleteConnection(id: string): $CancellablePromise<void> {
     return $Call.ByID(2843121549, id);
-}
-
-export function DeleteDiagnosticSnapshot(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2926896430, id);
 }
 
 export function DeleteGroup(id: string): $CancellablePromise<void> {
@@ -323,10 +291,6 @@ export function DeleteSyncPreset(connectionID: string, name: string): $Cancellab
 
 export function DeleteTunnelPreset(connectionID: string, name: string): $CancellablePromise<void> {
     return $Call.ByID(33593236, connectionID, name);
-}
-
-export function DeleteWorkspaceSet(id: string): $CancellablePromise<void> {
-    return $Call.ByID(1457833538, id);
 }
 
 export function DisableAutomaticBackup(): $CancellablePromise<void> {
@@ -375,14 +339,6 @@ export function ExecuteFilePaste(id: string, choices: $models.FilePasteChoice[] 
 
 export function ExportBackupRecoveryKey(): $CancellablePromise<$models.BackupRecoveryKeyExport> {
     return $Call.ByID(1901775764);
-}
-
-export function ExportCommandResults(results: $models.CommandExportResult[] | null): $CancellablePromise<void> {
-    return $Call.ByID(2404801317, results);
-}
-
-export function ExportDiagnosticSnapshot(snapshot: $models.DiagnosticSnapshot, selected: number[] | null): $CancellablePromise<void> {
-    return $Call.ByID(3896093219, snapshot, selected);
 }
 
 export function ExportDiagnostics(): $CancellablePromise<void> {
@@ -457,20 +413,12 @@ export function GetCatalog(): $CancellablePromise<$models.Catalog> {
     return $Call.ByID(3198086081);
 }
 
-export function GetCommandRun(id: string): $CancellablePromise<$models.CommandRunRecord> {
-    return $Call.ByID(522968724, id);
-}
-
 export function GetConnectionFilters(): $CancellablePromise<$models.ConnectionFilter[] | null> {
     return $Call.ByID(1522307065);
 }
 
 export function GetConnectionPassword(id: string): $CancellablePromise<string> {
     return $Call.ByID(2914636331, id);
-}
-
-export function GetConnectionPlaybook(id: string): $CancellablePromise<$models.ConnectionPlaybook> {
-    return $Call.ByID(1116677693, id);
 }
 
 export function GetConnectionPreferences(): $CancellablePromise<{ [_ in string]?: store$0.ConnectionPreference } | null> {
@@ -569,24 +517,12 @@ export function ListBackupDevices(): $CancellablePromise<string[] | null> {
     return $Call.ByID(734751335);
 }
 
-export function ListCommandRuns(): $CancellablePromise<$models.CommandRunSummary[] | null> {
-    return $Call.ByID(1846872853);
-}
-
-export function ListCommandTasks(): $CancellablePromise<$models.CommandTask[] | null> {
-    return $Call.ByID(1459462947);
-}
-
 export function ListContainers(workspace: string, socket: string): $CancellablePromise<docker$0.Container[] | null> {
     return $Call.ByID(3633674134, workspace, socket);
 }
 
 export function ListCredentialReferences(): $CancellablePromise<$models.CredentialReference[] | null> {
     return $Call.ByID(1831277773);
-}
-
-export function ListDiagnosticSnapshots(): $CancellablePromise<$models.DiagnosticSnapshotInfo[] | null> {
-    return $Call.ByID(2579900690);
 }
 
 export function ListLinuxPorts(workspace: string): $CancellablePromise<$models.LinuxPortList> {
@@ -639,10 +575,6 @@ export function ListTrusts(after: string): $CancellablePromise<$models.TrustPage
 
 export function ListTunnels(workspace: string): $CancellablePromise<$models.Tunnel[] | null> {
     return $Call.ByID(495421101, workspace);
-}
-
-export function ListWorkspaceSets(): $CancellablePromise<$models.WorkspaceSet[] | null> {
-    return $Call.ByID(253206);
 }
 
 export function LocalTerminalHasClipboardImage(id: string): $CancellablePromise<boolean> {
@@ -757,10 +689,6 @@ export function PrepareImagePreview(id: string, remote: string): $CancellablePro
     return $Call.ByID(1916396934, id, remote);
 }
 
-export function PrepareInspectionBaseline(workspace: string, remote: string, timeoutSeconds: number): $CancellablePromise<$models.InspectionBaseline> {
-    return $Call.ByID(1650740612, workspace, remote, timeoutSeconds);
-}
-
 export function PreviewClipboardPaste(workspace: string, directory: string, names: string[] | null): $CancellablePromise<$models.DirectorySyncPreview> {
     return $Call.ByID(1416262919, workspace, directory, names);
 }
@@ -813,10 +741,6 @@ export function PreviewSnapshotPrune(device: string, keep: number): $Cancellable
     return $Call.ByID(1621780434, device, keep);
 }
 
-export function PreviewTransferCopy(sourceWorkspace: string, sourcePath: string, targetWorkspace: string, targetPath: string, selected: string[] | null, exclude: string[] | null): $CancellablePromise<$models.DirectorySyncPreview> {
-    return $Call.ByID(1375116584, sourceWorkspace, sourcePath, targetWorkspace, targetPath, selected, exclude);
-}
-
 export function ProbeNetworkTCP(workspace: string, source: string, host: string, port: number): $CancellablePromise<number> {
     return $Call.ByID(1277934005, workspace, source, host, port);
 }
@@ -847,10 +771,6 @@ export function ReadContainerLogs(workspace: string, socket: string, id: string)
 
 export function ReadContainerStats(workspace: string, socket: string, id: string): $CancellablePromise<docker$0.Stats> {
     return $Call.ByID(3965958036, workspace, socket, id);
-}
-
-export function ReadDiagnosticSnapshot(id: string): $CancellablePromise<$models.DiagnosticSnapshot> {
-    return $Call.ByID(2832832721, id);
 }
 
 export function ReadDirectory(id: string, remote: string): $CancellablePromise<files$0.Directory> {
@@ -961,10 +881,6 @@ export function RevokeTrust(key: string): $CancellablePromise<void> {
     return $Call.ByID(3245294958, key);
 }
 
-export function RunCommandStep(workspace: string, step: $models.CommandStep, baseline: $models.InspectionBaseline | null): $CancellablePromise<$models.CommandStepResult> {
-    return $Call.ByID(3241259934, workspace, step, baseline);
-}
-
 export function RunFileAction(workspace: string, remote: string, action: string, expectedScript: string): $CancellablePromise<ssh$0.CommandResult> {
     return $Call.ByID(2078851123, workspace, remote, action, expectedScript);
 }
@@ -989,14 +905,6 @@ export function SaveCLIAccess(enabled: boolean): $CancellablePromise<void> {
     return $Call.ByID(2816498133, enabled);
 }
 
-export function SaveCommandRun(id: string): $CancellablePromise<$models.CommandRunSummary> {
-    return $Call.ByID(2461912533, id);
-}
-
-export function SaveCommandTask(task: $models.CommandTask): $CancellablePromise<$models.CommandTask> {
-    return $Call.ByID(2063822837, task);
-}
-
 export function SaveConnection(c: store$0.Connection, auth: ssh$0.Request): $CancellablePromise<store$0.Connection> {
     return $Call.ByID(2029120419, c, auth);
 }
@@ -1005,16 +913,8 @@ export function SaveConnectionFilters(filters: $models.ConnectionFilter[] | null
     return $Call.ByID(1840224794, filters);
 }
 
-export function SaveConnectionPlaybook(id: string, item: $models.ConnectionPlaybook): $CancellablePromise<void> {
-    return $Call.ByID(1762406300, id, item);
-}
-
 export function SaveConnectionWithCredential(c: store$0.Connection, auth: ssh$0.Request, referenceID: string): $CancellablePromise<store$0.Connection> {
     return $Call.ByID(1100173426, c, auth, referenceID);
-}
-
-export function SaveDiagnosticSnapshot(snapshot: $models.DiagnosticSnapshot): $CancellablePromise<void> {
-    return $Call.ByID(2904982692, snapshot);
 }
 
 export function SaveGroup(g: store$0.Group): $CancellablePromise<void> {
@@ -1063,10 +963,6 @@ export function SaveWorkspaceDrafts(workspace: string, documents: $models.Recove
 
 export function SaveWorkspaceLayout(layout: $models.WorkspaceLayout): $CancellablePromise<void> {
     return $Call.ByID(278295598, layout);
-}
-
-export function SaveWorkspaceSet(id: string, name: string, layout: $models.WorkspaceLayout): $CancellablePromise<$models.WorkspaceSet> {
-    return $Call.ByID(2831448600, id, name, layout);
 }
 
 export function SearchRemoteFiles(workspace: string, options: files$0.SearchOptions): $CancellablePromise<files$0.SearchResult> {
@@ -1181,10 +1077,6 @@ export function StartAIRun(request: $models.AIStartRequest): $CancellablePromise
     return $Call.ByID(1996449905, request);
 }
 
-export function StartCommandRun(task: $models.CommandTask, targets: $models.CommandRunTarget[] | null, baselineWorkspace: string): $CancellablePromise<$models.CommandRunSummary> {
-    return $Call.ByID(3850444144, task, targets, baselineWorkspace);
-}
-
 export function StartDownload(id: string, remote: string): $CancellablePromise<$models.Transfer> {
     return $Call.ByID(917098590, id, remote);
 }
@@ -1287,10 +1179,6 @@ export function UseSessionStorage(): $CancellablePromise<void> {
 
 export function UseSystemStorage(password: string): $CancellablePromise<void> {
     return $Call.ByID(3744715745, password);
-}
-
-export function ValidateCommandSteps(steps: $models.CommandStep[] | null): $CancellablePromise<void> {
-    return $Call.ByID(4040103112, steps);
 }
 
 export function WorkspaceRecoveryDrafts(workspace: string): $CancellablePromise<$models.RecoveryDraft[] | null> {

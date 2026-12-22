@@ -21,7 +21,6 @@ export default function ContainerDetails({
     targets,
     fontSize,
     onDirectory,
-    onLogs,
     target,
     workspace,
     socket,
@@ -344,7 +343,6 @@ export default function ContainerDetails({
             active={active && view === 'logs'}
             live={live}
             hidden={view !== 'logs'}
-            onAdd={() => onLogs(source)}
           />
         )}
         {selected && view === 'terminal' && (

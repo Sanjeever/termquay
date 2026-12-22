@@ -27,8 +27,6 @@ Protocol and application versions are independent; use the same distribution if 
   service list|inspect|logs --workspace <id> [--unit <full-unit-name>] [--json]
   port list --workspace <id> [--json]
   container list|inspect|logs --workspace <id> [--id <full-container-id>] [--json]
-  task list|show [--id <task-id>] [--json]
-  run list|show [--id <run-id>] [--json]
   exec --workspace <id> --command <script> [--timeout 30s] [--json] [--no-input]
 Examples: termquay workspace list --json --no-input
           termquay exec --workspace '<exact-id>' --command 'uname -a' --json --no-input`)
@@ -63,19 +61,6 @@ Does not create tunnels or probe ports. Check read time, warning and truncation.
 Default socket: /var/run/docker.sock; explicitly choose a rootless path when needed. Uses Docker HTTP API over SSH.
 Requires existing socket permissions; no Docker CLI, elevation or container state changes. Use full IDs returned by list.
 Lists states, Compose groups and ports; details include mounts, health and exits; logs return a recent window and truncated.`)
-	case "task", "task.list", "task.show":
-		fmt.Fprintln(out, `Usage: termquay task list [--search <name>] [--json] [--no-input]
-       termquay task show --id <exact-task-id> [--json] [--no-input]
-list returns saved task id, name and step_count; show returns full definitions including commands/checks.
-Reading local tasks requires no SSH workspace and does not start, modify or delete tasks. Definitions may contain sensitive text.`)
-	case "run", "run.list", "run.show":
-		fmt.Fprintln(out, `Usage: termquay run list [--search <name>] [--json] [--no-input]
-       termquay run show --id <exact-run-id> [--offset 0] [--limit 8] [--revision <revision>] [--json] [--no-input]
-list combines current and explicitly saved runs; show returns summary, task on page one, and paged results.
-offset: 0 to 1024; limit: 1 to 64, default 8. Response byte limits may return fewer results.
-Follow next_offset; has_more=false ends pagination. Retain exit codes, verdicts and output truncation.
-Live records change. Pass the first page's summary.revision on later pages; record_changed requires restarting at page one.
-Reads do not start, cancel, continue, replay or persist previously unsaved tasks/results.`)
 	case "exec":
 		fmt.Fprintln(out, `Usage: termquay exec --workspace <exact-id> <script-source> [--timeout 30s] [--json] [--no-input]
 Choose one source: --command <script> | --script-file <path> | --script-file - (stdin)

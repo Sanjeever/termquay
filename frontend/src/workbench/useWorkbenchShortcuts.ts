@@ -2,13 +2,6 @@ import type useWorkbenchState from './useWorkbenchState';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
 import type useLocalShells from './useLocalShells';
 import type useWorkspaceConnections from './useWorkspaceConnections';
-import {
-  commandTasksTabID,
-  agentTabID,
-  logsTabID,
-  dockerTabID,
-  filesTabID,
-} from './workspaceModules';
 
 import { useEffect, useRef } from 'react';
 import { eventShortcut, shortcutKey, shortcutDefinitions } from '../lib/shortcuts';
@@ -20,7 +13,6 @@ export default function useWorkbenchShortcuts(
   connections: ReturnType<typeof useWorkspaceConnections>,
 ) {
   const {
-    demoScene,
     workspaces,
     active,
     dialog,
@@ -32,19 +24,12 @@ export default function useWorkbenchShortcuts(
     setPaletteScope,
     setPaletteQuery,
     snippetInsert,
-    filesTab,
-    commandTasksTab,
-    agentTab,
-    logsTab,
-    dockerTab,
     shortcuts,
     current,
     focusedWorkspace,
     tabNavigation,
     restoreDialog,
-    workspaceSetLayout,
     select,
-    openDocker,
     locked,
   } = state;
   const { closing, quitConfirm, restarting, closeWorkspace, attempt } = lifecycle;
@@ -52,11 +37,9 @@ export default function useWorkbenchShortcuts(
   const { openDialog } = connections;
   useEffect(() => {
     if (
-      demoScene ||
       dialog ||
       rdpStart ||
       restoreDialog ||
-      workspaceSetLayout ||
       snippetInsert ||
       attempt.trust ||
       closing ||
@@ -82,14 +65,12 @@ export default function useWorkbenchShortcuts(
     dialog,
     rdpStart,
     restoreDialog,
-    workspaceSetLayout,
     snippetInsert,
     attempt.trust,
     closing,
     quitConfirm,
     palette,
     settings,
-    demoScene,
   ]);
   const shortcutActions = useRef({
     openDialog,
@@ -97,7 +78,6 @@ export default function useWorkbenchShortcuts(
     newLocalTerminal,
     closeCurrentTab,
     closeWorkspace,
-    openDocker,
   });
   shortcutActions.current = {
     openDialog,
@@ -105,13 +85,11 @@ export default function useWorkbenchShortcuts(
     newLocalTerminal,
     closeCurrentTab,
     closeWorkspace,
-    openDocker,
   };
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (
         locked.current ||
-        demoScene ||
         event.isComposing ||
         event.keyCode === 229 ||
         dialog ||
@@ -175,15 +153,7 @@ export default function useWorkbenchShortcuts(
       else if (action.id === 'focusRemotePath') current?.ssh?.current?.showFiles(true);
       else if (action.id === 'toggleAI') current?.ssh?.current?.toggleAI();
       else if (action.id === 'nextWorkspace' || action.id === 'previousWorkspace') {
-        const ids = [
-          '',
-          ...workspaces.map((w) => w.id),
-          ...(commandTasksTab ? [commandTasksTabID] : []),
-          ...(agentTab ? [agentTabID] : []),
-          ...(logsTab ? [logsTabID] : []),
-          ...(dockerTab ? [dockerTabID] : []),
-          ...(filesTab ? [filesTabID] : []),
-        ];
+        const ids = ['', ...workspaces.map((w) => w.id)];
         select(
           ids[
             (ids.indexOf(active) + (action.id === 'nextWorkspace' ? 1 : -1) + ids.length) %
@@ -216,12 +186,6 @@ export default function useWorkbenchShortcuts(
     current,
     workspaces,
     active,
-    demoScene,
-    commandTasksTab,
-    agentTab,
-    logsTab,
-    dockerTab,
-    filesTab,
     locked,
   ]);
   return { shortcutActions };

@@ -64,7 +64,6 @@ export default function useDockerWorkspace({
   fontSize,
   onDirectory,
   onSocketSaved,
-  onLogs,
   onError,
 }: {
   open: boolean;
@@ -73,7 +72,6 @@ export default function useDockerWorkspace({
   fontSize: number;
   onDirectory(workspace: string, path: string): void;
   onSocketSaved(connection: string, socket: string): void;
-  onLogs(source: LogSource): void;
   onError(error: unknown): void;
 }) {
   useTranslation();
@@ -441,7 +439,6 @@ export default function useDockerWorkspace({
     targets,
     fontSize,
     onDirectory,
-    onLogs,
     target,
     workspace,
     socket,

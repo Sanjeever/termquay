@@ -28,7 +28,6 @@ export type FileBrowserProps = {
   directoryFollowStatus?: 'waiting' | 'inserted' | 'ready' | 'inactive';
   onEnableDirectoryReporting?(): void;
   onTerminalDirectory?(path: string): void;
-  onTransfers?(directory: string, selected: string[]): void;
   demoDirectories?: Record<string, Entry[]>;
   pathInputRef?: Ref<HTMLInputElement>;
 };
@@ -55,7 +54,6 @@ export default function useFileBrowser({
   directoryFollowStatus,
   onEnableDirectoryReporting,
   onTerminalDirectory,
-  onTransfers,
   demoDirectories,
   pathInputRef,
 }: FileBrowserProps) {
@@ -277,7 +275,6 @@ export default function useFileBrowser({
       directoryFollowStatus,
       onEnableDirectoryReporting,
       onTerminalDirectory,
-      onTransfers,
       demoDirectories,
       directory,
       menu,
@@ -332,7 +329,6 @@ export default function useFileBrowser({
       readOnly,
       previewOnClick,
       onPreview,
-      onTransfers,
       demoDirectories,
       listView,
       tree,

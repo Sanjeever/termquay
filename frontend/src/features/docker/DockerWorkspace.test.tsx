@@ -52,7 +52,6 @@ function setup(
     fontSize: 14,
     onDirectory: vi.fn(),
     onSocketSaved: vi.fn(),
-    onLogs: vi.fn(),
     onError: vi.fn(),
   };
   return { props, ...render(<DockerWorkspace {...props} />) };

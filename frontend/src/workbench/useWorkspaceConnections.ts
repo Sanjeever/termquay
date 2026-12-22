@@ -1,13 +1,9 @@
 import type useWorkbenchState from './useWorkbenchState';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
-import { commandTasksTabID } from './workspaceModules';
 
-import { t as translate } from '../i18n/index.ts';
 import { message as uiMessage } from '../i18n/messages.ts';
-import { useMemo } from 'react';
 import type { Connection } from '../../bindings/github.com/Sanjeever/termquay/internal/store/models';
 import type { RDPOptions } from '../features/rdp/RDPView';
-import type { CommandTarget } from '../features/terminal/CommandTargets';
 import type { Workspace } from '../features/workspaces/workspace';
 
 export default function useWorkspaceConnections(
@@ -23,12 +19,8 @@ export default function useWorkspaceConnections(
     setDialog,
     setRDPStart,
     recentWorkspaces,
-    setCommandTasksTab,
-    lastSSH,
-    localOpening,
     latestWorkspaces,
     select,
-    openCommandTasks,
   } = state;
   const { attempt } = lifecycle;
   function openDialog(temporary: boolean, connection?: Connection) {
@@ -132,106 +124,6 @@ export default function useWorkspaceConnections(
       (a.proxy_address || '') === (b.proxy_address || '')
     );
   }
-  const taskTargets = useMemo<CommandTarget[]>(() => {
-    const connected = workspaces
-      .filter(
-        (workspace) => workspace.ssh && workspace.sessionID && workspace.state === 'connected',
-      )
-      .map((workspace) => ({
-        id: workspace.sessionID!,
-        name: workspace.name,
-        address: `${workspace.connection?.username}@${workspace.connection?.host?.includes(':') ? `[${workspace.connection.host}]` : workspace.connection?.host}:${workspace.connection?.port}`,
-        connection: workspace.connection,
-        preference: preferences[workspace.connectionID],
-      }));
-    return [
-      ...connected,
-      ...(catalog?.connections || [])
-        .filter(
-          (connection) =>
-            connection.protocol === 'ssh' &&
-            !connected.some(
-              (target) =>
-                target.connection?.id === connection.id &&
-                sameTarget(target.connection, connection),
-            ),
-        )
-        .map((connection) => ({
-          id: `saved:${connection.id}`,
-          name: connection.name,
-          address: `${connection.username}@${connection.host.includes(':') ? `[${connection.host}]` : connection.host}:${connection.port}`,
-          connection,
-          preference: preferences[connection.id],
-          disconnected: true,
-        })),
-    ];
-  }, [workspaces, catalog, preferences]);
-  function openConnectionTasks(ids: string[]) {
-    openCommandTasks(
-      'execute',
-      ids.flatMap((id) => {
-        const connection = catalog?.connections.find((item) => item.id === id);
-        const target = taskTargets.find(
-          (item) =>
-            item.connection?.id === id && connection && sameTarget(item.connection, connection),
-        );
-        return target ? [target.id] : [];
-      }),
-    );
-  }
-  async function connectTaskTargets(targets: CommandTarget[]) {
-    if (attempt.busy || localOpening.current)
-      throw uiMessage('common:waitForTheCurrentConnectionToFinish');
-    const connected: { before: string; target: CommandTarget }[] = [],
-      failures: string[] = [];
-    try {
-      for (const target of targets) {
-        const connection = catalog?.connections.find(
-          (item) => item.id === target.connection?.id && item.protocol === 'ssh',
-        );
-        if (!connection) {
-          failures.push(translate('common:savedConnectionDeleted', { value1: target.name }));
-          continue;
-        }
-        const existing = latestWorkspaces.current.find(
-          (item) =>
-            item.ssh &&
-            item.sessionID &&
-            item.state === 'connected' &&
-            item.connectionID === connection.id &&
-            item.connection &&
-            sameTarget(item.connection, connection),
-        );
-        let session = existing?.sessionID;
-        if (!session) {
-          if (!(await connect(connection))) {
-            const message = attempt.lastError() || translate('common:connectionCanceled');
-            failures.push(`${target.name}：${message}`);
-            if (attempt.wasCanceled()) {
-              failures.push(translate('common:remainingDestinationsWereNotConnected'));
-              break;
-            }
-            continue;
-          }
-          session =
-            lastSSH.current?.connectionID === connection.id ? lastSSH.current.id : undefined;
-        }
-        if (session)
-          connected.push({
-            before: target.id,
-            target: { ...target, id: session, disconnected: false },
-          });
-        else
-          failures.push(
-            translate('common:connectionWasNotHandedOverToTheWorkspace', { value1: target.name }),
-          );
-      }
-      return { connected, failures };
-    } finally {
-      setCommandTasksTab(true);
-      select(commandTasksTabID);
-    }
-  }
   function reconnectSSH(w: Workspace) {
     const saved = catalog?.connections.find((c) => c.id === w.connectionID);
     if (saved && saved.protocol !== 'ssh') {
@@ -292,9 +184,6 @@ export default function useWorkspaceConnections(
     sameTarget,
     retryRDP,
     connect,
-    taskTargets,
-    openConnectionTasks,
-    connectTaskTargets,
     reconnectSSH,
     canAutomaticallyReconnectSSH,
     automaticReconnectSSH,

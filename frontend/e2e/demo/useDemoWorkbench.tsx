@@ -1,23 +1,23 @@
-import { t as translate } from '../../i18n/index.ts';
-import { message as uiMessage } from '../../i18n/messages.ts';
-import { useMessageState } from '../../i18n/useMessageState.ts';
+import { t as translate } from '../../src/i18n/index.ts';
+import { message as uiMessage } from '../../src/i18n/messages.ts';
+import { useMessageState } from '../../src/i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { Events, System } from '@wailsio/runtime';
-import { type WorkbenchCommand } from '../../components/CommandPalette';
-import PaneTabs from '../files/PaneTabs';
-import type { EditorFormat } from '../files/editorFormat';
-import { type TerminalHandle } from '../terminal/TerminalView';
-import { useAppearance } from '../settings/AppearanceProvider';
-import { uiZoomLevels } from '../settings/appearance';
+import { type WorkbenchCommand } from '../../src/components/CommandPalette';
+import PaneTabs from '../../src/features/files/PaneTabs';
+import type { EditorFormat } from '../../src/features/files/editorFormat';
+import { type TerminalHandle } from '../../src/features/terminal/TerminalView';
+import { useAppearance } from '../../src/features/settings/AppearanceProvider';
+import { uiZoomLevels } from '../../src/features/settings/appearance';
 import {
   eventShortcut,
   shortcutDefinitions,
   shortcutLabel,
   type Shortcuts,
-} from '../../lib/shortcuts';
-import type { Connection } from '../../../bindings/github.com/Sanjeever/termquay/internal/store/models';
-import type { Entry } from '../../../bindings/github.com/Sanjeever/termquay/internal/files/models';
+} from '../../src/lib/shortcuts';
+import type { Connection } from '../../bindings/github.com/Sanjeever/termquay/internal/store/models';
+import type { Entry } from '../../bindings/github.com/Sanjeever/termquay/internal/files/models';
 import { demoConnections, demoFiles } from './data';
 import { demoScenes, type DemoScene } from './scenes';
 const initialFiles = ['/srv/termquay/config/nginx.conf', '/srv/termquay/config/application.yaml'];

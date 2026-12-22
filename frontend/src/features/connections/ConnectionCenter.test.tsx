@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
-import { demoConnections, demoGroups, demoLatency, demoPreferences } from '../demo/data';
+import { demoConnections, demoGroups, demoLatency, demoPreferences } from '../../../e2e/demo/data';
 import ConnectionCenter from './ConnectionCenter';
 
 vi.mock('../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice', () => ({}));

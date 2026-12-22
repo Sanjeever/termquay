@@ -1,6 +1,6 @@
 ---
 name: termquay
-description: Query connections, remote files, diagnostics, saved tasks and execution results through the local TermQuay CLI, or execute commands in an explicitly authorized live SSH workspace. Use with an installed, running TermQuay desktop in the same local environment; not for creating connections, unlocking, accepting identity trust or proxying across environments.
+description: Query connections, remote files and diagnostics through the local TermQuay CLI, or execute commands in an explicitly authorized live SSH workspace. Use with an installed, running TermQuay desktop in the same local environment; not for creating connections, unlocking, accepting identity trust or proxying across environments.
 ---
 
 # TermQuay
@@ -13,7 +13,6 @@ Use `termquay connection list --help` for catalog filters and `termquay workspac
 
 Prefer supported structured queries from the installed program's help. `file list/read` reads absolute remote paths/text; `service list/inspect/logs` queries systemd; `port list` reads listening ports; `container list/inspect/logs` queries Docker. Preserve encoding, file versions, permission errors, warnings and truncation. Use full container IDs from the list and pass `--socket` explicitly for rootless Docker; CLI queries do not inherit the Docker tool's saved socket preference. These queries do not upload files or change service/container state. The access switch also retains exec permission; it is not a read-only authorization mode.
 
-`task list/show` reads saved definitions; `run list/show` reads current and explicitly saved run records without starting/replaying tasks. Follow `next_offset` and `has_more` for `run show`. On later pages of a live record, pass the first page's `summary.revision` as `--revision`; restart from page one on `record_changed`. A short page does not establish completion because the response byte budget can return fewer entries than `--limit`.
 
 Read `termquay exec --help` before execution. Use `--json --no-input` for automation and choose scripts/timeouts within the user's actual authorization. Commands can modify remote systems. Installing this skill or enabling CLI access does not authorize arbitrary hosts, dangerous operations or elevation.
 

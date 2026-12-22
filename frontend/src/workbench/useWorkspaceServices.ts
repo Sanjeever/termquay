@@ -1,17 +1,12 @@
 import type useWorkbenchState from './useWorkbenchState';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
-import type useWorkbenchShortcuts from './useWorkbenchShortcuts';
 import type useWorkspaceConnections from './useWorkspaceConnections';
 
 import { message as uiMessage } from '../i18n/messages.ts';
 import { useMessageState } from '../i18n/useMessageState.ts';
 import { useEffect, useRef, useState } from 'react';
 import { Browser } from '@wailsio/runtime';
-import { ListSnippets } from '../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
-import type {
-  ConnectionResource,
-  TunnelPreset,
-} from '../../bindings/github.com/Sanjeever/termquay/internal/app/models';
+import type { TunnelPreset } from '../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import {
   ListServiceEntries,
   ListTunnels,
@@ -21,27 +16,11 @@ import {
 export default function useWorkspaceServices(
   state: ReturnType<typeof useWorkbenchState>,
   lifecycle: ReturnType<typeof useWorkspaceLifecycle>,
-  keyboard: ReturnType<typeof useWorkbenchShortcuts>,
   connections: ReturnType<typeof useWorkspaceConnections>,
 ) {
-  const {
-    workspaces,
-    catalog,
-    backgroundReady,
-    setPreferenceError,
-    palette,
-    setSnippetInsert,
-    playbookConnection,
-    setPlaybookConnection,
-    resourceRequest,
-    setResourceRequest,
-    lastSSH,
-    latestWorkspaces,
-    select,
-    openCommandTasks,
-  } = state;
+  const { catalog, backgroundReady, setPreferenceError, palette, lastSSH, latestWorkspaces } =
+    state;
   const { attempt } = lifecycle;
-  const { shortcutActions } = keyboard;
   const { connect, sameTarget } = connections;
   const [servicesOpen, setServicesOpen] = useState(false);
   const [services, setServices] = useState<TunnelPreset[]>([]);
@@ -138,82 +117,6 @@ export default function useWorkspaceServices(
       serviceOpening.current = false;
     }
   }
-  async function openPlaybookResource(resource: ConnectionResource) {
-    if (!playbookConnection) return;
-    const connection = catalog?.connections.find((item) => item.id === playbookConnection.id);
-    if (!connection || connection.protocol !== 'ssh')
-      throw uiMessage('common:quickResourcesRequireAValidSSHConnection');
-    if (resource.kind === 'tunnel') {
-      const entry = services.find(
-        (item) => item.connection_id === connection.id && item.name === resource.target,
-      );
-      if (!entry) throw uiMessage('common:theRemoteServiceReferenceIsNoLongerValid');
-      setPlaybookConnection(undefined);
-      await openService(entry);
-      return;
-    }
-    if (resource.kind === 'task') {
-      setPlaybookConnection(undefined);
-      openCommandTasks('execute', undefined, resource.target);
-      return;
-    }
-    const workspace = latestWorkspaces.current.find(
-      (item) =>
-        item.ssh &&
-        item.connectionID === connection.id &&
-        item.state === 'connected' &&
-        item.connection &&
-        sameTarget(item.connection, connection),
-    );
-    let session = workspace?.sessionID;
-    if (!workspace) {
-      setPlaybookConnection(undefined);
-      if (!(await connect(connection)))
-        throw uiMessage('common:connectionIncompleteReviewTheConnectionError');
-      session = lastSSH.current?.connectionID === connection.id ? lastSSH.current.id : undefined;
-    }
-    if (!session) throw uiMessage('common:theQuickResourceSSSHSessionIsNo');
-    setResourceRequest({ session, resource });
-  }
-  useEffect(() => {
-    if (!resourceRequest) return;
-    const workspace = workspaces.find(
-      (item) => item.ssh && item.sessionID === resourceRequest.session,
-    );
-    if (workspace?.state === 'disconnected') {
-      setResourceRequest(undefined);
-      setPreferenceError(uiMessage('common:theQuickResourceSSSHSessionDisconnected'));
-      return;
-    }
-    if (workspace?.state !== 'connected' || !workspace.ssh?.current) return;
-    setResourceRequest(undefined);
-    select(workspace.id);
-    const resource = resourceRequest.resource;
-    if (resource.kind === 'container')
-      shortcutActions.current.openDocker(workspace.sessionID!, resource.target);
-    else if (resource.kind === 'snippet') {
-      void ListSnippets()
-        .then((items) => {
-          const snippet = items?.find((item) => item.id === resource.target);
-          const terminal = workspace.ssh?.current?.insertionTarget();
-          if (!snippet) throw uiMessage('common:theSnippetReferenceIsNoLongerValidEdit');
-          if (!terminal) throw uiMessage('common:selectAnInteractiveTerminalBeforeOpeningASnippet');
-          setSnippetInsert({ snippet, workspace: workspace.id, terminal });
-        })
-        .catch((e) => setPreferenceError(e));
-    } else
-      void workspace.ssh.current
-        .openResource(resource.kind, resource.target)
-        .catch((e) => setPreferenceError(e));
-  }, [
-    resourceRequest,
-    workspaces,
-    setPreferenceError,
-    select,
-    setSnippetInsert,
-    shortcutActions,
-    setResourceRequest,
-  ]);
   return {
     servicesOpen,
     setServicesOpen,
@@ -222,6 +125,5 @@ export default function useWorkspaceServices(
     serviceError,
     setServiceError,
     openService,
-    openPlaybookResource,
   };
 }

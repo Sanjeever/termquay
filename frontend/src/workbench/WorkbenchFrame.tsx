@@ -2,21 +2,11 @@ import type useWorkbenchState from './useWorkbenchState';
 import type useLocalShells from './useLocalShells';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
 import type useWorkspaceConnections from './useWorkspaceConnections';
-import {
-  commandTasksTabID,
-  agentTabID,
-  logsTabID,
-  dockerTabID,
-  filesTabID,
-} from './workspaceModules';
 
 import { eventError, errorMessage } from '../lib/errors.ts';
 import { connectionStateLabel } from '../i18n/connectionState';
 import { t as translate } from '../i18n/index.ts';
-import { DropdownTrigger, DropdownMenu, DropdownItem } from '../components/ui';
-import { Dropdown } from '../components/Popover';
 import Tooltip from '../components/Tooltip';
-import TaskCenter from '../components/layout/TaskCenter';
 import Workbench from '../components/layout/Workbench';
 import WorkspaceTabs from '../components/layout/WorkspaceTabs';
 import Icon from '../components/Icon';
@@ -41,8 +31,6 @@ export default function WorkbenchFrame({
     active,
     catalog,
     appLock,
-    aiActivity,
-    automaticBackup,
     updates,
     preferences,
     portableError,
@@ -52,37 +40,20 @@ export default function WorkbenchFrame({
     setSettingsSection,
     transfersOpen,
     setTransfersOpen,
-    filesTransfersOpen,
-    setFilesTransfersOpen,
     transfers,
     setPalette,
     setPaletteScope,
     setPaletteQuery,
-    filesTab,
-    filesOpen,
-    setRecordingOpen,
-    commandTasksTab,
-    agentTab,
-    agentOpen,
-    logsTab,
-    commandRuns,
-    dockerTab,
-    setPlaybookConnection,
     shortcuts,
     current,
     sshTarget,
     localLabels,
     recovery,
     select,
-    openCommandTasks,
-    openAgent,
-    openLogs,
-    openDocker,
-    openFileTransfers,
     moveWorkspace,
   } = state;
-  const { openingLocal, localLauncher } = shells;
-  const { manageWorkspaceSets, closeWorkspace, attempt } = lifecycle;
+  const { localLauncher } = shells;
+  const { closeWorkspace } = lifecycle;
   const { openDialog } = connections;
   const tools = (
     <>
@@ -91,81 +62,6 @@ export default function WorkbenchFrame({
           {translate('common:lock')}
         </button>
       )}
-      {current?.connectionID && (
-        <Tooltip content={translate('common:connectionPlaybook')}>
-          <button
-            className="icon-button"
-            aria-label={translate('common:connectionPlaybook')}
-            onClick={() =>
-              setPlaybookConnection(
-                catalog?.connections.find((item) => item.id === current.connectionID),
-              )
-            }
-          >
-            <Icon name="files" />
-          </button>
-        </Tooltip>
-      )}
-      <Tooltip content={translate('common:namedWorkingSets')}>
-        <button
-          className="icon-button"
-          aria-label={translate('common:namedWorkingSets')}
-          disabled={attempt.busy || openingLocal || !catalog}
-          onClick={manageWorkspaceSets}
-        >
-          <Icon name="workspaceSet" />
-        </button>
-      </Tooltip>
-      <button
-        className="session-tool"
-        aria-pressed={agentOpen}
-        onClick={openAgent}
-        title={aiActivity.error || undefined}
-      >
-        <Icon name="sparkles" width="15" />
-        {translate('ai:jobs')}
-        {aiActivity.error
-          ? ' !'
-          : aiActivity.count > 0 && (
-              <span role="status" className="ai-activity">
-                {aiActivity.approvals
-                  ? translate('ai:awaitingApproval') + ' ' + aiActivity.approvals
-                  : aiActivity.answers
-                    ? translate('ai:needsAction') + ' ' + aiActivity.answers
-                    : translate('ai:activeCount', { count: aiActivity.count })}
-              </span>
-            )}
-      </button>
-      <Dropdown>
-        <DropdownTrigger>
-          <button className="session-tool" aria-label={translate('common:workbenchTools')}>
-            {translate('common:tools')}
-            <Icon name="chevron" width="11" style={{ transform: 'rotate(90deg)' }} />
-          </button>
-        </DropdownTrigger>
-        <DropdownMenu
-          aria-label={translate('common:workbenchTools')}
-          onAction={(key) => {
-            if (key === 'execute') openCommandTasks();
-            else if (key === 'inspect') openCommandTasks('inspect');
-            else if (key === 'history') openCommandTasks('history');
-            else if (key === 'logs') openLogs();
-            else if (key === 'docker') openDocker();
-            else if (key === 'files') openFileTransfers();
-            else if (key === 'recording') setRecordingOpen(true);
-          }}
-        >
-          <DropdownItem key="execute">{translate('common:multiHostOperations')}</DropdownItem>
-          <DropdownItem key="inspect">{translate('common:multiHostInspection')}</DropdownItem>
-          <DropdownItem key="history">{translate('common:taskHistory')}</DropdownItem>
-          <DropdownItem key="logs">{translate('common:multiSourceLogs')}</DropdownItem>
-          <DropdownItem key="docker">Docker</DropdownItem>
-          <DropdownItem key="files">{translate('files:fileTransfers')}</DropdownItem>
-          <DropdownItem key="recording" showDivider>
-            {translate('common:openTerminalRecording')}
-          </DropdownItem>
-        </DropdownMenu>
-      </Dropdown>
       <Tooltip
         content={translate('common:commandSearch', { value1: shortcutLabel(shortcuts.palette) })}
       >
@@ -221,23 +117,6 @@ export default function WorkbenchFrame({
                   : undefined,
                 environment: preferences[workspace.connectionID]?.environment,
               })),
-              ...(commandTasksTab
-                ? [
-                    {
-                      id: commandTasksTabID,
-                      name: translate('common:multiHostOperations2'),
-                      tool: true,
-                    },
-                  ]
-                : []),
-              ...(agentTab ? [{ id: agentTabID, name: translate('ai:jobs'), tool: true }] : []),
-              ...(logsTab
-                ? [{ id: logsTabID, name: translate('common:multiSourceLogs2'), tool: true }]
-                : []),
-              ...(dockerTab ? [{ id: dockerTabID, name: 'Docker', tool: true }] : []),
-              ...(filesTab
-                ? [{ id: filesTabID, name: translate('files:fileTransfers'), tool: true }]
-                : []),
             ]}
             active={active}
             onSelect={select}
@@ -299,21 +178,14 @@ export default function WorkbenchFrame({
                 {translate('common:interfaceSettingsNotSaved')}
               </button>
             )}
-            <TaskCenter
-              transfers={transfers}
-              runs={commandRuns}
-              backup={automaticBackup}
-              expanded={filesOpen ? filesTransfersOpen : transfersOpen}
-              onTransfers={(open) => {
-                if (filesOpen) setFilesTransfersOpen(open);
-                else setTransfersOpen(open);
-              }}
-              onHistory={(run) => openCommandTasks('history', undefined, undefined, run)}
-              onBackup={() => {
-                setSettingsSection('backup');
-                setSettings(true);
-              }}
-            />
+            <button
+              className="session-tool"
+              aria-expanded={transfersOpen}
+              onClick={() => setTransfersOpen(!transfersOpen)}
+            >
+              <Icon name="transfer" width="14" /> {translate('files:transferTasks')}{' '}
+              {transfers.summary}
+            </button>
           </>
         }
       >

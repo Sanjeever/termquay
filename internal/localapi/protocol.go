@@ -21,9 +21,6 @@ type Request struct {
 	Unit           string `json:"unit,omitempty"`
 	Socket         string `json:"socket,omitempty"`
 	ID             string `json:"id,omitempty"`
-	Offset         int    `json:"offset,omitempty"`
-	Limit          int    `json:"limit,omitempty"`
-	Revision       uint64 `json:"revision,omitempty"`
 }
 
 type Error struct {

@@ -1,12 +1,5 @@
 import type useWorkbenchState from './useWorkbenchState';
 import type useWorkspaceConnections from './useWorkspaceConnections';
-import {
-  commandTasksTabID,
-  agentTabID,
-  logsTabID,
-  dockerTabID,
-  filesTabID,
-} from './workspaceModules';
 
 import { connectionStateLabel } from '../i18n/connectionState';
 import { t as translate } from '../i18n/index.ts';
@@ -24,14 +17,8 @@ export default function useWorkspaceCommands(
     preferences,
     palette,
     recentWorkspaces,
-    filesTab,
-    commandTasksTab,
-    agentTab,
-    logsTab,
-    dockerTab,
     localLabels,
     select,
-    openAgent,
   } = state;
   const { openSaved } = connections;
   const workspacePriority = (id: string) => {
@@ -58,57 +45,6 @@ export default function useWorkspaceCommands(
   );
   const openConnections = new Set(workspaces.map((workspace) => workspace.connectionID));
   const commands: WorkbenchCommand[] = [
-    ...(filesTab
-      ? [
-          {
-            id: 'workspace-files',
-            label: translate('files:fileTransfers'),
-            kind: 'workspace' as const,
-            priority: workspacePriority(filesTabID),
-            run: () => select(filesTabID),
-          },
-        ]
-      : []),
-    ...(dockerTab
-      ? [
-          {
-            id: 'workspace-docker',
-            label: 'Docker',
-            kind: 'workspace' as const,
-            priority: workspacePriority(dockerTabID),
-            run: () => select(dockerTabID),
-          },
-        ]
-      : []),
-    ...(logsTab
-      ? [
-          {
-            id: 'workspace-logs',
-            label: translate('common:multiSourceLogs2'),
-            kind: 'workspace' as const,
-            priority: workspacePriority(logsTabID),
-            run: () => select(logsTabID),
-          },
-        ]
-      : []),
-    {
-      id: 'workspace-agent',
-      label: translate('ai:jobs'),
-      kind: agentTab ? 'workspace' : 'command',
-      priority: workspacePriority(agentTabID),
-      run: openAgent,
-    },
-    ...(commandTasksTab
-      ? [
-          {
-            id: 'workspace-multi-host',
-            label: translate('common:multiHostOperations2'),
-            kind: 'workspace' as const,
-            priority: workspacePriority(commandTasksTabID),
-            run: () => select(commandTasksTabID),
-          },
-        ]
-      : []),
     ...workspaces.map((w) => {
       const c = w.rdp?.connection || w.connection;
       const environment = preferences[w.connectionID]?.environment;

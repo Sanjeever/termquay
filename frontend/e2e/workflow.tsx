@@ -5,18 +5,15 @@ import { AppearanceProvider } from '../src/features/settings/AppearanceProvider'
 import { appearanceKey, defaultAppearance } from '../src/features/settings/appearance';
 import MonitorPanel from '../src/features/monitor/MonitorPanel';
 import TunnelPanel from '../src/features/tunnels/TunnelPanel';
-import TransferBrowser from '../src/features/files/TransferBrowser';
 import CodeEditor from '../src/features/files/CodeEditor';
 import FileHistoryDialog from '../src/features/files/FileHistoryDialog';
 import FileBrowser from '../src/features/files/FileBrowser';
 import SSHWorkspace from '../src/features/files/SSHWorkspace';
-import AgentWorkspace from '../src/features/ai/AgentWorkspace';
 import AISettings from '../src/features/settings/AISettings';
 import WorkspaceToolbar from '../src/components/layout/WorkspaceToolbar';
-import type { TransferBrowserRequest } from '../src/features/files/TransferBrowser';
-import DemoWorkbench from '../src/features/demo/DemoWorkbench';
+import DemoWorkbench from './demo/DemoWorkbench';
 import { defaultShortcuts } from '../src/lib/shortcuts';
-import { demoDirectories, demoSamples } from '../src/features/demo/data';
+import { demoDirectories, demoSamples } from './demo/data';
 import '../src/style.css';
 
 const parameters = new URLSearchParams(location.search);
@@ -45,10 +42,6 @@ function Fixture() {
   const { i18n } = useTranslation();
   const [monitor, setMonitor] = useState(true);
   const [tunnels, setTunnels] = useState(false);
-  const [files, setFiles] = useState(false);
-  const [filesCreated, setFilesCreated] = useState(false);
-  const [connected, setConnected] = useState(true);
-  const [accepted, setAccepted] = useState('');
   const [editor, setEditor] = useState(false);
   const [content, setContent] = useState('original');
   const [saved, setSaved] = useState('original');
@@ -60,48 +53,15 @@ function Fixture() {
         <button onClick={() => void i18n.changeLanguage('zh-CN')}>Chinese</button>
         <button onClick={() => void i18n.changeLanguage('en')}>English</button>
         <button onClick={() => setTunnels(!tunnels)}>Port forwarding</button>
-        <button
-          onClick={() => {
-            setFilesCreated(true);
-            setFiles(true);
-          }}
-        >
-          Files workspace
-        </button>
-        <button onClick={() => setFiles(false)}>Terminal workspace</button>
-        <button onClick={() => setFilesCreated(false)}>Close files</button>
-        <button onClick={() => setConnected(false)}>Disconnect</button>
         <button onClick={() => setFileTree(!fileTree)}>File tree</button>
         <button
           onClick={() => {
             setEditor(true);
-            setFiles(false);
           }}
         >
           Configuration editor
         </button>
-        <output aria-label="Accepted transfer">{accepted}</output>
       </div>
-      {filesCreated && (
-        <div className="workspace" hidden={!files}>
-          <TransferBrowser
-            embedded
-            visible={files}
-            targets={
-              connected
-                ? [
-                    { id: 'host-a', name: 'Host A' },
-                    { id: 'host-b', name: 'Host B' },
-                  ]
-                : []
-            }
-            initial="host-a"
-            onTransfer={(value) => setAccepted(value.id)}
-            onCompare={() => {}}
-            onClose={() => setFilesCreated(false)}
-          />
-        </div>
-      )}
       {editor && (
         <div style={{ display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0 }}>
           <CodeEditor
@@ -142,7 +102,7 @@ function Fixture() {
           )}
         </div>
       )}
-      <div className="ssh-workspace" hidden={editor || (files && filesCreated)}>
+      <div className="ssh-workspace" hidden={editor}>
         <WorkspaceToolbar
           files={{
             id: 'files',
@@ -187,7 +147,7 @@ function Fixture() {
           <div className="terminal-pane" style={{ flex: 1, minWidth: 0 }} />
           <MonitorPanel
             id="fixture"
-            visible={monitor && !editor && !(files && filesCreated)}
+            visible={monitor && !editor}
             demoSamples={parameters.get('monitor') === 'runtime' ? undefined : demoSamples}
             onClose={() => setMonitor(false)}
           />
@@ -198,10 +158,8 @@ function Fixture() {
 }
 
 function SSHFixture() {
-  const [files, setFiles] = useState(false);
   const [sessionID, setSessionID] = useState('host-a');
   const [state, setState] = useState('connected');
-  const [request, setRequest] = useState<TransferBrowserRequest>();
   return (
     <main className="app-shell">
       <div className="button-row">
@@ -215,7 +173,7 @@ function SSHFixture() {
           Reconnect SSH
         </button>
       </div>
-      <div className="workspace" hidden={files}>
+      <div className="workspace">
         <SSHWorkspace
           onAISettings={openAISettings}
           id="ssh-view"
@@ -224,7 +182,7 @@ function SSHFixture() {
           target="deploy@app.example.invalid:22"
           state={state}
           shortcuts={defaultShortcuts}
-          visible={!files}
+          visible
           automaticReconnect={false}
           busy={false}
           onDirtyChange={() => {}}
@@ -234,31 +192,8 @@ function SSHFixture() {
           onAutomaticReconnect={async () => ({ ok: false, retryable: false })}
           onCancelReconnect={() => {}}
           onSnippets={() => {}}
-          onTransfers={(directory, selected) => {
-            setRequest((previous) => ({
-              workspace: 'host-a',
-              directory,
-              selected,
-              sequence: (previous?.sequence || 0) + 1,
-            }));
-            setFiles(true);
-          }}
         />
       </div>
-      {request && (
-        <div className="workspace" hidden={!files}>
-          <button onClick={() => setFiles(false)}>Back to SSH</button>
-          <TransferBrowser
-            embedded
-            visible={files}
-            targets={[{ id: 'host-a', name: 'Host A' }]}
-            request={request}
-            onTransfer={() => {}}
-            onCompare={() => {}}
-            onClose={() => setFiles(false)}
-          />
-        </div>
-      )}
     </main>
   );
 }
@@ -275,17 +210,6 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       />
     ) : demoScene === 'agent-settings' ? (
       <AISettings />
-    ) : demoScene === 'agent' ? (
-      <div style={{ height: '100vh' }}>
-        <AgentWorkspace
-          onSettings={openAISettings}
-          visible
-          targets={[
-            { id: 'one', name: 'Alpha', address: 'one.example.invalid' },
-            { id: 'two', name: 'Beta', address: 'two.example.invalid' },
-          ]}
-        />
-      </div>
     ) : demoScene === 'ssh' ? (
       <SSHFixture />
     ) : (

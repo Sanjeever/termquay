@@ -8,7 +8,13 @@ import Icon from '../../components/Icon';
 import { Dropdown } from '../../components/Popover';
 import SelectControl from '../../components/SelectControl';
 
-export default function DockerToolbar({ model }: { model: ReturnType<typeof useDockerWorkspace> }) {
+export default function DockerToolbar({
+  model,
+  onBack,
+}: {
+  onBack?(): void;
+  model: ReturnType<typeof useDockerWorkspace>;
+}) {
   const {
     targets,
     target,
@@ -31,22 +37,32 @@ export default function DockerToolbar({ model }: { model: ReturnType<typeof useD
   return (
     <>
       <header className="docker-toolbar">
-        <SelectControl
-          aria-label={translate('docker:sSHWorkspace')}
-          value={workspace}
-          disabled={saving}
-          onChange={(event) => chooseTarget(event.target.value)}
-        >
-          <option value="">{translate('docker:selectWorkspace')}</option>
-          {target && !live && (
-            <option
-              value={workspace}
-            >{`${target.name} · ${translate('docker:disconnected')}`}</option>
-          )}
-          {targets.map((item) => (
-            <option key={item.id} value={item.id}>{`${item.name} · ${item.address}`}</option>
-          ))}
-        </SelectControl>
+        {onBack ? (
+          <>
+            <Button size="sm" variant="light" onPress={onBack}>
+              ← {translate('docker:sSHWorkspace')}
+            </Button>
+            <strong>{target?.name}</strong>
+            <span>{live ? target?.address : translate('docker:disconnected')}</span>
+          </>
+        ) : (
+          <SelectControl
+            aria-label={translate('docker:sSHWorkspace')}
+            value={workspace}
+            disabled={saving}
+            onChange={(event) => chooseTarget(event.target.value)}
+          >
+            <option value="">{translate('docker:selectWorkspace')}</option>
+            {target && !live && (
+              <option
+                value={workspace}
+              >{`${target.name} · ${translate('docker:disconnected')}`}</option>
+            )}
+            {targets.map((item) => (
+              <option key={item.id} value={item.id}>{`${item.name} · ${item.address}`}</option>
+            ))}
+          </SelectControl>
+        )}
         <Button
           size="sm"
           variant="light"

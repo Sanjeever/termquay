@@ -16,16 +16,10 @@ export default function AppearanceSettings({
   fontSize,
   onFontSize,
   section = 'appearance',
-  demo = false,
-  onDemo,
-  demoDisabled = false,
 }: {
   fontSize: number;
   onFontSize(value: number): void;
   section?: 'appearance' | 'terminal';
-  demo?: boolean;
-  onDemo?(): void;
-  demoDisabled?: boolean;
 }) {
   useTranslation();
   const { appearance, dark, error, update } = useAppearance();
@@ -124,18 +118,6 @@ export default function AppearanceSettings({
               onValueChange={(compactSSH) => update({ ...appearance, compactSSH })}
             />
           </div>
-          {onDemo && (
-            <div className="settings-row">
-              <span id="appearance-demo-label">{translate('settings:demoMode')}</span>
-              <Switch
-                size="sm"
-                aria-labelledby="appearance-demo-label"
-                isSelected={demo}
-                isDisabled={demoDisabled}
-                onValueChange={onDemo}
-              />
-            </div>
-          )}
         </div>
       ) : (
         <>

@@ -15,7 +15,6 @@ export default function useWorkbenchClose(options: {
   workspaces: Workspace[];
   activeTasks: number;
   flushLocalState(): Promise<void>;
-  beforeQuit(): void;
   remove(id: string, keyboard: boolean): void;
   select(id: string): void;
   onError(message: unknown): void;
@@ -57,7 +56,6 @@ export default function useWorkbenchClose(options: {
   nativeClose.current = () => {
     if (latest.current.locked) return;
     if (autoQuitting.current) return;
-    latest.current.beforeQuit();
     if (
       latest.current.activeTasks ||
       latest.current.workspaces.some(

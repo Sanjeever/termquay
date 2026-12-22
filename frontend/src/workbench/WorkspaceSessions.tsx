@@ -10,6 +10,7 @@ import { t as translate } from '../i18n/index.ts';
 import { lazy, Suspense } from 'react';
 import { Button } from '../components/ui';
 const RDPView = lazy(loadRDPView);
+const DockerWorkspace = lazy(() => import('../features/docker/DockerWorkspace'));
 const SSHWorkspace = lazy(loadSSHWorkspace);
 const LocalTerminalWorkspace = lazy(loadLocalTerminalWorkspace);
 export default function WorkspaceSessions({
@@ -26,7 +27,6 @@ export default function WorkspaceSessions({
   feedback: ReturnType<typeof workbenchFeedback>;
 }) {
   const {
-    demoScene,
     workspaces,
     setWorkspaces,
     active,
@@ -39,12 +39,9 @@ export default function WorkspaceSessions({
     setPaletteScope,
     setPaletteQuery,
     setPaletteDraftTarget,
-    filesOpen,
     shortcuts,
     select,
     openAISettings,
-    openDocker,
-    openFileTransfers,
     workspaceState,
     workspaceAttention,
   } = state;
@@ -81,7 +78,7 @@ export default function WorkspaceSessions({
                 onRetry={() => retryRDP(w)}
                 onEdit={() => editRDP(w)}
                 ref={w.view}
-                visible={!demoScene && !settings && active === w.id}
+                visible={!settings && active === w.id}
                 onState={(state) => workspaceState(w.id, state)}
               />
             ) : w.local && w.sessionID ? (
@@ -96,7 +93,7 @@ export default function WorkspaceSessions({
                 }}
                 shells={localShells}
                 ref={w.local.terminal}
-                visible={!demoScene && !settings && active === w.id}
+                visible={!settings && active === w.id}
                 fontSize={fontSize}
                 onSelected={(session) => localTerminalSelected(w.id, session)}
                 onAttention={(value) => workspaceAttention(w.id, value)}
@@ -112,44 +109,107 @@ export default function WorkspaceSessions({
                 }
               />
             ) : w.sessionID ? (
-              <SSHWorkspace
-                aiState={aiActivity.sessions?.[w.sessionID]}
-                onAISettings={openAISettings}
-                onDocker={() => openDocker(w.sessionID)}
-                onTransfers={(directory, selected) =>
-                  openFileTransfers(w.sessionID, directory, selected)
-                }
-                onSnippets={(terminal) => {
-                  setPaletteDraftTarget(terminal ? { workspace: w.id, terminal } : undefined);
-                  setPaletteScope('command');
-                  setPaletteQuery(translate('common:insertSnippet2'));
-                  setPalette(true);
-                }}
-                id={w.id}
-                sessionID={w.sessionID}
-                initialLayout={w.restore}
-                connectionID={w.connectionID}
-                target={`${w.connection?.username}@${w.connection?.host}:${w.connection?.port}`}
-                state={w.state || 'connecting'}
-                shortcuts={shortcuts}
-                ref={w.ssh}
-                fontSize={fontSize}
-                busy={attempt.busy}
-                onAttention={(value) => workspaceAttention(w.id, value)}
-                onActivate={() => select(w.id)}
-                onStateChange={() => notifyLocalState()}
-                onReconnect={() => reconnectSSH(w)}
-                onAutomaticReconnect={() => automaticReconnectSSH(w)}
-                automaticReconnect={canAutomaticallyReconnectSSH(w)}
-                onCancelReconnect={() => attempt.cancelWorkspace(w.id)}
-                visible={!demoScene && !settings && active === w.id}
-                onDirtyChange={(dirty) =>
-                  setWorkspaces((prev) =>
-                    prev.map((item) => (item.id === w.id ? { ...item, dirty } : item)),
-                  )
-                }
-                onState={(state) => workspaceState(w.id, state)}
-              />
+              <>
+                <div
+                  style={{
+                    display:
+                      w.docker?.session === w.sessionID && w.docker.open ? 'none' : 'contents',
+                  }}
+                >
+                  <SSHWorkspace
+                    onDocker={() => state.setDockerOpen(w.sessionID!, true)}
+                    onTransfers={() => state.setTransfersOpen(true)}
+                    aiState={aiActivity.sessions?.[w.sessionID]}
+                    onAISettings={openAISettings}
+                    onSnippets={(terminal) => {
+                      setPaletteDraftTarget(terminal ? { workspace: w.id, terminal } : undefined);
+                      setPaletteScope('command');
+                      setPaletteQuery(translate('common:insertSnippet2'));
+                      setPalette(true);
+                    }}
+                    id={w.id}
+                    sessionID={w.sessionID}
+                    initialLayout={w.restore}
+                    connectionID={w.connectionID}
+                    target={`${w.connection?.username}@${w.connection?.host}:${w.connection?.port}`}
+                    state={w.state || 'connecting'}
+                    shortcuts={shortcuts}
+                    ref={w.ssh}
+                    fontSize={fontSize}
+                    busy={attempt.busy}
+                    onAttention={(value) => workspaceAttention(w.id, value)}
+                    onActivate={() => select(w.id)}
+                    onStateChange={() => notifyLocalState()}
+                    onReconnect={() => reconnectSSH(w)}
+                    onAutomaticReconnect={() => automaticReconnectSSH(w)}
+                    automaticReconnect={canAutomaticallyReconnectSSH(w)}
+                    onCancelReconnect={() => attempt.cancelWorkspace(w.id)}
+                    visible={
+                      !settings &&
+                      active === w.id &&
+                      !(w.docker?.session === w.sessionID && w.docker.open)
+                    }
+                    onDirtyChange={(dirty) =>
+                      setWorkspaces((prev) =>
+                        prev.map((item) => (item.id === w.id ? { ...item, dirty } : item)),
+                      )
+                    }
+                    onState={(state) => workspaceState(w.id, state)}
+                  />
+                </div>
+                {w.docker?.session === w.sessionID && (
+                  <div hidden={!w.docker.open} className="workspace">
+                    <Suspense
+                      fallback={<div role="status">{translate('common:loadingDocker')}</div>}
+                    >
+                      <DockerWorkspace
+                        key={w.sessionID}
+                        open={
+                          w.docker.open &&
+                          active === w.id &&
+                          !settings &&
+                          !state.appLock.status?.locked
+                        }
+                        onBack={() => state.setDockerOpen(w.sessionID!, false)}
+                        targets={
+                          w.state === 'connected'
+                            ? [
+                                {
+                                  id: w.sessionID,
+                                  name: w.name,
+                                  address: `${w.connection?.username}@${w.connection?.host}:${w.connection?.port}`,
+                                  connectionID: state.catalog?.connections.some(
+                                    (item) => item.id === w.connectionID,
+                                  )
+                                    ? w.connectionID
+                                    : undefined,
+                                  socket: preferences[w.connectionID]?.docker_socket,
+                                },
+                              ]
+                            : []
+                        }
+                        fontSize={fontSize}
+                        onDirectory={(session, path) => {
+                          state.setDockerOpen(session, false);
+                          w.ssh?.current?.locateDirectory(path);
+                        }}
+                        onSocketSaved={(id, socket) =>
+                          state.setPreferences((previous) => ({
+                            ...previous,
+                            [id]: {
+                              favorite: false,
+                              environment: '',
+                              ...previous[id],
+                              docker_socket: socket,
+                            },
+                          }))
+                        }
+                        onError={state.setPreferenceError}
+                      />
+                    </Suspense>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="restored-workspace">
                 <h2>{translate('common:notYetConnected')}</h2>
@@ -198,7 +258,7 @@ export default function WorkspaceSessions({
       {!showCatalogAttempt && !attemptWorkspace && attemptFeedback && (
         <div className="workspace-attempt">{attemptFeedback}</div>
       )}
-      {!filesOpen && transferPanel}
+      {transferPanel}
     </>
   );
 }

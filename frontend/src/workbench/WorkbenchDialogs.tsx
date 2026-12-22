@@ -20,16 +20,7 @@ import SnippetInsertDialog from '../features/terminal/SnippetInsertDialog';
 import WorkspaceRestoreDialog from '../features/workspaces/WorkspaceRestoreDialog';
 import WorkbenchCloseDialog from '../features/workspaces/WorkbenchCloseDialog';
 const ConnectionDialog = lazy(() => import('../features/connections/ConnectionDialog'));
-const WorkspaceSetsDialog = lazy(() => import('../features/workspaces/WorkspaceSetsDialog'));
-const FileCompareDialog = lazy(() => import('../features/files/FileCompareDialog'));
-const RecordingPlayer = lazy(() => import('../features/terminal/RecordingPlayer'));
 const ServicesDialog = lazy(() => import('../features/tunnels/ServicesDialog'));
-const ConnectionPlaybookDialog = lazy(
-  () => import('../features/connections/ConnectionPlaybookDialog'),
-);
-const DiagnosticSnapshotsDialog = lazy(
-  () => import('../features/monitor/DiagnosticSnapshotsDialog'),
-);
 export default function WorkbenchDialogs({
   state,
   serviceActions,
@@ -59,9 +50,6 @@ export default function WorkbenchDialogs({
     rdpStart,
     setRDPStart,
     systemRDP,
-    setFilesTransfersOpen,
-    setTransferReveal,
-    transfers,
     palette,
     setPalette,
     paletteScope,
@@ -71,22 +59,11 @@ export default function WorkbenchDialogs({
     snippetError,
     snippetInsert,
     setSnippetInsert,
-    fileCompareOpen,
-    setFileCompareOpen,
-    filesOpen,
-    recordingOpen,
-    setRecordingOpen,
-    diagnosticSnapshotsOpen,
-    setDiagnosticSnapshotsOpen,
-    playbookConnection,
-    setPlaybookConnection,
     current,
     rdpGateways,
     recovery,
     restoreDialog,
     setRestoreDialog,
-    workspaceSetLayout,
-    setWorkspaceSetLayout,
   } = state;
   const {
     servicesOpen,
@@ -96,25 +73,14 @@ export default function WorkbenchDialogs({
     serviceError,
     setServiceError,
     openService,
-    openPlaybookResource,
   } = serviceActions;
-  const { workbenchClose, saveRDPResolution, attempt, restoreWorkspaces, openWorkspaceSet } =
-    lifecycle;
+  const { workbenchClose, saveRDPResolution, attempt, restoreWorkspaces } = lifecycle;
   const { reload } = settingsData;
   const { connect } = connections;
   const { commands } = menu;
 
   return (
     <>
-      {playbookConnection && (
-        <Suspense fallback={<p role="status">{translate('common:loadingPlaybook')}</p>}>
-          <ConnectionPlaybookDialog
-            connection={playbookConnection}
-            onOpen={openPlaybookResource}
-            onClose={() => setPlaybookConnection(undefined)}
-          />
-        </Suspense>
-      )}
       {dialog && (
         <Suspense fallback={<div role="status">{translate('common:loadingConnectionForm')}</div>}>
           <ConnectionDialog
@@ -312,44 +278,6 @@ export default function WorkbenchDialogs({
           onCancel={attempt.cancel}
         />
       )}
-      {recordingOpen && (
-        <Suspense
-          fallback={<div role="status">{translate('common:loadingRecordingPlayback')}</div>}
-        >
-          <RecordingPlayer onClose={() => setRecordingOpen(false)} />
-        </Suspense>
-      )}
-      {diagnosticSnapshotsOpen && (
-        <Suspense fallback={<p role="status">{translate('common:loadingDiagnosticSnapshots')}</p>}>
-          <DiagnosticSnapshotsDialog
-            targets={workspaces
-              .filter(
-                (workspace) =>
-                  workspace.ssh && workspace.sessionID && workspace.state === 'connected',
-              )
-              .map((workspace) => ({ id: workspace.sessionID!, name: workspace.name }))}
-            initial={current?.ssh ? current.sessionID : undefined}
-            onClose={() => setDiagnosticSnapshotsOpen(false)}
-          />
-        </Suspense>
-      )}
-      {fileCompareOpen && (
-        <Suspense fallback={<div role="status">{translate('common:loadingFileComparison')}</div>}>
-          <FileCompareDialog
-            initialCompare
-            targets={workspaces
-              .filter((w) => !w.local && !w.rdp && w.sessionID && w.state === 'connected')
-              .map((w) => ({ id: w.sessionID!, name: w.name }))}
-            initial={current?.ssh ? current.sessionID : undefined}
-            onTransfer={(item) => {
-              transfers.accept([item]);
-              setTransferReveal(item.id);
-              if (filesOpen) setFilesTransfersOpen(true);
-            }}
-            onClose={() => setFileCompareOpen(false)}
-          />
-        </Suspense>
-      )}
       {restoreDialog && (
         <WorkspaceRestoreDialog
           layout={restoreDialog}
@@ -358,23 +286,6 @@ export default function WorkbenchDialogs({
           onRestore={restoreWorkspaces}
           onClose={() => setRestoreDialog(undefined)}
         />
-      )}
-      {workspaceSetLayout && (
-        <Suspense
-          fallback={
-            <div className="session-status" role="status">
-              {translate('common:loadingWorkingSets')}
-            </div>
-          }
-        >
-          <WorkspaceSetsDialog
-            layout={workspaceSetLayout}
-            localCount={workspaces.filter((workspace) => !!workspace.local).length}
-            connections={catalog?.connections || []}
-            onOpen={openWorkspaceSet}
-            onClose={() => setWorkspaceSetLayout(undefined)}
-          />
-        </Suspense>
       )}
       {palette && (
         <CommandPalette

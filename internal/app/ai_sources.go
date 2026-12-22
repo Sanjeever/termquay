@@ -9,6 +9,7 @@ import (
 
 	"github.com/Sanjeever/termquay/internal/ai"
 	appmessage "github.com/Sanjeever/termquay/internal/message"
+	"github.com/Sanjeever/termquay/internal/monitor"
 )
 
 func (a *AppService) aiFileAction(ctx context.Context, run *aiRun, name string, args aiToolArguments) (any, error) {
@@ -95,4 +96,47 @@ func (a *AppService) CaptureAIReference(ctx context.Context, workspace, name, ar
 		return ai.Reference{}, appmessage.New("backend:aIInputOrReferencesExceedTheLimit", "AI 输入或引用超过限制")
 	}
 	return ai.Reference{Workspace: workspace, Kind: "snapshot", Label: name, Text: string(content)}, nil
+}
+
+func (a *AppService) aiResources(ctx context.Context, workspace string) (any, error) {
+	read := func(script string) ([]byte, error) {
+		result, err := a.inspectLinux(ctx, workspace, script)
+		if err != nil {
+			return nil, err
+		}
+		if result.Truncated {
+			return nil, appmessage.New("backend:systemSampleOutputTruncated", "系统采样输出已截断")
+		}
+		return []byte(result.Stdout), nil
+	}
+	first, err := read(monitor.Script)
+	if err != nil {
+		return nil, err
+	}
+	previous, err := monitor.Parse(first, time.Now(), nil)
+	if err != nil {
+		return nil, err
+	}
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-time.After(500 * time.Millisecond):
+	}
+	second, err := read(monitor.Script)
+	if err != nil {
+		return nil, err
+	}
+	current, err := monitor.Parse(second, time.Now(), &previous)
+	if err != nil {
+		return nil, err
+	}
+	data, err := read(monitor.FileSystemScript)
+	if err != nil {
+		return nil, err
+	}
+	items, err := monitor.ParseFileSystems(data)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"system": current, "filesystems": items}, nil
 }

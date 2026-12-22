@@ -2,13 +2,6 @@ import type useWorkbenchState from './useWorkbenchState';
 import type useLocalShells from './useLocalShells';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
 import type useWorkspaceCommands from './useWorkspaceCommands';
-import {
-  commandTasksTabID,
-  agentTabID,
-  logsTabID,
-  dockerTabID,
-  filesTabID,
-} from './workspaceModules';
 
 import { t as translate } from '../i18n/index.ts';
 import { message as uiMessage } from '../i18n/messages.ts';
@@ -28,7 +21,6 @@ export default function useWorkbenchCommands(
   const {
     appearance,
     updateAppearance,
-    demoScene,
     workspaces,
     active,
     appLock,
@@ -44,20 +36,11 @@ export default function useWorkbenchCommands(
     snippets,
     snippetInsert,
     setSnippetInsert,
-    filesTab,
-    commandTasksTab,
-    agentTab,
-    agentOpen,
-    logsTab,
-    logsOpen,
-    commandTasksOpen,
-    dockerTab,
     shortcuts,
     current,
     workspaceRestore,
     restoreDialog,
     setRestoreDialog,
-    workspaceSetLayout,
     select,
   } = state;
   const { localShells, closeCurrentTab, newTerminal, newLocalTerminal } = shells;
@@ -110,7 +93,7 @@ export default function useWorkbenchCommands(
         setPalette(true);
       },
     },
-    ...(current || settings || commandTasksOpen || logsOpen || agentOpen
+    ...(current || settings
       ? [
           {
             id: 'closeTab',
@@ -133,10 +116,7 @@ export default function useWorkbenchCommands(
         ]
       : []),
     ...(['nextWorkspace', 'previousWorkspace'] as const)
-      .filter(
-        () =>
-          workspaces.length > 0 || agentTab || commandTasksTab || logsTab || dockerTab || filesTab,
-      )
+      .filter(() => workspaces.length > 0)
       .map((id) => ({
         id,
         label:
@@ -146,15 +126,7 @@ export default function useWorkbenchCommands(
         shortcut: shortcutLabel(shortcuts[id]),
         kind: 'command' as const,
         run: () => {
-          const ids = [
-            '',
-            ...workspaces.map((workspace) => workspace.id),
-            ...(commandTasksTab ? [commandTasksTabID] : []),
-            ...(agentTab ? [agentTabID] : []),
-            ...(logsTab ? [logsTabID] : []),
-            ...(dockerTab ? [dockerTabID] : []),
-            ...(filesTab ? [filesTabID] : []),
-          ];
+          const ids = ['', ...workspaces.map((workspace) => workspace.id)];
           select(
             ids[
               (ids.indexOf(active) + (id === 'nextWorkspace' ? 1 : -1) + ids.length) % ids.length
@@ -226,7 +198,6 @@ export default function useWorkbenchCommands(
   menuCommand.current = (id) => {
     if (
       appLock.locked.current ||
-      demoScene ||
       dialog ||
       rdpStart ||
       restoreDialog ||
@@ -249,7 +220,6 @@ export default function useWorkbenchCommands(
       dialog ||
       rdpStart ||
       restoreDialog ||
-      workspaceSetLayout ||
       snippetInsert ||
       attempt.trust ||
       closing ||
@@ -265,10 +235,10 @@ export default function useWorkbenchCommands(
         ),
   );
   useEffect(() => {
-    if (!demoScene && System.IsMac())
+    if (System.IsMac())
       void Events.Emit('app:menu-state', JSON.parse(menuState) as Record<string, string>).catch(
         (error) => setPreferenceError(uiMessage('common:couldNotUpdateMenu', { value1: error })),
       );
-  }, [menuState, demoScene, setPreferenceError]);
+  }, [menuState, setPreferenceError]);
   return { commands };
 }

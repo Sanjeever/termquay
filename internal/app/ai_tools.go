@@ -254,9 +254,7 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 			}
 		}
 	case "resource_snapshot":
-		var snapshot DiagnosticSnapshot
-		snapshot, err = a.CaptureDiagnosticSnapshot(ctx, workspace, DiagnosticCaptureOptions{System: true, FileSystems: true})
-		value = snapshot.Sections
+		value, err = a.aiResources(ctx, workspace)
 	case "process_list":
 		var list LinuxProcessList
 		list, err = a.ListLinuxProcesses(ctx, workspace, args.Order)
