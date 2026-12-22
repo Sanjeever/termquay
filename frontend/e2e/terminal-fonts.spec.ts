@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { expectBundledFontGrid } from './open-terminal';
 
-for (const renderer of ['dom', 'webgl']) {
+for (const renderer of ['dom', 'webgl'] as const) {
   test(`a delayed bundled font updates the live terminal cell grid (${renderer})`, async ({
     page,
   }) => {
@@ -39,32 +40,7 @@ for (const renderer of ['dom', 'webgl']) {
     } finally {
       releaseFont();
     }
-    const expected = await page.evaluate(async (mode) => {
-      await document.fonts.load('14px "Geist Mono Variable"', 'W');
-      const context = new OffscreenCanvas(80, 80).getContext('2d')!;
-      context.font = '14px "Geist Mono Variable"';
-      const metrics = context.measureText('W');
-      const height = Math.ceil(
-        (metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent) * devicePixelRatio,
-      );
-      return {
-        width:
-          mode === 'webgl'
-            ? Math.floor(metrics.width * devicePixelRatio) / devicePixelRatio
-            : metrics.width,
-        height: Math.floor(height * 1.3) / devicePixelRatio,
-      };
-    }, renderer);
-    await expect
-      .poll(async () => {
-        const box = (await screen.boundingBox())!;
-        const { cols, rows } = sizes[sizes.length - 1];
-        return Math.max(
-          Math.abs(box.width - expected.width * cols),
-          Math.abs(box.height - expected.height * rows),
-        );
-      })
-      .toBeLessThanOrEqual(1);
+    await expectBundledFontGrid(page, renderer, sizes);
     expect(streams).toBe(1);
     if (renderer === 'dom') await expect(screen).toContainText('Status 状态');
   });
