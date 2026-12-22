@@ -6,6 +6,7 @@ import (
 
 	"github.com/Sanjeever/termquay/internal/ai"
 	appmessage "github.com/Sanjeever/termquay/internal/message"
+	"github.com/Sanjeever/termquay/internal/pi"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -97,6 +98,10 @@ func selectAIProfile(c ai.Config, name string) (ai.Config, error) {
 	}
 	c.Profiles = nil
 	return c, nil
+}
+
+func (a *AppService) ListAIModels() ([]pi.Model, error) {
+	return pi.Models()
 }
 
 func (a *AppService) GetAISettings() (AISettings, error) {

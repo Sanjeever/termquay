@@ -50,6 +50,13 @@
   display: flex;
   gap: 8px;
 }
+.ai-settings-actions {
+  flex-wrap: wrap;
+}
+.ai-settings-actions .select-control {
+  max-width: min(100%, 280px);
+  min-width: 0;
+}
 .ai-test-results {
   margin-top: 20px;
   display: grid;

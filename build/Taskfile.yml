@@ -92,6 +92,7 @@ tasks:
       - dist/**/*
       - ../internal/pi/dist/agent.mjs
       - ../internal/pi/dist/skills.json
+      - ../internal/pi/dist/models.json
       - ../internal/pi/runtime/amd64/{{OS}}.gz
       - ../internal/pi/runtime/arm64/{{OS}}.gz
     deps:

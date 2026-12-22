@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui';
 import {
   GetAISettings,
+  ListAIModels,
   SaveAISettings,
   TestAIConnection,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
@@ -15,6 +16,7 @@ import type {
   AISettings as Settings,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import SelectControl from '../../components/SelectControl';
+import type { Model } from '../../../bindings/github.com/Sanjeever/termquay/internal/pi/models';
 
 const examples: Record<string, string> = {
   chat_completions: 'https://api.openai.com/v1/chat/completions',
@@ -31,6 +33,7 @@ export default function AISettings() {
   const [removing, setRemoving] = useState(false);
   function select(value: Settings, name: string, newProfile = false) {
     const selected = name ? value.profiles?.[name] : value;
+    setProvider('');
     setSaved(value);
     setTest(undefined);
     setRemoving(false);
@@ -51,12 +54,28 @@ export default function AISettings() {
     setDirty(newProfile);
   }
   const [hasKey, setHasKey] = useState(false);
+  const [catalog, setCatalog] = useState<Model[]>([]);
+  const [provider, setProvider] = useState('');
+  const providers = [
+    ...new Set(catalog.filter((m) => m.protocol === draft?.protocol).map((m) => m.provider)),
+  ];
+  const suggestions = catalog.filter(
+    (m) => m.protocol === draft?.protocol && m.provider === provider,
+  );
+  const selectedModel = suggestions.find((m) => m.model === draft?.model);
   const [busy, setBusy] = useState('');
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useMessageState('');
   const [test, setTest] = useState<AIConnectionTest>();
   useEffect(() => {
     let active = true;
+    ListAIModels()
+      .then((items) => {
+        if (active) setCatalog(items ?? []);
+      })
+      .catch((e) => {
+        if (active) setError(e);
+      });
     GetAISettings()
       .then((value) => {
         if (active) {
@@ -185,7 +204,10 @@ export default function AISettings() {
               {translate('settings:aPIType')}
               <SelectControl
                 value={draft.protocol}
-                onChange={(event) => update({ protocol: event.target.value, effort: '' })}
+                onChange={(event) => {
+                  setProvider('');
+                  update({ protocol: event.target.value, effort: '' });
+                }}
               >
                 <option value="chat_completions">Chat Completions</option>
                 <option value="messages">Messages</option>
@@ -203,6 +225,45 @@ export default function AISettings() {
                 spellCheck={false}
               />
             </label>
+            {providers.length > 0 && (
+              <div className="ai-settings-actions">
+                <SelectControl
+                  aria-label={translate('ai:catalog')}
+                  title={translate('ai:catalogHelp')}
+                  value={provider}
+                  onChange={(e) => setProvider(e.target.value)}
+                >
+                  <option value="">{translate('ai:catalog')}</option>
+                  {providers.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))}
+                </SelectControl>
+                {suggestions.length > 0 && (
+                  <SelectControl
+                    aria-label={translate('settings:modelName')}
+                    value={selectedModel?.model ?? ''}
+                    onChange={(e) => {
+                      if (e.target.value) update({ model: e.target.value, effort: '' });
+                    }}
+                  >
+                    <option value="">{translate('settings:modelName')}</option>
+                    {suggestions.map((m) => (
+                      <option key={m.model} value={m.model}>
+                        {m.model}
+                      </option>
+                    ))}
+                  </SelectControl>
+                )}
+              </div>
+            )}
+            {selectedModel && (
+              <small className="muted">
+                {translate('ai:catalogWindow', { count: selectedModel.context_window })}
+                {selectedModel.reasoning ? ' · ' + translate('ai:catalogReasoning') : ''}
+              </small>
+            )}
             <label>
               {translate('settings:modelName')}
               <input

@@ -1,4 +1,8 @@
 {
+  "catalog": "Pi 模型目录",
+  "catalogWindow": "{{count}} 个 Token",
+  "catalogReasoning": "推理",
+  "catalogHelp": "目录为离线参考，请核对服务商实际可用模型。",
   "jobs": "Agent 工作台",
   "jobPrompt": "调查问题",
   "newJob": "新建调查",

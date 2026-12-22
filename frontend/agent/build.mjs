@@ -1,5 +1,6 @@
 import { build } from 'vite';
 import { loadSkillsFromDir } from '@earendil-works/pi-coding-agent';
+import { getBuiltinModels, getBuiltinProviders } from '@earendil-works/pi-ai/providers/all';
 import { builtinModules } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
@@ -8,6 +9,24 @@ import { resolve } from 'node:path';
 // The Go executable embeds a private worker, outside the WebView's asset server.
 const dir = resolve('../internal/pi/dist');
 await mkdir(dir, { recursive: true });
+const protocols = {
+  'openai-completions': 'chat_completions',
+  'anthropic-messages': 'messages',
+  'openai-responses': 'responses',
+};
+const catalog = getBuiltinProviders().flatMap((provider) =>
+  getBuiltinModels(provider)
+    .filter((model) => Object.hasOwn(protocols, model.api))
+    .map((model) => ({
+      provider,
+      model: model.id,
+      protocol: protocols[model.api],
+      reasoning: model.reasoning,
+      context_window: model.contextWindow,
+    })),
+);
+if (!catalog.length) throw new Error('Pi model catalog is empty');
+await writeFile(resolve(dir, 'models.json'), JSON.stringify(catalog));
 const { skills, diagnostics } = loadSkillsFromDir({
   dir: resolve('agent/skills'),
   source: 'termquay',

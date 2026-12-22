@@ -11,6 +11,7 @@ import FileHistoryDialog from '../src/features/files/FileHistoryDialog';
 import FileBrowser from '../src/features/files/FileBrowser';
 import SSHWorkspace from '../src/features/files/SSHWorkspace';
 import AgentWorkspace from '../src/features/ai/AgentWorkspace';
+import AISettings from '../src/features/settings/AISettings';
 import WorkspaceToolbar from '../src/components/layout/WorkspaceToolbar';
 import type { TransferBrowserRequest } from '../src/features/files/TransferBrowser';
 import DemoWorkbench from '../src/features/demo/DemoWorkbench';
@@ -268,6 +269,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
         shortcuts={defaultShortcuts}
         fontSize={14}
       />
+    ) : demoScene === 'agent-settings' ? (
+      <AISettings />
     ) : demoScene === 'agent' ? (
       <div style={{ height: '100vh' }}>
         <AgentWorkspace

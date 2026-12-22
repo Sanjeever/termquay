@@ -19,6 +19,9 @@ import * as docker$0 from "../docker/models.js";
 import * as files$0 from "../files/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as pi$0 from "../pi/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as rdp$0 from "../rdp/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -552,6 +555,10 @@ export function ListAIConversations(workspace: string, offset: number, limit: nu
 
 export function ListAIJobs(): $CancellablePromise<$models.AIJob[] | null> {
     return $Call.ByID(2148063760);
+}
+
+export function ListAIModels(): $CancellablePromise<pi$0.Model[] | null> {
+    return $Call.ByID(1470321898);
 }
 
 export function ListBackupDevices(): $CancellablePromise<string[] | null> {
