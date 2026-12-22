@@ -11,7 +11,7 @@ func help(path []string, out io.Writer) int {
 	fmt.Fprintln(out, `TermQuay local CLI
 Usage: termquay <command> [options]
 No arguments opens the desktop. --version prints the local version. Use help or --help at any level.
-Business commands require the desktop running as the same OS user, with Settings > Local CLI enabled and the app unlocked.
+Business commands require the desktop running as the same OS user, with Settings > Security > Local CLI enabled and the app unlocked.
 No dialogs, credential prompts or trust confirmation. --no-input explicitly declares noninteractive use without changing permissions.
 All business commands support --json. Results go to stdout; diagnostics go to stderr.
 JSON: {protocol:1,data?:...,error?:{code,message,remote_state_unknown}}.

@@ -363,6 +363,8 @@ The terminal fixture ran in headless Chromium 156.0.8078.4 at 1280 × 820 agains
 
 Isolated UI checks also covered English and Simplified Chinese, both themes, reduced motion and 900 × 600. Live provider, real RDP, real SSH through the application, remote WebDAV, physical keyboard and native window behavior still require separate verification.
 
+The [manual candidate at `abb5036`](https://github.com/Sanjeever/termquay/actions/runs/51094478001) passed all three builds and archive checksums. In disposable directories, the Wails 3.0.0 updater replaced the official macOS 1.5.0 bundle with the candidate. A test launcher checked the installed CLI version. Injecting launch failure restored 1.5.0. A read-only installation directory left 1.5.0 intact. All three resulting bundles passed strict signature verification. A separate canceled partial download left no staging files. These checks used the CLI entry point and a simulated launcher failure. They did not open desktop windows. The [independent CI job](https://github.com/Sanjeever/termquay/actions/runs/51094439339) lacked a macOS runner and the candidate's CLI help omitted the Security category.
+
 ### Release 1.4.12 verification (2026-12-09)
 
 Candidate `053f1b3` passed the three-platform CI matrix and the Linux race suite. Local SFTP tests covered shared-directory staging, cross-filesystem rejection, direct save truncation and revision conflicts. Chromium fixtures verified upload mode selection and the direct save confirmation with substituted Wails and SSH calls. [CI](https://github.com/Sanjeever/termquay/actions/runs/48254941681)
