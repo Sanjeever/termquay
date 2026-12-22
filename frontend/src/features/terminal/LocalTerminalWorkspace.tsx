@@ -100,8 +100,9 @@ const LocalTerminalWorkspace = forwardRef<
   const [sessions, setSessions] = useState<Session[]>(() => [
     { ...initial, terminal: createRef<TerminalHandle>() },
   ]);
+  // Session writers update this ref before scheduling state. A synchronous focus
+  // render can still see the previous list while a split is pending.
   const latest = useRef(sessions);
-  latest.current = sessions;
   const callbacks = useRef({ onSelected, onStateChange, onAttention, onActivate, onEmpty });
   callbacks.current = { onSelected, onStateChange, onAttention, onActivate, onEmpty };
   const [panes, setPanes] = useState([initial.id]);
