@@ -1,0 +1,268 @@
+import type useDemoWorkbench from './useDemoWorkbench';
+
+import { t as translate } from '../../i18n/index.ts';
+import { FileTerminal } from 'lucide-react';
+import { lazy, Suspense } from 'react';
+import { Button, DropdownItem, DropdownMenu, DropdownTrigger } from '../../components/ui';
+import { Dropdown } from '../../components/Popover';
+import Tooltip from '../../components/Tooltip';
+import ResizeHandle from '../../components/layout/ResizeHandle';
+import WorkspaceToolbar from '../../components/layout/WorkspaceToolbar';
+import Icon from '../../components/Icon';
+import FileBrowser from '../files/FileBrowser';
+import WorkspacePanes from '../files/WorkspacePanes';
+import type { EditorFormat } from '../files/editorFormat';
+import MonitorPanel from '../monitor/MonitorPanel';
+import TerminalView from '../terminal/TerminalView';
+import { demoDirectories, demoSamples, demoTerminal } from './data';
+const CodeEditor = lazy(() => import('../files/CodeEditor'));
+export default function DemoSSHWorkspace({
+  model,
+}: {
+  model: ReturnType<typeof useDemoWorkbench>;
+}) {
+  const {
+    scene,
+    onScene,
+    active,
+    files,
+    terminalOpen,
+    documents,
+    setDocuments,
+    selected,
+    setSelected,
+    split,
+    setSplit,
+    ratio,
+    setRatio,
+    activePane,
+    setActivePane,
+    setFilesOpen,
+    filesWidth,
+    setFilesWidth,
+    setMonitorOpen,
+    focus,
+    setFocus,
+    fontSize,
+    narrow,
+    narrowPanel,
+    setNarrowPanel,
+    terminal,
+    current,
+    visible,
+    filesShown,
+    monitorShown,
+    paneFor,
+    shown,
+    dirty,
+    openFile,
+    toggleFiles,
+    toggleMonitor,
+    tabs,
+    pairFileAndTerminal,
+    paneTabs,
+  } = model;
+
+  return (
+    <>
+      <div className="ssh-workspace" hidden={!visible}>
+        <WorkspaceToolbar
+          files={{
+            id: 'files',
+            label: translate('demo:files'),
+            icon: 'files',
+            active: filesShown,
+            onClick: toggleFiles,
+          }}
+          monitor={{
+            id: 'monitor',
+            label: translate('demo:monitoring'),
+            icon: 'monitor',
+            active: monitorShown,
+            onClick: toggleMonitor,
+          }}
+          tabs={split ? null : paneTabs(0)}
+        >
+          <Tooltip content={translate('files:pairFileAndTerminal')}>
+            <button
+              className="icon-button"
+              aria-label={translate('files:pairFileAndTerminal')}
+              onClick={pairFileAndTerminal}
+            >
+              <FileTerminal size={16} />
+            </button>
+          </Tooltip>
+          <Dropdown>
+            <DropdownTrigger>
+              <button className="icon-button" aria-label={translate('demo:paneLayout')}>
+                <Icon name="sidebar" width="16" />
+              </button>
+            </DropdownTrigger>
+            <DropdownMenu
+              aria-label={translate('demo:paneActions')}
+              onAction={(key) => {
+                if (key === 'split') pairFileAndTerminal();
+                else {
+                  setSplit(false);
+                  setSelected([selected[activePane], '']);
+                  setActivePane(0);
+                }
+              }}
+            >
+              <DropdownItem key="split">{translate('demo:splitHorizontally')}</DropdownItem>
+              <DropdownItem key="merge">{translate('demo:mergePanes')}</DropdownItem>
+            </DropdownMenu>
+          </Dropdown>
+          <button
+            className="icon-button"
+            aria-label={translate('demo:focusMode')}
+            aria-pressed={focus}
+            onClick={() => setFocus((value) => !value)}
+          >
+            <Icon name="focus" width="16" />
+          </button>
+        </WorkspaceToolbar>
+        <div className="ssh-panels">
+          {narrow && narrowPanel && (
+            <button
+              className="panel-scrim"
+              aria-label={translate('demo:closeAuxiliaryPanel')}
+              onClick={() => setNarrowPanel(null)}
+            />
+          )}
+          <div className="file-dock" hidden={!filesShown} style={{ width: filesWidth }}>
+            <FileBrowser
+              id="demo-files"
+              connectionID=""
+              visible={visible && filesShown}
+              initialDirectory="/srv/termquay/config"
+              demoDirectories={demoDirectories}
+              onOpen={openFile}
+              onClose={() => {
+                if (narrow) setNarrowPanel(null);
+                else setFilesOpen(false);
+              }}
+            />
+          </div>
+          {filesShown && !narrow && (
+            <ResizeHandle
+              label={translate('demo:filePanelWidth')}
+              value={filesWidth}
+              min={200}
+              max={420}
+              onChange={setFilesWidth}
+            />
+          )}
+          <div className="ssh-center">
+            {!tabs.length && (
+              <div className="workspace-empty">
+                <Button size="sm" variant="light" onPress={() => onScene(scene)}>
+                  {translate('demo:restoreDemoScene')}
+                </Button>
+              </div>
+            )}
+            <WorkspacePanes
+              split={split}
+              maximized={false}
+              ratio={ratio}
+              onRatio={setRatio}
+              tabHeight={split ? 34 : 0}
+            >
+              {split && [0, 1].map(paneTabs)}
+              {terminalOpen && (
+                <div
+                  className="terminal-tab"
+                  hidden={!shown('terminal')}
+                  style={{ gridColumn: 1, gridRow: 2 }}
+                  onFocusCapture={() => setActivePane(0)}
+                >
+                  <TerminalView
+                    ref={terminal}
+                    id={`demo-terminal-${active}`}
+                    workspace="demo"
+                    demoOutput={
+                      current
+                        ? demoTerminal
+                            .split('deploy@app-01')
+                            .join(`${current.username}@${current.host.split('.')[0]}`)
+                        : demoTerminal
+                    }
+                    visible={visible && shown('terminal')}
+                    fontSize={fontSize}
+                    onSnippets={() => {}}
+                  />
+                </div>
+              )}
+              {files.map((path) => (
+                <div
+                  className="editor-tab"
+                  key={path}
+                  hidden={!shown(path)}
+                  style={{ gridColumn: paneFor(path) === 0 ? 1 : 3, gridRow: 2 }}
+                  onFocusCapture={() => setActivePane(paneFor(path))}
+                >
+                  <Suspense
+                    fallback={
+                      <div className="view-loading" role="status">
+                        {translate('demo:loadingEditor')}
+                      </div>
+                    }
+                  >
+                    <CodeEditor
+                      demo
+                      path={path}
+                      content={documents[path].content}
+                      format={documents[path].format}
+                      visible={visible && shown(path)}
+                      dirty={dirty(path)}
+                      saving={false}
+                      reloadEpoch={documents[path].epoch}
+                      onChange={(content, format) =>
+                        setDocuments((previous) => ({
+                          ...previous,
+                          [path]: { ...previous[path], content, format },
+                        }))
+                      }
+                      onSave={() =>
+                        setDocuments((previous) => ({
+                          ...previous,
+                          [path]: {
+                            ...previous[path],
+                            saved: previous[path].content,
+                            savedFormat: JSON.stringify(previous[path].format),
+                          },
+                        }))
+                      }
+                      onReload={() =>
+                        setDocuments((previous) => ({
+                          ...previous,
+                          [path]: {
+                            ...previous[path],
+                            content: previous[path].saved,
+                            format: JSON.parse(previous[path].savedFormat) as EditorFormat,
+                            epoch: previous[path].epoch + 1,
+                          },
+                        }))
+                      }
+                      onDownload={() => {}}
+                    />
+                  </Suspense>
+                </div>
+              ))}
+            </WorkspacePanes>
+          </div>
+          <MonitorPanel
+            id="demo-monitor"
+            visible={visible && monitorShown}
+            leadingDockWidth={filesShown && !narrow ? filesWidth : 0}
+            demoSamples={demoSamples}
+            onClose={() => {
+              if (narrow) setNarrowPanel(null);
+              else setMonitorOpen(false);
+            }}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
