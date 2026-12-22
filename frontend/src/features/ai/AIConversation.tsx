@@ -13,7 +13,7 @@ import AIToolCall, { ToolResult } from './AIToolCall';
 import { aiRunning } from './useAIConversation';
 import type { EditProposal } from './AIContext';
 
-const AIText = memo(function AIText({
+export const AIText = memo(function AIText({
   text,
   onError,
 }: {

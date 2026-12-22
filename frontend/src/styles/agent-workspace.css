@@ -1,0 +1,89 @@
+.agent-workspace {
+  display: grid;
+  grid-template-columns: clamp(160px, 22%, 280px) minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  font-size: 13px;
+}
+.agent-workspace aside,
+.agent-job {
+  overflow: auto;
+  min-height: 0;
+  padding: 12px;
+}
+.agent-workspace aside {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+.agent-workspace h2 {
+  font-size: 14px;
+  font-weight: 550;
+  margin: 14px 0 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.agent-job-link {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  padding: 7px;
+  gap: 3px;
+  border-radius: 4px;
+}
+.agent-job-link span {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.agent-job-link small {
+  color: var(--color-muted);
+}
+.agent-job-link:hover,
+.agent-job-link[aria-current='true'] {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.agent-job {
+  width: min(100%, 1000px);
+  margin-inline: auto;
+  padding: 12px 20px;
+  overflow-wrap: anywhere;
+}
+.agent-job p {
+  margin: 10px 0;
+}
+.agent-job-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.agent-hosts,
+.agent-job textarea,
+.agent-investigation {
+  padding: 10px;
+  border-radius: 5px;
+  margin: 10px 0;
+  border: 1px solid var(--color-border);
+  min-width: 0;
+}
+.agent-job textarea {
+  display: block;
+  font: inherit;
+  width: 100%;
+  resize: vertical;
+  color: inherit;
+  background: var(--color-surface);
+}
+.agent-hosts label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px;
+}
+.agent-investigation summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.agent-investigation .ai-markdown {
+  margin-top: 10px;
+}

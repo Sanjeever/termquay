@@ -274,6 +274,10 @@ export function DeleteAIConversation(workspace: string, id: string): $Cancellabl
     return $Call.ByID(393927396, workspace, id);
 }
 
+export function DeleteAIJob(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2296363666, id);
+}
+
 export function DeleteCommandRun(id: string): $CancellablePromise<void> {
     return $Call.ByID(146950359, id);
 }
@@ -544,6 +548,10 @@ export function InspectContainer(workspace: string, socket: string, id: string):
 
 export function ListAIConversations(workspace: string, offset: number, limit: number): $CancellablePromise<store$0.AIConversation[] | null> {
     return $Call.ByID(1010652812, workspace, offset, limit);
+}
+
+export function ListAIJobs(): $CancellablePromise<$models.AIJob[] | null> {
+    return $Call.ByID(2148063760);
 }
 
 export function ListBackupDevices(): $CancellablePromise<string[] | null> {
@@ -1150,6 +1158,14 @@ export function SetWorkspaceDirty(id: string, dirty: boolean): $CancellablePromi
     return $Call.ByID(3255489445, id, dirty);
 }
 
+/**
+ * StartAIJob starts a new investigation or explicitly resumes unfinished hosts.
+ * Comparison is a distinct approval boundary and never opens a remote channel.
+ */
+export function StartAIJob(id: string, prompt: string, profile: string, workspaces: string[] | null, compare: boolean): $CancellablePromise<$models.AIJob> {
+    return $Call.ByID(3119215703, id, prompt, profile, workspaces, compare);
+}
+
 export function StartAIRun(request: $models.AIStartRequest): $CancellablePromise<$models.AIRunView> {
     return $Call.ByID(1996449905, request);
 }
@@ -1188,6 +1204,10 @@ export function StartUpload(id: string, directory: string): $CancellablePromise<
 
 export function StartUploads(id: string, directory: string, overwrite: boolean): $CancellablePromise<$models.TransferBatch> {
     return $Call.ByID(565143592, id, directory, overwrite);
+}
+
+export function StopAIJob(id: string): $CancellablePromise<void> {
+    return $Call.ByID(3070114015, id);
 }
 
 export function StopAIRun(workspace: string, runID: string): $CancellablePromise<void> {

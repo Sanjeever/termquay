@@ -1,4 +1,6 @@
 {
+  "invalidAgentJob": "任务状态或目标已变化，请核对模型和已连接主机",
+  "agentJobBusy": "正在调查、执行名额已满或任务记录已满。",
   "invalidAgentLibrary": "检查资源名称、描述和大小。如果资源已更改，请重新打开。",
   "agentEditMismatch": "替换内容必须在文件中恰好出现一次",
   "invalidModelProfile": "模型配置无效或不可用",

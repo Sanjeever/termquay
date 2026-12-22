@@ -44,6 +44,93 @@ export interface AIConversationPage {
     "has_more": boolean;
 }
 
+/**
+ * AIInvestigation is an independent, read-only Pi session on a verified route.
+ */
+export interface AIInvestigation {
+    /**
+     * Target includes the remote account and port.
+     */
+    "target": string;
+
+    /**
+     * Identity binds recovery to the original fingerprint and jump route.
+     */
+    "identity": string;
+
+    /**
+     * ConversationID links to the detailed encrypted transcript.
+     */
+    "conversation_id": string;
+
+    /**
+     * State tracks independent completion and cancellation.
+     */
+    "state": string;
+
+    /**
+     * Result is the final answer or the failure reason.
+     */
+    "result": string;
+
+    /**
+     * Truncated marks excerpts from larger responses.
+     */
+    "truncated": boolean;
+}
+
+export interface AIJob {
+    /**
+     * ID is the stable checkpoint key.
+     */
+    "id": string;
+
+    /**
+     * Prompt is the original investigation question.
+     */
+    "prompt": string;
+
+    /**
+     * Profile selects a saved provider, never a stored credential.
+     */
+    "profile": string;
+
+    /**
+     * Endpoint identifies the originally selected data destination.
+     */
+    "endpoint": string;
+
+    /**
+     * Model fixes the requested deployment across recovery.
+     */
+    "model": string;
+
+    /**
+     * State is running, interrupted, review, comparing, failed or complete.
+     */
+    "state": string;
+
+    /**
+     * Steps retain the exact per-host evidence for review.
+     */
+    "steps": AIInvestigation[] | null;
+
+    /**
+     * Report contains the explicitly requested comparison.
+     */
+    "report": string;
+
+    /**
+     * Error reports orchestration or comparison failures.
+     */
+    "error": string;
+
+    /**
+     * CreatedAt records the user's submission time.
+     */
+    "created_at": number;
+}
+
 export interface AILibrary {
     /**
      * Revision protects against overwriting another workspace's changes.
@@ -106,7 +193,7 @@ export interface AIProfile {
 
 export interface AIResource {
     /**
-     * Kind is skill, prompt or note.
+     * Kind selects a skill, prompt, note or MCP server.
      */
     "kind": string;
 

@@ -56,6 +56,7 @@ type workspaceOwner struct {
 type AppService struct {
 	aiMu                   sync.Mutex
 	aiRuns                 map[string]*aiRun
+	aiJob                  *aiJobControl
 	aiCurrent              map[string]aiWorkspaceConversation
 	aiTests                map[string]context.CancelFunc
 	aiWorkers              sync.WaitGroup

@@ -10,6 +10,8 @@ export type {
     AIChanged,
     AIConnectionTest,
     AIConversationPage,
+    AIInvestigation,
+    AIJob,
     AILibrary,
     AIMessage,
     AIPendingApproval,

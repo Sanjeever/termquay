@@ -222,6 +222,8 @@ SFTP uploads and saves normally use [automatic staging](architecture.md#remote-f
 
 See [AI ownership and approvals](architecture.md#ai-ownership-and-approvals) for run budgets, repeated failure handling and command approvals.
 
+**Tools → Agent workspace** runs a read-only investigation on selected live SSH workspaces. Each host has a separate Pi session and encrypted conversation. You can close the tab while work continues. Inspect the results and any excerpt markers before choosing **Send results for comparison**. This sends the question, target names and displayed evidence together to the original model, with tools disabled. To resume, reconnect and select all unfinished hosts. TermQuay checks their original identities and skips completed investigations. Deleting the job leaves the host conversations in history.
+
 To connect an unauthenticated Streamable HTTP MCP service, add **MCP · HTTP** in **Host library**. Enter a name, a description for the model and a credential-free HTTPS endpoint in Content. HTTP is limited to loopback. Agent mode asks separately before tool discovery and each call. Check the destination and arguments. Results go to the selected model. A failed call can have an unknown external outcome.
 
 Open **Host library** to inspect [bundled Pi skills](../frontend/agent/skills), import a reviewed SKILL.md, create a note from a reply or save a prompt template. Use `/name arguments` to expand a template, with `$ARGUMENTS` marking the insertion point. Investigation and execution expose skill and note descriptions to the selected provider and load their text on demand. Imported files do not install scripts. Local additions are encrypted and scoped to the target and verified SSH route.

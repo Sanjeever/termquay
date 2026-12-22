@@ -1,4 +1,6 @@
 {
+  "invalidAgentJob": "The task or targets changed. Check the original model and connected hosts.",
+  "agentJobBusy": "An investigation is active, all slots are busy, or the job history is full.",
   "invalidAgentLibrary": "Check resource names, descriptions and size, or reopen the library if it changed.",
   "agentEditMismatch": "The replacement must match exactly once in this file",
   "invalidModelProfile": "Invalid or unavailable model profile",

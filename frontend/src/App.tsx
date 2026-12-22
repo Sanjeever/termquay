@@ -147,6 +147,7 @@ const WorkspaceSetsDialog = lazy(() => import('./features/workspaces/WorkspaceSe
 const FileCompareDialog = lazy(() => import('./features/files/FileCompareDialog'));
 const TransferBrowser = lazy(() => import('./features/files/TransferBrowser'));
 const CommandTasksWorkspace = lazy(() => import('./features/terminal/CommandTasksWorkspace'));
+const AgentWorkspace = lazy(() => import('./features/ai/AgentWorkspace'));
 const LogWorkspace = lazy(() => import('./features/logs/LogWorkspace'));
 const RecordingPlayer = lazy(() => import('./features/terminal/RecordingPlayer'));
 const DockerWorkspace = lazy(() => import('./features/docker/DockerWorkspace'));
@@ -159,6 +160,7 @@ const DiagnosticSnapshotsDialog = lazy(
   () => import('./features/monitor/DiagnosticSnapshotsDialog'),
 );
 const commandTasksTabID = 'multi-host-operations';
+const agentTabID = 'agent-investigations';
 const logsTabID = 'multi-source-logs';
 const dockerTabID = 'docker';
 const filesTabID = 'file-transfers';
@@ -262,6 +264,9 @@ export default function App() {
     filesTab && active === filesTabID && !settings && !demoScene && !appLock.status?.locked;
   const [recordingOpen, setRecordingOpen] = useState(false);
   const [commandTasksTab, setCommandTasksTab] = useState(false);
+  const [agentTab, setAgentTab] = useState(false);
+  const agentOpen =
+    agentTab && active === agentTabID && !settings && !demoScene && !appLock.status?.locked;
   const [logsTab, setLogsTab] = useState(false);
   const logsOpen =
     logsTab && active === logsTabID && !settings && !demoScene && !appLock.status?.locked;
@@ -606,7 +611,8 @@ export default function App() {
     setSettings(false);
   }
   function closeWorkspace(id = active, keyboard = true) {
-    if ([logsTabID, commandTasksTabID, dockerTabID, filesTabID].includes(id)) {
+    if ([agentTabID, logsTabID, commandTasksTabID, dockerTabID, filesTabID].includes(id)) {
+      if (id === agentTabID) setAgentTab(false);
       if (id === filesTabID) {
         setFilesTab(false);
         setFilesRequest(undefined);
@@ -629,6 +635,7 @@ export default function App() {
               value !== id &&
               (workspaces.some((workspace) => workspace.id === value) ||
                 (commandTasksTab && value === commandTasksTabID) ||
+                (agentTab && value === agentTabID) ||
                 (logsTab && value === logsTabID) ||
                 (dockerTab && value === dockerTabID) ||
                 (filesTab && value === filesTabID)),
@@ -1125,6 +1132,7 @@ export default function App() {
           '',
           ...workspaces.map((w) => w.id),
           ...(commandTasksTab ? [commandTasksTabID] : []),
+          ...(agentTab ? [agentTabID] : []),
           ...(logsTab ? [logsTabID] : []),
           ...(dockerTab ? [dockerTabID] : []),
           ...(filesTab ? [filesTabID] : []),
@@ -1158,6 +1166,7 @@ export default function App() {
     active,
     demoScene,
     commandTasksTab,
+    agentTab,
     logsTab,
     dockerTab,
     filesTab,
@@ -1638,7 +1647,10 @@ export default function App() {
           aria-label={translate('common:workbenchTools')}
           onAction={(key) => {
             if (key === 'execute') openCommandTasks();
-            else if (key === 'inspect') openCommandTasks('inspect');
+            else if (key === 'agent') {
+              setAgentTab(true);
+              select(agentTabID);
+            } else if (key === 'inspect') openCommandTasks('inspect');
             else if (key === 'history') openCommandTasks('history');
             else if (key === 'logs') openLogs();
             else if (key === 'docker') openDocker();
@@ -1649,6 +1661,7 @@ export default function App() {
           <DropdownItem key="execute">{translate('common:multiHostOperations')}</DropdownItem>
           <DropdownItem key="inspect">{translate('common:multiHostInspection')}</DropdownItem>
           <DropdownItem key="history">{translate('common:taskHistory')}</DropdownItem>
+          <DropdownItem key="agent">{translate('ai:jobs')}</DropdownItem>
           <DropdownItem key="logs">{translate('common:multiSourceLogs')}</DropdownItem>
           <DropdownItem key="docker">Docker</DropdownItem>
           <DropdownItem key="files">{translate('files:fileTransfers')}</DropdownItem>
@@ -1752,6 +1765,17 @@ export default function App() {
             kind: 'workspace' as const,
             priority: workspacePriority(logsTabID),
             run: () => select(logsTabID),
+          },
+        ]
+      : []),
+    ...(agentTab
+      ? [
+          {
+            id: 'workspace-agent',
+            label: translate('ai:jobs'),
+            kind: 'workspace' as const,
+            priority: workspacePriority(agentTabID),
+            run: () => select(agentTabID),
           },
         ]
       : []),
@@ -2097,7 +2121,7 @@ export default function App() {
         setPalette(true);
       },
     },
-    ...(current || settings || commandTasksOpen || logsOpen
+    ...(current || settings || commandTasksOpen || logsOpen || agentOpen
       ? [
           {
             id: 'closeTab',
@@ -2120,7 +2144,10 @@ export default function App() {
         ]
       : []),
     ...(['nextWorkspace', 'previousWorkspace'] as const)
-      .filter(() => workspaces.length > 0 || commandTasksTab || logsTab || dockerTab || filesTab)
+      .filter(
+        () =>
+          workspaces.length > 0 || agentTab || commandTasksTab || logsTab || dockerTab || filesTab,
+      )
       .map((id) => ({
         id,
         label:
@@ -2134,6 +2161,7 @@ export default function App() {
             '',
             ...workspaces.map((workspace) => workspace.id),
             ...(commandTasksTab ? [commandTasksTabID] : []),
+            ...(agentTab ? [agentTabID] : []),
             ...(logsTab ? [logsTabID] : []),
             ...(dockerTab ? [dockerTabID] : []),
             ...(filesTab ? [filesTabID] : []),
@@ -2349,6 +2377,7 @@ export default function App() {
                       },
                     ]
                   : []),
+                ...(agentTab ? [{ id: agentTabID, name: translate('ai:jobs'), tool: true }] : []),
                 ...(logsTab
                   ? [{ id: logsTabID, name: translate('common:multiSourceLogs2'), tool: true }]
                   : []),
@@ -2642,6 +2671,16 @@ export default function App() {
               }
             />
           </div>
+          {agentTab && (
+            <div className="workspace" hidden={!agentOpen}>
+              <Suspense fallback={null}>
+                <AgentWorkspace
+                  visible={agentOpen}
+                  targets={taskTargets.filter((t) => !t.disconnected)}
+                />
+              </Suspense>
+            </div>
+          )}
           {commandTasksCreated && (
             <div className="workspace" hidden={!commandTasksOpen}>
               <Suspense

@@ -83,6 +83,7 @@ func TestAIEncodingFailureIsNotReplayed(t *testing.T) {
 	var executed atomic.Int32
 	a, _ := aiTestSSH(t, func(string, string) (string, string, uint32) { executed.Add(1); return string([]byte{0xff}), "", 0 })
 	run := &aiRun{owner: a.workspaces["workspace"], view: AIRunView{Workspace: "workspace"}, ctx: t.Context(), budgetRemaining: maxAIRunDuration, environment: terminal.RemoteEnvironment{OS: "linux", Shell: "sh"}, unknownScripts: map[string]bool{}, rejected: map[string]bool{}}
+	run.view.Mode = "agent"
 	args := aiToolArguments{Script: "native_command", TimeoutSeconds: 10, OutputEncoding: "UTF-8"}
 	result, state := a.invokeAITool(t.Context(), run, ai.ToolCall{Name: "exec"}, args)
 	if state != "failed" || result.ErrorCode != "output_encoding" || result.StdoutBase64 == "" || result.StatusUnknown {
@@ -98,6 +99,7 @@ func TestAIEncodingFailureIsNotReplayed(t *testing.T) {
 func TestAIUnavailableToolDoesNotOpenSSHChannel(t *testing.T) {
 	a, executed := aiTestSSH(t)
 	run := &aiRun{owner: a.workspaces["workspace"], view: AIRunView{Workspace: "workspace"}, environment: terminal.RemoteEnvironment{OS: "windows"}}
+	run.view.Mode = "agent"
 	result, state := a.invokeAITool(context.Background(), run, ai.ToolCall{Name: "exec"}, aiToolArguments{Script: "Get-Service", TimeoutSeconds: 10})
 	if state != "failed" || result.ErrorCode != "capability_unavailable" || len(executed) != 0 {
 		t.Fatal(result, state)

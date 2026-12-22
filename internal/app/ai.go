@@ -174,6 +174,9 @@ func (a *AppService) cancelAIWork() {
 }
 
 func (a *AppService) cancelAILocked() {
+	if a.aiJob != nil {
+		a.aiJob.cancel()
+	}
 	for _, run := range a.aiRuns {
 		run.cancel()
 	}
@@ -268,6 +271,12 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 		return AIRunView{}, err
 	}
 	active := 0
+	if a.aiJob != nil {
+		if a.aiJob.conversations[request.ConversationID] {
+			return AIRunView{}, errJobBusy
+		}
+		active = a.aiJob.slots
+	}
 	for workspace, run := range a.aiRuns {
 		select {
 		case <-run.done:
