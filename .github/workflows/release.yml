@@ -49,7 +49,7 @@ jobs:
         include:
           - os: windows-2022
             name: windows_amd64
-          - os: macos-15
+          - os: macos-15-intel
             name: darwin_universal
           - os: ubuntu-24.04
             name: linux_amd64
@@ -105,6 +105,11 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = macOS ]; then
             wails3 task darwin:package:universal
+            architectures=$(lipo -archs bin/termquay.app/Contents/MacOS/termquay)
+            echo "macOS architectures: $architectures"
+            for arch in arm64 x86_64; do
+              grep -qw "$arch" <<< "$architectures"
+            done
           else
             wails3 build ARCH=amd64
           fi
