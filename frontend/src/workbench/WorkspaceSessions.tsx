@@ -78,7 +78,7 @@ export default function WorkspaceSessions({
                 onRetry={() => retryRDP(w)}
                 onEdit={() => editRDP(w)}
                 ref={w.view}
-                visible={!settings && active === w.id}
+                visible={!settings && !state.appLock.status?.locked && active === w.id}
                 onState={(state) => workspaceState(w.id, state)}
               />
             ) : w.local && w.sessionID ? (

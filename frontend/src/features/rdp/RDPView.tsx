@@ -74,6 +74,9 @@ const RDPView = forwardRef<RDPHandle, RDPViewProps>(function RDPView(props, ref)
     setResolution,
     scale,
     setScale,
+    mac,
+    highDensity,
+    setHighDensity,
     keyboardTarget,
     setKeyboardTarget,
     fullscreen,
@@ -175,7 +178,9 @@ const RDPView = forwardRef<RDPHandle, RDPViewProps>(function RDPView(props, ref)
                   }}
                 >
                   <option value="local">{translate('rdp:preferLocal')}</option>
-                  <option value="remote">{translate('rdp:sendToRemote')}</option>
+                  <option value="remote">
+                    {translate(mac ? 'rdp:macRemoteKeys' : 'rdp:sendToRemote')}
+                  </option>
                 </SelectControl>
               </label>
               <label>
@@ -200,6 +205,17 @@ const RDPView = forwardRef<RDPHandle, RDPViewProps>(function RDPView(props, ref)
                   <option value="1920x1080">1920 × 1080</option>
                 </SelectControl>
               </label>
+              {resolution === 'dynamic' && scale === 'fit' && (
+                <label>
+                  {translate('rdp:highDensity')}
+                  <Switch
+                    size="sm"
+                    aria-label={translate('rdp:highDensity')}
+                    isSelected={highDensity}
+                    onValueChange={setHighDensity}
+                  />
+                </label>
+              )}
               <div className="rdp-clipboard-option">
                 <span>{translate('rdp:textClipboard')}</span>
                 <Switch

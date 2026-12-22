@@ -1,4 +1,6 @@
 {
+  "macRemoteKeys": "Remote (⌘ → Ctrl)",
+  "highDensity": "High pixel density",
   "1RdpSession": "$1/rdp/<session>",
   "loadingDesktopComponent": "Loading desktop component",
   "connecting": "Connecting",

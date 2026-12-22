@@ -1,4 +1,6 @@
 {
+  "macRemoteKeys": "远端（⌘ → Ctrl）",
+  "highDensity": "高像素密度",
   "1RdpSession": "$1/rdp/<会话>",
   "loadingDesktopComponent": "正在装载桌面组件",
   "connecting": "正在连接",

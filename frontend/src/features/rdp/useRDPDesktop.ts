@@ -8,6 +8,7 @@ import { eventError } from '../../lib/errors';
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { Events } from '@wailsio/runtime';
 import type { IronError, UserInteraction } from '@devolutions/iron-remote-desktop';
+import { desktopGeometry, routeMacCommand } from './desktopInput';
 import { CloseRDP } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 let initialization: Promise<typeof import('@devolutions/iron-remote-desktop-rdp')> | undefined;
 
@@ -63,6 +64,8 @@ export default function useRDPDesktop(props: RDPViewProps, ref: React.ForwardedR
   const [resolution, setResolution] = useState(options.resolution);
   const [scale, setScale] = useState<'fit' | 'real'>('fit');
   const [keyboardTarget, setKeyboardTarget] = useState<'local' | 'remote'>('local');
+  const mac = /Mac/.test(navigator.platform);
+  const [highDensity, setHighDensity] = useState(mac);
   const [fullscreen, setFullscreen] = useState(false);
   const [toolbarCollapsed, setToolbarCollapsed] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
@@ -310,27 +313,64 @@ export default function useRDPDesktop(props: RDPViewProps, ref: React.ForwardedR
   }, [grant, ready, setError, finish, shutdown]);
 
   useEffect(() => {
-    if (status !== 'connected') return;
+    const host = container.current;
+    if (!visible || status !== 'connected' || !host) return;
     if (resolution !== 'dynamic') {
       const [width, height] = resolution.split('x').map(Number);
-      ui.current?.resize(width, height);
+      ui.current?.resize(width, height, 100);
       return;
     }
     let timer: ReturnType<typeof setTimeout>;
-    const observer = new ResizeObserver(([entry]) => {
+    let last = '';
+    function resize() {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        const { width, height } = entry.contentRect;
-        if (width >= 320 && height >= 240)
-          ui.current?.resize(Math.floor(width), Math.floor(height));
-      }, 200);
-    });
-    observer.observe(container.current!);
+        if (!host || !ready.running) return;
+        const size = desktopGeometry(
+          host.clientWidth,
+          host.clientHeight,
+          highDensity && scale === 'fit' ? window.devicePixelRatio : 1,
+        );
+        if (!size) return;
+        const next = JSON.stringify(size);
+        if (last === next) return;
+        try {
+          ui.current?.resize(size.width, size.height, size.scale);
+          last = next;
+          actionSucceeded('resize');
+        } catch (error) {
+          actionFailed('resize', error);
+        }
+      }, 180);
+    }
+    const observer = new ResizeObserver(resize);
+    observer.observe(host);
+    let media: MediaQueryList;
+    function watchDensity() {
+      media?.removeEventListener('change', watchDensity);
+      media = matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      media.addEventListener('change', watchDensity);
+      resize();
+    }
+    watchDensity();
     return () => {
       clearTimeout(timer);
+      media.removeEventListener('change', watchDensity);
       observer.disconnect();
     };
-  }, [resolution, status]);
+  }, [resolution, status, visible, highDensity, scale, ready]);
+
+  useEffect(() => {
+    const host = container.current;
+    if (!host || !mac || !visible || status !== 'connected') return;
+    const route = (event: KeyboardEvent) => routeMacCommand(event, keyboardTarget === 'remote');
+    host.addEventListener('keydown', route, true);
+    host.addEventListener('keyup', route, true);
+    return () => {
+      host.removeEventListener('keydown', route, true);
+      host.removeEventListener('keyup', route, true);
+    };
+  }, [keyboardTarget, mac, visible, status]);
 
   useEffect(() => {
     if (visible && status === 'connected' && !document.activeElement?.closest('[role=tablist]'))
@@ -369,6 +409,9 @@ export default function useRDPDesktop(props: RDPViewProps, ref: React.ForwardedR
     setResolution,
     scale,
     setScale,
+    mac,
+    highDensity,
+    setHighDensity,
     keyboardTarget,
     setKeyboardTarget,
     fullscreen,
