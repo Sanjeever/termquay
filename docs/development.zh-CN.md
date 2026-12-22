@@ -369,6 +369,10 @@ SSH 终端工具栏的「快捷输入」可编辑当前终端的命令草稿，�
 
 ## 已有验收记录与缺口
 
+### 1.6.0 工作台验证（2026-12-22）
+
+macOS arm64 本地通过聚合检查。无头 Chromium 覆盖中英文、明暗主题、减少动效与窄窗口。三种模型协议使用本地 SSE 服务验证。对照负载、测试替身、跳过项及真实环境缺口见 [1.6.0 workbench verification](development.md#160-workbench-verification-2026-12-22)。
+
 ### 1.4.12 发布验收（2026-12-09）
 
 候选提交通过三平台 CI，Windows 本机构建通过版本、进程启动和 CLI 通信检查。三个候选包通过 SHA-256 校验，公开附件的摘要与发布校验文件一致。测试范围与缺口见 [Release 1.4.12 verification](development.md#release-1412-verification-2026-12-09)。

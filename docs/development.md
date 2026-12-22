@@ -355,6 +355,14 @@ Report unit tests, local protocol integration, browser substitutes, native deskt
 
 Historical evidence and unresolved gaps remain in the [Chinese acceptance ledger](development.zh-CN.md#已有验收记录与缺口), including [AI acceptance](development.zh-CN.md#内置-ai-验收2026-11-06) and [Windows SSH AI adaptation](development.zh-CN.md#windows-ssh-ai-适配验收2026-11-09). Platform input/IME, RDP clipboard/concurrency, native menus/dialogs, real multi-hop reconnect, provider behavior and sustained application-wide resource measurements need environment-specific evidence. Do not present historical results as current checks.
 
+### 1.6.0 workbench verification (2026-12-22)
+
+On macOS arm64 with Go 1.26.10 and pnpm 11.20.0, the 1.6.0 tree through `11aa2b9` passed `pnpm verify` with the synchronized release resources. Five script tests, 160 frontend tests and 101 Chromium tests passed. Five shell cases and two Windows font cases skipped on this host. Local fixtures covered SSH approvals and invalidation, same-session paste, file conflicts, transfer cancellation, encrypted recovery and RDP bridge verification. Loopback SSE tests ran a tool round trip through Eino for Chat Completions, Responses and Messages. The Wails updater tests used temporary bundles, simulated launchers and injected failures to cover download failure, checksum mismatch, replacement denial and recovery on launch failure.
+
+The terminal fixture ran in headless Chromium 156.0.8078.4 at 1280 × 820 against local Vite servers with the DOM renderer and a substituted WebSocket. After one warm-up per revision, three fresh contexts each received 40 keystrokes. Comparing `8a72cee` with the 1.6.0 terminal code at `745803c`, median navigation through input focus and font readiness was 235.7 and 237.4 ms. Median idle task time over 1.5 seconds was 32.0 and 25.1 ms. Used JS heap was 25.32 and 23.76 MiB, falling to 1.18 MiB in each case after navigation away and forced collection. Median per-run p95 from Playwright key dispatch to the input frame was 2.23 and 2.28 ms. This short sample excludes native WebView processes, remote latency and paint time.
+
+Isolated UI checks also covered English and Simplified Chinese, both themes, reduced motion and 900 × 600. Live provider, real RDP, real SSH through the application, remote WebDAV, physical keyboard and native window behavior still require separate verification.
+
 ### Release 1.4.12 verification (2026-12-09)
 
 Candidate `053f1b3` passed the three-platform CI matrix and the Linux race suite. Local SFTP tests covered shared-directory staging, cross-filesystem rejection, direct save truncation and revision conflicts. Chromium fixtures verified upload mode selection and the direct save confirmation with substituted Wails and SSH calls. [CI](https://github.com/Sanjeever/termquay/actions/runs/48254941681)
