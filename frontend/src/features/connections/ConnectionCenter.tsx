@@ -5,6 +5,7 @@ import { message as uiMessage } from '../../i18n/messages.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../../components/Tooltip';
+import { Clock3, PanelsTopLeft, Server, Star } from 'lucide-react';
 
 import SelectControl from '../../components/SelectControl';
 import {
@@ -55,7 +56,7 @@ import type {
 import Icon from '../../components/Icon';
 import ErrorNotice from '../../components/ErrorNotice';
 import ImportConnectionsDialog from './ImportConnectionsDialog';
-import { catalogConnections, type CatalogSort } from './catalog';
+import { catalogConnections, catalogScopes, type CatalogSort } from './catalog';
 import { selectItems } from '../../lib/selection';
 import CredentialAssignDialog from './CredentialAssignDialog';
 import useConnectionLatency from './useConnectionLatency';
@@ -67,7 +68,7 @@ const catalogColumns = [
   { id: 'port', label: 'connections:port', width: 52, weight: 0 },
   { id: 'username', label: 'connections:username', width: 64, weight: 0.55 },
   { id: 'protocol', label: 'connections:protocol', width: 68, weight: 0 },
-  { id: 'status', label: 'connections:status', width: 104, weight: 0 },
+  { id: 'status', label: 'connections:workspaceStatus', width: 104, weight: 0 },
 ] as const;
 
 type ColumnID = (typeof catalogColumns)[number]['id'];
@@ -209,6 +210,37 @@ export default function ConnectionCenter({
     return () => observer.disconnect();
   }, []);
   const query = useDeferredValue(search);
+  const { favorites, recent, opened } = useMemo(
+    () => catalogScopes(connections, preferences, sessions),
+    [connections, preferences, sessions],
+  );
+  const scopes = [
+    {
+      id: 'all',
+      label: translate('connections:allConnections'),
+      icon: Server,
+      count: connections.length,
+    },
+    {
+      id: 'favorite',
+      label: translate('connections:favorites'),
+      icon: Star,
+      count: favorites,
+    },
+    {
+      id: 'recent',
+      label: translate('connections:recentConnections'),
+      icon: Clock3,
+      count: recent,
+    },
+    {
+      id: 'opened',
+      label: translate('connections:opened'),
+      icon: PanelsTopLeft,
+      count: opened.length,
+    },
+  ];
+  const candidates = view === 'opened' ? opened : connections;
   const selectedTags = tag.split(',').filter(Boolean);
   const filtered = !!(search || environment || tag || protocol !== 'all');
   function clearFilters() {
@@ -227,8 +259,8 @@ export default function ConnectionCenter({
   /* oxlint-disable react/exhaustive-deps -- Locale invalidates catalog ordering performed by the shared locale-aware helper. */
   const visible = useMemo(
     () =>
-      catalogConnections(connections, groups, preferences, {
-        view,
+      catalogConnections(candidates, groups, preferences, {
+        view: view === 'opened' ? 'all' : view,
         group,
         protocol,
         search: query,
@@ -238,7 +270,7 @@ export default function ConnectionCenter({
         tags: tag.split(',').filter(Boolean),
       }),
     [
-      connections,
+      candidates,
       groups,
       preferences,
       view,
@@ -326,11 +358,7 @@ export default function ConnectionCenter({
     ? group === 'ungrouped'
       ? translate('connections:ungrouped')
       : groups.find((g) => g.id === group)?.name || translate('connections:groups')
-    : view === 'favorite'
-      ? translate('connections:favorites')
-      : view === 'recent'
-        ? translate('connections:recentConnections')
-        : translate('connections:allConnections');
+    : scopes.find((item) => item.id === view)?.label;
   function scope(nextView: string, nextGroup = '') {
     setView(nextView);
     setGroup(nextGroup);
@@ -591,29 +619,15 @@ export default function ConnectionCenter({
         aria-label={translate('connections:connectionNavigation')}
       >
         <nav aria-label={translate('connections:connectionScope')}>
-          {[
-            ['all', translate('connections:allConnections')],
-            ['favorite', translate('connections:favorites')],
-            ['recent', translate('connections:recentConnections')],
-          ].map(([value, label]) => (
+          {scopes.map(({ id: value, label, count, icon: ScopeIcon }) => (
             <button
               key={value}
               className={`group-filter ${!group && view === value ? 'selected' : ''}`}
               aria-current={!group && view === value ? 'page' : undefined}
               onClick={() => scope(value)}
             >
-              {label}
-              <span>
-                {
-                  connections.filter(
-                    (c) =>
-                      value === 'all' ||
-                      (value === 'favorite'
-                        ? preferences[c.id]?.favorite
-                        : preferences[c.id]?.last_connected),
-                  ).length
-                }
-              </span>
+              <ScopeIcon size={15} strokeWidth={1.7} aria-hidden="true" />
+              {label} <span>{count}</span>
             </button>
           ))}
         </nav>
@@ -648,10 +662,8 @@ export default function ConnectionCenter({
         aria-label={translate('connections:connectionList')}
         aria-busy={loading}
       >
+        <h1 className="sr-only">{scopeName}</h1>
         <div className="catalog-toolbar">
-          <Tooltip content={scopeName}>
-            <h1>{scopeName}</h1>
-          </Tooltip>
           <Input
             aria-label={translate('connections:searchConnections')}
             placeholder={translate('connections:searchConnections')}
@@ -662,6 +674,99 @@ export default function ConnectionCenter({
             isClearable
             onClear={() => setSearch('')}
           />
+          <div className="catalog-filters">
+            <div
+              className="protocol-filters"
+              role="group"
+              aria-label={translate('connections:protocolFilter')}
+            >
+              {['all', 'ssh', 'rdp'].map((value) => (
+                <button
+                  key={value}
+                  aria-pressed={protocol === value}
+                  onClick={() => setProtocol(value)}
+                >
+                  {value === 'all' ? translate('connections:all') : value.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <Popover isOpen={filtersOpen} onOpenChange={setFiltersOpen} placement="bottom-start">
+              <PopoverTrigger>
+                <button className="session-tool" aria-expanded={filtersOpen}>
+                  <Icon name="filter" width="15" />
+                  {translate('connections:filters')}
+                  {(environment || selectedTags.length > 0) && (
+                    <span>{(environment ? 1 : 0) + selectedTags.length}</span>
+                  )}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="catalog-filter-panel">
+                <SelectControl
+                  aria-label={translate('connections:environmentFilter')}
+                  value={environment}
+                  onChange={(event) => setEnvironment(event.target.value)}
+                >
+                  <option value="">{translate('connections:allEnvironments')}</option>
+                  <option value="production">{translate('connections:production')}</option>
+                  <option value="staging">{translate('connections:staging')}</option>
+                  <option value="development">{translate('connections:development')}</option>
+                </SelectControl>
+                <SelectControl
+                  aria-label={translate('connections:addTagFilter')}
+                  value=""
+                  onChange={(event) => {
+                    if (event.target.value && !selectedTags.includes(event.target.value))
+                      setTag([...selectedTags, event.target.value].join(','));
+                  }}
+                >
+                  <option value="">{translate('connections:tagFilter')}</option>
+                  {tags
+                    .filter((value) => !selectedTags.includes(value))
+                    .map((value) => (
+                      <option key={value}>{value}</option>
+                    ))}
+                </SelectControl>
+                {!!filters.length && (
+                  <SelectControl
+                    aria-label={translate('connections:savedFilters')}
+                    value=""
+                    disabled={demo || savingFilter}
+                    onChange={(event) => {
+                      const item = filters.find((value) => value.name === event.target.value);
+                      if (item) {
+                        scope(item.view, item.group);
+                        setProtocol(item.protocol);
+                        setEnvironment(item.environment);
+                        setTag((item.tags || []).join(','));
+                        setSearch(item.search);
+                        setFilterName(item.name);
+                      }
+                    }}
+                  >
+                    <option value="">{translate('connections:savedFilters')}</option>
+                    {filters.map((item) => (
+                      <option key={item.name}>{item.name}</option>
+                    ))}
+                  </SelectControl>
+                )}
+                {view === 'opened' ? (
+                  <span className="muted">{translate('connections:openedFilterTransient')}</span>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="light"
+                    isDisabled={demo || !filterLoaded || savingFilter}
+                    onPress={() => {
+                      setFiltersOpen(false);
+                      setSaveFilterOpen(true);
+                    }}
+                  >
+                    {translate('connections:saveFilter')}
+                  </Button>
+                )}
+              </PopoverContent>
+            </Popover>
+          </div>
           <Button size="sm" variant="light" isDisabled={busy || demo} onPress={() => onNew(true)}>
             {translate('connections:quickConnect')}
           </Button>
@@ -701,96 +806,7 @@ export default function ConnectionCenter({
             </Dropdown>
           </div>
         </div>
-        <div className="catalog-filters">
-          <div
-            className="protocol-filters"
-            role="group"
-            aria-label={translate('connections:protocolFilter')}
-          >
-            {['all', 'ssh', 'rdp'].map((value) => (
-              <button
-                key={value}
-                aria-pressed={protocol === value}
-                onClick={() => setProtocol(value)}
-              >
-                {value === 'all' ? translate('connections:all') : value.toUpperCase()}
-              </button>
-            ))}
-          </div>
-          <Popover isOpen={filtersOpen} onOpenChange={setFiltersOpen} placement="bottom-start">
-            <PopoverTrigger>
-              <button className="session-tool" aria-expanded={filtersOpen}>
-                <Icon name="filter" width="15" />
-                {translate('connections:filters')}
-                {(environment || selectedTags.length > 0) && (
-                  <span>{(environment ? 1 : 0) + selectedTags.length}</span>
-                )}
-              </button>
-            </PopoverTrigger>
-            <PopoverContent className="catalog-filter-panel">
-              <SelectControl
-                aria-label={translate('connections:environmentFilter')}
-                value={environment}
-                onChange={(event) => setEnvironment(event.target.value)}
-              >
-                <option value="">{translate('connections:allEnvironments')}</option>
-                <option value="production">{translate('connections:production')}</option>
-                <option value="staging">{translate('connections:staging')}</option>
-                <option value="development">{translate('connections:development')}</option>
-              </SelectControl>
-              <SelectControl
-                aria-label={translate('connections:addTagFilter')}
-                value=""
-                onChange={(event) => {
-                  if (event.target.value && !selectedTags.includes(event.target.value))
-                    setTag([...selectedTags, event.target.value].join(','));
-                }}
-              >
-                <option value="">{translate('connections:tagFilter')}</option>
-                {tags
-                  .filter((value) => !selectedTags.includes(value))
-                  .map((value) => (
-                    <option key={value}>{value}</option>
-                  ))}
-              </SelectControl>
-              {!!filters.length && (
-                <SelectControl
-                  aria-label={translate('connections:savedFilters')}
-                  value=""
-                  disabled={demo || savingFilter}
-                  onChange={(event) => {
-                    const item = filters.find((value) => value.name === event.target.value);
-                    if (item) {
-                      scope(item.view, item.group);
-                      setProtocol(item.protocol);
-                      setEnvironment(item.environment);
-                      setTag((item.tags || []).join(','));
-                      setSearch(item.search);
-                      setFilterName(item.name);
-                    }
-                  }}
-                >
-                  <option value="">{translate('connections:savedFilters')}</option>
-                  {filters.map((item) => (
-                    <option key={item.name}>{item.name}</option>
-                  ))}
-                </SelectControl>
-              )}
-              <Button
-                size="sm"
-                variant="light"
-                isDisabled={demo || !filterLoaded || savingFilter}
-                onPress={() => {
-                  setFiltersOpen(false);
-                  setSaveFilterOpen(true);
-                }}
-              >
-                {translate('connections:saveFilter')}
-              </Button>
-            </PopoverContent>
-          </Popover>
-        </div>
-        {filtered && (
+        {(environment || tag || protocol !== 'all') && (
           <div
             className="catalog-active-filters"
             aria-label={translate('connections:activeFilters')}
@@ -828,17 +844,6 @@ export default function ConnectionCenter({
                 <Icon name="close" width="12" />
               </button>
             ))}
-            {search && (
-              <button
-                className="filter-chip"
-                aria-label={translate('connections:removeFilter', { value1: search })}
-                onClick={() => setSearch('')}
-              >
-                <Icon name="search" width="12" />
-                <span>{search}</span>
-                <Icon name="close" width="12" />
-              </button>
-            )}
             <button className="session-tool" onClick={clearFilters}>
               {translate('connections:clearFilters')}
             </button>
@@ -1113,7 +1118,12 @@ export default function ConnectionCenter({
                   <Icon name={c.protocol === 'rdp' ? 'desktop' : 'terminal'} width="16" />
                   <strong>
                     {preferences[c.id]?.favorite && (
-                      <span aria-label={translate('connections:favorite')}>★ </span>
+                      <Star
+                        className="connection-favorite"
+                        size={12}
+                        fill="currentColor"
+                        aria-label={translate('connections:favorite')}
+                      />
                     )}
                     {c.name}
                     {preferences[c.id]?.environment && (
@@ -1173,13 +1183,16 @@ export default function ConnectionCenter({
                       {sessions[c.id]?.length ? (
                         <span>
                           {[...new Set(sessions[c.id])]
-                            .map(
-                              (state) =>
-                                `${state} ${sessions[c.id].filter((s) => s === state).length}`,
+                            .map((state) =>
+                              sessions[c.id].length === 1
+                                ? state
+                                : `${state} ×${sessions[c.id].filter((s) => s === state).length}`,
                             )
                             .join(' / ')}
                         </span>
-                      ) : null}
+                      ) : (
+                        <span aria-hidden="true">—</span>
+                      )}
                     </small>
                   )}
                 </div>
@@ -1193,11 +1206,18 @@ export default function ConnectionCenter({
               <div className="catalog-row-actions">
                 <button
                   className="session-tool catalog-connect"
-                  aria-label={translate('connections:connectByName', { name: c.name })}
+                  aria-label={translate(
+                    sessions[c.id]?.length
+                      ? 'connections:switchByName'
+                      : 'connections:connectByName',
+                    { name: c.name },
+                  )}
                   disabled={busy || (demo && c.protocol !== 'ssh')}
                   onClick={() => onOpen(c)}
                 >
-                  {translate('connections:connect')}
+                  {sessions[c.id]?.length
+                    ? translate('connections:switchToWorkspace')
+                    : translate('connections:connect')}
                 </button>
                 <Dropdown isOpen={menu === c.id} onOpenChange={(open) => setMenu(open ? c.id : '')}>
                   <DropdownTrigger>
@@ -1286,7 +1306,9 @@ export default function ConnectionCenter({
                     ? translate('connections:noFavorites')
                     : view === 'recent'
                       ? translate('connections:noRecentConnections')
-                      : translate('connections:noConnections')}
+                      : view === 'opened'
+                        ? translate('connections:noOpenedConnections')
+                        : translate('connections:noConnections')}
               </span>
               {filtered && (
                 <Button size="sm" variant="light" onPress={clearFilters}>

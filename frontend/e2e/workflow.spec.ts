@@ -74,7 +74,12 @@ test('catalog column controls preserve the row connection action', async ({ page
     route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }),
   );
   await page.goto('/e2e/workflow.html?scene=connections&language=en');
-  const row = page.locator('.connection-row').filter({ hasText: /SSH/ }).first();
+  const row = page
+    .locator('.connection-row')
+    .filter({
+      has: page.getByRole('button', { name: /^Switch to / }),
+    })
+    .first();
   const name = await row.locator('.connection-select').getAttribute('aria-label');
   const host = row.locator('.connection-host');
   await expect(host).toBeVisible();
@@ -90,7 +95,7 @@ test('catalog column controls preserve the row connection action', async ({ page
   await width.press('End');
   expect((await row.locator('.connection-address-text').boundingBox())?.width).toBe(360);
   await page.keyboard.press('Escape');
-  await row.getByRole('button', { name: `Connect to ${name}`, exact: true }).click();
+  await row.getByRole('button', { name: `Switch to ${name}`, exact: true }).click();
   await expect(page.locator('.xterm')).toBeVisible();
 });
 

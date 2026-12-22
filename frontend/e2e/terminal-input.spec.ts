@@ -101,7 +101,9 @@ test('local absolute file links open the selected editor after a modifier click'
   await screen.click({ position: { x: 24, y: 8 }, modifiers: ['Control'] });
   await expect.poll(() => opened).toEqual([['terminal-fixture', path, '', 42, 1, 'vscode']]);
   await page.getByRole('button', { name: 'Terminal settings', exact: true }).click();
-  await page.getByRole('button', { name: 'Visual Studio Code', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Visual Studio Code Local file editor', exact: true })
+    .click();
   await page.getByRole('option', { name: 'Visual Studio Code Insiders', exact: true }).click();
   await page.getByRole('button', { name: 'Terminal settings', exact: true }).click();
   await screen.hover({ position: { x: 40, y: 8 } });

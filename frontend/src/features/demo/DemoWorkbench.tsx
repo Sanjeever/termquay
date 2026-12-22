@@ -23,6 +23,7 @@ import type { EditorFormat } from '../files/editorFormat';
 import MonitorPanel from '../monitor/MonitorPanel';
 import TerminalView, { type TerminalHandle } from '../terminal/TerminalView';
 import AppearanceSettings from '../settings/AppearanceSettings';
+import SettingsNavigation from '../settings/SettingsNavigation';
 import { useAppearance } from '../settings/AppearanceProvider';
 import { uiZoomLevels } from '../settings/appearance';
 import {
@@ -505,22 +506,13 @@ export default function DemoWorkbench({
                   </button>
                   <h1>{translate('demo:settings')}</h1>
                 </div>
-                <nav
-                  className="settings-navigation"
-                  aria-label={translate('demo:settingsCategories')}
-                >
-                  {(['appearance', 'terminal'] as const).map((id) => (
-                    <button
-                      key={id}
-                      className={settingsSection === id ? 'selected' : ''}
-                      onClick={() => setSettingsSection(id)}
-                    >
-                      {id === 'appearance'
-                        ? translate('demo:appearance')
-                        : translate('demo:terminalAndEditor')}
-                    </button>
-                  ))}
-                </nav>
+                <SettingsNavigation
+                  demo
+                  section={settingsSection}
+                  onSelect={(id) => {
+                    if (id === 'terminal' || id === 'appearance') setSettingsSection(id);
+                  }}
+                />
               </aside>
               <div className="settings-content">
                 <AppearanceSettings

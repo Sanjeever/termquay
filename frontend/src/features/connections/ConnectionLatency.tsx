@@ -40,7 +40,9 @@ export default function ConnectionLatency({
         : milliseconds! < 300
           ? 'moderate'
           : 'slow'
-      : 'unknown';
+      : result && result.status !== 'jump_required'
+        ? 'failed'
+        : 'unknown';
   const title = [
     translate('connections:tCPConnectionTimeIncludingDNSAndProxyOr'),
     errorMessage(eventError(result)),

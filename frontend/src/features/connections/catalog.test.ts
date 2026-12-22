@@ -1,6 +1,6 @@
 import { test } from 'vitest';
 import { strict as assert } from 'node:assert';
-import { catalogConnections } from './catalog.ts';
+import { catalogConnections, catalogScopes } from './catalog.ts';
 import type {
   Connection,
   ConnectionPreference,
@@ -46,6 +46,23 @@ const preferences = {
 } as Record<string, ConnectionPreference>;
 const scope = { view: 'all', group: '', protocol: 'all', search: '', sort: 'name' as const };
 const ids = (values: Connection[]) => values.map((c) => c.id);
+
+test('open workspaces include disconnected tabs, count each saved connection once and support search', () => {
+  const scopes = catalogScopes(connections, preferences, {
+    a: ['Connected', 'Connecting'],
+    b: [],
+    c: ['Disconnected'],
+    temporary: ['Connected'],
+  });
+  assert.equal(scopes.favorites, 1);
+  assert.equal(scopes.recent, 2);
+  assert.deepEqual(ids(scopes.opened), ['a', 'c']);
+  assert.deepEqual(
+    ids(catalogConnections(scopes.opened, groups, preferences, { ...scope, search: 'host3' })),
+    ['c'],
+  );
+  assert.deepEqual(catalogScopes(connections, preferences, {}).opened, []);
+});
 
 test('port sorts numerically and address sorting does not combine port numbers', () => {
   const values = [

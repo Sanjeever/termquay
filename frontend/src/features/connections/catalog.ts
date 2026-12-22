@@ -7,6 +7,23 @@ import type {
 
 export type CatalogSort = 'name' | 'address' | 'port' | 'username' | 'protocol' | 'recent';
 
+export function catalogScopes(
+  connections: Connection[],
+  preferences: Record<string, ConnectionPreference | undefined>,
+  sessions: Record<string, string[]>,
+) {
+  let favorites = 0;
+  let recent = 0;
+  const opened: Connection[] = [];
+  for (const connection of connections) {
+    const preference = preferences[connection.id];
+    if (preference?.favorite) favorites++;
+    if (preference?.last_connected) recent++;
+    if (sessions[connection.id]?.length) opened.push(connection);
+  }
+  return { favorites, recent, opened };
+}
+
 export function catalogConnections(
   connections: Connection[],
   groups: Group[],

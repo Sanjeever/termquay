@@ -77,7 +77,7 @@ import Icon from '../../components/Icon';
 import ErrorNotice from '../../components/ErrorNotice';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 import { useAppearance } from '../settings/AppearanceProvider';
-import { monospaceFont, terminalTheme } from '../settings/appearance';
+import { monoFonts, monospaceFont, terminalTheme } from '../settings/appearance';
 import {
   CloseTerminal,
   ResizeTerminal,
@@ -101,6 +101,8 @@ import { addWebGLRenderer } from './webglRenderer';
 const CommandIndexDialog = lazy(() => import('./CommandIndexDialog'));
 const RecordingPlayer = lazy(() => import('./RecordingPlayer'));
 const quickInputLimit = 65536;
+const bundledMono = '14px "Geist Mono Variable"';
+const terminalGlyphs = 'W─';
 
 export type TerminalAction =
   | 'lineBreak'
@@ -236,7 +238,29 @@ const TerminalView = forwardRef<
   const { appearance, dark } = useAppearance();
   const localEditor = useRef(appearance.localEditor);
   localEditor.current = appearance.localEditor;
-  const fontFamily = monospaceFont(appearance);
+  // xterm caches cell metrics and glyphs until its font option changes. Keep a
+  // different family while the bundled Latin and box-drawing faces load.
+  const [geistReady, setGeistReady] = useState(() =>
+    document.fonts.check(bundledMono, terminalGlyphs),
+  );
+  const loadingFont = appearance.monoFont === 'geist' && !geistReady;
+  const fontFamily = loadingFont ? monoFonts.system : monospaceFont(appearance);
+  useEffect(() => {
+    clearError('font');
+    if (!loadingFont) return;
+    let cancelled = false;
+    document.fonts.load(bundledMono, terminalGlyphs).then(
+      () => {
+        if (!cancelled) setGeistReady(true);
+      },
+      (error) => {
+        if (!cancelled) reportError('font', uiMessage('terminal:fontLoadFailed', { error }));
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [loadingFont]);
   const colors = terminalTheme(appearance.terminalPalette, dark);
   const renderer = local ? appearance.localTerminalRenderer : appearance.terminalRenderer;
   const requestFit = useRef<() => void>();
@@ -765,7 +789,7 @@ const TerminalView = forwardRef<
   /* oxlint-disable react/exhaustive-deps -- Terminal identity owns the PTY and xterm instance; appearance and size are updated by separate effects. */
   useEffect(() => {
     const term = new Terminal({
-      fontFamily: monospaceFont(appearance),
+      fontFamily,
       fontSize,
       lineHeight: 1.3,
       minimumContrastRatio: 4.5,

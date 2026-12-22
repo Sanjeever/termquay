@@ -319,6 +319,7 @@
   "demoTerminalsDoNotExecuteCommands": "演示终端不执行命令",
   "pastedContentExceedsInputQueueLimit256KiB": "粘贴内容超过输入队列上限（256 KiB）",
   "terminalDataStreamInterrupted": "终端数据流中断",
+  "fontLoadFailed": "无法加载 Geist Mono，已使用系统等宽字体。{{error}}",
   "webGLContextLostBasicRendererRestored": "WebGL 上下文丢失，已恢复基础渲染",
   "webGLUnavailableUsingBasicRenderer": "WebGL 不可用，已使用基础渲染：{{value1}}",
   "inputLockedUnlock": "输入已锁定 · 解锁",

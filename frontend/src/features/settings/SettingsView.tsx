@@ -12,21 +12,8 @@ import type useAutomaticBackup from './useAutomaticBackup';
 import type useUpdates from './useUpdates';
 import type { Connection } from '../../../bindings/github.com/Sanjeever/termquay/internal/store/models';
 import Icon from '../../components/Icon';
+import SettingsNavigation from './SettingsNavigation';
 
-const getSections = () =>
-  [
-    ['appearance', translate('settings:appearance'), 'settings'],
-    ['terminal', translate('settings:terminalAndEditor'), 'terminal'],
-    ['keyboard', translate('settings:keyboardShortcuts'), 'list'],
-    ['snippets', translate('settings:commandSnippets'), 'code'],
-    ['credentials', translate('settings:credentials2'), 'eyeOff'],
-    ['recovery', translate('settings:localDraftRecovery'), 'undo'],
-    ['trust', translate('settings:identityTrust'), 'connections'],
-    ['ai', translate('settings:aIAssistant'), 'sparkles'],
-    ['cli', translate('settings:localCLI'), 'console'],
-    ['backup', translate('settings:backupAndRestore'), 'transfer'],
-    ['about', translate('settings:about'), 'desktop'],
-  ] as const;
 const CLISettings = lazy(() => import('./CLISettings'));
 const AISettings = lazy(() => import('./AISettings'));
 const BackupSettings = lazy(() => import('./BackupSettings'));
@@ -100,39 +87,7 @@ export default function SettingsView({
             </Tooltip>
             <h1>{translate('settings:settings')}</h1>
           </div>
-          <nav
-            className="settings-navigation"
-            aria-label={translate('settings:settingsCategories')}
-            onKeyDown={(event) => {
-              if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
-              event.preventDefault();
-              const buttons = Array.from(
-                event.currentTarget.querySelectorAll<HTMLButtonElement>('button'),
-              );
-              const index = buttons.indexOf(event.target as HTMLButtonElement);
-              const next =
-                event.key === 'Home'
-                  ? 0
-                  : event.key === 'End'
-                    ? buttons.length - 1
-                    : (index + (event.key === 'ArrowDown' ? 1 : -1) + buttons.length) %
-                      buttons.length;
-              buttons[next]?.focus();
-              buttons[next]?.click();
-            }}
-          >
-            {getSections().map(([id, label, icon]) => (
-              <button
-                key={id}
-                className={section === id ? 'selected' : ''}
-                aria-current={section === id ? 'page' : undefined}
-                onClick={() => setSection(id)}
-              >
-                <Icon name={icon} width="16" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </nav>
+          <SettingsNavigation section={section} onSelect={setSection} />
         </aside>
         <div className="settings-content" ref={content}>
           <Suspense

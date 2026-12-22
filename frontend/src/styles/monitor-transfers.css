@@ -47,6 +47,8 @@
   width: min(760px, 56%);
 }
 .monitor-panel {
+  --color-monitor-secondary: #96baf4;
+  --color-monitor-zoom: #96baf430;
   min-width: 0;
   flex: 1;
   padding: 0 12px 12px;
@@ -54,6 +56,10 @@
   background: var(--color-surface);
   overflow-wrap: anywhere;
   container: monitoring / inline-size;
+}
+:root.light .monitor-panel {
+  --color-monitor-secondary: #385eaa;
+  --color-monitor-zoom: #385eaa20;
 }
 .monitor-error {
   display: flex;
@@ -72,7 +78,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  margin-top: 8px;
+  margin-top: 3px;
 }
 .monitor-ranges {
   display: flex;
@@ -81,7 +87,7 @@
   gap: 2px;
   min-width: 0;
   padding: 2px;
-  border-radius: 5px;
+  border-radius: var(--radius);
   background: var(--color-background);
 }
 .monitor-ranges label {
@@ -89,7 +95,7 @@
 }
 .monitor-ranges span {
   display: block;
-  padding: 4px 7px;
+  padding: 3px 6px;
   border-radius: 3px;
   font-size: 11px;
   color: var(--color-muted);
@@ -103,13 +109,21 @@
   outline-offset: -2px;
 }
 .monitor-live[aria-pressed='true'] {
-  color: var(--color-success);
+  background: transparent;
+  color: var(--color-text);
+}
+.monitor-live[aria-pressed='true']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--color-success);
+  border-radius: 50%;
 }
 .monitor-live[aria-pressed='false'] {
   background: var(--color-elevated);
 }
 .monitor-cursor-time {
-  min-height: 17px;
+  min-height: 16px;
   color: var(--color-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -132,12 +146,16 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  min-height: 26px;
+  min-height: 30px;
   font-size: 12px;
   line-height: 1.2;
 }
 .monitor-chart-heading > :first-child {
   margin-right: auto;
+}
+.monitor-chart-heading strong {
+  font: 500 15px var(--font-mono);
+  letter-spacing: -0.03em;
 }
 .monitor-chart-heading strong,
 .monitor-series-values,
@@ -158,6 +176,8 @@
   flex-wrap: wrap;
   column-gap: 7px;
   font-size: 11px;
+  align-items: center;
+  line-height: 1.45;
 }
 .monitor-series-values > span {
   white-space: nowrap;
@@ -171,10 +191,10 @@
   content: '';
 }
 .monitor-dual-series > span + span::before {
-  border-top: 1px dashed var(--color-success);
+  border-top: 1px dashed var(--color-monitor-secondary);
 }
 .monitor-plot {
-  height: 59px;
+  height: calc(var(--row-height) + 9px);
 }
 .monitor-chart-layout[data-expanded='true'] .monitor-plot {
   height: clamp(220px, 48vh, 560px);
@@ -261,6 +281,8 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 12px;
+  padding-block: 8px;
+  border-top: 1px solid var(--color-border);
   color: var(--color-muted);
   font-size: 11px;
 }

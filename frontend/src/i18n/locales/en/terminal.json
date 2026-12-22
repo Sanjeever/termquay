@@ -319,6 +319,7 @@
   "demoTerminalsDoNotExecuteCommands": "Demo terminals do not execute commands",
   "pastedContentExceedsInputQueueLimit256KiB": "Pasted content exceeds input queue limit (256 KiB)",
   "terminalDataStreamInterrupted": "Terminal data stream interrupted",
+  "fontLoadFailed": "Could not load Geist Mono. Using the system monospace font. {{error}}",
   "webGLContextLostBasicRendererRestored": "WebGL context lost; basic renderer restored",
   "webGLUnavailableUsingBasicRenderer": "WebGL unavailable; using basic renderer: {{value1}}",
   "inputLockedUnlock": "Input locked · Unlock",

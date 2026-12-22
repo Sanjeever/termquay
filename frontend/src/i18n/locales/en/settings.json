@@ -286,6 +286,8 @@
   "identityTrust": "Identity trust",
   "about": "About",
   "settings": "Settings",
+  "searchSettings": "Search settings",
+  "noMatchingSettings": "No matching settings",
   "backToWorkspace": "Back to workspace",
   "settingsCategories": "Settings categories",
   "loading": "Loading…",

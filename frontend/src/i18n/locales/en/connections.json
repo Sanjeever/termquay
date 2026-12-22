@@ -1,7 +1,12 @@
 {
   "copyAddress": "Copy address",
   "copyHostAddress": "Copy address {{host}}",
-  "status": "Status",
+  "workspaceStatus": "Workspace",
+  "opened": "Open workspaces",
+  "noOpenedConnections": "No saved connections have an open workspace",
+  "openedFilterTransient": "Filters for open workspaces apply to this session and cannot be saved.",
+  "switchToWorkspace": "Switch",
+  "switchByName": "Switch to {{name}}",
   "confirmDeleteNamed": "Delete “{{name}}”?",
   "ungrouped": "Ungrouped",
   "groups": "Groups",

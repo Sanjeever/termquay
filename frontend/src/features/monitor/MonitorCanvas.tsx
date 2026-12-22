@@ -98,7 +98,7 @@ export default function MonitorCanvas(props: Props) {
       const color = (name: string) => style.getPropertyValue(`--color-${name}`).trim();
       const border = color('border-strong');
       const muted = color('muted');
-      const colors = [color('primary'), color('success')];
+      const colors = [color('primary'), color('monitor-secondary')];
       const timeLabel = new Intl.DateTimeFormat(locale, {
         hour: '2-digit',
         minute: '2-digit',
@@ -107,13 +107,13 @@ export default function MonitorCanvas(props: Props) {
       });
       const grid = slots.map((slot, index) => {
         const top = slot.offsetTop + 5;
-        const height = slot.offsetHeight - (detailed ? 59 : 21);
+        const height = slot.offsetHeight - (detailed ? 59 : 12);
         if (index === 0) firstGridCenter = top + height / 2;
         return {
           id: `grid-${index}`,
-          left: slot.offsetLeft + 56,
+          left: slot.offsetLeft + (detailed ? 56 : 1),
           top,
-          width: Math.max(1, slot.offsetWidth - 73),
+          width: Math.max(1, slot.offsetWidth - (detailed ? 73 : 2)),
           height: Math.max(1, height),
           outerBoundsMode: 'none' as const,
         };
@@ -133,11 +133,12 @@ export default function MonitorCanvas(props: Props) {
           type: 'time',
           min: start,
           max: end,
-          axisLine: { lineStyle: { color: border } },
+          axisLine: { show: detailed, lineStyle: { color: border } },
           axisTick: { show: false },
           axisLabel: {
+            show: detailed,
             color: muted,
-            fontSize: 10,
+            fontSize: 11,
             showMinLabel: false,
             showMaxLabel: false,
             hideOverlap: true,
@@ -165,14 +166,17 @@ export default function MonitorCanvas(props: Props) {
           minInterval: ceiling ? undefined : 1,
           splitNumber: detailed ? 4 : 2,
           axisLabel: {
+            show: detailed,
             color: muted,
-            fontSize: 10,
+            fontSize: 11,
             hideOverlap: true,
             margin: 6,
             formatter: (value: number) =>
               ceiling ? `${value}%` : value < 1024 ? `${value} B/s` : rate(value),
           },
-          splitLine: { lineStyle: { color: border } },
+          splitLine: {
+            lineStyle: { color: detailed ? border : color('border'), opacity: detailed ? 1 : 0.5 },
+          },
         })),
         dataZoom: detailed
           ? [
@@ -192,7 +196,7 @@ export default function MonitorCanvas(props: Props) {
                 labelFormatter: (time: number) => timeLabel.format(time),
                 borderColor: border,
                 backgroundColor: color('elevated'),
-                fillerColor: color('selected'),
+                fillerColor: color('monitor-zoom'),
                 handleStyle: { color: muted },
                 textStyle: { color: muted },
               },
@@ -201,6 +205,7 @@ export default function MonitorCanvas(props: Props) {
         series: plots.flatMap(({ metrics }, axisIndex) =>
           metrics.map((metric, index) => {
             const data = chartSeries(points, metric);
+            const stroke = metric === 'memory' ? colors[1] : colors[index];
             return {
               id: metric,
               type: 'line',
@@ -213,8 +218,8 @@ export default function MonitorCanvas(props: Props) {
                   ? 'circle'
                   : 'none',
               symbolSize: 4,
-              lineStyle: { color: colors[index], width: 1.5, type: index ? 'dashed' : 'solid' },
-              itemStyle: { color: colors[index] },
+              lineStyle: { color: stroke, width: 1.5, type: index ? 'dashed' : 'solid' },
+              itemStyle: { color: stroke },
               emphasis: { disabled: true },
             };
           }),

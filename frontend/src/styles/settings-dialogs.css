@@ -2,7 +2,7 @@
   flex: 1;
   min-height: 0;
   max-width: 800px;
-  padding: 28px 36px;
+  padding: 22px 28px;
 }
 .settings-panel h2 {
   font-size: 16px;
@@ -412,7 +412,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 14px 10px 10px;
+  padding: 12px 10px;
 }
 .settings-header h1 {
   font-size: 14px;
@@ -424,29 +424,42 @@
   min-height: 0;
 }
 .settings-sidebar {
-  width: 204px;
+  width: 214px;
   flex-shrink: 0;
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
   overflow: auto;
 }
 .settings-navigation {
-  padding: 0 10px 16px;
+  padding: 0 8px 16px;
+}
+.settings-navigation small,
+.settings-navigation p {
+  display: block;
+  color: var(--color-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.settings-navigation p {
+  padding: 8px;
 }
 .settings-navigation button {
   display: flex;
   align-items: center;
   gap: 9px;
   width: 100%;
+.settings-search {
+  margin: 0 10px 12px;
+}
   text-align: left;
-  padding: 8px 10px;
-  border-radius: 6px;
+  padding: 5px 10px;
+  min-height: calc(var(--row-height) - 4px);
+  border-radius: var(--radius);
   color: var(--color-muted);
   margin-bottom: 2px;
 }
-.settings-navigation button:nth-child(5),
-.settings-navigation button:last-child {
-  margin-top: 16px;
+.settings-navigation button + button:is([data-section='credentials'], [data-section='about']) {
+  margin-top: 12px;
 }
 .settings-navigation button:hover {
   background: var(--color-hover);
@@ -462,26 +475,21 @@
 }
 .settings-section {
   max-width: 800px;
-  padding: 28px 36px;
+  box-shadow: inset 2px 0 var(--color-primary);
+  font-weight: 500;
+  padding: 22px 28px;
 }
 .settings-section h2 {
-  font-size: 19px;
+  font-size: 16px;
   letter-spacing: -0.02em;
   font-weight: 600;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 .settings-group {
-  padding: 0 16px;
-  border: 1px solid var(--color-border);
-  background: var(--color-selection-muted);
-  border-radius: var(--radius-menu);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .settings-group .settings-row:last-child {
   border-bottom: 0;
-}
-.settings-group [data-slot='wrapper'] {
-  margin-inline-end: 0;
 }
 .settings-group + .terminal-preview {
   margin-top: 0;
@@ -555,8 +563,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 56px;
-  padding: 12px 0;
+  min-height: calc(var(--control-height) + 16px);
+  padding: 8px 0;
   border-bottom: 1px solid var(--color-border);
   gap: 16px;
 }

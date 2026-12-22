@@ -286,6 +286,8 @@
   "identityTrust": "身份信任",
   "about": "关于",
   "settings": "设置",
+  "searchSettings": "搜索设置",
+  "noMatchingSettings": "没有匹配的设置",
   "backToWorkspace": "返回工作区",
   "settingsCategories": "设置分类",
   "loading": "正在载入…",

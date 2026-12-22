@@ -461,11 +461,7 @@ export default function CodeEditor({
           {translate('files:save')}
         </button>
         <span className="editor-save-state" role="status" aria-live="polite">
-          {saving
-            ? translate('files:saving')
-            : dirty
-              ? translate('files:unsaved')
-              : translate('files:noUnsavedChanges')}
+          {saving ? translate('files:saving') : dirty ? translate('files:unsaved') : null}
         </span>
         {onSaveAndValidate && (
           <button className="session-tool" disabled={saving || demo} onClick={onSaveAndValidate}>
