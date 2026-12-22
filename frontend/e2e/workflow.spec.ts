@@ -556,6 +556,8 @@ async function sshWorkflow(
           other: { model: 'alternate', protocol: 'messages' },
         },
       };
+    else if (method === 1802899607)
+      value = { workspace: 'host-a', kind: 'snapshot', text: args[2], terminal: '' };
     else if (method === 3243110741)
       value = { workspace: 'host-a', conversation_id: 'conversation', state: 'idle' };
     else if (method === 2699538183)
@@ -736,6 +738,36 @@ async function openAssistant(page: Page, language = 'en') {
   await expect(page.locator('.ai-panel')).toBeVisible();
   return turns;
 }
+
+test('assistant completes commands and attaches a file without submitting the draft', async ({
+  page,
+}) => {
+  const turns = await openAssistant(page);
+  const input = page.locator('.ai-composer textarea');
+  await input.fill('/mod');
+  await input.press('Tab');
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(page.getByRole('button', { name: /mini.*Model profile/ })).toBeVisible();
+  await input.fill('/mode ask');
+  await input.press('Enter');
+  await expect(page.getByRole('button', { name: /Ask Tool permissions/ })).toBeVisible();
+  await input.fill('Review @file_read');
+  await input.press('Enter');
+  await expect(input).toHaveValue('Review ');
+  const path = page.getByRole('textbox', { name: 'path', exact: true });
+  await path.fill('/etc/example.conf');
+  await path.press('Enter');
+  await expect(page.locator('.ai-pending-reference')).toHaveCount(1);
+  expect(turns).toEqual([]);
+  await input.press('Enter');
+  await expect.poll(() => turns.length).toBe(1);
+  expect(turns[0]).toMatchObject({
+    text: 'Review ',
+    mode: 'ask',
+    references: [{ text: '{"path":"/etc/example.conf"}' }],
+  });
+});
 
 test('assistant separates the summary and timed tools from the reply', async ({ page }) => {
   await openAssistant(page, 'zh-CN');

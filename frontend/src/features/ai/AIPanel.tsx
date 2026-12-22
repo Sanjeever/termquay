@@ -8,6 +8,7 @@ import { Button } from '../../components/ui';
 import SelectControl from '../../components/SelectControl';
 import useAISettings from './useAISettings';
 import { AIContext, type EditProposal } from './AIContext';
+import { useAICompletion, type Completion } from './AICompletion';
 import type { Draft } from '../files/fileDrafts';
 import useAIConversation, { aiRunning } from './useAIConversation';
 import AIConversation, { ReasoningSummary } from './AIConversation';
@@ -96,7 +97,7 @@ export default function AIPanel({
   useTranslation();
   const ai = useAIConversation(workspace, visible, configRevision);
   const [text, setText] = useState('');
-  const [attaching, setAttaching] = useState(false);
+  const [attaching, setAttaching] = useState('');
   const [mode, setMode] = useState('investigate');
   const { settings } = useAISettings();
   const [profile, setProfile] = useState('');
@@ -120,6 +121,89 @@ export default function AIPanel({
   const running = aiRunning(ai.run);
   const messages = ai.page?.messages || [];
   const targetChanged = !!ai.page && ai.page.current_target !== ai.page.conversation.target;
+  async function newConversation() {
+    if (await ai.newConversation()) {
+      setHistory(false);
+      pinned.current = true;
+    }
+  }
+  const commands: Completion[] = [
+    {
+      label: '/model',
+      detail: translate('ai:profile'),
+      options: [
+        {
+          label: settings?.model ?? translate('ai:defaultProfile'),
+          detail: translate('ai:defaultProfile'),
+          choose: () => chooseProfile(''),
+        },
+        ...Object.entries(settings?.profiles ?? {}).map(([name, item]) => ({
+          label: name,
+          detail: item?.model ?? '',
+          choose: () => chooseProfile(name),
+        })),
+      ],
+    },
+    ...(selected && selected.protocol !== 'messages'
+      ? [
+          {
+            label: '/thinking',
+            detail: translate('ai:effort'),
+            options: [
+              {
+                label: translate('ai:defaultProfile'),
+                detail: translate('ai:profile'),
+                choose: () => setEffort(undefined),
+              },
+              { label: 'auto', detail: translate('ai:autoEffort'), choose: () => setEffort('') },
+              ...Object.entries(levels).map(([level, name]) => ({
+                label: level,
+                detail: name,
+                choose: () => setEffort(level),
+              })),
+            ],
+          },
+        ]
+      : []),
+    {
+      label: '/mode',
+      detail: translate('ai:mode'),
+      options: [
+        { label: 'ask', detail: translate('ai:modeAsk'), choose: () => setMode('ask') },
+        {
+          label: 'investigate',
+          detail: translate('ai:modeInvestigate'),
+          choose: () => setMode('investigate'),
+        },
+        { label: 'agent', detail: translate('ai:modeAgent'), choose: () => setMode('agent') },
+      ],
+    },
+    {
+      label: '/context',
+      detail: translate('ai:source'),
+      choose: () => setAttaching('resource_snapshot'),
+    },
+    { label: '/library', detail: translate('ai:library'), choose: () => setLibrary(true) },
+    {
+      label: '/resume',
+      detail: translate('ai:conversationHistory'),
+      choose: () => setHistory(true),
+    },
+    {
+      label: '/new',
+      detail: translate('ai:newConversation'),
+      choose: () => void newConversation(),
+    },
+  ];
+  const completion = useAICompletion(
+    input,
+    text,
+    setText,
+    commands,
+    drafts,
+    setAttaching,
+    visible && !running && !ai.busy && !history && !library,
+  );
   useEffect(() => {
     setAcceptTarget(false);
   }, [ai.page?.conversation.id, ai.page?.current_target]);
@@ -137,6 +221,7 @@ export default function AIPanel({
   }, [visible, ai.run?.revision, ai.page, history, ai.browsing]);
   async function send(kind: 'steer' | 'follow_up' = 'steer') {
     if (!visible || ai.busy || ai.loading || (!text.trim() && !references.length)) return;
+    if (completion.open || attaching) return;
     if (running) {
       if (!references.length && (await ai.queue(kind, text))) setText('');
       return;
@@ -185,12 +270,7 @@ export default function AIPanel({
             className="icon-button"
             aria-label={translate('ai:newConversation')}
             disabled={ai.busy || ai.loading}
-            onClick={async () => {
-              if (await ai.newConversation()) {
-                setHistory(false);
-                pinned.current = true;
-              }
-            }}
+            onClick={() => void newConversation()}
           >
             <Icon name="plus" width="15" />
           </button>
@@ -352,10 +432,15 @@ export default function AIPanel({
           >
             {attaching && !running && (
               <AIContext
+                key={attaching}
+                initialSource={attaching}
                 workspace={workspace}
                 drafts={drafts}
                 onAttach={onAttach}
-                onClose={() => setAttaching(false)}
+                onClose={() => {
+                  setAttaching('');
+                  input.current?.focus();
+                }}
                 onError={ai.setError}
               />
             )}
@@ -385,8 +470,14 @@ export default function AIPanel({
                 ))}
               </div>
             )}
+            {completion.menu}
             <textarea
               ref={input}
+              aria-autocomplete="list"
+              aria-controls={completion.controls}
+              aria-activedescendant={completion.active}
+              onBlur={completion.close}
+              onClick={(event) => completion.update(event.currentTarget)}
               disabled={ai.busy || !visible}
               aria-label={translate('ai:questionToSendToAI')}
               placeholder={translate('ai:askAboutThisHost')}
@@ -395,12 +486,10 @@ export default function AIPanel({
               value={text}
               onChange={(event) => {
                 setText(event.target.value);
-                if (event.target.value === '@' && !running) {
-                  setText('');
-                  setAttaching(true);
-                }
+                completion.update(event.currentTarget);
               }}
               onKeyDown={(event) => {
+                if (completion.handleKey(event)) return;
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
                   void send();
@@ -470,9 +559,21 @@ export default function AIPanel({
                 <button
                   type="button"
                   className="session-tool"
-                  aria-expanded={attaching}
+                  aria-label={translate('ai:commands')}
+                  title={translate('ai:commands')}
+                  onClick={() => completion.show('/')}
+                >
+                  /
+                </button>
+              )}
+              {!running && (
+                <button
+                  type="button"
+                  className="session-tool"
+                  aria-expanded={!!attaching}
                   aria-label={translate('ai:source')}
-                  onClick={() => setAttaching(!attaching)}
+                  title={translate('ai:source')}
+                  onClick={() => (attaching ? setAttaching('') : completion.show('@'))}
                 >
                   {' '}
                   @{' '}
@@ -532,6 +633,8 @@ export default function AIPanel({
                   isDisabled={
                     !visible ||
                     !selected ||
+                    !!attaching ||
+                    completion.open ||
                     ai.busy ||
                     ai.loading ||
                     (!text.trim() && !references.length) ||

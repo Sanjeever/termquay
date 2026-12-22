@@ -20,31 +20,8 @@ export type EditProposal = {
   after: string;
 };
 
-export function AIContext({
-  workspace,
-  drafts,
-  onAttach,
-  onError,
-  onClose,
-}: {
-  workspace: string;
-  drafts: Draft[];
-  onAttach: (ref: Reference) => void;
-  onError: (e: unknown) => void;
-  onClose: () => void;
-}) {
-  useTranslation();
-  const [source, setSource] = useState('resource_snapshot');
-  const [value, setValue] = useState('');
-  const [busy, setBusy] = useState(false);
-  const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
-  const sources: Record<string, [string, string?]> = {
+export function contextSources(): Record<string, [string, string?]> {
+  return {
     resource_snapshot: [t('ai:metrics')],
     process_list: [t('ai:processes')],
     port_list: [t('ai:ports')],
@@ -57,11 +34,40 @@ export function AIContext({
     file_list: [t('ai:directory'), 'path'],
     log_search: [t('ai:logTail'), 'path'],
   };
+}
+
+export function AIContext({
+  initialSource,
+  workspace,
+  drafts,
+  onAttach,
+  onError,
+  onClose,
+}: {
+  initialSource: string;
+  workspace: string;
+  drafts: Draft[];
+  onAttach: (ref: Reference) => void;
+  onError: (e: unknown) => void;
+  onClose: () => void;
+}) {
+  useTranslation();
+  const [source, setSource] = useState(initialSource);
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const sources = contextSources();
   const field = sources[source]?.[1];
   async function attach() {
     setBusy(true);
     try {
-      const draft = drafts.find((d) => 'draft:' + d.path === source);
+      const draft = drafts.find((d) => !d.sudo && 'draft:' + d.path === source);
       const ref = draft
         ? {
             workspace,
@@ -93,7 +99,12 @@ export function AIContext({
     }
   }
   return (
-    <div className="ai-context-controls">
+    <div
+      className="ai-context-controls"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.nativeEvent.isComposing && !busy) onClose();
+      }}
+    >
       <SelectControl
         aria-label={t('ai:source')}
         value={source}
@@ -123,7 +134,10 @@ export function AIContext({
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') e.preventDefault();
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (value && !busy) void attach();
+            }
           }}
         />
       )}
@@ -139,6 +153,15 @@ export function AIContext({
       >
         {t('ai:attach')}
       </Button>
+      <button
+        type="button"
+        className="icon-button"
+        disabled={busy}
+        aria-label={t('ai:cancel')}
+        onClick={onClose}
+      >
+        ×
+      </button>
     </div>
   );
 }

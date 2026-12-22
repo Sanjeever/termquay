@@ -341,6 +341,45 @@
 .ai-composer:focus-within {
   border-color: var(--color-primary);
 }
+.ai-completion {
+  max-height: min(32vh, 256px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-elevated);
+}
+.ai-completion button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 31px;
+  width: 100%;
+  border-radius: var(--radius);
+  padding: 0 8px;
+  text-align: left;
+}
+.ai-completion button:hover {
+  background: var(--color-hover);
+}
+.ai-completion button[aria-selected='true'] {
+  background: var(--color-selected);
+  color: var(--color-primary);
+}
+.ai-completion span,
+.ai-completion small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ai-completion span {
+  flex-shrink: 0;
+  max-width: 60%;
+}
+.ai-completion small {
+  color: var(--color-muted);
+  font-size: 12px;
+}
 .ai-composer textarea {
   display: block;
   width: 100%;
