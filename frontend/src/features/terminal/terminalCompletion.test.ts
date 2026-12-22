@@ -1,5 +1,6 @@
 import { test } from 'vitest';
 import { strict as assert } from 'node:assert';
+import i18n from '../../i18n/index.ts';
 import { commandContext, pathCandidates } from './terminalCompletion.ts';
 import { detailedCommandCount, posixCommands } from './posixCommands.ts';
 
@@ -13,6 +14,28 @@ function context(line: string, cursor = line.length) {
     home: '/home/user',
   });
 }
+test('retained command help follows the current language', async () => {
+  const command = posixCommands.find((item) => item.name === 'ls');
+  assert.ok(command);
+  const initial = i18n.language;
+  try {
+    await i18n.changeLanguage('en');
+    assert.equal(command.description, 'List directory contents');
+    assert.equal(
+      command.options.find((option) => option.name === '-a')?.description,
+      'Include dotfiles',
+    );
+    await i18n.changeLanguage('zh-CN');
+    assert.equal(command.description, '列出目录内容');
+    assert.equal(
+      command.options.find((option) => option.name === '-a')?.description,
+      '包含点开头的文件',
+    );
+  } finally {
+    await i18n.changeLanguage(initial);
+  }
+});
+
 test('POSIX 索引与常用命令定义唯一且有实际用法', () => {
   assert.ok(posixCommands.length >= 160);
   assert.ok(detailedCommandCount >= 40);
