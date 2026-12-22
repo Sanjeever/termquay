@@ -86,7 +86,8 @@ try {
     await compile(cpu);
   }
 } finally {
-  await rm(scratch, { recursive: true, force: true });
+  // Windows can briefly hold the new executable open after compilation.
+  await rm(scratch, { recursive: true, force: true, maxRetries: os === 'windows' ? 10 : 0 });
 }
 
 async function compile(cpu) {
