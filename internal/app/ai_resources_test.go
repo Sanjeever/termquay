@@ -1,10 +1,17 @@
 package app
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestAILibraryIsolation(t *testing.T) {
 	a, _ := aiTestSSH(t)
 	aiTestConfigure(t, a, "https://example.invalid", true)
+	owner := a.workspaces["workspace"]
+	if strings.Contains(aiResourceKey(owner), owner.target) {
+		t.Fatal("plaintext target in settings index")
+	}
 	l, err := a.GetAILibrary("workspace")
 	if err != nil || len(l.Items) == 0 || !l.Items[0].Builtin {
 		t.Fatal("no Pi skills", err)

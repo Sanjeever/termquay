@@ -108,6 +108,14 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 			run.view.ErrorMessage = appmessage.Describe(displayError)
 		}
 		run.view.Pending = nil
+		run.sealed = true
+		run.queues = nil
+		run.answer = ""
+		run.prompt = ""
+		run.library = AILibrary{}
+		run.config = ai.Config{}
+		run.unknownScripts = nil
+		run.rejected = nil
 		run.view.Revision++
 		run.mu.Unlock()
 		a.emitAIChanged(run)

@@ -1,6 +1,8 @@
 package app
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"net/url"
 	"regexp"
@@ -31,7 +33,9 @@ type AILibrary struct {
 }
 
 func aiResourceKey(owner *workspaceOwner) string {
-	return "ai:library:" + owner.target + "\x00" + owner.identity
+	// Setting IDs are plaintext. Keep the account and route out of the index.
+	key := sha256.Sum256([]byte(owner.target + "\x00" + owner.identity))
+	return "ai:library:" + hex.EncodeToString(key[:])
 }
 
 func (a *AppService) aiLibraryLocked(owner *workspaceOwner) (AILibrary, error) {
