@@ -11,6 +11,8 @@ const profile = `(version 1)
 (deny default)
 (allow process-exec (literal (param "WORKER")))
 (allow file-read-metadata sysctl-read)
+; libignition reads the root directory during startup. Do not grant its descendants.
+(allow file-read-data (literal "/"))
 (allow file-read* file-map-executable
  (literal (param "WORKER"))
  (subpath "/System/Library")
