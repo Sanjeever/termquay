@@ -31,6 +31,7 @@ test('an exact host search connects from its catalog row and leaves retry beside
     else if (method === 1509178199) value = { enabled: false, drafts: [] };
     else if (method === 2326168153 || method === 2007269789) value = {};
     else if (method === 841988121) value = { entries: [], active: '' };
+    else if (method === 1630420637) value = { sessions: {}, job: '' };
     else if (method === 1921920895) {
       calls.push(request.args[0]);
       await pending;
@@ -1734,6 +1735,7 @@ test('the file tool owns its task view while transfers survive closing the tool'
     else if (method === 1509178199) value = { enabled: false, drafts: [] };
     else if (method === 2326168153 || method === 2007269789) value = {};
     else if (method === 841988121) value = { entries: [], active: '' };
+    else if (method === 1630420637) value = { sessions: {}, job: '' };
     else if (method === 2404688278)
       value = { path: args[1] || '/local', parent: '/', entries: [], truncated: false };
     else if (method === 706236747) value = 0;

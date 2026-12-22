@@ -32,6 +32,7 @@ test('repeated local newline shortcuts cannot fall through as ordinary Enter', a
       2326168153: {},
       2007269789: {},
       841988121: { entries: [], active: '' },
+      1630420637: { sessions: {}, job: '' },
       706236747: 0,
       3912183842: [{ id: 'shell', name: 'Shell' }],
       1947497108: [],
