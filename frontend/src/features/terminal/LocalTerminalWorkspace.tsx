@@ -215,6 +215,9 @@ const LocalTerminalWorkspace = forwardRef<
     };
     latest.current = [...latest.current, session];
     setSessions(latest.current);
+    // Commit selection with the new pane. TerminalView focuses its input when
+    // the stream opens, after the new terminal has mounted.
+    select(session.id, false);
     return session;
   }
 
@@ -235,7 +238,6 @@ const LocalTerminalWorkspace = forwardRef<
         next[Math.max(0, position)] = session.id;
         return next;
       });
-      select(session.id);
     } catch (error) {
       if (!disposed.current) setError(error);
     } finally {
@@ -276,7 +278,6 @@ const LocalTerminalWorkspace = forwardRef<
       setRows(equalPaneBoundaries(localWorkspaceLayouts[plan.layout].rows));
       setMaximized(false);
       setPanes(plan.panes);
-      select(session.id);
     } catch (error) {
       if (!disposed.current) setError(error);
     } finally {
