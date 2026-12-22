@@ -11,7 +11,7 @@ export default mergeConfig(
           test: {
             name: 'unit',
             environment: 'node',
-            include: ['src/**/*.test.ts', 'e2e/demo/**/*.test.ts'],
+            include: ['src/**/*.test.ts'],
           },
         },
         {
