@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { t } from '../../i18n/index';
 import { CaptureAIReference } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 import type { Draft } from '../files/fileDrafts';
@@ -32,7 +33,7 @@ export function AIContext({
   onError: (e: unknown) => void;
   onClose: () => void;
 }) {
-  const { t } = useTranslation('ai');
+  useTranslation();
   const [source, setSource] = useState('resource_snapshot');
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,17 +45,17 @@ export function AIContext({
     };
   }, []);
   const sources: Record<string, [string, string?]> = {
-    resource_snapshot: [t('metrics')],
-    process_list: [t('processes')],
-    port_list: [t('ports')],
-    service_list: [t('services')],
-    service_logs: [t('serviceLog'), 'unit'],
-    container_list: [t('containers')],
-    container_stats: [t('stats'), 'id'],
-    container_logs: [t('containerLog'), 'id'],
-    file_read: [t('file'), 'path'],
-    file_list: [t('directory'), 'path'],
-    log_search: [t('logTail'), 'path'],
+    resource_snapshot: [t('ai:metrics')],
+    process_list: [t('ai:processes')],
+    port_list: [t('ai:ports')],
+    service_list: [t('ai:services')],
+    service_logs: [t('ai:serviceLog'), 'unit'],
+    container_list: [t('ai:containers')],
+    container_stats: [t('ai:stats'), 'id'],
+    container_logs: [t('ai:containerLog'), 'id'],
+    file_read: [t('ai:file'), 'path'],
+    file_list: [t('ai:directory'), 'path'],
+    log_search: [t('ai:logTail'), 'path'],
   };
   const field = sources[source]?.[1];
   async function attach() {
@@ -94,7 +95,7 @@ export function AIContext({
   return (
     <div className="ai-context-controls">
       <SelectControl
-        aria-label={t('source')}
+        aria-label={t('ai:source')}
         value={source}
         disabled={busy}
         onChange={(e) => {
@@ -111,7 +112,7 @@ export function AIContext({
           .filter((d) => !d.sudo)
           .map((d) => (
             <option key={d.path} value={'draft:' + d.path}>
-              {t('draft')} · {d.path}
+              {t('ai:draft')} · {d.path}
             </option>
           ))}
       </SelectControl>
@@ -136,7 +137,7 @@ export function AIContext({
         }
         onPress={() => void attach()}
       >
-        {t('attach')}
+        {t('ai:attach')}
       </Button>
     </div>
   );

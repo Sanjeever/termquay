@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { t } from '../../i18n/index';
 import { parse } from 'yaml';
 import Modal from '../../components/Modal';
 import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
@@ -27,7 +28,7 @@ export default function AILibraryDialog({
   onClose(): void;
   onInsert(text: string): void;
 }) {
-  const { t } = useTranslation('ai');
+  useTranslation();
   const [library, setLibrary] = useState<AILibrary>();
   const [selected, setSelected] = useState('');
   const [draft, setDraft] = useState(empty);
@@ -55,7 +56,7 @@ export default function AILibraryDialog({
     if (!library) return;
     setBusy(true);
     try {
-      if (!library.items) throw new Error(t('libraryHelp'));
+      if (!library.items) throw new Error(t('ai:libraryHelp'));
       const items = library.items.filter((r) => !r.builtin && r.name !== selected);
       if (!remove) items.push(draft);
       const result = await SaveAILibrary(workspace, { revision: library.revision, items });
@@ -69,7 +70,7 @@ export default function AILibraryDialog({
   }
   async function importSkill(file: File) {
     try {
-      if (file.size > 10240) throw new Error(t('libraryHelp'));
+      if (file.size > 10240) throw new Error(t('ai:libraryHelp'));
       const content = await file.text();
       const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(content);
       const metadata = header && parse(header[1]);
@@ -102,16 +103,16 @@ export default function AILibraryDialog({
       scrollBehavior="inside"
     >
       <ModalContent>
-        <ModalHeader>{t('library')}</ModalHeader>
+        <ModalHeader>{t('ai:library')}</ModalHeader>
         <ModalBody>
           <fieldset className="ai-library" disabled={busy || !library}>
             <SelectControl
               value={selected}
-              aria-label={t('library')}
+              aria-label={t('ai:library')}
               disabled={dirty}
               onChange={(e) => choose(library?.items?.find((r) => r.name === e.target.value))}
             >
-              <option value="">{t('newResource')}</option>
+              <option value="">{t('ai:newResource')}</option>
               {library?.items?.map((r) => (
                 <option key={r.name} value={r.name}>
                   {r.name} · {r.kind}
@@ -121,7 +122,7 @@ export default function AILibraryDialog({
             {!selected && !dirty && (
               <>
                 <label>
-                  {t('importSkill')}
+                  {t('ai:importSkill')}
                   <input
                     type="file"
                     accept=".md"
@@ -133,24 +134,24 @@ export default function AILibraryDialog({
                 </label>
                 {reply && (
                   <Button size="sm" onPress={() => setDraft({ ...empty, content: reply })}>
-                    {t('fromReply')}
+                    {t('ai:fromReply')}
                   </Button>
                 )}
               </>
             )}
             <SelectControl
               value={draft.kind}
-              aria-label={t('resourceType')}
+              aria-label={t('ai:resourceType')}
               disabled={draft.builtin}
               onChange={(e) => setDraft({ ...draft, kind: e.target.value })}
             >
-              <option value="skill">{t('skill')}</option>
-              <option value="note">{t('note')}</option>
-              <option value="prompt">{t('prompt')}</option>
+              <option value="skill">{t('ai:skill')}</option>
+              <option value="note">{t('ai:note')}</option>
+              <option value="prompt">{t('ai:prompt')}</option>
               <option value="mcp">MCP · HTTP</option>
             </SelectControl>
             <label>
-              {t('resourceName')}
+              {t('ai:resourceName')}
               <input
                 readOnly={draft.builtin}
                 value={draft.name}
@@ -159,7 +160,7 @@ export default function AILibraryDialog({
               />
             </label>
             <label>
-              {t('description')}
+              {t('ai:description')}
               <input
                 readOnly={draft.builtin}
                 value={draft.description}
@@ -167,7 +168,7 @@ export default function AILibraryDialog({
               />
             </label>
             <label>
-              {t('resourceText')}
+              {t('ai:resourceText')}
               <textarea
                 rows={9}
                 readOnly={draft.builtin}
@@ -176,7 +177,7 @@ export default function AILibraryDialog({
                 onChange={(e) => setDraft({ ...draft, content: e.target.value })}
               />
             </label>
-            <small>{t('libraryHelp')}</small>
+            <small>{t('ai:libraryHelp')}</small>
           </fieldset>
           {error && (
             <p role="alert" className="error">
@@ -191,15 +192,15 @@ export default function AILibraryDialog({
               isDisabled={busy}
               onPress={() => (confirm ? void save(true) : setConfirm(true))}
             >
-              {t(confirm ? 'confirmRemove' : 'delete2')}
+              {t(confirm ? 'ai:confirmRemove' : 'ai:delete2')}
             </Button>
           )}
           <Button variant="light" onPress={close} isDisabled={busy}>
-            {t(discard ? 'confirmDiscard' : 'cancel')}
+            {t(discard ? 'ai:confirmDiscard' : 'ai:cancel')}
           </Button>
           {dirty && (
             <Button color="primary" onPress={() => void save()} isLoading={busy}>
-              {t('saveResource')}
+              {t('ai:saveResource')}
             </Button>
           )}
           {selected && !dirty && draft.kind !== 'mcp' && (
@@ -209,7 +210,7 @@ export default function AILibraryDialog({
                 onInsert(draft.kind === 'prompt' ? '/' + draft.name + ' ' : draft.content)
               }
             >
-              {t('insert')}
+              {t('ai:insert')}
             </Button>
           )}
         </ModalFooter>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Events } from '@wailsio/runtime';
 import { useTranslation } from 'react-i18next';
+import { t } from '../../i18n/index';
 import { Plus, Square, Trash2, Play, ListChecks } from 'lucide-react';
 import {
   ListAIJobs,
@@ -23,7 +24,7 @@ export default function AgentWorkspace({
   targets: { id: string; name: string; address: string }[];
   visible: boolean;
 }) {
-  const { t, i18n } = useTranslation('ai');
+  const { i18n } = useTranslation();
   const { settings, error: settingsError } = useAISettings();
   const [jobs, setJobs] = useState<AIJob[]>([]);
   const [selected, setSelected] = useState<string>();
@@ -40,14 +41,14 @@ export default function AgentWorkspace({
   const ready = job?.steps?.every((s) => s.state === 'complete');
   const live = ids.filter((id) => targets.some((t) => t.id === id));
   const states: Record<string, string> = {
-    running: t('jobRunning'),
-    comparing: t('jobComparing'),
-    pending: t('jobWaiting'),
-    interrupted: t('jobInterrupted'),
-    failed: t('jobFailed'),
-    stopped: t('jobStopped'),
-    complete: t('jobDone'),
-    review: t('jobReviewState'),
+    running: t('ai:jobRunning'),
+    comparing: t('ai:jobComparing'),
+    pending: t('ai:jobWaiting'),
+    interrupted: t('ai:jobInterrupted'),
+    failed: t('ai:jobFailed'),
+    stopped: t('ai:jobStopped'),
+    complete: t('ai:jobDone'),
+    review: t('ai:jobReviewState'),
   };
   useEffect(() => {
     if (!visible) return;
@@ -84,7 +85,7 @@ export default function AgentWorkspace({
   }
   function start(compare = false) {
     void act(async () => {
-      if (!compare && live.length !== ids.length) throw new Error(t('resumeHelp'));
+      if (!compare && live.length !== ids.length) throw new Error(t('ai:resumeHelp'));
       const result = await StartAIJob(
         job?.id ?? '',
         job ? '' : prompt,
@@ -106,9 +107,9 @@ export default function AgentWorkspace({
   const chooseHosts = (
     <fieldset className="agent-hosts" disabled={busy}>
       <legend>
-        {t('targets')} · {live.length}/8
+        {t('ai:targets')} · {live.length}/8
       </legend>
-      {!targets.length && <span className="muted">{t('noTargets')}</span>}
+      {!targets.length && <span className="muted">{t('ai:noTargets')}</span>}
       {targets.map((target) => (
         <label key={target.id}>
           <input
@@ -127,13 +128,13 @@ export default function AgentWorkspace({
     </fieldset>
   );
   return (
-    <section className="agent-workspace" aria-label={t('jobs')}>
+    <section className="agent-workspace" aria-label={t('ai:jobs')}>
       <aside>
         <Button size="sm" variant="bordered" onPress={() => show('')}>
           <Plus size={14} />
-          {t('newJob')}
+          {t('ai:newJob')}
         </Button>
-        <h2>{t('jobHistory')}</h2>
+        <h2>{t('ai:jobHistory')}</h2>
         {jobs.map((item) => (
           <button
             className="agent-job-link"
@@ -150,13 +151,13 @@ export default function AgentWorkspace({
         ))}
       </aside>
       <section className="agent-job">
-        {!settings?.enabled && <p role="status">{settingsError || t('jobDisabled')}</p>}
+        {!settings?.enabled && <p role="status">{settingsError || t('ai:jobDisabled')}</p>}
         {!job ? (
           <>
-            <h2>{t('newJob')}</h2>
+            <h2>{t('ai:newJob')}</h2>
             <textarea
-              aria-label={t('jobPrompt')}
-              placeholder={t('jobPrompt')}
+              aria-label={t('ai:jobPrompt')}
+              placeholder={t('ai:jobPrompt')}
               rows={4}
               maxLength={4096}
               value={prompt}
@@ -165,11 +166,11 @@ export default function AgentWorkspace({
             {chooseHosts}
             <div className="agent-job-actions">
               <SelectControl
-                aria-label={t('profile')}
+                aria-label={t('ai:profile')}
                 value={profile}
                 onChange={(e) => setProfile(e.target.value)}
               >
-                <option value="">{settings?.model || t('defaultProfile')}</option>
+                <option value="">{settings?.model || t('ai:defaultProfile')}</option>
                 {Object.keys(settings?.profiles ?? {}).map((name) => (
                   <option key={name} value={name}>
                     {name}
@@ -183,7 +184,7 @@ export default function AgentWorkspace({
                 onPress={() => start()}
               >
                 <Play size={13} />
-                {t('startJob')}
+                {t('ai:startJob')}
               </Button>
             </div>
           </>
@@ -206,7 +207,7 @@ export default function AgentWorkspace({
                   }
                 >
                   <Square size={12} />
-                  {t('stopJob')}
+                  {t('ai:stopJob')}
                 </Button>
               ) : (
                 <Button
@@ -226,14 +227,14 @@ export default function AgentWorkspace({
                   }}
                 >
                   <Trash2 size={14} />
-                  {t(confirm === job.id ? 'confirmRemove' : 'deleteJob')}
+                  {t(confirm === job.id ? 'ai:confirmRemove' : 'ai:deleteJob')}
                 </Button>
               )}
               {confirm === job.id && (
                 <>
-                  <span>{t('deleteHelp')}</span>
+                  <span>{t('ai:deleteHelp')}</span>
                   <Button size="sm" onPress={() => setConfirm('')}>
-                    {t('cancel')}
+                    {t('ai:cancel')}
                   </Button>
                 </>
               )}
@@ -246,7 +247,7 @@ export default function AgentWorkspace({
                 open={!!step.result}
               >
                 <summary>
-                  {step.target} · {states[step.state]} {step.truncated && t('jobTruncated')}
+                  {step.target} · {states[step.state]} {step.truncated && t('ai:jobTruncated')}
                 </summary>
                 {step.result && <AIText text={step.result} onError={setError} />}
               </details>
@@ -258,7 +259,7 @@ export default function AgentWorkspace({
             )}
             {job.report && (
               <>
-                <h2>{t('report')}</h2>
+                <h2>{t('ai:report')}</h2>
                 <AIText text={job.report} onError={setError} />
               </>
             )}
@@ -266,7 +267,7 @@ export default function AgentWorkspace({
               job.state !== 'complete' &&
               (ready ? (
                 <>
-                  <p>{t('jobReview')}</p>
+                  <p>{t('ai:jobReview')}</p>
                   <Button
                     size="sm"
                     color="primary"
@@ -274,19 +275,19 @@ export default function AgentWorkspace({
                     onPress={() => start(true)}
                   >
                     <ListChecks size={14} />
-                    {t('compareJob')}
+                    {t('ai:compareJob')}
                   </Button>
                 </>
               ) : (
                 <>
-                  <p>{t('resumeHelp')}</p>
+                  <p>{t('ai:resumeHelp')}</p>
                   {chooseHosts}
                   <Button
                     size="sm"
                     isDisabled={busy || active || !live.length || !settings?.enabled}
                     onPress={() => start()}
                   >
-                    {t('resumeJob')}
+                    {t('ai:resumeJob')}
                   </Button>
                 </>
               ))}
