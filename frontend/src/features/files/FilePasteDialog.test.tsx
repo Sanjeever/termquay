@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
-import type { DirectorySyncPreview } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
+import type { FileTransferPreview } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import FilePasteDialog from './FilePasteDialog';
 
 const api = vi.hoisted(() => ({
@@ -12,7 +12,7 @@ const api = vi.hoisted(() => ({
 vi.mock('../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice', () => ({
   ExecuteFilePaste: api.execute,
   PreviewClipboardPaste: api.preview,
-  CancelDirectorySyncPreview: api.cancel,
+  CancelFileTransferPreview: api.cancel,
 }));
 const preview = {
   id: 'plan',
@@ -21,7 +21,7 @@ const preview = {
   remote: '/target',
   paste_items: [{ source: '/source/file', name: 'file', exists: false }],
   entries: [{ path: 'file', state: 'new', directory: false, size: 1 }],
-} as DirectorySyncPreview;
+} as FileTransferPreview;
 
 test('renaming requires a new preview before copying', async () => {
   const user = userEvent.setup();

@@ -6,11 +6,11 @@ import Modal from '../../components/Modal';
 import SelectControl from '../../components/SelectControl';
 import { useMessageState } from '../../i18n/useMessageState';
 import {
-  CancelDirectorySyncPreview,
+  CancelFileTransferPreview,
   ExecuteFilePaste,
   PreviewClipboardPaste,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
-import type { DirectorySyncPreview } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
+import type { FileTransferPreview } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 
 export default function FilePasteDialog({
   workspace,
@@ -18,7 +18,7 @@ export default function FilePasteDialog({
   onClose,
 }: {
   workspace: string;
-  initialPreview: DirectorySyncPreview;
+  initialPreview: FileTransferPreview;
   onClose(): void;
 }) {
   useTranslation();
@@ -38,7 +38,7 @@ export default function FilePasteDialog({
     () => () => {
       disposed.current = true;
       pending.current?.cancel();
-      void CancelDirectorySyncPreview(latest.current.id);
+      void CancelFileTransferPreview(latest.current.id);
     },
     [],
   );
@@ -51,12 +51,12 @@ export default function FilePasteDialog({
     setError('');
     try {
       if (changed) {
-        await CancelDirectorySyncPreview(preview.id);
+        await CancelFileTransferPreview(preview.id);
         const request = PreviewClipboardPaste(workspace, preview.remote, names);
         pending.current = request;
         const next = await request;
         if (disposed.current) {
-          void CancelDirectorySyncPreview(next.id);
+          void CancelFileTransferPreview(next.id);
           return;
         }
         setPreview(next);

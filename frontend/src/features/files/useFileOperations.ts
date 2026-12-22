@@ -13,7 +13,7 @@ import {
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { Entry } from '../../../bindings/github.com/Sanjeever/termquay/internal/files/models';
 import type {
-  DirectorySyncPreview,
+  FileTransferPreview,
   RemotePathResult,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import useFileTree from './useFileTree';
@@ -83,7 +83,7 @@ export default function useFileOperations({
     };
   }, [id]);
   const [clipboardBusy, setClipboardBusy] = useState(false);
-  const [pastePreview, setPastePreview] = useState<DirectorySyncPreview>();
+  const [pastePreview, setPastePreview] = useState<FileTransferPreview>();
   const [clipboardCopied, setClipboardCopied] = useState(false);
   useEffect(() => {
     const copied = () => setClipboardCopied(true),

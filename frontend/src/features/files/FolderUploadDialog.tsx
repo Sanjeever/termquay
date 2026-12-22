@@ -3,22 +3,14 @@ import { t as translate } from '../../i18n/index.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 
-import SelectControl from '../../components/SelectControl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import {
-  PreviewDirectorySyncFiltered,
-  CancelDirectorySyncPreview,
-  ExecuteDirectorySync,
-  GetSyncPresets,
-  SaveSyncPreset,
-  DeleteSyncPreset,
+  PreviewFolderUpload,
+  CancelFileTransferPreview,
+  UploadFolderContents,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
-import type {
-  DirectorySyncPreview,
-  SyncPreset,
-} from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
-import { CompareDirectorySyncFile } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
+import type { FileTransferPreview } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 
 const states: Record<string, string> = {
   get new() {
@@ -34,84 +26,38 @@ const states: Record<string, string> = {
     return translate('files:conflictUnsupported');
   },
 };
-export default function DirectorySyncDialog({
+export default function FolderUploadDialog({
   id,
   remote,
-  connectionID,
   onClose,
 }: {
   id: string;
   remote: string;
-  connectionID: string;
   onClose(): void;
 }) {
   useTranslation();
-  const [direction, setDirection] = useState('upload');
-  const [preview, setPreview] = useState<DirectorySyncPreview>();
+  const [preview, setPreview] = useState<FileTransferPreview>();
   const [selected, setSelected] = useState(new Set<string>());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useMessageState('');
   const [page, setPage] = useState(0);
   const [local, setLocal] = useState('');
-  const [compareBusy, setCompareBusy] = useState('');
-  const [compared, setCompared] = useState<Record<string, boolean>>({});
-  const comparePending = useRef<ReturnType<typeof CompareDirectorySyncFile>>();
-  useEffect(() => {
-    setCompared({});
-  }, [preview?.id]);
   const [remotePath, setRemotePath] = useState(remote);
   const [exclude, setExclude] = useState('');
-  const [presetName, setPresetName] = useState('');
-  const [presets, setPresets] = useState<SyncPreset[]>([]);
   const exclusions = () =>
     exclude
       .split('\n')
       .map((value) => value.trim())
       .filter(Boolean);
-  useEffect(() => {
-    if (connectionID)
-      GetSyncPresets(connectionID)
-        .then((values) => setPresets(values || []))
-        .catch((e) => setError(e));
-  }, [connectionID, setError]);
-  const pending = useRef<ReturnType<typeof PreviewDirectorySyncFiltered>>();
+  const pending = useRef<ReturnType<typeof PreviewFolderUpload>>();
   const disposed = useRef(false);
   const latest = useRef(preview);
   latest.current = preview;
-  async function compareFile(path: string) {
-    if (!preview || compareBusy) return;
-    setCompareBusy(path);
-    const request = CompareDirectorySyncFile(preview.id, path);
-    comparePending.current = request;
-    try {
-      const result = await request;
-      if (disposed.current || comparePending.current !== request) return;
-      setCompared((previous) => ({ ...previous, [path]: result.equal }));
-      setPreview((previous) =>
-        previous
-          ? {
-              ...previous,
-              entries: (previous.entries || []).map((entry) =>
-                entry.path === path ? { ...entry, state: result.state } : entry,
-              ),
-            }
-          : previous,
-      );
-    } catch (error) {
-      if (!disposed.current && comparePending.current === request) setError(error);
-    } finally {
-      if (comparePending.current === request) {
-        comparePending.current = undefined;
-        setCompareBusy('');
-      }
-    }
-  }
   useEffect(
     () => () => {
       disposed.current = true;
       pending.current?.cancel();
-      comparePending.current?.cancel();
-      if (latest.current) void CancelDirectorySyncPreview(latest.current.id);
+      if (latest.current) void CancelFileTransferPreview(latest.current.id);
     },
     [],
   );
@@ -140,32 +86,24 @@ export default function DirectorySyncDialog({
     );
   }, [preview]);
   function invalidate() {
-    comparePending.current?.cancel();
-    comparePending.current = undefined;
-    setCompareBusy('');
-    if (preview) CancelDirectorySyncPreview(preview.id).catch((e) => setError(e));
+    if (preview) CancelFileTransferPreview(preview.id).catch((e) => setError(e));
     setPreview(undefined);
     setSelected(new Set());
-    setCompared({});
   }
   async function scan() {
     setBusy(true);
     setError('');
     try {
-      if (preview) await CancelDirectorySyncPreview(preview.id);
+      if (preview) await CancelFileTransferPreview(preview.id);
       setPreview(undefined);
       setSelected(new Set());
       setPage(0);
-      const request = PreviewDirectorySyncFiltered(
-        id,
-        direction,
-        local.trim(),
-        remotePath,
-        exclusions(),
-      );
+      const request = PreviewFolderUpload(id, local.trim(), remotePath, exclusions());
       pending.current = request;
       const value = await request;
-      if (!disposed.current && value.id) {
+      if (disposed.current && value.id) {
+        await CancelFileTransferPreview(value.id);
+      } else if (value.id) {
         setPreview(value);
         setLocal(value.local);
       }
@@ -187,22 +125,8 @@ export default function DirectorySyncDialog({
       scrollBehavior="inside"
     >
       <ModalContent>
-        <ModalHeader>{translate('files:directorySync')}</ModalHeader>
+        <ModalHeader>{translate('files:uploadFolderContents')}</ModalHeader>
         <ModalBody>
-          <label className="form-field">
-            {translate('files:direction')}
-            <SelectControl
-              value={direction}
-              onChange={(e) => {
-                setDirection(e.target.value);
-                invalidate();
-              }}
-              disabled={busy}
-            >
-              <option value="upload">{translate('files:localRemote')}</option>
-              <option value="download">{translate('files:remoteLocal')}</option>
-            </SelectControl>
-          </label>
           <label className="form-field">
             {translate('files:localDirectory')}
             <input
@@ -228,7 +152,7 @@ export default function DirectorySyncDialog({
             />
           </label>
           <details>
-            <summary>{translate('files:exclusionRulesAndPresets')}</summary>
+            <summary>{translate('files:exclusionRules')}</summary>
             <div className="connection-options-fields">
               <label className="form-field">
                 {translate('files:exclusionRules')}
@@ -244,93 +168,6 @@ export default function DirectorySyncDialog({
                   disabled={busy}
                 />
               </label>
-              {!!presets.length && (
-                <label className="form-field">
-                  {translate('files:savedPresets')}
-                  <SelectControl
-                    aria-label={translate('files:syncPreset')}
-                    value=""
-                    disabled={busy}
-                    onChange={(e) => {
-                      const preset = presets.find((p) => p.name === e.target.value);
-                      if (preset) {
-                        invalidate();
-                        setPresetName(preset.name);
-                        setLocal(preset.local);
-                        setRemotePath(preset.remote);
-                        setDirection(preset.direction);
-                        setExclude((preset.exclude || []).join('\n'));
-                      }
-                    }}
-                  >
-                    <option value="">{translate('files:selectPreset')}</option>
-                    {presets.map((p) => (
-                      <option key={p.name}>{p.name}</option>
-                    ))}
-                  </SelectControl>
-                </label>
-              )}
-              {connectionID && (
-                <>
-                  <label className="form-field">
-                    {translate('files:presetName')}
-                    <input
-                      aria-label={translate('files:syncPresetName')}
-                      value={presetName}
-                      maxLength={128}
-                      disabled={busy}
-                      onChange={(e) => setPresetName(e.target.value)}
-                    />
-                  </label>
-                  <div className="button-row">
-                    <Button
-                      size="sm"
-                      variant="light"
-                      isDisabled={busy || !presetName.trim() || !local}
-                      onPress={async () => {
-                        setBusy(true);
-                        try {
-                          await SaveSyncPreset({
-                            name: presetName,
-                            connection_id: connectionID,
-                            local,
-                            remote: remotePath,
-                            direction,
-                            exclude: exclusions(),
-                          });
-                          setPresets((await GetSyncPresets(connectionID)) || []);
-                          setError('');
-                        } catch (e) {
-                          setError(e);
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      {translate('files:savePreset')}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="light"
-                      isDisabled={busy || !presets.some((p) => p.name === presetName)}
-                      onPress={async () => {
-                        setBusy(true);
-                        try {
-                          await DeleteSyncPreset(connectionID, presetName);
-                          setPresets((await GetSyncPresets(connectionID)) || []);
-                          setPresetName('');
-                        } catch (e) {
-                          setError(e);
-                        } finally {
-                          setBusy(false);
-                        }
-                      }}
-                    >
-                      {translate('files:deletePreset')}
-                    </Button>
-                  </div>
-                </>
-              )}
             </div>
           </details>
           <Button size="sm" variant="bordered" isDisabled={busy} onPress={() => void scan()}>
@@ -350,7 +187,7 @@ export default function DirectorySyncDialog({
             <>
               <div className="button-row">
                 <Button size="sm" variant="light" onPress={() => setSelected(new Set(allowed))}>
-                  {translate('files:selectAllSyncableItems')}
+                  {translate('files:selectUploadItems')}
                 </Button>
                 <Button size="sm" variant="light" onPress={() => setSelected(new Set())}>
                   {translate('files:clearSelection')}
@@ -366,7 +203,6 @@ export default function DirectorySyncDialog({
                     <th>{translate('files:path')}</th>
                     <th>{translate('files:difference')}</th>
                     <th>{translate('files:bytes')}</th>
-                    <th>{translate('files:contents')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -375,7 +211,7 @@ export default function DirectorySyncDialog({
                       <td>
                         <input
                           type="checkbox"
-                          aria-label={translate('files:sync', { value1: e.path })}
+                          aria-label={translate('files:uploadPath', { value1: e.path })}
                           disabled={!allowed.has(e.path)}
                           checked={selected.has(e.path)}
                           onChange={(event) =>
@@ -394,23 +230,6 @@ export default function DirectorySyncDialog({
                       </td>
                       <td>{states[e.state]}</td>
                       <td>{e.directory ? '' : e.size}</td>
-                      <td>
-                        {!e.directory && ['same', 'update'].includes(e.state) && (
-                          <button
-                            className="session-tool"
-                            disabled={busy || !!compareBusy}
-                            onClick={() => void compareFile(e.path)}
-                          >
-                            {compareBusy === e.path
-                              ? translate('files:comparing')
-                              : compared[e.path] === undefined
-                                ? translate('files:compareContents')
-                                : compared[e.path]
-                                  ? translate('files:identicalContents')
-                                  : translate('files:differentContents')}
-                          </button>
-                        )}
-                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -447,12 +266,12 @@ export default function DirectorySyncDialog({
           </Button>
           <Button
             color="primary"
-            isDisabled={!preview || !selected.size || busy || !!compareBusy}
+            isDisabled={!preview || !selected.size || busy}
             onPress={async () => {
               if (!preview) return;
               setBusy(true);
               try {
-                await ExecuteDirectorySync(preview.id, [...selected]);
+                await UploadFolderContents(preview.id, [...selected]);
                 onClose();
               } catch (e) {
                 setError(e);
@@ -461,7 +280,7 @@ export default function DirectorySyncDialog({
               }
             }}
           >
-            {translate('files:applySelectedDifferences')}
+            {translate('files:uploadSelected')}
           </Button>
         </ModalFooter>
       </ModalContent>

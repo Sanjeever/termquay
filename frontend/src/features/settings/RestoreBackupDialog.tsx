@@ -427,11 +427,7 @@ export default function RestoreBackupDialog({
                           {hint.name}
                           <span className="file-path">{hint.path}</span>
                           <span className="muted">
-                            {hint.setting === 'connection_preferences'
-                              ? translate(
-                                  'settings:reselectPrivateKeyFilesOriginalPathsStayDisabled',
-                                )
-                              : translate('settings:verifyLocalDirectoriesBeforeDirectorySync')}
+                            {translate('settings:reselectPrivateKeyFilesOriginalPathsStayDisabled')}
                           </span>
                         </li>
                       ))}

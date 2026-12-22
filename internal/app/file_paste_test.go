@@ -19,6 +19,9 @@ func TestFilePasteDirectoryAndSameDirectoryCopy(t *testing.T) {
 		t.Fatal(err)
 	}
 	clipboard := &remoteFileClipboard{workspace: "workspace", paths: []string{source}}
+	if _, err := a.previewFilePaste(t.Context(), clipboard, "another", root, nil); err == nil {
+		t.Fatal("accepted a cross-session paste")
+	}
 	preview, err := a.previewFilePaste(t.Context(), clipboard, "workspace", root, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -34,6 +37,9 @@ func TestFilePasteDirectoryAndSameDirectoryCopy(t *testing.T) {
 	}
 	if conflicts != 1 {
 		t.Fatalf("symbolic link was not reported: %+v", preview.Entries)
+	}
+	if _, err := a.UploadFolderContents(preview.ID, []string{"source copy"}); err == nil {
+		t.Fatal("paste plan accepted as a local upload")
 	}
 	view, err := a.ExecuteFilePaste(preview.ID, []FilePasteChoice{{Name: "source copy", Action: "copy"}})
 	if err != nil {
@@ -54,7 +60,7 @@ func TestFilePasteDirectoryAndSameDirectoryCopy(t *testing.T) {
 	if err != nil || preview.PasteItems[0].Name != "source copy 2" {
 		t.Fatal("duplicate name was reused", err)
 	}
-	a.CancelDirectorySyncPreview(preview.ID)
+	a.CancelFileTransferPreview(preview.ID)
 }
 
 func TestFilePasteConflictAndChangedDestination(t *testing.T) {
@@ -140,7 +146,7 @@ func TestFilePasteSourceChangesCancellationAndTypeConflicts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a.CancelDirectorySyncPreview(preview.ID)
+	a.CancelFileTransferPreview(preview.ID)
 	if _, err := a.ExecuteFilePaste(preview.ID, []FilePasteChoice{{Name: "file", Action: "copy"}}); err == nil {
 		t.Fatal("cancelled preview executed")
 	}
@@ -171,5 +177,5 @@ func TestFilePasteSourceChangesCancellationAndTypeConflicts(t *testing.T) {
 			t.Fatalf("type conflict not propagated: %+v", entry)
 		}
 	}
-	a.CancelDirectorySyncPreview(preview.ID)
+	a.CancelFileTransferPreview(preview.ID)
 }

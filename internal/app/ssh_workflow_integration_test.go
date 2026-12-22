@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
 	"io"
 	"net"
 	"os"
@@ -328,32 +327,5 @@ func TestSG1WorkflowResumeAndRemoteCopy(t *testing.T) {
 	actual, err := os.ReadFile(downloadPath)
 	if err != nil || !bytes.Equal(data, actual) {
 		t.Fatal("恢复续传后的完整字节不一致")
-	}
-	sg1WorkflowCommand(t, b, second, "mkdir '"+remote+"/copy'")
-	preview, err := b.PreviewRemoteDirectoryCopy(t.Context(), second, remote, second, remote+"/copy", nil)
-	if err == nil {
-		b.CancelDirectorySyncPreview(preview.ID)
-		t.Fatal("允许同一远端重叠目录复制")
-	}
-	source := remote + "/src"
-	target := remote + "/dst"
-	sg1WorkflowCommand(t, b, second, fmt.Sprintf("mkdir '%s' '%s'; printf copy > '%s/data.txt'", source, target, source))
-	preview, err = b.PreviewRemoteDirectoryCopy(t.Context(), workspace, source, second, target, nil)
-	if err == nil {
-		b.CancelDirectorySyncPreview(preview.ID)
-		t.Fatal("允许其他服务实例的工作区")
-	}
-	third := sg1WorkflowWorkspace(t, b, r)
-	preview, err = b.PreviewRemoteDirectoryCopy(t.Context(), third, source, second, target, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	copyTask, err := b.ExecuteDirectorySync(preview.ID, []string{"data.txt"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	sg1WorkflowWaitTransfer(t, b, copyTask.ID, "done")
-	if sg1WorkflowCommand(t, b, second, "cat '"+target+"/data.txt'").Stdout != "copy" {
-		t.Fatal("远端复制字节不一致")
 	}
 }

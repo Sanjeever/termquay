@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 
 	appmessage "github.com/Sanjeever/termquay/internal/message"
-	terminal "github.com/Sanjeever/termquay/internal/ssh"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -43,12 +42,9 @@ type UploadSubmission struct {
 }
 
 type pendingUpload struct {
-	view            UploadPreview
-	paths           []string
-	sourceWorkspace string
-	sourceOwner     *terminal.Terminal
-	sourceFiles     []os.FileInfo
-	submitting      bool
+	view       UploadPreview
+	paths      []string
+	submitting bool
 }
 
 func (a *AppService) ChooseUploadFiles(id, directory string) (UploadPreview, error) {
@@ -74,8 +70,8 @@ func (a *AppService) prepareUploads(id, directory string, paths []string) (Uploa
 			file.Error = err.Error()
 			file.ErrorMessage = appmessage.Describe(err)
 		} else if info.IsDir() {
-			file.Error = "文件夹请使用目录同步"
-			file.ErrorMessage = appmessage.Describe(appmessage.New("backend:folderUseDirectorySync", "文件夹请使用目录同步"))
+			file.Error = "文件夹请使用“上传文件夹内容”"
+			file.ErrorMessage = appmessage.Describe(appmessage.New("backend:useFolderUpload", "文件夹请使用“上传文件夹内容”"))
 		} else if !info.Mode().IsRegular() {
 			file.Error = "上传支持普通文件，不支持符号链接或特殊文件"
 			file.ErrorMessage = appmessage.Describe(appmessage.New("backend:uploadRegularFilesOnly", "上传支持普通文件，不支持符号链接或特殊文件"))
@@ -136,18 +132,6 @@ func (a *AppService) confirmUpload(ctx context.Context, id, directory string, ov
 	pending.submitting = true
 	a.mu.Unlock()
 	defer func() { a.mu.Lock(); pending.submitting = false; a.mu.Unlock() }()
-	if pending.sourceWorkspace != "" {
-		if direct {
-			return UploadSubmission{}, appmessage.New("backend:directUploadRequiresLocalSource", "直接上传需要本地文件作为来源")
-		}
-		owner, err := a.terminal(pending.sourceWorkspace)
-		if err != nil {
-			return UploadSubmission{}, err
-		}
-		if owner != pending.sourceOwner {
-			return UploadSubmission{}, appmessage.New("backend:sourceSSHConnectionChangedCopyAgain", "来源 SSH 连接已变化，请重新复制")
-		}
-	}
 	c, close, err := a.fileClient(ctx, pending.view.Workspace)
 	if err != nil {
 		return UploadSubmission{}, err
@@ -164,7 +148,6 @@ func (a *AppService) confirmUpload(ctx context.Context, id, directory string, ov
 	result := UploadSubmission{Batch: TransferBatch{Items: []Transfer{}, Errors: []string{}}}
 	remaining := UploadPreview{ID: id, Workspace: pending.view.Workspace, Target: pending.view.Target, Source: pending.view.Source, Directory: directory, Files: []UploadFile{}}
 	paths := []string{}
-	sourceFiles := []os.FileInfo{}
 	for i, file := range pending.view.Files {
 		if file.Supported {
 			var view Transfer
@@ -172,22 +155,11 @@ func (a *AppService) confirmUpload(ctx context.Context, id, directory string, ov
 			var size int64
 			remote := path.Join(directory, file.Name)
 			err = ctx.Err()
-			if err == nil && pending.sourceWorkspace != "" {
-				var targetOwner *terminal.Terminal
-				targetOwner, err = a.terminal(pending.view.Workspace)
-				if err == nil {
-					size = pending.sourceFiles[i].Size()
-					run = a.remoteCopyOperation(pending.sourceWorkspace, pending.paths[i], pending.view.Workspace, remote, overwrite, true, pending.sourceOwner, targetOwner, pending.sourceFiles[i], nil)
-				}
-			} else if err == nil {
+			if err == nil {
 				size, run, err = a.uploadOperationWithMode(pending.view.Workspace, pending.paths[i], remote, overwrite, direct)
 			}
 			if err == nil {
-				if pending.sourceWorkspace != "" {
-					view, err = a.startTransfer(pending.view.Workspace, file.Name, "copy", size, run, transferSpec{workspace: pending.view.Workspace, remote: pending.paths[i], local: remote, direction: "copy", batchID: id})
-				} else {
-					view, err = a.startTransfer(pending.view.Workspace, file.Name, "upload", size, run, transferSpec{workspace: pending.view.Workspace, local: pending.paths[i], remote: remote, direction: "upload", overwrite: overwrite, direct: direct, batchID: id})
-				}
+				view, err = a.startTransfer(pending.view.Workspace, file.Name, "upload", size, run, transferSpec{workspace: pending.view.Workspace, local: pending.paths[i], remote: remote, direction: "upload", overwrite: overwrite, direct: direct, batchID: id})
 			}
 			if err == nil {
 				result.Batch.Items = append(result.Batch.Items, view)
@@ -199,9 +171,6 @@ func (a *AppService) confirmUpload(ctx context.Context, id, directory string, ov
 		result.Batch.Errors = append(result.Batch.Errors, file.Name+": "+file.Error)
 		remaining.Files = append(remaining.Files, file)
 		paths = append(paths, pending.paths[i])
-		if pending.sourceWorkspace != "" {
-			sourceFiles = append(sourceFiles, pending.sourceFiles[i])
-		}
 	}
 	a.mu.Lock()
 	if a.uploadPreview == pending {
@@ -209,7 +178,6 @@ func (a *AppService) confirmUpload(ctx context.Context, id, directory string, ov
 			a.uploadPreview = nil
 		} else {
 			pending.view, pending.paths = remaining, paths
-			pending.sourceFiles = sourceFiles
 			result.Pending = remaining
 		}
 	}

@@ -15,38 +15,7 @@ import (
 	"github.com/pkg/sftp"
 )
 
-func (a *AppService) CopyRemoteFile(ctx context.Context, sourceID, sourcePath, targetID, targetPath string, overwrite bool) (Transfer, error) {
-	if err := validateRemotePaths([]string{sourcePath}); err != nil {
-		return Transfer{}, err
-	}
-	if err := validateRemotePaths([]string{targetPath}); err != nil {
-		return Transfer{}, err
-	}
-	sourceOwner, err := a.terminal(sourceID)
-	if err != nil {
-		return Transfer{}, err
-	}
-	targetOwner, err := a.terminal(targetID)
-	if err != nil {
-		return Transfer{}, err
-	}
-	source, release, err := a.fileClient(ctx, sourceID)
-	if err != nil {
-		return Transfer{}, err
-	}
-	info, err := source.Lstat(sourcePath)
-	release()
-	if err != nil {
-		return Transfer{}, err
-	}
-	if !info.Mode().IsRegular() || info.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 {
-		return Transfer{}, appmessage.New("backend:crossWorkspaceCopySupportsRegularFilesWithoutSpecial", "跨工作区复制支持无特殊权限位的普通文件")
-	}
-	run := a.remoteCopyOperation(sourceID, sourcePath, targetID, targetPath, overwrite, false, sourceOwner, targetOwner, info, nil)
-	return a.startTransfer(targetID, path.Base(sourcePath)+" → "+path.Base(targetPath), "copy", info.Size(), run, transferSpec{workspace: targetID, remote: sourcePath, local: targetPath, direction: "copy"})
-}
-
-func (a *AppService) remoteCopyOperation(sourceID, sourcePath, targetID, targetPath string, overwrite, skipExisting bool, sourceOwner, targetOwner *terminal.Terminal, info os.FileInfo, expected *transferExpectation) func(context.Context, func(int64, int64)) error {
+func (a *AppService) remoteCopyOperation(workspace, sourcePath, targetPath string, overwrite bool, targetOwner *terminal.Terminal, info os.FileInfo, expected transferExpectation) func(context.Context, func(int64, int64)) error {
 	return func(ctx context.Context, report func(int64, int64)) (result error) {
 		if !info.Mode().IsRegular() || info.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 {
 			return appmessage.New("backend:copySupportsRegularFilesWithoutSpecialPermissionBits", "复制支持无特殊权限位的普通文件")
@@ -54,30 +23,26 @@ func (a *AppService) remoteCopyOperation(sourceID, sourcePath, targetID, targetP
 		ctx, cancel := context.WithCancel(ctx)
 		defer cancel()
 		a.mu.Lock()
-		sourceWorkspace := a.workspaces[sourceID]
+		sourceWorkspace := a.workspaces[workspace]
 		a.mu.Unlock()
 		if sourceWorkspace == nil {
 			return appmessage.New("backend:sourceWorkspaceClosed", "来源工作区已关闭")
 		}
 		stopSource := context.AfterFunc(sourceWorkspace.ctx, cancel)
 		defer stopSource()
-		currentSource, err := a.terminal(sourceID)
+		currentSource, err := a.terminal(workspace)
 		if err != nil {
 			return err
 		}
-		currentTarget, err := a.terminal(targetID)
-		if err != nil {
-			return err
-		}
-		if currentSource != sourceOwner || currentTarget != targetOwner {
+		if currentSource != targetOwner {
 			return appmessage.New("backend:theCopySConnectionChanged", "复制所属连接已变化")
 		}
-		s, releaseSource, err := a.fileClient(ctx, sourceID)
+		s, releaseSource, err := a.fileClient(ctx, workspace)
 		if err != nil {
 			return err
 		}
 		defer releaseSource()
-		d, releaseTarget, err := a.fileWriteClient(ctx, targetID)
+		d, releaseTarget, err := a.fileWriteClient(ctx, workspace)
 		if err != nil {
 			return err
 		}
@@ -90,20 +55,15 @@ func (a *AppService) remoteCopyOperation(sourceID, sourcePath, targetID, targetP
 		if err != nil {
 			return err
 		}
-		if sourceID == targetID && canonicalSource == path.Join(canonicalParent, path.Base(targetPath)) {
+		if canonicalSource == path.Join(canonicalParent, path.Base(targetPath)) {
 			return appmessage.New("backend:sourceAndDestinationAreTheSameFile", "源文件与目标相同")
 		}
 		before, err := d.Lstat(targetPath)
 		if err != nil && !os.IsNotExist(err) {
 			return err
 		}
-		if expected != nil {
-			if expected.targetExists && (before == nil || !files.SameSyncNode(files.SyncInfo(before), expected.target)) || !expected.targetExists && before != nil {
-				return appmessage.New("backend:destinationChangedAfterPreview", "目标自预览后已变化")
-			}
-		}
-		if before != nil && !overwrite && skipExisting {
-			return errTransferSkipped
+		if expected.targetExists && (before == nil || !files.SameSyncNode(files.SyncInfo(before), expected.target)) || !expected.targetExists && before != nil {
+			return appmessage.New("backend:destinationChangedAfterPreview", "目标自预览后已变化")
 		}
 		if before != nil && (!overwrite || !before.Mode().IsRegular()) {
 			return appmessage.New("backend:destinationExistsOrIsNotARegularFile", "同名目标已存在或不是普通文件")

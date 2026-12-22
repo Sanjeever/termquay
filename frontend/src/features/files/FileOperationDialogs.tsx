@@ -2,7 +2,7 @@ import Modal from '../../components/Modal';
 import { t as translate } from '../../i18n/index.ts';
 import { lazy, Suspense } from 'react';
 import { Button, ModalBody, ModalContent, ModalHeader, ModalFooter } from '../../components/ui';
-import DirectorySyncDialog from './DirectorySyncDialog';
+import FolderUploadDialog from './FolderUploadDialog';
 import RemoteLogDialog from './RemoteLogDialog';
 import type { FileBrowserViews } from './useFileBrowser';
 
@@ -10,7 +10,6 @@ const FileSearchDialog = lazy(() => import('./FileSearchDialog'));
 const FilePasteDialog = lazy(() => import('./FilePasteDialog'));
 export default function FileOperationDialogs({
   id,
-  connectionID,
   visible,
   onOpenFile,
   directory,
@@ -27,8 +26,8 @@ export default function FileOperationDialogs({
   setPastePreview,
   overwrite,
   setOverwrite,
-  syncOpen,
-  setSyncOpen,
+  folderUploadOpen,
+  setFolderUploadOpen,
   logPath,
   setLogPath,
   searchOpen,
@@ -146,13 +145,12 @@ export default function FileOperationDialogs({
           </form>
         </ModalContent>
       </Modal>
-      {syncOpen && (
-        <DirectorySyncDialog
+      {folderUploadOpen && (
+        <FolderUploadDialog
           key={id}
           id={id}
           remote={directory}
-          connectionID={connectionID}
-          onClose={() => setSyncOpen(false)}
+          onClose={() => setFolderUploadOpen(false)}
         />
       )}
       {pastePreview && (

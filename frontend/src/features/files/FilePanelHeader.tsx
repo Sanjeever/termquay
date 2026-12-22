@@ -34,7 +34,7 @@ export default function FilePanelHeader({
   setDescending,
   showHidden,
   setShowHidden,
-  setSyncOpen,
+  setFolderUploadOpen,
   refreshDirectory,
   fileClipboard,
 }: FileBrowserViews['filePanelHeader']) {
@@ -124,7 +124,7 @@ export default function FilePanelHeader({
             aria-label={translate('files:fileViewOptions')}
             disabledKeys={
               demoDirectories
-                ? ['upload', 'transfers', 'terminal', 'sync']
+                ? ['upload', 'terminal', 'folderUpload']
                 : readOnly || !directory
                   ? ['upload']
                   : []
@@ -138,7 +138,7 @@ export default function FilePanelHeader({
                   new CustomEvent('termquay:choose-upload', { detail: { id, directory } }),
                 );
               if (key === 'terminal') onTerminalDirectory?.(directory);
-              if (key === 'sync') setSyncOpen(true);
+              if (key === 'folderUpload') setFolderUploadOpen(true);
               if (key === 'copy')
                 navigator.clipboard.writeText(directory).catch((error) => setError(error));
               if (key === 'hidden') setShowHidden((value) => !value);
@@ -216,8 +216,8 @@ export default function FilePanelHeader({
             <DropdownItem key="copy" isDisabled={!directory}>
               {translate('files:copyCurrentDirectoryPath')}
             </DropdownItem>
-            <DropdownItem key="sync" isDisabled={!directory}>
-              {translate('files:directorySync')}
+            <DropdownItem key="folderUpload" isDisabled={readOnly || working || !directory}>
+              {translate('files:uploadFolderContents')}
             </DropdownItem>
           </DropdownMenu>
         </Dropdown>

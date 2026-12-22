@@ -403,16 +403,6 @@ export interface CredentialReference {
     "names": string[] | null;
 }
 
-export interface DirectorySyncPreview {
-    "id": string;
-    "direction": string;
-    "local": string;
-    "remote": string;
-    "entries": files$0.SyncEntry[] | null;
-    "exclude"?: string[] | null;
-    "paste_items"?: FilePasteItem[] | null;
-}
-
 export interface DraftRecoveryState {
     "enabled": boolean;
     "session_only": boolean;
@@ -428,6 +418,16 @@ export interface FilePasteItem {
     "source": string;
     "name": string;
     "exists": boolean;
+}
+
+export interface FileTransferPreview {
+    "id": string;
+    "direction": string;
+    "local": string;
+    "remote": string;
+    "entries": files$0.SyncEntry[] | null;
+    "exclude"?: string[] | null;
+    "paste_items"?: FilePasteItem[] | null;
 }
 
 export interface ImagePreview {
@@ -770,21 +770,6 @@ export interface StorageStatus {
     "mode": string;
     "unlocked": boolean;
     "can_create": boolean;
-}
-
-export interface SyncContentComparison {
-    "path": string;
-    "equal": boolean;
-    "state": string;
-}
-
-export interface SyncPreset {
-    "name": string;
-    "connection_id": string;
-    "local": string;
-    "remote": string;
-    "direction": string;
-    "exclude": string[] | null;
 }
 
 export interface TmuxSession {

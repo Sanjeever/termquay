@@ -296,7 +296,7 @@ func TestUploadPreparationReportsUnsupportedFilesAndLimits(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !preview.Files[0].Supported || preview.Files[0].Size != 0 || !strings.Contains(preview.Files[1].Error, "目录同步") || !strings.Contains(preview.Files[2].Error, "同名") || preview.Files[3].Error == "" {
+	if !preview.Files[0].Supported || preview.Files[0].Size != 0 || preview.Files[1].ErrorMessage == nil || preview.Files[1].ErrorMessage.MessageCode != "backend:useFolderUpload" || !strings.Contains(preview.Files[2].Error, "同名") || preview.Files[3].Error == "" {
 		t.Fatalf("文件类型或同名检查失效: %+v", preview.Files)
 	}
 	for _, file := range preview.Files[1:] {

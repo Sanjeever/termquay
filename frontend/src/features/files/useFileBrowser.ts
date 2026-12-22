@@ -60,7 +60,7 @@ export default function useFileBrowser({
   useTranslation();
   const [menu, setMenu] = useState('');
   const [error, setError] = useMessageState('');
-  const [syncOpen, setSyncOpen] = useState(false);
+  const [folderUploadOpen, setFolderUploadOpen] = useState(false);
   const [logPath, setLogPath] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => {
@@ -291,7 +291,7 @@ export default function useFileBrowser({
       setDescending,
       showHidden,
       setShowHidden,
-      setSyncOpen,
+      setFolderUploadOpen,
       refreshDirectory,
       fileClipboard,
     },
@@ -375,7 +375,6 @@ export default function useFileBrowser({
     },
     fileOperationDialogs: {
       id,
-      connectionID,
       visible,
       onOpenFile,
       directory,
@@ -392,8 +391,8 @@ export default function useFileBrowser({
       setPastePreview,
       overwrite,
       setOverwrite,
-      syncOpen,
-      setSyncOpen,
+      folderUploadOpen,
+      setFolderUploadOpen,
       logPath,
       setLogPath,
       searchOpen,

@@ -59,8 +59,8 @@ export function CancelAndDiscardTransfer(id: string, workspace: string): $Cancel
     return $Call.ByID(279675370, id, workspace);
 }
 
-export function CancelDirectorySyncPreview(id: string): $CancellablePromise<void> {
-    return $Call.ByID(3885577300, id);
+export function CancelFileTransferPreview(id: string): $CancellablePromise<void> {
+    return $Call.ByID(4242186795, id);
 }
 
 export function CancelRestorePreview(id: string): $CancellablePromise<void> {
@@ -158,10 +158,6 @@ export function CloseWorkspace(id: string): $CancellablePromise<void> {
     return $Call.ByID(202011795, id);
 }
 
-export function CompareDirectorySyncFile(id: string, relative: string): $CancellablePromise<$models.SyncContentComparison> {
-    return $Call.ByID(4208465317, id, relative);
-}
-
 export function CompleteTerminalPath(workspace: string, terminal: string, directory: string, prefix: string, directoriesOnly: boolean): $CancellablePromise<$models.CompletionPaths> {
     return $Call.ByID(3874034242, workspace, terminal, directory, prefix, directoriesOnly);
 }
@@ -204,10 +200,6 @@ export function ConfirmUpload(id: string, directory: string, overwrite: boolean)
 
 export function ConfirmUploadDirect(id: string, directory: string, overwrite: boolean): $CancellablePromise<$models.UploadSubmission> {
     return $Call.ByID(2827713066, id, directory, overwrite);
-}
-
-export function CopyRemoteFile(sourceID: string, sourcePath: string, targetID: string, targetPath: string, overwrite: boolean): $CancellablePromise<$models.Transfer> {
-    return $Call.ByID(1619394583, sourceID, sourcePath, targetID, targetPath, overwrite);
 }
 
 export function CopyRemoteFiles(id: string, paths: string[] | null): $CancellablePromise<void> {
@@ -266,10 +258,6 @@ export function DeleteSnippet(id: string): $CancellablePromise<void> {
     return $Call.ByID(2441431370, id);
 }
 
-export function DeleteSyncPreset(connectionID: string, name: string): $CancellablePromise<void> {
-    return $Call.ByID(3894790589, connectionID, name);
-}
-
 export function DeleteTunnelPreset(connectionID: string, name: string): $CancellablePromise<void> {
     return $Call.ByID(33593236, connectionID, name);
 }
@@ -308,10 +296,6 @@ export function EnableAutomaticBackup(options: backup$0.WebDAVOptions, password:
 
 export function EnableCommandNotification(): $CancellablePromise<void> {
     return $Call.ByID(2440707361);
-}
-
-export function ExecuteDirectorySync(id: string, selected: string[] | null): $CancellablePromise<$models.Transfer> {
-    return $Call.ByID(1166658499, id, selected);
 }
 
 export function ExecuteFilePaste(id: string, choices: $models.FilePasteChoice[] | null): $CancellablePromise<$models.Transfer> {
@@ -448,10 +432,6 @@ export function GetSnapshotDetails(path: string, password: string): $Cancellable
 
 export function GetStorageStatus(): $CancellablePromise<$models.StorageStatus> {
     return $Call.ByID(3480260673);
-}
-
-export function GetSyncPresets(connectionID: string): $CancellablePromise<$models.SyncPreset[] | null> {
-    return $Call.ByID(3816379003, connectionID);
 }
 
 export function GetTerminalLogStatus(id: string): $CancellablePromise<ssh$0.TerminalLogStatus> {
@@ -642,10 +622,6 @@ export function ParseQuickConnection(value: string): $CancellablePromise<store$0
     return $Call.ByID(2288405752, value);
 }
 
-export function PasteClipboardFiles(id: string, directory: string): $CancellablePromise<void> {
-    return $Call.ByID(3433277032, id, directory);
-}
-
 export function PauseTerminalLog(id: string): $CancellablePromise<ssh$0.TerminalLogStatus> {
     return $Call.ByID(1209150522, id);
 }
@@ -658,16 +634,12 @@ export function PrepareImagePreview(id: string, remote: string): $CancellablePro
     return $Call.ByID(1916396934, id, remote);
 }
 
-export function PreviewClipboardPaste(workspace: string, directory: string, names: string[] | null): $CancellablePromise<$models.DirectorySyncPreview> {
+export function PreviewClipboardPaste(workspace: string, directory: string, names: string[] | null): $CancellablePromise<$models.FileTransferPreview> {
     return $Call.ByID(1416262919, workspace, directory, names);
 }
 
-export function PreviewDirectorySync(workspace: string, direction: string, local: string, remote: string): $CancellablePromise<$models.DirectorySyncPreview> {
-    return $Call.ByID(936556326, workspace, direction, local, remote);
-}
-
-export function PreviewDirectorySyncFiltered(workspace: string, direction: string, local: string, remote: string, exclude: string[] | null): $CancellablePromise<$models.DirectorySyncPreview> {
-    return $Call.ByID(3597303297, workspace, direction, local, remote, exclude);
+export function PreviewFolderUpload(workspace: string, local: string, remote: string, exclude: string[] | null): $CancellablePromise<$models.FileTransferPreview> {
+    return $Call.ByID(1205295847, workspace, local, remote, exclude);
 }
 
 export function PreviewKnownHostsImport(text: string): $CancellablePromise<$models.KnownHostsPreview> {
@@ -684,10 +656,6 @@ export function PreviewLocalRestoreWithRecovery(secret: string): $CancellablePro
 
 export function PreviewPuTTYImport(): $CancellablePromise<$models.SSHImportPreview> {
     return $Call.ByID(1003398261);
-}
-
-export function PreviewRemoteDirectoryCopy(sourceID: string, sourcePath: string, targetID: string, targetPath: string, exclude: string[] | null): $CancellablePromise<$models.DirectorySyncPreview> {
-    return $Call.ByID(321240938, sourceID, sourcePath, targetID, targetPath, exclude);
 }
 
 export function PreviewRestore(options: backup$0.WebDAVOptions, path: string, password: string): $CancellablePromise<$models.RestorePreview> {
@@ -902,10 +870,6 @@ export function SaveSudoFile(id: string, document: files$0.Document, password: s
     return $Call.ByID(3363949564, id, document, password);
 }
 
-export function SaveSyncPreset(preset: $models.SyncPreset): $CancellablePromise<void> {
-    return $Call.ByID(3456934443, preset);
-}
-
 export function SaveTunnelPreset(preset: $models.TunnelPreset): $CancellablePromise<void> {
     return $Call.ByID(972289902, preset);
 }
@@ -1104,6 +1068,10 @@ export function UnsubscribeMonitor(id: string): $CancellablePromise<void> {
 
 export function UpdateCredential(id: string, auth: ssh$0.Request, expectedConnections: string[] | null): $CancellablePromise<void> {
     return $Call.ByID(1583223702, id, auth, expectedConnections);
+}
+
+export function UploadFolderContents(id: string, selected: string[] | null): $CancellablePromise<$models.Transfer> {
+    return $Call.ByID(2712421873, id, selected);
 }
 
 export function UseSessionStorage(): $CancellablePromise<void> {

@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-func TestSG1DirectorySync(t *testing.T) {
+func TestSG1FolderUpload(t *testing.T) {
 	password := os.Getenv("SSH_MCP_SERVER_SG1_PASSWORD")
 	if password == "" {
 		t.Skip("未配置真实 SSH 凭据")
@@ -103,19 +103,19 @@ func TestSG1DirectorySync(t *testing.T) {
 			t.Fatalf("同步状态 %s，期望 %s: %s", task.view.State, want, task.view.Error)
 		}
 	}
-	preview, err := a.previewDirectorySync(ctx, opened.ID, "upload", local, remote)
+	preview, err := a.PreviewFolderUpload(ctx, opened.ID, local, remote, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(preview.Entries) != 3 {
 		t.Fatal("预览包含额外目标或遗漏空目录")
 	}
-	task, err := a.ExecuteDirectorySync(preview.ID, []string{"sub", "empty"})
+	task, err := a.UploadFolderContents(preview.ID, []string{"sub", "empty"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	wait(task, "done")
-	preview, err = a.previewDirectorySync(ctx, opened.ID, "upload", local, remote)
+	preview, err = a.PreviewFolderUpload(ctx, opened.ID, local, remote, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,26 +124,26 @@ func TestSG1DirectorySync(t *testing.T) {
 			t.Fatal("同步后时间或大小不一致")
 		}
 	}
-	a.CancelDirectorySyncPreview(preview.ID)
+	a.CancelFileTransferPreview(preview.ID)
 	if _, err = c.Lstat(remote + "/extra.txt"); err != nil {
 		t.Fatal("同步删除多余目标")
 	}
 	if err = os.WriteFile(source, append(data, 1), 0600); err != nil {
 		t.Fatal(err)
 	}
-	preview, err = a.previewDirectorySync(ctx, opened.ID, "upload", local, remote)
+	preview, err = a.PreviewFolderUpload(ctx, opened.ID, local, remote, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err = os.WriteFile(source, append(data, 1, 2), 0600); err != nil {
 		t.Fatal(err)
 	}
-	task, err = a.ExecuteDirectorySync(preview.ID, []string{"sub/test.bin"})
+	task, err = a.UploadFolderContents(preview.ID, []string{"sub/test.bin"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	wait(task, "failed")
-	preview, err = a.previewDirectorySync(ctx, opened.ID, "upload", local, remote)
+	preview, err = a.PreviewFolderUpload(ctx, opened.ID, local, remote, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,37 +153,23 @@ func TestSG1DirectorySync(t *testing.T) {
 	}
 	changed.Write([]byte{8})
 	changed.Close()
-	task, err = a.ExecuteDirectorySync(preview.ID, []string{"sub/test.bin"})
+	task, err = a.UploadFolderContents(preview.ID, []string{"sub/test.bin"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	wait(task, "failed")
-	download := t.TempDir()
-	preview, err = a.previewDirectorySync(ctx, opened.ID, "download", download, remote)
-	if err != nil {
-		t.Fatal(err)
-	}
-	task, err = a.ExecuteDirectorySync(preview.ID, []string{"sub", "empty", "extra.txt"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	wait(task, "done")
-	got, err := os.ReadFile(filepath.Join(download, "sub", "test.bin"))
-	if err != nil || !bytes.Equal(got, append(data, 8)) {
-		t.Fatal("远端到本地同步内容不一致")
-	}
 	if err = c.Symlink("/tmp", remote+"/unsafe"); err != nil {
 		t.Fatal(err)
 	}
-	preview, err = a.previewDirectorySync(ctx, opened.ID, "download", download, remote)
+	preview, err = a.PreviewFolderUpload(ctx, opened.ID, local, remote, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = a.ExecuteDirectorySync(preview.ID, []string{"unsafe"}); err == nil {
+	if _, err = a.UploadFolderContents(preview.ID, []string{"unsafe"}); err == nil {
 		t.Fatal("符号链接进入执行计划")
 	}
-	if _, err = a.ExecuteDirectorySync(preview.ID, []string{"../escape"}); err == nil {
+	if _, err = a.UploadFolderContents(preview.ID, []string{"../escape"}); err == nil {
 		t.Fatal("越界选择进入执行计划")
 	}
-	a.CancelDirectorySyncPreview(preview.ID)
+	a.CancelFileTransferPreview(preview.ID)
 }
