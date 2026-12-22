@@ -1,4 +1,5 @@
 {
+  "sidebarWidth": "Connection sidebar width",
   "copyAddress": "Copy address",
   "copyHostAddress": "Copy address {{host}}",
   "workspaceStatus": "Workspace",

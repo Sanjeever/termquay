@@ -11,7 +11,11 @@ import useAISettings from '../ai/useAISettings';
 import { addAIReference } from '../ai/references';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 
-export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace>) {
+export default function useSSHDocks(
+  workspace: ReturnType<typeof useSSHWorkspace>,
+  sidebarVisible = false,
+  onShowFiles?: () => void,
+) {
   const {
     id,
     sessionID,
@@ -72,10 +76,17 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
   const focusFilePathOnOpen = useRef(false);
   const previousToolView = useRef<WorkspacePanel | null>(null);
   const rightDock = aiOpen && aiEnabled ? 'ai' : monitorOpen ? 'monitor' : null;
+  const filesActive = filesOpen && !sidebarVisible;
   const bothFit = !rightDock || filesWidth + rightDockMinimum[rightDock] <= dockSpace;
-  const dockedFiles = filesOpen && (bothFit || preferredDock === 'files');
-  const dockedRight = !filesOpen || bothFit || preferredDock !== 'files' ? rightDock : null;
-  const toolView = narrow && !focus && (narrowPanel !== 'ai' || aiEnabled) ? narrowPanel : null;
+  const dockedFiles = filesActive && (bothFit || preferredDock === 'files');
+  const dockedRight = !filesActive || bothFit || preferredDock !== 'files' ? rightDock : null;
+  const toolView =
+    narrow &&
+    !focus &&
+    !(sidebarVisible && narrowPanel === 'files') &&
+    (narrowPanel !== 'ai' || aiEnabled)
+      ? narrowPanel
+      : null;
   const filesShown = !focus && (narrow ? toolView === 'files' : dockedFiles);
   const rightShown = focus ? null : narrow ? toolView : dockedRight;
   const aiShown = rightShown === 'ai';
@@ -85,6 +96,7 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     setNarrowPanel(toggle && narrowPanel === panel ? null : panel);
   }
   function showFiles(focusPath = false) {
+    onShowFiles?.();
     setFocus(false);
     setPreferredDock('files');
     if (focusPath) {
@@ -95,12 +107,13 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     else setFilesOpen(true);
   }
   function toggleFiles() {
+    onShowFiles?.();
     setFocus(false);
     if (!filesShown) {
       setPreferredDock('files');
       focusFilePathOnOpen.current = true;
     }
-    if (narrow) showNarrowPanel('files', true);
+    if (narrow) showNarrowPanel('files', !sidebarVisible);
     else setFilesOpen(!filesShown);
   }
   function toggleMonitor() {

@@ -292,6 +292,16 @@ export default function WorkbenchDialogs({
           commands={commands}
           initialScope={paletteScope}
           initialQuery={paletteQuery}
+          onAddress={(initialAddress) => setDialog({ temporary: true, initialAddress })}
+          onPath={
+            current?.ssh && current.state === 'connected'
+              ? (path) => {
+                  state.setSettings(false);
+                  if (current.sessionID) state.setDockerOpen(current.sessionID, false);
+                  current.ssh?.current?.locateDirectory(path);
+                }
+              : undefined
+          }
           onClose={() => {
             setPalette(false);
             setPaletteQuery('');

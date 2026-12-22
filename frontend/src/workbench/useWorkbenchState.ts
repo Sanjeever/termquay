@@ -35,6 +35,14 @@ export default function useWorkbenchState() {
   const { appearance, update: updateAppearance } = useAppearance();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [active, setActive] = useState('');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(() =>
+    Math.max(
+      220,
+      Math.min(440, Number(localStorage.getItem('termquay.layout.connection-width')) || 272),
+    ),
+  );
+  const [latencyHost, setLatencyHost] = useState<HTMLSpanElement | null>(null);
   const [catalog, setCatalog] = useState<{
     groups: Group[];
     connections: Connection[];
@@ -71,6 +79,7 @@ export default function useWorkbenchState() {
   const [dialog, setDialog] = useState<{
     connection?: Connection;
     temporary: boolean;
+    initialAddress?: string;
     workspaceID?: string;
     rdpOptions?: RDPOptions;
   }>();
@@ -190,6 +199,22 @@ export default function useWorkbenchState() {
     );
   }
   const locked = appLock.locked;
+  function resizeSidebar(width: number) {
+    setSidebarWidth(width);
+    try {
+      localStorage.setItem('termquay.layout.connection-width', String(width));
+    } catch (error) {
+      setPreferenceError(error);
+    }
+  }
+  const sidebarVisible = !!current && sidebarOpen && !settings && !current.rdp;
+  function closeSidebar() {
+    setSidebarOpen(false);
+    requestAnimationFrame(() => {
+      if (current?.ssh) current.ssh.current?.focus();
+      else current?.local?.terminal.current?.focus();
+    });
+  }
   return {
     appearance,
     updateAppearance,
@@ -197,6 +222,13 @@ export default function useWorkbenchState() {
     setWorkspaces,
     active,
     setActive,
+    sidebarVisible,
+    sidebarWidth,
+    setSidebarOpen,
+    resizeSidebar,
+    closeSidebar,
+    latencyHost,
+    setLatencyHost,
     catalog,
     setCatalog,
     appLock,

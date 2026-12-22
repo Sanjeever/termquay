@@ -65,6 +65,8 @@ export default function useDemoWorkbench({
   const [split, setSplit] = useState(false);
   const [ratio, setRatio] = useState(50);
   const [activePane, setActivePane] = useState(0);
+  const [sidebar, setSidebar] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(272);
   const [filesOpen, setFilesOpen] = useState(true);
   const [filesWidth, setFilesWidth] = useState(248);
   const [monitorOpen, setMonitorOpen] = useState(scene === 'terminal');
@@ -81,7 +83,7 @@ export default function useDemoWorkbench({
   const { appearance, update } = useAppearance();
   const current = items.find((item) => item.id === active);
   const visible = !!current && !settings;
-  const filesShown = !focus && filesOpen && (!narrow || narrowPanel === 'files');
+  const filesShown = !sidebar && !focus && filesOpen && (!narrow || narrowPanel === 'files');
   const monitorShown = !focus && monitorOpen && (!narrow || narrowPanel === 'monitor');
   const paneFor = (id: string) => (split && id !== 'terminal' ? 1 : 0);
   const shown = (id: string) => selected[paneFor(id)] === id;
@@ -153,6 +155,7 @@ export default function useDemoWorkbench({
     activate(entry.path);
   }
   function toggleFiles() {
+    setSidebar(false);
     setFocus(false);
     setFilesOpen(true);
     if (narrow) setNarrowPanel((previous) => (previous === 'files' ? null : 'files'));
@@ -410,6 +413,10 @@ export default function useDemoWorkbench({
     setFocus,
     settings,
     setSettings,
+    sidebar,
+    setSidebar,
+    sidebarWidth,
+    setSidebarWidth,
     settingsSection,
     setSettingsSection,
     fontSize,

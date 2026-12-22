@@ -11,7 +11,7 @@ Keep a single-machine Go/Wails desktop application. React owns views, interactio
 
 Saved connections have no commercial count limit. Runtime sessions, tasks, frames, buffers and queues require bounds. See the [full-directory browsing exception](#remote-files-and-monitoring). Dependencies and compatible combinations come from [go.mod](../go.mod), [frontend/package.json](../frontend/package.json) and lockfiles. Reuse mature protocols, cryptography, SQLite and file-format implementations. CodeMirror serves configuration editing.
 
-The fixed connection center manages groups and connection operations. Outer tabs contain connection workspaces and local terminals. Docker runs within the owning SSH workspace. SSH inner tabs represent independent terminals or files. Persistent configuration, live owners and local layout are distinct: restoring layout does not restore a remote shell or replay input.
+The connection center manages groups and connection operations. Outer tabs contain connection workspaces and local terminals. Docker runs within the owning SSH workspace. SSH inner tabs represent independent terminals or files. Persistent configuration, live owners and local layout are distinct: restoring layout does not restore a remote shell or replay input.
 
 Local terminals use Go-owned PTYs/processes and terminal consumption acknowledgements. Layout restoration must not automatically start them. Docker uses its HTTP API through a verified SSH-forwarded Unix socket without Docker CLI subprocesses or installed agents. Bound API responses, frames, entries, concurrency and timeouts. Container terminals do not use host filesystem completion. Confirm actual host/container identities before state changes, without automatic retry/elevation.
 

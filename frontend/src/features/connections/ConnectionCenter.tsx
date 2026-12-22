@@ -3,6 +3,9 @@ import { t as translate } from '../../i18n/index.ts';
 
 import { Button } from '../../components/ui';
 import ErrorNotice from '../../components/ErrorNotice';
+import { createPortal } from 'react-dom';
+import ConnectionSidebar from './ConnectionSidebar';
+import ConnectionLatency from './ConnectionLatency';
 import ConnectionGroups from './ConnectionGroups';
 import CatalogToolbar from './CatalogToolbar';
 import ConnectionList from './ConnectionList';
@@ -11,6 +14,7 @@ import CatalogDialogs from './CatalogDialogs';
 import useConnectionCatalog, { type ConnectionCenterProps } from './useConnectionCatalog';
 
 export default function ConnectionCenter(props: ConnectionCenterProps) {
+  const catalog = useConnectionCatalog(props);
   const {
     dragOver,
     drop,
@@ -36,7 +40,26 @@ export default function ConnectionCenter(props: ConnectionCenterProps) {
     connectionList,
     catalogActions,
     catalogDialogs,
-  } = useConnectionCatalog(props);
+  } = catalog;
+  const current = props.connections.find((c) => c.id === props.currentID);
+  const latencyInfo =
+    props.latencyHost && current && latency.measurements[current.id]
+      ? createPortal(
+          <ConnectionLatency
+            name={current.name}
+            measurement={latency.measurements[current.id]}
+            onRefresh={() => latency.refresh(current.id)}
+          />,
+          props.latencyHost,
+        )
+      : null;
+  if (props.sidebar)
+    return (
+      <>
+        {latencyInfo}
+        <ConnectionSidebar catalog={catalog} options={props.sidebar} />
+      </>
+    );
   return (
     <div
       className="connection-center"
@@ -47,6 +70,7 @@ export default function ConnectionCenter(props: ConnectionCenterProps) {
         if ((e.target as HTMLElement).closest('.connection-groups')) drop(e, '');
       }}
     >
+      {latencyInfo}
       <ConnectionGroups {...connectionGroups} />
       <section
         className="connection-catalog"

@@ -117,6 +117,8 @@ export default function WorkspaceSessions({
                   }}
                 >
                   <SSHWorkspace
+                    sidebarVisible={state.sidebarVisible && active === w.id}
+                    onShowFiles={() => state.setSidebarOpen(false)}
                     onDocker={() => state.setDockerOpen(w.sessionID!, true)}
                     onTransfers={() => state.setTransfersOpen(true)}
                     aiState={aiActivity.sessions?.[w.sessionID]}

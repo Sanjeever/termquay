@@ -112,7 +112,7 @@
   "loadingRemoteServices": "Loading remote services…",
   "loadingDocker": "Loading Docker…",
   "searchConnectionsAndCommands": "Search connections and commands",
-  "searchConnectionsWorkspacesAndCommands": "Search connections, workspaces and commands…",
+  "searchConnectionsWorkspacesAndCommands": "Search connections, workspaces, commands or remote paths…",
   "searchScope": "Search scope",
   "all": "All",
   "workspaces2": "Workspaces",

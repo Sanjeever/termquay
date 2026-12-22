@@ -126,12 +126,9 @@ export default function useWorkbenchCommands(
         shortcut: shortcutLabel(shortcuts[id]),
         kind: 'command' as const,
         run: () => {
-          const ids = ['', ...workspaces.map((workspace) => workspace.id)];
-          select(
-            ids[
-              (ids.indexOf(active) + (id === 'nextWorkspace' ? 1 : -1) + ids.length) % ids.length
-            ],
-          );
+          const ids = workspaces.map((workspace) => workspace.id);
+          const position = active ? ids.indexOf(active) : id === 'nextWorkspace' ? -1 : 0;
+          select(ids[(position + (id === 'nextWorkspace' ? 1 : -1) + ids.length) % ids.length]);
         },
       })),
     ...(['uiZoomIn', 'uiZoomOut', 'uiZoomReset'] as const)

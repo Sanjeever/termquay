@@ -29,7 +29,6 @@ export default function WorkspaceTabs({
     rdp?: unknown;
     dirty?: boolean;
     attention?: CommandAttention;
-    tool?: boolean;
     detail?: string;
   }[];
   active: string;
@@ -67,16 +66,7 @@ export default function WorkspaceTabs({
         ?.focus(),
     );
   }
-  const tabs = [
-    {
-      id: '',
-      name: translate('common:connectionCenter'),
-      rdp: undefined,
-      dirty: false,
-      tool: false,
-    },
-    ...items,
-  ];
+  const tabs = items;
   return (
     <div className="workspace-tab-strip">
       <div
@@ -87,7 +77,7 @@ export default function WorkspaceTabs({
       >
         {tabs.map((item, index) => (
           <div
-            className={`workspace-tab ${index === 0 ? 'connection-center-tab' : ''} ${active === item.id ? 'active' : ''}`}
+            className={`workspace-tab ${active === item.id ? 'active' : ''}`}
             key={item.id}
             data-workspace-id={item.id}
             onMouseDown={(event) => {
@@ -97,19 +87,15 @@ export default function WorkspaceTabs({
               if (event.button !== 1 || renaming === item.id) return;
               event.preventDefault();
               event.stopPropagation();
-              if (index !== 0) onClose(item.id, false);
+              onClose(item.id, false);
             }}
-            draggable={index !== 0 && !item.tool && renaming !== item.id}
+            draggable={renaming !== item.id}
             onDragStart={(e) => {
               e.dataTransfer.setData('application/x-termquay-workspace', item.id);
               e.dataTransfer.effectAllowed = 'move';
             }}
             onDragOver={(e) => {
-              if (
-                index &&
-                !item.tool &&
-                e.dataTransfer.types.includes('application/x-termquay-workspace')
-              ) {
+              if (e.dataTransfer.types.includes('application/x-termquay-workspace')) {
                 e.preventDefault();
                 e.dataTransfer.dropEffect = 'move';
               }
@@ -117,8 +103,7 @@ export default function WorkspaceTabs({
             onDrop={(e) => {
               e.preventDefault();
               const source = e.dataTransfer.getData('application/x-termquay-workspace');
-              if (index && !item.tool && items.some((w) => w.id === source && !w.tool))
-                onMove(source, item.id);
+              if (items.some((w) => w.id === source)) onMove(source, item.id);
             }}
           >
             {renaming === item.id ? (
@@ -152,28 +137,22 @@ export default function WorkspaceTabs({
                 <button
                   role="tab"
                   aria-selected={active === item.id}
-                  tabIndex={active === item.id ? 0 : -1}
+                  tabIndex={active === item.id || (!active && index === 0) ? 0 : -1}
                   onClick={() => onSelect(item.id)}
                   onDoubleClick={() => {
-                    if (index && !item.tool) rename(item.id, item.name);
+                    rename(item.id, item.name);
                   }}
                   onKeyDown={(e) => {
                     if (e.nativeEvent.isComposing) return;
-                    if (index && !item.tool && e.key === 'F2') {
+                    if (e.key === 'F2') {
                       e.preventDefault();
                       rename(item.id, item.name);
                       return;
                     }
-                    if (
-                      index &&
-                      !item.tool &&
-                      e.altKey &&
-                      e.shiftKey &&
-                      ['ArrowLeft', 'ArrowRight'].includes(e.key)
-                    ) {
+                    if (e.altKey && e.shiftKey && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
                       e.preventDefault();
                       const target = tabs[index + (e.key === 'ArrowRight' ? 1 : -1)];
-                      if (target?.id && !target.tool) {
+                      if (target?.id) {
                         onMove(item.id, target.id);
                         focusTab(item.id);
                       }
@@ -193,17 +172,7 @@ export default function WorkspaceTabs({
                     }
                   }}
                 >
-                  <Icon
-                    name={
-                      index === 0
-                        ? 'connections'
-                        : item.tool
-                          ? 'list'
-                          : item.rdp
-                            ? 'desktop'
-                            : 'terminal'
-                    }
-                  />
+                  <Icon name={item.rdp ? 'desktop' : 'terminal'} />
                   <span>{item.name}</span>
                   {'environment' in item && item.environment && (
                     <span className={`connection-environment ${item.environment}`}>
@@ -231,52 +200,40 @@ export default function WorkspaceTabs({
                 </button>
               </Tooltip>
             )}
-            {index !== 0 && (
-              <>
-                {!item.tool && (
-                  <Dropdown>
-                    <DropdownTrigger>
-                      <button
-                        className="tab-close"
-                        aria-label={translate('common:workspaceMenu', { value1: item.name })}
-                      >
-                        <Icon name="more" width="13" height="13" />
-                      </button>
-                    </DropdownTrigger>
-                    <DropdownMenu
-                      aria-label={translate('common:workspaceActions')}
-                      onAction={(key) => {
-                        if (key === 'rename') rename(item.id, item.name);
-                        if (key === 'left' && index > 1) onMove(item.id, tabs[index - 1].id);
-                        if (key === 'right' && index < tabs.length - 1 && !tabs[index + 1].tool)
-                          onMove(item.id, tabs[index + 1].id);
-                      }}
-                      disabledKeys={[
-                        ...(index <= 1 ? ['left'] : []),
-                        ...(index === tabs.length - 1 || tabs[index + 1]?.tool ? ['right'] : []),
-                      ]}
-                    >
-                      <DropdownItem key="rename">
-                        {translate('common:renameTemporarily')}
-                      </DropdownItem>
-                      <DropdownItem key="left">
-                        {translate('common:moveWorkspaceLeft')}
-                      </DropdownItem>
-                      <DropdownItem key="right">
-                        {translate('common:moveWorkspaceRight')}
-                      </DropdownItem>
-                    </DropdownMenu>
-                  </Dropdown>
-                )}
+            <Dropdown>
+              <DropdownTrigger>
                 <button
                   className="tab-close"
-                  aria-label={translate('common:closeWorkspace2', { value1: item.name })}
-                  onClick={(e) => onClose(item.id, e.detail === 0)}
+                  aria-label={translate('common:workspaceMenu', { value1: item.name })}
                 >
-                  <Icon name="close" width="13" height="13" />
+                  <Icon name="more" width="13" height="13" />
                 </button>
-              </>
-            )}
+              </DropdownTrigger>
+              <DropdownMenu
+                aria-label={translate('common:workspaceActions')}
+                onAction={(key) => {
+                  if (key === 'rename') rename(item.id, item.name);
+                  if (key === 'left' && index > 0) onMove(item.id, tabs[index - 1].id);
+                  if (key === 'right' && index < tabs.length - 1)
+                    onMove(item.id, tabs[index + 1].id);
+                }}
+                disabledKeys={[
+                  ...(index === 0 ? ['left'] : []),
+                  ...(index === tabs.length - 1 ? ['right'] : []),
+                ]}
+              >
+                <DropdownItem key="rename">{translate('common:renameTemporarily')}</DropdownItem>
+                <DropdownItem key="left">{translate('common:moveWorkspaceLeft')}</DropdownItem>
+                <DropdownItem key="right">{translate('common:moveWorkspaceRight')}</DropdownItem>
+              </DropdownMenu>
+            </Dropdown>
+            <button
+              className="tab-close"
+              aria-label={translate('common:closeWorkspace2', { value1: item.name })}
+              onClick={(e) => onClose(item.id, e.detail === 0)}
+            >
+              <Icon name="close" width="13" height="13" />
+            </button>
           </div>
         ))}
       </div>

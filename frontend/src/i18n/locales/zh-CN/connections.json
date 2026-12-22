@@ -1,4 +1,5 @@
 {
+  "sidebarWidth": "连接侧栏宽度",
   "copyAddress": "复制地址",
   "copyHostAddress": "复制地址 {{host}}",
   "workspaceStatus": "工作区",

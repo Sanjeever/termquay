@@ -6,6 +6,7 @@ import type useWorkspaceConnections from './useWorkspaceConnections';
 import { eventError, errorMessage } from '../lib/errors.ts';
 import { connectionStateLabel } from '../i18n/connectionState';
 import { t as translate } from '../i18n/index.ts';
+import { PanelLeft } from 'lucide-react';
 import Tooltip from '../components/Tooltip';
 import Workbench from '../components/layout/Workbench';
 import WorkspaceTabs from '../components/layout/WorkspaceTabs';
@@ -106,38 +107,59 @@ export default function WorkbenchFrame({
   return (
     <>
       <Workbench
+        sidebarWidth={state.sidebarVisible ? state.sidebarWidth : undefined}
         tabs={
-          <WorkspaceTabs
-            items={[
-              ...workspaces.map((workspace) => ({
-                ...workspace,
-                name: localLabels.get(workspace.id) || workspace.name,
-                detail: workspace.local
-                  ? `${workspace.local.shell} · ${workspace.local.directory}`
-                  : undefined,
-                environment: preferences[workspace.connectionID]?.environment,
-              })),
-            ]}
-            active={active}
-            onSelect={select}
-            onClose={closeWorkspace}
-            onSearch={() => {
-              setPaletteScope('workspace');
-              setPalette(true);
-            }}
-            onNew={() => openDialog(false)}
-            newAction={localLauncher(true)}
-            onMove={moveWorkspace}
-            onRename={(id, name) =>
-              setWorkspaces((prev) =>
-                prev.map((w) =>
-                  w.id === id
-                    ? { ...w, name, local: w.local ? { ...w.local, renamed: true } : undefined }
-                    : w,
-                ),
-              )
-            }
-          />
+          <>
+            <Tooltip content={translate('common:connectionCenter')}>
+              <button
+                type="button"
+                className="icon-button catalog-toggle"
+                aria-label={translate('common:connectionCenter')}
+                aria-pressed={state.sidebarVisible || (!active && !settings)}
+                onClick={() => {
+                  if (settings || !current || current.rdp) {
+                    select('');
+                    return;
+                  }
+                  if (state.sidebarVisible) state.closeSidebar();
+                  else state.setSidebarOpen(true);
+                }}
+              >
+                <PanelLeft size={16} />
+              </button>
+            </Tooltip>
+            <WorkspaceTabs
+              items={[
+                ...workspaces.map((workspace) => ({
+                  ...workspace,
+                  name: localLabels.get(workspace.id) || workspace.name,
+                  detail: workspace.local
+                    ? `${workspace.local.shell} · ${workspace.local.directory}`
+                    : undefined,
+                  environment: preferences[workspace.connectionID]?.environment,
+                })),
+              ]}
+              active={active}
+              onSelect={select}
+              onClose={closeWorkspace}
+              onSearch={() => {
+                setPaletteScope('workspace');
+                setPalette(true);
+              }}
+              onNew={() => openDialog(false)}
+              newAction={localLauncher(true)}
+              onMove={moveWorkspace}
+              onRename={(id, name) =>
+                setWorkspaces((prev) =>
+                  prev.map((w) =>
+                    w.id === id
+                      ? { ...w, name, local: w.local ? { ...w.local, renamed: true } : undefined }
+                      : w,
+                  ),
+                )
+              }
+            />
+          </>
         }
         tools={tools}
         settings={settings}
@@ -160,6 +182,20 @@ export default function WorkbenchFrame({
               <span>{translate('common:sessionStorage')}</span>
             ) : (
               !sshTarget && <span>{translate('common:localWorkbench')}</span>
+            )}
+            {current && !settings && preferences[current.connectionID]?.environment && (
+              <span
+                className={`connection-environment ${preferences[current.connectionID]?.environment}`}
+              >
+                {preferences[current.connectionID]?.environment === 'production'
+                  ? translate('common:production')
+                  : preferences[current.connectionID]?.environment === 'staging'
+                    ? translate('common:staging')
+                    : translate('common:development')}
+              </span>
+            )}
+            {current?.connectionID && !settings && (
+              <span ref={state.setLatencyHost} className="status-latency" />
             )}
             <div className="status-spacer" />
             {errorMessage(eventError(recovery)) && (

@@ -297,7 +297,9 @@ export default function ConnectionList({
               {!columns.address?.hidden && (
                 <span className="connection-address-text">
                   <span className="connection-host">
-                    {compact && !columns.username?.hidden && c.username && `${c.username}@`}
+                    {(compact || columns.username?.hidden) && c.username && (
+                      <span className="connection-address-user">{c.username}@</span>
+                    )}
                     {compact && !columns.port?.hidden && c.host.includes(':')
                       ? `[${c.host}]`
                       : c.host}

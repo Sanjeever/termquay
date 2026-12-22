@@ -1,5 +1,6 @@
 import { t as translate } from '../../src/i18n/index.ts';
 
+import { PanelLeft } from 'lucide-react';
 import Tooltip from '../../src/components/Tooltip';
 import Workbench from '../../src/components/layout/Workbench';
 import WorkspaceTabs from '../../src/components/layout/WorkspaceTabs';
@@ -38,6 +39,7 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
     commands,
   } = model;
 
+  const sidebar = model.sidebar && !!current && !settings;
   return (
     <div
       ref={root}
@@ -53,26 +55,37 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
       }}
     >
       <Workbench
+        sidebarWidth={sidebar ? model.sidebarWidth : undefined}
         settings={settings}
         tabs={
-          <WorkspaceTabs
-            items={items.map((item) => ({
-              ...item,
-              environment: demoPreferences[item.id]?.environment,
-            }))}
-            active={active}
-            onSelect={selectWorkspace}
-            onClose={closeWorkspace}
-            onNew={() => setPalette(true)}
-            disableNew
-            onSearch={() => setPalette(true)}
-            onMove={moveWorkspace}
-            onRename={(id, name) =>
-              setItems((previous) =>
-                previous.map((item) => (item.id === id ? { ...item, name } : item)),
-              )
-            }
-          />
+          <>
+            <button
+              className="icon-button catalog-toggle"
+              aria-label={translate('common:connectionCenter')}
+              aria-pressed={sidebar || !current}
+              onClick={() => model.setSidebar(!sidebar)}
+            >
+              <PanelLeft size={16} />
+            </button>
+            <WorkspaceTabs
+              items={items.map((item) => ({
+                ...item,
+                environment: demoPreferences[item.id]?.environment,
+              }))}
+              active={active}
+              onSelect={selectWorkspace}
+              onClose={closeWorkspace}
+              onNew={() => setPalette(true)}
+              disableNew
+              onSearch={() => setPalette(true)}
+              onMove={moveWorkspace}
+              onRename={(id, name) =>
+                setItems((previous) =>
+                  previous.map((item) => (item.id === id ? { ...item, name } : item)),
+                )
+              }
+            />
+          </>
         }
         tools={
           <>
@@ -152,9 +165,26 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
             </div>
           </section>
         )}
-        <div className="connection-center-page" hidden={settings || !!current}>
+        <div
+          className={sidebar ? 'sidebar-slot' : 'connection-center-page'}
+          hidden={settings || (!!current && !sidebar)}
+        >
           <ConnectionCenter
-            active={!settings && !current}
+            active={!settings && (!current || sidebar)}
+            sidebar={
+              sidebar && current
+                ? {
+                    current: current.id,
+                    width: model.sidebarWidth,
+                    onWidth: model.setSidebarWidth,
+                    onManage: () => {
+                      model.setSidebar(false);
+                      selectWorkspace('');
+                    },
+                    onClose: () => model.setSidebar(false),
+                  }
+                : undefined
+            }
             connections={demoConnections}
             groups={demoGroups}
             preferences={demoPreferences}

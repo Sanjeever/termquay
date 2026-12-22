@@ -152,8 +152,24 @@ export default function WorkbenchPages({
           </button>
         </ErrorNotice>
       )}
-      <div className="connection-center-page" hidden={settings || active !== ''}>
+      <div
+        className={state.sidebarVisible ? 'sidebar-slot' : 'connection-center-page'}
+        hidden={settings || (!!active && !state.sidebarVisible)}
+      >
         <ConnectionCenter
+          currentID={!settings && !appLock.status?.locked ? state.current?.connectionID : undefined}
+          latencyHost={state.latencyHost}
+          sidebar={
+            state.sidebarVisible
+              ? {
+                  current: state.current?.connectionID || '',
+                  width: state.sidebarWidth,
+                  onWidth: state.resizeSidebar,
+                  onManage: () => state.select(''),
+                  onClose: state.closeSidebar,
+                }
+              : undefined
+          }
           connections={catalog?.connections || []}
           groups={catalog?.groups || []}
           preferences={preferences}
@@ -167,7 +183,7 @@ export default function WorkbenchPages({
           loadError={storageError}
           systemRDP={systemRDP}
           localTerminalAction={localLauncher()}
-          active={!settings && active === ''}
+          active={!appLock.status?.locked && !settings && (!active || state.sidebarVisible)}
           attempt={
             showCatalogAttempt && attemptFeedback
               ? { connectionID: attempt.connectionID, content: attemptFeedback }

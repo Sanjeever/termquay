@@ -112,7 +112,7 @@
   "loadingRemoteServices": "正在载入远端服务…",
   "loadingDocker": "正在载入 Docker…",
   "searchConnectionsAndCommands": "搜索连接与命令",
-  "searchConnectionsWorkspacesAndCommands": "搜索连接、工作区与命令…",
+  "searchConnectionsWorkspacesAndCommands": "搜索连接、工作区、命令或远端路径…",
   "searchScope": "搜索范围",
   "all": "全部",
   "workspaces2": "工作区",

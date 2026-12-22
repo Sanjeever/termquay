@@ -212,6 +212,13 @@ button:active:not(:disabled):not([role='tab']) {
   --wails-draggable: no-drag;
   --termquay-window-drag: no-drag;
 }
+.catalog-toggle {
+  align-self: center;
+  margin-inline: 2px 6px;
+  flex-shrink: 0;
+  --wails-draggable: no-drag;
+  --termquay-window-drag: no-drag;
+}
 .workspace-tabs {
   display: flex;
   flex: 1;
@@ -275,15 +282,6 @@ button:active:not(:disabled):not([role='tab']) {
 }
 .workspace-tab:not(.active):hover {
   background: var(--color-selection-muted);
-}
-.connection-center-tab {
-  position: sticky;
-  left: 0;
-  z-index: 2;
-  background: var(--color-surface);
-}
-.connection-center-tab [role='tab'] {
-  padding-right: 14px;
 }
 .workspace-tab [role='tab'] {
   display: flex;

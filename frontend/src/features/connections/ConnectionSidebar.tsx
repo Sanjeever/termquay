@@ -1,0 +1,196 @@
+import { useEffect, useRef } from 'react';
+import { PanelLeftClose, Settings2, Star } from 'lucide-react';
+import { t } from '../../i18n';
+import type useConnectionCatalog from './useConnectionCatalog';
+import ConnectionLatency from './ConnectionLatency';
+import SelectControl from '../../components/SelectControl';
+import ErrorNotice from '../../components/ErrorNotice';
+import ResizeHandle from '../../components/layout/ResizeHandle';
+
+export type SidebarOptions = {
+  /** Saved connection of the foreground workspace. */
+  current: string;
+  /** Preferred width before a narrow window overlays the panel. */
+  width: number;
+  onWidth(value: number): void;
+  onManage(): void;
+  onClose(): void;
+};
+
+export default function ConnectionSidebar({
+  catalog,
+  options,
+}: {
+  catalog: ReturnType<typeof useConnectionCatalog>;
+  options: SidebarOptions;
+}) {
+  const {
+    visible,
+    scopeName,
+    connectionGroups,
+    catalogToolbar,
+    connectionList,
+    filtered,
+    clearFilters,
+    latency,
+    error,
+    setError,
+  } = catalog;
+  const { group, view, scope, groups, scopes } = connectionGroups;
+  const { preferences, sessions, onOpen, busy, pick, selectedSet, attempt } = connectionList;
+  const { search, setSearch, protocol, setProtocol } = catalogToolbar;
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    input.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <aside
+      className="connection-sidebar"
+      aria-label={t('connections:connectionList')}
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing || e.defaultPrevented) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          options.onClose();
+          return;
+        }
+        if (
+          !['ArrowDown', 'ArrowUp'].includes(e.key) ||
+          !(
+            e.target === input.current ||
+            (e.target as HTMLElement).closest('.connection-sidebar__target')
+          )
+        )
+          return;
+        const rows = Array.from(
+          e.currentTarget.querySelectorAll<HTMLButtonElement>(
+            '.connection-sidebar__target:not(:disabled)',
+          ),
+        );
+        if (!rows.length) return;
+        const i = rows.indexOf(e.target as HTMLButtonElement);
+        e.preventDefault();
+        rows[
+          i < 0 ? 0 : (i + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length
+        ].focus();
+      }}
+    >
+      <div className="connection-sidebar__body">
+        <header>
+          <button className="session-tool" onClick={options.onManage}>
+            <Settings2 size={14} />
+            {t('common:connectionCenter')}
+          </button>
+          <button className="icon-button" aria-label={t('common:close')} onClick={options.onClose}>
+            <PanelLeftClose size={15} />
+          </button>
+        </header>
+        <input
+          ref={input}
+          type="search"
+          value={search}
+          aria-label={t('connections:searchConnections')}
+          placeholder={t('connections:searchConnections')}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <div className="connection-sidebar__filters">
+          <SelectControl
+            aria-label={t('connections:groups')}
+            value={group ? 'group:' + group : view}
+            onChange={(e) => {
+              const value = e.target.value;
+              if (value.startsWith('group:')) scope('all', value.slice(6));
+              else scope(value);
+            }}
+          >
+            {scopes.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label} ({item.count})
+              </option>
+            ))}
+            <option value="group:ungrouped">{t('connections:ungrouped')}</option>
+            {groups.map((item) => (
+              <option key={item.id} value={'group:' + item.id}>
+                {item.name}
+              </option>
+            ))}
+          </SelectControl>
+          <SelectControl
+            aria-label={t('connections:protocolFilter')}
+            value={protocol}
+            onChange={(e) => setProtocol(e.target.value)}
+          >
+            <option value="all">{t('connections:all')}</option>
+            <option value="ssh">SSH</option>
+            <option value="rdp">RDP</option>
+          </SelectControl>
+        </div>
+        {filtered && (
+          <button className="session-tool" onClick={clearFilters}>
+            {t('connections:clearFilters')}
+          </button>
+        )}
+        <ErrorNotice message={error} onDismiss={() => setError('')} />
+        <ErrorNotice message={latency.error} />
+        <div className="connection-sidebar__list" aria-label={scopeName}>
+          {visible.map((c) => (
+            <div
+              className="connection-sidebar__row"
+              key={c.id}
+              data-selected={selectedSet.has(c.id)}
+              data-current={c.id === options.current}
+            >
+              <button
+                className="connection-sidebar__target"
+                aria-current={c.id === options.current ? 'page' : undefined}
+                disabled={busy}
+                onClick={() => {
+                  pick(c.id);
+                  onOpen(c);
+                }}
+              >
+                <strong>
+                  {preferences[c.id]?.favorite && <Star size={12} fill="currentColor" />}
+                  {c.name}
+                </strong>
+                <small>
+                  {c.protocol.toUpperCase()} · {c.username && c.username + '@'}
+                  {c.host}:{c.port}
+                </small>
+                {(preferences[c.id]?.environment || sessions[c.id]?.length > 0) && (
+                  <small className="connection-sidebar__status">
+                    {preferences[c.id]?.environment === 'production'
+                      ? t('common:production')
+                      : preferences[c.id]?.environment === 'staging'
+                        ? t('common:staging')
+                        : preferences[c.id]?.environment === 'development'
+                          ? t('common:development')
+                          : ''}{' '}
+                    {sessions[c.id]?.join(' · ')}
+                  </small>
+                )}
+              </button>
+              <ConnectionLatency
+                name={c.name}
+                demo={connectionList.demo}
+                measurement={(connectionList.demoLatency || latency.measurements)[c.id]}
+                onRefresh={() => latency.refresh(c.id)}
+              />
+              {attempt?.connectionID === c.id && attempt.content}
+            </div>
+          ))}
+          {!visible.length && (
+            <p className="sidebar-empty">{t('connections:noMatchingConnections')}</p>
+          )}
+        </div>
+      </div>
+      <ResizeHandle
+        label={t('connections:sidebarWidth')}
+        value={options.width}
+        min={220}
+        max={440}
+        onChange={options.onWidth}
+      />
+    </aside>
+  );
+}

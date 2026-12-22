@@ -121,7 +121,9 @@ test('address copy is independent of connection selection and excludes the port'
   );
   await page.goto('/e2e/workflow.html?scene=connections&language=en');
   const row = page.locator('.connection-row').first();
-  const address = (await row.locator('.connection-host').textContent())!;
+  const combined = (await row.locator('.connection-host').textContent())!;
+  expect(combined).toContain('@');
+  const address = combined.slice(combined.lastIndexOf('@') + 1);
   const selected = await row.getAttribute('class');
   await row.getByRole('button', { name: `Copy address ${address}`, exact: true }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(address);
@@ -226,3 +228,36 @@ for (const language of ['en', 'zh-CN']) {
     );
   });
 }
+
+test('the connection sidebar keeps filters, selection and the foreground terminal', async ({
+  page,
+}) => {
+  await page.route('**/wails/runtime*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }),
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.goto('/e2e/workflow.html?scene=terminal&language=en');
+  const terminal = page.locator('.xterm:visible').first();
+  await expect(terminal).toBeVisible();
+  const original = await terminal.elementHandle();
+  await page.locator('.catalog-toggle').click();
+  const panel = page.locator('.connection-sidebar');
+  await expect(panel).toBeVisible();
+  await expect(page.locator('.file-dock:visible')).toHaveCount(0);
+  const filter = panel.getByRole('searchbox');
+  await expect(filter).toBeFocused();
+  const name = await panel.locator('.connection-sidebar__target[aria-current] strong').innerText();
+  await filter.fill(name);
+  await expect(panel.locator('.connection-sidebar__row')).toHaveCount(1);
+  await page.setViewportSize({ width: 900, height: 600 });
+  await expect(panel).toBeInViewport();
+  await filter.press('ArrowDown');
+  await expect(panel.locator('.connection-sidebar__target')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  expect(await terminal.evaluate((node, old) => node === old, original)).toBe(true);
+  await page.locator('.catalog-toggle').click();
+  await panel.getByRole('button', { name: 'Connection center' }).click();
+  await expect(page.locator('.connection-catalog input').first()).toHaveValue(name);
+});

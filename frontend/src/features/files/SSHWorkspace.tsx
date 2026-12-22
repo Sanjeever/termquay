@@ -57,6 +57,8 @@ export type SSHWorkspaceProps = {
   state: string;
   shortcuts: Shortcuts;
   initialLayout?: SSHLayout;
+  sidebarVisible?: boolean;
+  onShowFiles?(): void;
   visible: boolean;
   fontSize?: number;
   onDirtyChange(dirty: boolean): void;
@@ -78,7 +80,7 @@ export type SSHWorkspaceProps = {
 const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
   function SSHWorkspace(props, ref) {
     const workspace = useSSHWorkspace(props);
-    const docks = useSSHDocks(workspace);
+    const docks = useSSHDocks(workspace, props.sidebarVisible, props.onShowFiles);
     const panes = useSSHPanes(workspace, docks);
     const tabActions = useSSHTabs(workspace, docks, panes);
     const files = useSSHFiles(workspace, docks, panes, tabActions);

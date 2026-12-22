@@ -16,7 +16,7 @@ const columnSettingsKey = 'termquay.catalog.columns.v1';
 function readColumnSettings(): ColumnSettings {
   try {
     const saved = JSON.parse(localStorage.getItem(columnSettingsKey) || '{}');
-    const settings: ColumnSettings = {};
+    const settings: ColumnSettings = { username: { hidden: true } };
     for (const column of catalogColumns) {
       const entry = saved?.[column.id];
       if (!entry) continue;
@@ -32,7 +32,9 @@ function readColumnSettings(): ColumnSettings {
   }
 }
 export default function useCatalogColumns({ demo }: { demo: boolean }) {
-  const [columns, setColumns] = useState<ColumnSettings>(() => (demo ? {} : readColumnSettings()));
+  const [columns, setColumns] = useState<ColumnSettings>(() =>
+    demo ? { username: { hidden: true } } : readColumnSettings(),
+  );
   const shownColumns = catalogColumns.filter(({ id }) => !columns[id]?.hidden);
   const columnStyle = {
     '--catalog-grid': [
@@ -57,6 +59,7 @@ export default function useCatalogColumns({ demo }: { demo: boolean }) {
     }px`,
   } as CSSProperties;
   function updateColumns(next: ColumnSettings) {
+    if (!next.username) next = { ...next, username: { hidden: true } };
     setColumns(next);
     if (!demo) localStorage.setItem(columnSettingsKey, JSON.stringify(next));
   }

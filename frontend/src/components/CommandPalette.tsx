@@ -34,12 +34,16 @@ export default function CommandPalette({
   error,
   initialScope = 'all',
   initialQuery = '',
+  onAddress,
+  onPath,
 }: {
   commands: WorkbenchCommand[];
   onClose(): void;
   error?: string;
   initialScope?: 'all' | CommandKind;
   initialQuery?: string;
+  onAddress?(value: string): void;
+  onPath?(value: string): void;
 }) {
   useTranslation();
   const [query, setQuery] = useState(initialQuery);
@@ -48,6 +52,31 @@ export default function CommandPalette({
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const filtered = commandResults(commands, query, scope);
+  const value = query.trim();
+  if (value && value.length <= 4096 && !/[\r\n\0]/.test(value)) {
+    if (value.startsWith('/') && onPath && (scope === 'all' || scope === 'command')) {
+      filtered.push({
+        id: 'remote-path',
+        label: translate('common:showRemoteFiles'),
+        detail: value,
+        kind: 'command',
+        run: () => onPath(value),
+      });
+    } else if (
+      onAddress &&
+      (scope === 'all' || scope === 'connection') &&
+      (/^(?:ssh\s|[^\s@]+@|\[|[^\s:]+:\d+$)/.test(value) ||
+        (!filtered.length && !/[\s/]/.test(value)))
+    ) {
+      filtered.push({
+        id: 'review-address',
+        label: translate('common:quickConnect'),
+        detail: value,
+        kind: 'connection',
+        run: () => onAddress(value),
+      });
+    }
+  }
   const activeIndex = Math.min(selected, Math.max(0, filtered.length - 1));
   useEffect(() => {
     list.current?.querySelector(`#command-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });

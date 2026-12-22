@@ -31,6 +31,7 @@ import type { Request } from '../../../bindings/github.com/Sanjeever/termquay/in
 import type { ConnectionStep } from '../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models';
 
 export default function useConnectionForm({
+  initialAddress = '',
   connection,
   temporary,
   groups,
@@ -49,6 +50,7 @@ export default function useConnectionForm({
 }: {
   connection?: Connection;
   temporary: boolean;
+  initialAddress?: string;
   groups: Group[];
   busy: boolean;
   connectionError: string;
@@ -126,7 +128,7 @@ export default function useConnectionForm({
   const [saving, setSaving] = useState(false);
   const [stored, setStored] = useState(false);
   const [credentialEpoch, setCredentialEpoch] = useState(0);
-  const [quickAddress, setQuickAddress] = useState('');
+  const [quickAddress, setQuickAddress] = useState(initialAddress);
   const [targetReady, setTargetReady] = useState(!temporary || !!connection);
   const [parsing, setParsing] = useState(false);
   const [keySource, setKeySource] = useState('file');

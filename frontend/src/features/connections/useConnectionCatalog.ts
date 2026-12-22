@@ -23,9 +23,13 @@ import type {
 import { catalogConnections, catalogScopes, type CatalogSort } from './catalog';
 import { selectItems } from '../../lib/selection';
 import useConnectionLatency from './useConnectionLatency';
+import type { SidebarOptions } from './ConnectionSidebar';
 import useCatalogColumns from './useCatalogColumns';
 
 export type ConnectionCenterProps = {
+  sidebar?: SidebarOptions;
+  latencyHost?: HTMLSpanElement | null;
+  currentID?: string;
   connections: Connection[];
   groups: Group[];
   onOpen(c: Connection, another?: boolean, client?: string): void;
@@ -44,6 +48,8 @@ export type ConnectionCenterProps = {
   attempt?: { connectionID: string; content: ReactNode };
 };
 export default function useConnectionCatalog({
+  sidebar,
+  currentID,
   connections,
   groups,
   preferences,
@@ -87,7 +93,9 @@ export default function useConnectionCatalog({
   const [includeCredentials, setIncludeCredentials] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
+  const inSidebar = !!sidebar;
   useLayoutEffect(() => {
+    if (inSidebar) return;
     const element = list.current;
     if (!element) return;
     const measure = () => {
@@ -97,7 +105,7 @@ export default function useConnectionCatalog({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [inSidebar]);
   const query = useDeferredValue(search);
   const { favorites, recent, opened } = useMemo(
     () => catalogScopes(connections, preferences, sessions),
@@ -166,10 +174,14 @@ export default function useConnectionCatalog({
     ],
   );
   /* oxlint-enable react/exhaustive-deps */
+  const targets = useMemo(
+    () => (active ? visible : connections.filter((c) => c.id === currentID)),
+    [active, connections, currentID, visible],
+  );
   const latency = useConnectionLatency(
     connections,
-    active && !compact && !demo && !loading && !loadError,
-    demo ? [] : visible,
+    (active ? !!sidebar || !compact : !!currentID) && !demo && !loading && !loadError,
+    demo ? [] : targets,
   );
   const selectedSet = new Set(selection);
   const selectedIDs = visible.filter((c) => selectedSet.has(c.id)).map((c) => c.id);

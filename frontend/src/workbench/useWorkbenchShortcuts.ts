@@ -153,12 +153,11 @@ export default function useWorkbenchShortcuts(
       else if (action.id === 'focusRemotePath') current?.ssh?.current?.showFiles(true);
       else if (action.id === 'toggleAI') current?.ssh?.current?.toggleAI();
       else if (action.id === 'nextWorkspace' || action.id === 'previousWorkspace') {
-        const ids = ['', ...workspaces.map((w) => w.id)];
+        const ids = workspaces.map((w) => w.id);
+        if (!ids.length) return;
+        const position = active ? ids.indexOf(active) : action.id === 'nextWorkspace' ? -1 : 0;
         select(
-          ids[
-            (ids.indexOf(active) + (action.id === 'nextWorkspace' ? 1 : -1) + ids.length) %
-              ids.length
-          ],
+          ids[(position + (action.id === 'nextWorkspace' ? 1 : -1) + ids.length) % ids.length],
         );
       } else if (action.scope === 'workspace' || action.scope === 'local') {
         if (current?.local) current.local.terminal.current?.workspaceAction(action.id);
