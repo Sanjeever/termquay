@@ -246,8 +246,15 @@
 }
 .ai-composer-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
   justify-content: flex-end;
   padding: 0 7px 7px;
+}
+.ai-composer-actions > :first-child {
+  margin-right: auto;
+  max-width: 140px;
 }
 .ai-error {
   padding: 8px 12px;

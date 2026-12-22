@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from '../../components/Icon';
 import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/ui';
+import SelectControl from '../../components/SelectControl';
 import useAIConversation, { aiRunning } from './useAIConversation';
 import AIConversation from './AIConversation';
 import AIHistory from './AIHistory';
@@ -78,6 +79,7 @@ export default function AIPanel({
   useTranslation();
   const ai = useAIConversation(workspace, visible, configRevision);
   const [text, setText] = useState('');
+  const [mode, setMode] = useState('investigate');
   const [history, setHistory] = useState(false);
   const [acceptTarget, setAcceptTarget] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -101,11 +103,14 @@ export default function AIPanel({
     if (visible && pinned.current && !ai.browsing)
       transcript.current?.scrollTo({ top: transcript.current.scrollHeight });
   }, [visible, ai.run?.revision, ai.page, history, ai.browsing]);
-  async function send() {
-    if (!visible || running || ai.busy || ai.loading || (!text.trim() && !references.length))
+  async function send(kind: 'steer' | 'follow_up' = 'steer') {
+    if (!visible || ai.busy || ai.loading || (!text.trim() && !references.length)) return;
+    if (running) {
+      if (!references.length && (await ai.queue(kind, text))) setText('');
       return;
+    }
     const sent = references.slice();
-    if (await ai.send(text, sent, acceptTarget)) {
+    if (await ai.send(text, sent, acceptTarget, mode)) {
       setText('');
       onReferencesSent(sent);
       pinned.current = true;
@@ -259,6 +264,14 @@ export default function AIPanel({
             />
           )}
           <AIRequestStatus run={ai.run} visible={visible} />
+          {ai.run && (ai.run.queued > 0 || ai.run.input_tokens > 0 || ai.run.output_tokens > 0) && (
+            <div className="ai-status">
+              {ai.run.queued > 0 &&
+                translate(running ? 'ai:queued' : 'ai:undelivered', { count: ai.run.queued })}{' '}
+              {(ai.run.input_tokens > 0 || ai.run.output_tokens > 0) &&
+                translate('ai:usage', { input: ai.run.input_tokens, output: ai.run.output_tokens })}
+            </div>
+          )}
           <form
             className="ai-composer"
             onSubmit={(event) => {
@@ -309,17 +322,52 @@ export default function AIPanel({
               }}
             />
             <div className="ai-composer-actions">
+              <SelectControl
+                aria-label={translate('ai:mode')}
+                value={running ? ai.run?.mode : mode}
+                disabled={running || ai.busy}
+                onChange={(event) => setMode(event.target.value)}
+              >
+                <option value="ask" title={translate('ai:modeAsk')}>
+                  {translate('ai:ask')}
+                </option>
+                <option value="investigate" title={translate('ai:modeInvestigate')}>
+                  {translate('ai:investigate')}
+                </option>
+                <option value="agent" title={translate('ai:modeAgent')}>
+                  {translate('ai:agent')}
+                </option>
+              </SelectControl>
               {running ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="bordered"
-                  isDisabled={ai.busy}
-                  onPress={() => void ai.stop()}
-                >
-                  <Square size={12} aria-hidden />
-                  {translate('ai:stop')}
-                </Button>
+                <>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    variant="bordered"
+                    isDisabled={ai.busy || !text.trim() || !!references.length}
+                  >
+                    {translate('ai:steer')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="bordered"
+                    onPress={() => void send('follow_up')}
+                    isDisabled={ai.busy || !text.trim() || !!references.length}
+                  >
+                    {translate('ai:followUp')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="bordered"
+                    isDisabled={ai.busy}
+                    onPress={() => void ai.stop()}
+                  >
+                    <Square size={12} aria-hidden />
+                    {translate('ai:stop')}
+                  </Button>
+                </>
               ) : (
                 <Button
                   type="submit"

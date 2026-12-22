@@ -113,8 +113,15 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 	}()
 	client := ai.NewClient(run.config)
 	defer client.Close()
-	run.environment = a.aiEnvironment(ctx, run)
-	tools := aiToolsForEnvironment(run.environment)
+	var tools []ai.Tool
+	if run.view.Mode != "ask" {
+		run.environment = a.aiEnvironment(ctx, run)
+		for _, tool := range aiToolsForEnvironment(run.environment) {
+			if run.allows(tool.Name) {
+				tools = append(tools, tool)
+			}
+		}
+	}
 	var batch []ai.ToolCall
 	var executed bool
 	var response ai.Response
@@ -220,7 +227,17 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 			if len(batch) != 0 {
 				return nil, protocolErr
 			}
-			return struct{}{}, nil
+			if event.Kind == "done" {
+				return struct{}{}, nil
+			}
+			input := run.dequeue(event.Kind, stopReason != nil)
+			if input != "" {
+				if _, err := a.persistAIMessage(run, ai.Message{Role: "user", Content: input}, "complete"); err != nil {
+					return nil, err
+				}
+				a.emitAIChanged(run)
+			}
+			return map[string]string{"text": input}, nil
 		case "model":
 			if len(batch) != 0 {
 				return nil, protocolErr
@@ -456,7 +473,12 @@ func (a *AppService) streamAIModel(ctx context.Context, run *aiRun, client *ai.C
 			run.view.Revision++
 		}
 	}
-	return client.Stream(ctx, input, delta)
+	response, err := client.Stream(ctx, input, delta)
+	run.mu.Lock()
+	run.view.InputTokens += response.Usage.InputTokens
+	run.view.OutputTokens += response.Usage.OutputTokens
+	run.mu.Unlock()
+	return response, err
 }
 
 func (a *AppService) handleAIStream(c *application.StreamConn) {

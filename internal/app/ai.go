@@ -57,6 +57,14 @@ type AIToolDecision struct {
 }
 
 type AIRunView struct {
+	// Mode is fixed for the entire run, including queued messages.
+	Mode string `json:"mode"`
+	// Queued counts pending steering and follow-up messages.
+	Queued int `json:"queued"`
+	// InputTokens aggregates provider-reported prompt usage.
+	InputTokens int `json:"input_tokens"`
+	// OutputTokens aggregates generated tokens including compaction.
+	OutputTokens        int                    `json:"output_tokens"`
 	ModelStartedAt      int64                  `json:"model_started_at"`
 	ModelLastActivityAt int64                  `json:"model_last_activity_at"`
 	ID                  string                 `json:"id"`
@@ -73,6 +81,8 @@ type AIRunView struct {
 }
 
 type AIStartRequest struct {
+	// Mode controls the maximum tool set for this request.
+	Mode               string         `json:"mode,omitempty"`
 	Workspace          string         `json:"workspace"`
 	ConversationID     string         `json:"conversation_id"`
 	Text               string         `json:"text"`
@@ -85,6 +95,10 @@ type aiWorkspaceConversation struct {
 	id    string
 }
 type aiRun struct {
+	// queues are consumed at Pi's steering and follow-up boundaries.
+	queues map[string][]string
+	// sealed rejects input after the last follow-up poll.
+	sealed bool
 	// prompt is the initial input for Pi's per-turn context.
 	prompt          string
 	environment     terminal.RemoteEnvironment
@@ -220,6 +234,12 @@ func (a *AppService) StopAIRun(workspace, runID string) error {
 }
 
 func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AIRunView, error) {
+	if request.Mode == "" {
+		request.Mode = "agent"
+	}
+	if request.Mode != "ask" && request.Mode != "investigate" && request.Mode != "agent" {
+		return AIRunView{}, appmessage.New("backend:invalidAgentMode", "无效的助手模式")
+	}
 	if len(request.Text) > ai.MaxInputBytes || len(request.References) > 4 || strings.ContainsRune(request.Text, 0) {
 		return AIRunView{}, appmessage.New("backend:aIInputOrReferencesExceedTheLimit", "AI 输入或引用超过限制")
 	}
@@ -314,6 +334,8 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	}
 	a.aiRuns[request.Workspace] = run
 	run.prompt = request.Text
+	run.view.Mode = request.Mode
+	run.queues = map[string][]string{}
 	run.mu.Lock()
 	run.resumeBudgetLocked()
 	run.mu.Unlock()

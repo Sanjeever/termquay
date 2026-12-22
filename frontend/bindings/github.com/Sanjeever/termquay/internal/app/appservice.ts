@@ -800,6 +800,10 @@ export function PuTTYImportAvailable(): $CancellablePromise<boolean> {
     return $Call.ByID(2645956148);
 }
 
+export function QueueAIMessage(workspace: string, runID: string, kind: string, text: string): $CancellablePromise<void> {
+    return $Call.ByID(3097620226, workspace, runID, kind, text);
+}
+
 export function ReadContainerLogs(workspace: string, socket: string, id: string): $CancellablePromise<docker$0.Logs> {
     return $Call.ByID(541234366, workspace, socket, id);
 }

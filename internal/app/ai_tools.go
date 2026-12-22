@@ -130,6 +130,9 @@ func validateAITool(call ai.ToolCall) (aiToolArguments, error) {
 }
 
 func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolCall, args aiToolArguments) (AIToolResult, string) {
+	if !run.allows(call.Name) {
+		return AIToolResult{Status: "not_executed", ErrorCode: "mode_denied", Error: "Tool unavailable in this mode"}, "not_executed"
+	}
 	if err := ctx.Err(); err != nil {
 		return AIToolResult{Status: "not_executed", ErrorCode: "canceled", Error: "已取消，未执行", ErrorMessage: appmessage.Describe(appmessage.New("backend:canceledNotExecuted", "已取消，未执行"))}, "not_executed"
 	}

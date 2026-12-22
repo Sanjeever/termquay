@@ -61,6 +61,25 @@ export interface AIPendingApproval {
 }
 
 export interface AIRunView {
+    /**
+     * Mode is fixed for the entire run, including queued messages.
+     */
+    "mode": string;
+
+    /**
+     * Queued counts pending steering and follow-up messages.
+     */
+    "queued": number;
+
+    /**
+     * InputTokens aggregates provider-reported prompt usage.
+     */
+    "input_tokens": number;
+
+    /**
+     * OutputTokens aggregates generated tokens including compaction.
+     */
+    "output_tokens": number;
     "model_started_at": number;
     "model_last_activity_at": number;
     "id": string;
@@ -98,6 +117,10 @@ export interface AISettingsUpdate {
 }
 
 export interface AIStartRequest {
+    /**
+     * Mode controls the maximum tool set for this request.
+     */
+    "mode"?: string;
     "workspace": string;
     "conversation_id": string;
     "text": string;

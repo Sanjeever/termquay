@@ -9,6 +9,7 @@ import {
   GetAIRun,
   OpenAIConversation,
   StartAIRun,
+  QueueAIMessage,
   StopAIRun,
   ApproveAIToolCall,
   RejectAIToolCall,
@@ -161,11 +162,17 @@ export default function useAIConversation(
       if (mounted.current) setBusy(false);
     }
   }
-  async function send(text: string, references: Reference[], acceptTargetChange: boolean) {
+  async function send(
+    text: string,
+    references: Reference[],
+    acceptTargetChange: boolean,
+    mode: string,
+  ) {
     return act(async () => {
       let id = current.current?.conversation_id;
       if (!id) id = (await CreateAIConversation(workspace)).id;
       const next = await StartAIRun({
+        mode,
         workspace,
         conversation_id: id,
         text,
@@ -247,6 +254,10 @@ export default function useAIConversation(
     });
   }
   return {
+    queue: (kind: 'steer' | 'follow_up', text: string) =>
+      act(async () => {
+        await QueueAIMessage(workspace, current.current?.id ?? '', kind, text);
+      }),
     run,
     page,
     error,
