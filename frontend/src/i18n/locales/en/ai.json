@@ -13,6 +13,8 @@
   "catalogReasoning": "Reasoning",
   "catalogHelp": "Suggestions are offline. Confirm availability with your provider.",
   "jobs": "AI workspace",
+  "needsAction": "Needs input",
+  "activeCount": "{{count}} active",
   "jobPrompt": "Investigation question",
   "newJob": "New investigation",
   "noTargets": "Connect an SSH workspace to investigate a host.",

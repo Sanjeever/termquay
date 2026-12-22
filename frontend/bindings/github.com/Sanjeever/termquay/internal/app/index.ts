@@ -7,6 +7,7 @@ export {
 };
 
 export type {
+    AIActivity,
     AIChanged,
     AIConnectionTest,
     AIConversationPage,

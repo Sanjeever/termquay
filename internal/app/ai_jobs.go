@@ -299,6 +299,7 @@ func (a *AppService) StartAIJob(id, prompt, profile string, workspaces []string,
 	copyJob.Steps = append([]AIInvestigation(nil), job.Steps...)
 	a.aiWorkers.Add(1)
 	go a.executeJob(ctx, control, copyJob, cfg, pending)
+	publishJob(job.ID)
 	return job, nil
 }
 

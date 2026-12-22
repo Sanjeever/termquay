@@ -25,6 +25,10 @@ type Tool = {
   active?: boolean;
   /** Active operations that must stay visible even if unpinned. */
   count?: number;
+  /** Activity remains readable when the panel is hidden. */
+  status?: string;
+  /** Show an exclamation mark even in icon-only layouts. */
+  attention?: boolean;
   /** Whether the current connection permits this action. */
   disabled?: boolean;
   /** Target for returning focus when a panel closes. */
@@ -46,19 +50,33 @@ function readPins() {
 
 function ToolButton({ tool, label = false }: { tool: Tool; label?: boolean }) {
   return (
-    <Tooltip content={tool.count ? `${tool.label} (${tool.count})` : tool.label}>
+    <Tooltip
+      content={
+        tool.status
+          ? `${tool.label} · ${tool.status}`
+          : tool.count
+            ? `${tool.label} (${tool.count})`
+            : tool.label
+      }
+    >
       <button
         ref={tool.buttonRef}
         className="session-tool workspace-tool"
         data-workspace-tool={tool.id}
         aria-label={tool.label}
         aria-pressed={tool.active}
-        aria-description={tool.count ? `${tool.label}: ${tool.count}` : undefined}
+        aria-description={tool.status || (tool.count ? `${tool.label}: ${tool.count}` : undefined)}
         disabled={tool.disabled}
         onClick={tool.onClick}
       >
         <Icon name={tool.icon} width="15" />
         {label && <span className="workspace-tool__label">{tool.label}</span>}
+        {tool.status && (
+          <span className="ai-activity" role="status">
+            {tool.attention ? '!' : '…'}
+            <span className="workspace-tool__label"> {tool.status}</span>
+          </span>
+        )}
         {!!tool.count && (
           <span className="workspace-tool-count" aria-hidden="true">
             {tool.count}

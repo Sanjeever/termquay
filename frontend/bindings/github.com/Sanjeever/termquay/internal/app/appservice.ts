@@ -405,6 +405,10 @@ export function ForkAIConversation(workspace: string, id: string, through: numbe
     return $Call.ByID(307628007, workspace, id, through);
 }
 
+export function GetAIActivity(): $CancellablePromise<$models.AIActivity> {
+    return $Call.ByID(1630420637);
+}
+
 export function GetAIConversation(workspace: string, id: string, before: number, limit: number): $CancellablePromise<$models.AIConversationPage> {
     return $Call.ByID(2699538183, workspace, id, before, limit);
 }

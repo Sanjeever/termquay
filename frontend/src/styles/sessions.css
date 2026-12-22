@@ -94,6 +94,12 @@
   min-height: 26px;
   border-radius: var(--radius);
 }
+.ai-activity {
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .ssh-toolbar .workspace-tool-count {
   font-size: 11px;
   font-variant-numeric: tabular-nums;

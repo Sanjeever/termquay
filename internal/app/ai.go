@@ -207,6 +207,39 @@ func (a *AppService) shutdownAI() error {
 	return errors.Join(a.aiSaveError, a.aiRuntime.Close())
 }
 
+// AIActivity omits prompts, output and single-use approval details.
+type AIActivity struct {
+	// Sessions maps live SSH sessions to their interactive turn state.
+	Sessions map[string]string `json:"sessions"`
+	// Job identifies the investigation currently holding execution slots.
+	Job string `json:"job"`
+}
+
+func (a *AppService) GetAIActivity() AIActivity {
+	a.aiMu.Lock()
+	defer a.aiMu.Unlock()
+	v := AIActivity{Sessions: make(map[string]string)}
+	if a.aiStopped || a.appLocked.Load() {
+		return v
+	}
+	if a.aiJob != nil {
+		v.Job = a.aiJob.id
+	}
+	for workspace, run := range a.aiRuns {
+		if run.ctx.Err() != nil || run.owner.ctx.Err() != nil {
+			continue
+		}
+		run.mu.Lock()
+		state := run.view.State
+		run.mu.Unlock()
+		switch state {
+		case "running", "awaiting_approval", "compressing":
+			v.Sessions[workspace] = state
+		}
+	}
+	return v
+}
+
 func (a *AppService) GetAIRun(workspace string) (AIRunView, error) {
 	a.aiMu.Lock()
 	defer a.aiMu.Unlock()
@@ -372,6 +405,7 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	run.mu.Unlock()
 	a.aiWorkers.Add(1)
 	go func() { defer a.aiWorkers.Done(); defer stopOwner(); a.executeAIRun(runCtx, run) }()
+	a.emitAIChanged(run)
 	return run.snapshot(), nil
 }
 

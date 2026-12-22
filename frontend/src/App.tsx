@@ -1,4 +1,5 @@
 import Modal from './components/Modal';
+import { useAIActivity } from './features/ai/useAIActivity';
 import { statusLabel } from './i18n/status';
 import { eventError, errorMessage } from './lib/errors.ts';
 import { connectionStateLabel } from './i18n/connectionState';
@@ -178,6 +179,7 @@ export default function App() {
     session_only: boolean;
   }>();
   const appLock = useApplicationLock(!!catalog);
+  const aiActivity = useAIActivity(!!catalog && !appLock.status?.locked && !demoScene);
   const [storageError, setStorageError] = useMessageState('');
   const [connectionDiagnosticsOpen, setConnectionDiagnosticsOpen] = useState(false);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -1645,9 +1647,23 @@ export default function App() {
           <Icon name="workspaceSet" />
         </button>
       </Tooltip>
-      <button className="session-tool" aria-pressed={agentOpen} onClick={openAgent}>
+      <button
+        className="session-tool"
+        aria-pressed={agentOpen}
+        onClick={openAgent}
+        title={aiActivity.error || undefined}
+      >
         <Icon name="sparkles" width="15" />
         {translate('ai:jobs')}
+        {aiActivity.error
+          ? ' !'
+          : aiActivity.count > 0 && (
+              <span role="status" className="ai-activity">
+                {aiActivity.pending
+                  ? translate('ai:needsAction') + ' ' + aiActivity.pending
+                  : translate('ai:activeCount', { count: aiActivity.count })}
+              </span>
+            )}
       </button>
       <Dropdown>
         <DropdownTrigger>
@@ -2687,6 +2703,14 @@ export default function App() {
             <div className="workspace" hidden={!agentOpen}>
               <Suspense fallback={null}>
                 <AgentWorkspace
+                  sessions={aiActivity.sessions}
+                  onSession={(id) => {
+                    const target = workspaces.find((w) => w.sessionID === id && w.ssh);
+                    if (target) {
+                      select(target.id);
+                      target.ssh?.current?.showAI();
+                    }
+                  }}
                   onSettings={openAISettings}
                   visible={agentOpen}
                   targets={taskTargets.filter((t) => !t.disconnected)}
@@ -2811,6 +2835,7 @@ export default function App() {
                   />
                 ) : w.sessionID ? (
                   <SSHWorkspace
+                    aiState={aiActivity.sessions?.[w.sessionID]}
                     onAISettings={openAISettings}
                     onDocker={() => openDocker(w.sessionID)}
                     onTransfers={(directory, selected) =>

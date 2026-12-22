@@ -26,6 +26,21 @@ import * as ssh$0 from "../ssh/models.js";
 // @ts-ignore: Unused imports
 import * as store$0 from "../store/models.js";
 
+/**
+ * AIActivity omits prompts, output and single-use approval details.
+ */
+export interface AIActivity {
+    /**
+     * Sessions maps live SSH sessions to their interactive turn state.
+     */
+    "sessions": { [_ in string]?: string } | null;
+
+    /**
+     * Job identifies the investigation currently holding execution slots.
+     */
+    "job": string;
+}
+
 export interface AIChanged {
     "workspace": string;
     "run_id": string;

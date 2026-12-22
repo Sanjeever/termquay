@@ -14,17 +14,22 @@ import { Button } from '../../components/ui';
 import SelectControl from '../../components/SelectControl';
 import { errorMessage } from '../../lib/errors';
 import useAISettings from './useAISettings';
+import { activityLabel } from './useAIActivity';
 import { AIText } from './AIConversation';
 import '../../styles/agent-workspace.css';
 
 export default function AgentWorkspace({
   onSettings,
+  sessions,
+  onSession,
   targets,
   visible,
 }: {
   targets: { id: string; name: string; address: string }[];
   visible: boolean;
   onSettings(): void;
+  sessions?: Record<string, string | undefined> | null;
+  onSession?(id: string): void;
 }) {
   const { i18n } = useTranslation();
   const { settings, error: settingsError } = useAISettings();
@@ -132,6 +137,18 @@ export default function AgentWorkspace({
   return (
     <section className="agent-workspace" aria-label={t('ai:jobs')}>
       <aside>
+        {targets
+          .filter((target) => sessions?.[target.id])
+          .map((target) => (
+            <button
+              className="agent-job-link"
+              key={target.id}
+              onClick={() => onSession?.(target.id)}
+            >
+              <span>{target.name}</span>
+              <small>{activityLabel(sessions?.[target.id])}</small>
+            </button>
+          ))}
         <Button size="sm" variant="bordered" onPress={() => show('')}>
           <Plus size={14} />
           {t('ai:newJob')}

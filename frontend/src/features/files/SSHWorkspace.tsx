@@ -58,6 +58,7 @@ import Icon from '../../components/Icon';
 import ErrorNotice from '../../components/ErrorNotice';
 import ResizeHandle from '../../components/layout/ResizeHandle';
 import WorkspaceToolbar from '../../components/layout/WorkspaceToolbar';
+import { activityLabel } from '../ai/useAIActivity';
 import type {
   RecoveryDraftInput,
   SSHLayout,
@@ -112,6 +113,7 @@ export type SSHWorkspaceHandle = {
   locateDirectory(path: string): void;
   toggleMonitor(): void;
   toggleAI(): void;
+  showAI(): void;
   toggleFocus(): void;
   terminalAction(action: TerminalAction): void;
 };
@@ -139,6 +141,7 @@ const SSHWorkspace = forwardRef<
     onCancelReconnect(): void;
     onDocker?(): void;
     onAISettings(): void;
+    aiState?: string;
     onTransfers?(directory: string, selected: string[]): void;
     onSnippets(draftTerminal?: string): void;
     busy: boolean;
@@ -165,6 +168,7 @@ const SSHWorkspace = forwardRef<
     onCancelReconnect,
     onDocker,
     onAISettings,
+    aiState,
     onTransfers,
     onSnippets,
     busy,
@@ -1531,6 +1535,9 @@ const SSHWorkspace = forwardRef<
     },
     toggleMonitor,
     toggleAI,
+    showAI: () => {
+      if (!aiShown) toggleAI();
+    },
     terminalAction: (action) => terminalHandles.current.get(active)?.action(action),
     toggleFocus: () => setFocus((prev) => !prev),
     async prepareReconnect() {
@@ -1746,6 +1753,8 @@ const SSHWorkspace = forwardRef<
           label: translate('files:aIAssistant'),
           icon: 'sparkles',
           active: aiShown,
+          status: activityLabel(aiState),
+          attention: aiState === 'awaiting_approval',
           disabled: state !== 'connected' || aiSettings.locked,
           buttonRef: aiToggle,
           onClick: toggleAI,
