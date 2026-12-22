@@ -4,8 +4,7 @@ TermQuay 采用 Apache-2.0。各依赖保留其原有许可证、版权与声明
 
 - [go.mod](go.mod)、[go.sum](go.sum) 固定 Go 依赖版本。[Go 收集清单](build/licenses/go/modules.json) 记录收集时 macOS、Windows 与 Linux 的依赖解析结果，目录内保存相应模块附带的许可证、NOTICE 和版权文件。
 - Go 工具链原始许可证保存在 `build/licenses/go/Go/LICENSE`。
-- The private AI worker embeds [Pi](build/licenses/pi/LICENSE) with a trimmed [Bun runtime](build/licenses/bun/LICENSE.md). The [frontend manifest](frontend/package.json) pins Pi and the [compiler manifest](build/agent-runtime/package.json) pins Bun. Bun's notice includes its JavaScriptCore and WebKit licensing and rebuild instructions. The [worker build](frontend/agent/build.mjs) produces the standalone executable from source before Zstandard compression. Go decodes it with [klauspost/compress](build/licenses/go/github.com/klauspost/compress/v1.21.0/LICENSE).
-- The bundled Pi tool search extension uses [TypeBox](build/licenses/typebox/LICENSE) under the MIT license.
+- The [SSH assistant](internal/ai/agent.go) uses [Eino ADK](build/licenses/go/github.com/cloudwego/eino/v0.9.24/LICENSE-APACHE) under Apache-2.0 and [jsonschema](build/licenses/go/github.com/eino-contrib/jsonschema/v1.0.3/COPYING) under MIT. The Go inventory includes Sonic, its loader and the original notices for bundled code in Sonic.
 - [前端锁文件](frontend/pnpm-lock.yaml) 固定前端依赖。[前端收集清单](build/licenses/frontend/packages.json) 记录收集时的生产依赖元数据，目录内保存包附带的许可文件。以下按用途说明许可，具体版本以锁文件和收集清单分别核对。
 - Wails、React、Radix UI、xterm.js 和 CodeMirror 采用 MIT。界面组件基于 [shadcn/ui](https://github.com/shadcn-ui/ui) 源码定制，保留 [MIT 许可](build/licenses/shadcn-ui/LICENSE.md)。Lucide 图标包含 ISC 和 MIT 许可，Geist 和 Geist Mono 字体采用 SIL OFL 1.1，class-variance-authority 采用 Apache-2.0。各包原文见前端许可目录。
 - 离线界面本地化使用 `i18next` 和 `react-i18next`，包括依赖 `html-parse-stringify`，均采用 MIT。许可原文保存在 `build/licenses/frontend/`。

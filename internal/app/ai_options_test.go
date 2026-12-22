@@ -12,7 +12,7 @@ func TestAIModelOptions(t *testing.T) {
 	base.Profiles = map[string]ai.Config{"selected": {Endpoint: "https://example.invalid", Protocol: "responses", Model: "deployment", Effort: "low"}}
 	r := AIStartRequest{Profile: "selected"}
 	c, err := r.modelConfig(base)
-	if err != nil || c.Effort != "low" || !c.ConfirmExec {
+	if err != nil || c.Effort != "low" {
 		t.Fatal(c, err)
 	}
 	for _, level := range []string{"high", ""} {

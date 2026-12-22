@@ -174,9 +174,6 @@ func (a *AppService) OpenAIConversation(ctx context.Context, workspace, id strin
 func (a *AppService) DeleteAIConversation(ctx context.Context, workspace, id string) error {
 	a.aiMu.Lock()
 	defer a.aiMu.Unlock()
-	if a.aiJob != nil && a.aiJob.conversations[id] {
-		return errJobBusy
-	}
 	owner, err := a.aiAvailable(workspace)
 	if err != nil {
 		return err

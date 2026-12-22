@@ -83,12 +83,6 @@ pnpm --dir frontend check
 pnpm --dir frontend build
 ```
 
-The frontend build runs `pnpm --dir frontend build:agent`. Run that step before backend AI tests if you have not built the frontend. It installs the [pinned Bun compiler](../build/agent-runtime/package.json) locally, bundles the reviewed Pi modules and compiles a standalone native worker. The build uses Node's Zstandard API to compress it. Use the Node version in CI. Packaged users need neither Node nor Bun.
-
-Build on the target OS and architecture. Bun AOT and trimming are experimental. The [macOS universal task](../build/darwin/Taskfile.yml) runs the arm64 and x64 compilers on Apple Silicon with Rosetta 2. Each Go executable embeds its matching worker. A cross-build requires a worker built for that target. The worker is separate from the WebView assets.
-
-The assistant requires SSE4.2 on x64 and macOS 13 or later on Mac, as described in [Bun's platform requirements](https://bun.sh/docs/installation). Linux requires Landlock ABI 3 or later and seccomp. Windows must allow AppContainer creation. The app must be able to execute the worker from its private temporary directory.
-
 Do not edit [generated bindings](../frontend/bindings) manually. Choose backend checks proportional to the change:
 
 ```sh
@@ -224,11 +218,7 @@ SFTP uploads and saves normally use [automatic staging](architecture.md#remote-f
 
 See [AI ownership and approvals](architecture.md#ai-ownership-and-approvals) for run budgets, repeated failure handling and command approvals.
 
-**AI workspace** on the top toolbar runs a read-only investigation on selected live SSH workspaces. Each host has a separate Pi session and encrypted conversation. You can close the tab while work continues. The toolbar shows active tasks and flags requests for input. Select a running SSH session in AI workspace to review it on the original host. Inspect the results and any excerpt markers before choosing **Send results for comparison**. This sends the question, target names and displayed evidence together to the original model, with tools disabled. To resume, reconnect and select all unfinished hosts. TermQuay checks their original identities and skips completed investigations. Deleting the job leaves the host conversations in history.
-
-To connect an unauthenticated Streamable HTTP MCP service, add **MCP · HTTP** in **Host library**. Enter a name, a description for the model and a credential-free HTTPS endpoint in Content. HTTP is limited to loopback. Agent mode asks separately before tool discovery and each call. Check the destination and arguments. Results go to the selected model. A failed call can have an unknown external outcome.
-
-Open **Host library** to inspect [bundled Pi skills](../frontend/agent/skills), import a reviewed SKILL.md, create a note from a reply or save a prompt template. Choose **Skill** or type `/skills` to search by name or description. Select a skill to insert `/skill:name` before your question. Expand the selection to review its text. Sending attaches the current host’s copy within the attachment limits, including in Ask mode. The skill grants no tool permissions. Use `/name arguments` or `/prompt:name arguments` to expand a template, with `$ARGUMENTS` marking the insertion point. Use the latter form for names shared with built-in commands. Investigation and execution expose skill and note descriptions to the selected provider and load their text on demand. Imported files do not install scripts. Local additions are encrypted and scoped to the target and verified SSH route.
+Open **Host library** to inspect [bundled skills](../internal/app/skills.json), import a reviewed SKILL.md, create a note from a reply or save a prompt template. Choose **Skill** or type `/skills` to search by name or description. Select a skill to insert `/skill:name` before your question. Expand the selection to review its text. Sending attaches the current host’s copy within the attachment limits, including in Ask mode. The skill grants no tool permissions. Use `/name arguments` or `/prompt:name arguments` to expand a template, with `$ARGUMENTS` marking the insertion point. Use the latter form for names shared with built-in commands. Investigation and execution expose skill and note descriptions to the selected provider and load their text on demand. Imported files do not install scripts. Local additions are encrypted and scoped to the target and verified SSH route.
 
 With the run idle, choose **Branch here** on a complete answer to create an independent conversation through that answer. Deleting the original does not delete the branch. Each copy counts toward encrypted history limits.
 
@@ -236,9 +226,7 @@ Type `/` to browse commands such as `/model`, `/thinking`, `/mode`, `/new` and `
 
 In **Settings → AI assistant**, save a default provider and optionally add named profiles with separate endpoints, models and keys. Choose a saved model profile in the composer. A reasoning effort override applies to the next turn and resets after sending. The next turn sends conversation context to that provider. Set reasoning effort only for compatible Chat Completions or Responses models. Approval policy applies across profiles.
 
-The offline Pi catalog filters model suggestions by protocol. Choosing an entry copies the model ID. Enter the complete endpoint and verify compatibility with the provider. The displayed context window is catalog metadata. TermQuay applies its own [byte limits](../internal/ai/types.go).
-
-**Investigate** starts with structured read-only queries. **Ask** uses the conversation and attachments without probing SSH. **Agent** adds remote execution under the configured approval policy. During a run, **Steer** delivers text at the next tool-batch boundary and **Queue** waits for pending work to finish. Queued input stays in memory until delivery and expires with the run. Token counters use reported usage, including compaction. Interactive Responses requests with explicit effort ask for an automatic reasoning summary. Expand the public summary in the conversation when the provider supplies one. Model time covers the full request. Tool time includes any approval wait.
+**Ask** is the default. It uses the conversation and explicit attachments. **Agent** can query the current host and propose file edits. Review each command and its interpreter before approving it. Enter the complete request URL and model ID supplied by your provider.
 
 **Terminal shortcuts:** **Settings → Keyboard shortcuts → WezTerm** applies the supported Control-based bindings for new local tabs, tab switching/search, copy/paste, close, find and font size. Existing custom bindings stay until explicitly replaced. Control and Command are distinct on macOS. New local terminals and new terminals inside SSH workspaces have separate actions. Terminal search starts with the current selection.
 

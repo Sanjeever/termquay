@@ -6,7 +6,6 @@ import (
 
 	"github.com/Sanjeever/termquay/internal/ai"
 	appmessage "github.com/Sanjeever/termquay/internal/message"
-	"github.com/Sanjeever/termquay/internal/pi"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -20,7 +19,6 @@ type AISettings struct {
 	Endpoint              string `json:"endpoint"`
 	Model                 string `json:"model"`
 	HasAPIKey             bool   `json:"has_api_key"`
-	ConfirmExec           bool   `json:"confirm_exec"`
 	RequestTimeoutMinutes int    `json:"request_timeout_minutes"`
 }
 
@@ -52,7 +50,6 @@ type AISettingsUpdate struct {
 	Model                 string `json:"model"`
 	APIKeyAction          string `json:"api_key_action"`
 	APIKey                string `json:"api_key"`
-	ConfirmExec           bool   `json:"confirm_exec"`
 	RequestTimeoutMinutes *int   `json:"request_timeout_minutes,omitempty"`
 }
 
@@ -84,7 +81,7 @@ func aiSettingsView(c ai.Config) AISettings {
 	for name, p := range c.Profiles {
 		profiles[name] = AIProfile{Protocol: p.Protocol, Endpoint: p.Endpoint, Model: p.Model, HasAPIKey: p.APIKey != "", Effort: p.Effort, RequestTimeoutMinutes: int(p.RequestTimeout().Minutes())}
 	}
-	return AISettings{Profiles: profiles, Effort: c.Effort, Enabled: c.Enabled, Protocol: c.Protocol, Endpoint: c.Endpoint, Model: c.Model, HasAPIKey: c.APIKey != "", ConfirmExec: c.ConfirmExec, RequestTimeoutMinutes: int(c.RequestTimeout().Minutes())}
+	return AISettings{Profiles: profiles, Effort: c.Effort, Enabled: c.Enabled, Protocol: c.Protocol, Endpoint: c.Endpoint, Model: c.Model, HasAPIKey: c.APIKey != "", RequestTimeoutMinutes: int(c.RequestTimeout().Minutes())}
 }
 
 func (request AIStartRequest) modelConfig(base ai.Config) (ai.Config, error) {
@@ -104,15 +101,11 @@ func selectAIProfile(c ai.Config, name string) (ai.Config, error) {
 		if !ok {
 			return ai.Config{}, appmessage.New("backend:invalidModelProfile", "模型配置无效")
 		}
-		p.Enabled, p.ConfirmExec = c.Enabled, c.ConfirmExec
+		p.Enabled = c.Enabled
 		c = p
 	}
 	c.Profiles = nil
 	return c, nil
-}
-
-func (a *AppService) ListAIModels() ([]pi.Model, error) {
-	return pi.Models()
 }
 
 func (a *AppService) GetAISettings() (AISettings, error) {
@@ -174,7 +167,7 @@ func (a *AppService) SaveAISettings(update AISettingsUpdate) (AISettings, error)
 
 func updatedAIConfig(c ai.Config, update AISettingsUpdate) (ai.Config, error) {
 	c.Effort = update.Effort
-	c.Enabled, c.Protocol, c.Endpoint, c.Model, c.ConfirmExec = update.Enabled, update.Protocol, update.Endpoint, update.Model, update.ConfirmExec
+	c.Enabled, c.Protocol, c.Endpoint, c.Model = update.Enabled, update.Protocol, update.Endpoint, update.Model
 	if update.RequestTimeoutMinutes != nil {
 		if *update.RequestTimeoutMinutes < 1 || *update.RequestTimeoutMinutes > ai.MaxRequestTimeoutMinutes {
 			return c, appmessage.New("backend:modelTimeoutMustBeFrom1To30", "模型最长等待时间须为 1 至 30 分钟")

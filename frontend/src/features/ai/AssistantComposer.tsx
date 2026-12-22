@@ -128,7 +128,12 @@ export default function AssistantComposer({
           }}
           onKeyDown={(event) => {
             if (completion.handleKey(event)) return;
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+            if (
+              !running &&
+              event.key === 'Enter' &&
+              !event.shiftKey &&
+              !event.nativeEvent.isComposing
+            ) {
               event.preventDefault();
               void send();
             }
@@ -239,43 +244,21 @@ export default function AssistantComposer({
             <option value="ask" title={translate('ai:modeAsk')}>
               {translate('ai:ask')}
             </option>
-            <option value="investigate" title={translate('ai:modeInvestigate')}>
-              {translate('ai:investigate')}
-            </option>
             <option value="agent" title={translate('ai:modeAgent')}>
               {translate('ai:agent')}
             </option>
           </SelectControl>
           {running ? (
-            <>
-              <Button
-                type="submit"
-                size="sm"
-                variant="bordered"
-                isDisabled={ai.busy || !text.trim() || !!references.length}
-              >
-                {translate('ai:steer')}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="bordered"
-                onPress={() => void send('follow_up')}
-                isDisabled={ai.busy || !text.trim() || !!references.length}
-              >
-                {translate('ai:followUp')}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="bordered"
-                isDisabled={ai.busy}
-                onPress={() => void ai.stop()}
-              >
-                <Square size={12} aria-hidden />
-                {translate('ai:stop')}
-              </Button>
-            </>
+            <Button
+              type="button"
+              size="sm"
+              variant="bordered"
+              isDisabled={ai.busy}
+              onPress={() => void ai.stop()}
+            >
+              <Square size={12} aria-hidden />
+              {translate('ai:stop')}
+            </Button>
           ) : (
             <Button
               type="submit"

@@ -88,16 +88,8 @@
     "version": "v1.6.0"
   },
   {
-    "module": "github.com/klauspost/compress",
-    "version": "v1.21.0"
-  },
-  {
     "module": "github.com/kr/fs",
     "version": "v0.1.0"
-  },
-  {
-    "module": "github.com/mattn/go-colorable",
-    "version": "v0.1.14"
   },
   {
     "module": "github.com/mattn/go-isatty",
@@ -178,5 +170,101 @@
   {
     "module": "modernc.org/sqlite",
     "version": "v1.44.3"
+  },
+  {
+    "module": "github.com/bahlo/generic-list-go",
+    "version": "v0.2.0"
+  },
+  {
+    "module": "github.com/buger/jsonparser",
+    "version": "v1.1.1"
+  },
+  {
+    "module": "github.com/bytedance/gopkg",
+    "version": "v0.1.3"
+  },
+  {
+    "module": "github.com/bytedance/sonic",
+    "version": "v1.15.0"
+  },
+  {
+    "module": "github.com/bytedance/sonic/loader",
+    "version": "v0.5.0"
+  },
+  {
+    "module": "github.com/cloudwego/base64x",
+    "version": "v0.1.6"
+  },
+  {
+    "module": "github.com/cloudwego/eino",
+    "version": "v0.9.24"
+  },
+  {
+    "module": "github.com/eino-contrib/jsonschema",
+    "version": "v1.0.3"
+  },
+  {
+    "module": "github.com/goph/emperror",
+    "version": "v0.17.2"
+  },
+  {
+    "module": "github.com/json-iterator/go",
+    "version": "v1.1.12"
+  },
+  {
+    "module": "github.com/klauspost/cpuid/v2",
+    "version": "v2.3.0"
+  },
+  {
+    "module": "github.com/mailru/easyjson",
+    "version": "v0.7.7"
+  },
+  {
+    "module": "github.com/modern-go/concurrent",
+    "version": "v0.0.0-20180306012644-bacd9c7ef1dd"
+  },
+  {
+    "module": "github.com/modern-go/reflect2",
+    "version": "v1.0.2"
+  },
+  {
+    "module": "github.com/nikolalohinski/gonja",
+    "version": "v1.5.3"
+  },
+  {
+    "module": "github.com/pelletier/go-toml/v2",
+    "version": "v2.0.9"
+  },
+  {
+    "module": "github.com/pkg/errors",
+    "version": "v0.9.1"
+  },
+  {
+    "module": "github.com/sirupsen/logrus",
+    "version": "v1.9.3"
+  },
+  {
+    "module": "github.com/slongfield/pyfmt",
+    "version": "v0.0.0-20220222012616-ea85ff4c361f"
+  },
+  {
+    "module": "github.com/twitchyliquid64/golang-asm",
+    "version": "v0.15.1"
+  },
+  {
+    "module": "github.com/wk8/go-ordered-map/v2",
+    "version": "v2.1.8"
+  },
+  {
+    "module": "github.com/yargevad/filepathx",
+    "version": "v1.0.0"
+  },
+  {
+    "module": "golang.org/x/arch",
+    "version": "v0.11.0"
+  },
+  {
+    "module": "gopkg.in/yaml.v3",
+    "version": "v3.0.1"
   }
 ]

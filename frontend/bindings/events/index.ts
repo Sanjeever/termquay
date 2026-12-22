@@ -14,11 +14,6 @@ import "../github.com/wailsapp/wails/v3/internal/eventcreate.js";
 export const AiChanged = "ai:changed";
 
 /**
- * Name of the custom event "ai:job".
- */
-export const AiJob = "ai:job";
-
-/**
  * Name of the custom event "ai:settings-changed".
  */
 export const AiSettingsChanged = "ai:settings-changed";

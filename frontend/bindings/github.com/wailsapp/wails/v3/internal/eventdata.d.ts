@@ -13,7 +13,6 @@ declare module "@wailsio/runtime" {
     namespace Events {
         interface CustomEvents {
             "ai:changed": app$0.AIChanged;
-            "ai:job": string;
             "ai:settings-changed": app$0.AISettings;
             "app:language": string;
             "app:lock-changed": app$0.ApplicationLockStatus;

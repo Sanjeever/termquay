@@ -12,7 +12,6 @@ import (
 
 	"github.com/Sanjeever/termquay/internal/localapi"
 	appmessage "github.com/Sanjeever/termquay/internal/message"
-	"github.com/Sanjeever/termquay/internal/pi"
 	"github.com/Sanjeever/termquay/internal/rdp"
 	terminal "github.com/Sanjeever/termquay/internal/ssh"
 	"github.com/Sanjeever/termquay/internal/store"
@@ -55,10 +54,8 @@ type workspaceOwner struct {
 }
 
 type AppService struct {
-	aiRuntime              pi.Runtime
 	aiMu                   sync.Mutex
 	aiRuns                 map[string]*aiRun
-	aiJob                  *aiJobControl
 	aiCurrent              map[string]aiWorkspaceConversation
 	aiTests                map[string]context.CancelFunc
 	aiWorkers              sync.WaitGroup

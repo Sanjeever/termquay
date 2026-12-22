@@ -1,0 +1,65 @@
+[
+  {
+    "name": "configuration-review",
+    "description": "Review a proposed configuration change.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Compare the remote revision and any supplied draft. Trace includes, duplicate settings and defaults. Identify affected services, syntax validation and rollback steps. Propose only exact replacements against the verified file. An accepted draft still needs saving."
+  },
+  {
+    "name": "deployment-check",
+    "description": "Compare service health before and after deployment.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Ask for the deployment window if unknown. Compare versions, service state, resource samples and recent errors. Mark missing baseline evidence explicitly. Define a concrete post-change health check and rollback trigger."
+  },
+  {
+    "name": "docker",
+    "description": "Inspect a container incident and correlate runtime data with recent output.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Confirm the socket and full container ID. Compare inspect, stats and log timestamps. Distinguish exit cause, restart policy and resource pressure. Report unavailable daemon access explicitly. Do not include environment secrets in the summary."
+  },
+  {
+    "name": "incident-report",
+    "description": "Prepare an evidence-based incident summary or reusable runbook.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Record impact, host, time range and observations with their sources. Separate confirmed cause from unresolved hypotheses. List actions, approvals, failures, unknown outcomes and verification. For a reusable runbook replace site identifiers with placeholders and omit credentials."
+  },
+  {
+    "name": "linux-diagnostics",
+    "description": "Diagnose Linux resource pressure, process load and full filesystems.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Collect resource_snapshot and process_list. Distinguish memory available from memory free. Correlate timestamps, saturation and filesystem mount points. Inspect a specific process if evidence warrants it. Separate a brief sample from sustained pressure. Record what a second sample would confirm."
+  },
+  {
+    "name": "log-analysis",
+    "description": "Build a timeline from remote application logs.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Check source time zones and coverage. Use log_search for literal matches. Report gaps from rotation, filtering and truncation. Correlate by request ID and timestamps. Quote short, relevant excerpts without credentials."
+  },
+  {
+    "name": "nginx",
+    "description": "Investigate Nginx upstream errors or review an Nginx configuration.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Correlate access and error log windows with service state. Locate the relevant server and location blocks and inspect included configuration. Distinguish connection failures, response timeouts and upstream error responses. Before proposing an edit, identify a unique match and explain how to validate the candidate and restore the original."
+  },
+  {
+    "name": "systemd",
+    "description": "Investigate a failing systemd unit.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Resolve the exact unit, inspect its state, executable and exit status. Check recent journal entries against activation time. Distinguish dependency failure, start limit and application failure. Identify a read-only verification step."
+  },
+  {
+    "name": "windows-diagnostics",
+    "description": "Diagnose Windows services and listeners over SSH.",
+    "kind": "skill",
+    "builtin": true,
+    "content": "Check the PowerShell and query capabilities first. Resolve the internal service name, inspect the service and compare listener state. Service Control Manager events cover only part of the system log. Ask for a specific application log if more evidence is needed. Preserve the output encoding."
+  }
+]

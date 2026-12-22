@@ -14,7 +14,7 @@ import (
 	"github.com/Sanjeever/termquay/internal/ai"
 )
 
-func TestAIExecWithoutApprovalAndWorkspaceIsolation(t *testing.T) {
+func TestAIExecRequiresApprovalAndWorkspaceIsolation(t *testing.T) {
 	a, executed := aiTestSSH(t)
 	var count atomic.Int32
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -25,8 +25,12 @@ func TestAIExecWithoutApprovalAndWorkspaceIsolation(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, false)
+	aiTestConfigure(t, a, s.URL)
 	start := aiTestStart(t, a)
+	pending := waitAI(t, a, func(v AIRunView) bool { return v.Pending != nil })
+	if err := a.ApproveAIToolCall(decisionFor(pending)); err != nil {
+		t.Fatal(err)
+	}
 	v := waitAI(t, a, func(v AIRunView) bool { return v.State == "complete" || v.State == "failed" })
 	if v.State != "complete" {
 		t.Fatal(v.Error)
@@ -34,7 +38,7 @@ func TestAIExecWithoutApprovalAndWorkspaceIsolation(t *testing.T) {
 	select {
 	case <-executed:
 	case <-time.After(time.Second):
-		t.Fatal("关闭确认后未执行")
+		t.Fatal("approved command did not run")
 	}
 	a.mu.Lock()
 	other := *a.workspaces["workspace"]
@@ -70,7 +74,7 @@ func TestAICompactionPreservesLocalHistoryAndCompleteToolPairs(t *testing.T) {
 		aiTestEvents(w, map[string]any{"choices": []any{map[string]any{"delta": map[string]any{"content": "合成摘要，先前工具已完成，未批准其他操作"}, "finish_reason": "stop"}}})
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, true)
+	aiTestConfigure(t, a, s.URL)
 	c, err := a.CreateAIConversation(context.Background(), "workspace")
 	if err != nil {
 		t.Fatal(err)
@@ -127,7 +131,7 @@ func TestAICompactionPreservesLocalHistoryAndCompleteToolPairs(t *testing.T) {
 
 func TestAIContextRetainsLargeToolBatch(t *testing.T) {
 	a, _ := aiTestSSH(t)
-	aiTestConfigure(t, a, "http://127.0.0.1:1", false)
+	aiTestConfigure(t, a, "http://127.0.0.1:1")
 	c, err := a.CreateAIConversation(t.Context(), "workspace")
 	if err != nil {
 		t.Fatal(err)
@@ -162,7 +166,7 @@ func TestAIContextFailureAndInterruptedToolRepair(t *testing.T) {
 		http.Error(w, `{"error":{"message":"synthetic failure"}}`, 503)
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, true)
+	aiTestConfigure(t, a, s.URL)
 	c, err := a.CreateAIConversation(context.Background(), "workspace")
 	if err != nil {
 		t.Fatal(err)
@@ -217,7 +221,7 @@ func TestAIConnectionProbeSeparatesTextAndTools(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	u := AISettingsUpdate{Enabled: true, Protocol: "chat_completions", Endpoint: s.URL, Model: "test", APIKeyAction: "clear", ConfirmExec: true}
+	u := AISettingsUpdate{Enabled: true, Protocol: "chat_completions", Endpoint: s.URL, Model: "test", APIKeyAction: "clear"}
 	r, err := a.TestAIConnection(context.Background(), u)
 	if err != nil || !r.Reply.OK || r.Tools.OK || r.Tools.Error == "" {
 		t.Fatalf("未分别呈现工具失败: %+v %v", r, err)
@@ -230,7 +234,7 @@ func TestAIConnectionProbeSeparatesTextAndTools(t *testing.T) {
 
 func TestAITemporaryHistoryCanBeOpenedAfterReconnect(t *testing.T) {
 	a, _ := aiTestSSH(t)
-	aiTestConfigure(t, a, "https://example.invalid/chat", true)
+	aiTestConfigure(t, a, "https://example.invalid/chat")
 	a.workspaces["workspace"].connectionID = ""
 	old, err := a.CreateAIConversation(context.Background(), "workspace")
 	if err != nil {
@@ -283,7 +287,7 @@ func TestAIChangedTargetNeedsExplicitContinuation(t *testing.T) {
 		aiTestReply(w)
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, true)
+	aiTestConfigure(t, a, s.URL)
 	c, err := a.CreateAIConversation(context.Background(), "workspace")
 	if err != nil {
 		t.Fatal(err)
@@ -327,7 +331,7 @@ func TestAIStorageFailureStopsToolsAndReportsOnShutdown(t *testing.T) {
 		aiTestCall(w, "persist-failure", "printf must-not-run")
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, false)
+	aiTestConfigure(t, a, s.URL)
 	aiTestStart(t, a)
 	a.aiMu.Lock()
 	run := a.aiRuns["workspace"]

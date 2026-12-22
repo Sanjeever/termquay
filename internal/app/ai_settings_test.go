@@ -15,7 +15,7 @@ func TestAINamedProfiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer a.ServiceShutdown()
-	aiTestConfigure(t, a, "https://example.invalid/default", true)
+	aiTestConfigure(t, a, "https://example.invalid/default")
 	u := AISettingsUpdate{Profile: "custom", Endpoint: "https://example.invalid/custom", Protocol: "responses", Model: "other", Effort: "high", APIKeyAction: "keep"}
 	v, err := a.SaveAISettings(u)
 	if err != nil || v.Profiles["custom"].HasAPIKey || !v.HasAPIKey {
@@ -26,7 +26,7 @@ func TestAINamedProfiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, err := selectAIProfile(c, "custom")
-	if err != nil || !p.ConfirmExec || p.APIKey != "" || p.Effort != "high" || p.Endpoint != u.Endpoint {
+	if err != nil || p.APIKey != "" || p.Effort != "high" || p.Endpoint != u.Endpoint {
 		t.Fatal("incorrect selection", err)
 	}
 	u.RemoveProfile = true
@@ -49,10 +49,10 @@ func TestAISettingsSecretsAndIndependentCLI(t *testing.T) {
 	}
 	defer a.ServiceShutdown()
 	view, err := a.GetAISettings()
-	if err != nil || view.Enabled || !view.ConfirmExec || view.RequestTimeoutMinutes != 10 {
+	if err != nil || view.Enabled || view.RequestTimeoutMinutes != 10 {
 		t.Fatalf("默认值错误: %+v %v", view, err)
 	}
-	u := AISettingsUpdate{Protocol: "responses", Endpoint: "https://example.invalid/v1/responses", Model: "test", APIKeyAction: "replace", APIKey: "synthetic-api-key", ConfirmExec: true}
+	u := AISettingsUpdate{Protocol: "responses", Endpoint: "https://example.invalid/v1/responses", Model: "test", APIKeyAction: "replace", APIKey: aiID()}
 	for _, cli := range []bool{false, true} {
 		if err := a.SaveCLIAccess(cli); err != nil {
 			t.Fatal(err)
@@ -77,13 +77,14 @@ func TestAISettingsSecretsAndIndependentCLI(t *testing.T) {
 			}
 		}
 	}
+	savedKey := u.APIKey
 	u.APIKeyAction = "keep"
 	u.APIKey = "ignored"
 	if _, err := a.SaveAISettings(u); err != nil {
 		t.Fatal(err)
 	}
 	c, err := a.aiConfig()
-	if err != nil || c.APIKey != "synthetic-api-key" {
+	if err != nil || c.APIKey != savedKey {
 		t.Fatal("保留 Key 失败")
 	}
 	u.APIKeyAction = "clear"
@@ -114,7 +115,7 @@ func TestAIRequestTimeoutSettingsCompatibility(t *testing.T) {
 		t.Fatal("旧配置未采用默认等待时间")
 	}
 	minutes := 20
-	u := AISettingsUpdate{Protocol: "responses", APIKeyAction: "keep", ConfirmExec: true, RequestTimeoutMinutes: &minutes}
+	u := AISettingsUpdate{Protocol: "responses", APIKeyAction: "keep", RequestTimeoutMinutes: &minutes}
 	view, err = a.SaveAISettings(u)
 	if err != nil || view.RequestTimeoutMinutes != 20 {
 		t.Fatal("等待时间未保存")

@@ -72,7 +72,6 @@ export default function AssistantTranscript({
     setAcceptTarget,
     transcript,
     pinned,
-    running,
     messages,
     targetChanged,
     pending,
@@ -172,10 +171,8 @@ export default function AssistantTranscript({
         />
       )}
       <AIRequestStatus run={ai.run} visible={visible} />
-      {ai.run && (ai.run.queued > 0 || ai.run.input_tokens > 0 || ai.run.output_tokens > 0) && (
+      {ai.run && (ai.run.input_tokens > 0 || ai.run.output_tokens > 0) && (
         <div className="ai-status">
-          {ai.run.queued > 0 &&
-            translate(running ? 'ai:queued' : 'ai:undelivered', { count: ai.run.queued })}{' '}
           {(ai.run.input_tokens > 0 || ai.run.output_tokens > 0) &&
             translate('ai:usage', { input: ai.run.input_tokens, output: ai.run.output_tokens })}
         </div>

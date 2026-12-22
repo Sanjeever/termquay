@@ -38,7 +38,7 @@ export default function useAssistantPanel({
   const ai = useAIConversation(workspace, visible, configRevision);
   const [text, setText] = useState('');
   const [attaching, setAttaching] = useState('');
-  const [mode, setMode] = useState('investigate');
+  const [mode, setMode] = useState('ask');
   const { settings } = useAISettings();
   const [profile, setProfile] = useState('');
   const [effort, setEffort] = useState<string>();
@@ -148,11 +148,6 @@ export default function useAssistantPanel({
       detail: translate('ai:mode'),
       options: [
         { label: 'ask', detail: translate('ai:modeAsk'), choose: () => setMode('ask') },
-        {
-          label: 'investigate',
-          detail: translate('ai:modeInvestigate'),
-          choose: () => setMode('investigate'),
-        },
         { label: 'agent', detail: translate('ai:modeAgent'), choose: () => setMode('agent') },
       ],
     },
@@ -202,11 +197,10 @@ export default function useAssistantPanel({
     if (visible && pinned.current && !ai.browsing)
       transcript.current?.scrollTo({ top: transcript.current.scrollHeight });
   }, [visible, ai.run?.revision, ai.page, history, ai.browsing]);
-  async function send(kind: 'steer' | 'follow_up' = 'steer') {
+  async function send() {
     if (!visible || ai.busy || ai.loading || (!text.trim() && !references.length)) return;
     if (completion.open || attaching) return;
     if (running) {
-      if (!references.length && (await ai.queue(kind, text))) setText('');
       return;
     }
     const sent = references.slice();

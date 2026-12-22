@@ -10,7 +10,6 @@ import {
   GetAIRun,
   OpenAIConversation,
   StartAIRun,
-  QueueAIMessage,
   StopAIRun,
   ApproveAIToolCall,
   RejectAIToolCall,
@@ -267,10 +266,6 @@ export default function useAIConversation(
           browsing.current = false;
           reconnect();
         }
-      }),
-    queue: (kind: 'steer' | 'follow_up', text: string) =>
-      act(async () => {
-        await QueueAIMessage(workspace, current.current?.id ?? '', kind, text);
       }),
     run,
     page,

@@ -157,9 +157,9 @@ func aiTestReply(w http.ResponseWriter) {
 	aiTestEvents(w, map[string]any{"choices": []any{map[string]any{"delta": map[string]any{"content": "完成"}, "finish_reason": "stop"}}})
 }
 
-func aiTestConfigure(t *testing.T, a *AppService, url string, confirm bool) {
+func aiTestConfigure(t *testing.T, a *AppService, url string) {
 	t.Helper()
-	if _, err := a.SaveAISettings(AISettingsUpdate{Enabled: true, Protocol: "chat_completions", Endpoint: url, Model: "test", APIKeyAction: "replace", APIKey: "synthetic-key", ConfirmExec: confirm}); err != nil {
+	if _, err := a.SaveAISettings(AISettingsUpdate{Enabled: true, Protocol: "chat_completions", Endpoint: url, Model: "test", APIKeyAction: "replace", APIKey: aiID()}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -170,7 +170,7 @@ func aiTestStart(t *testing.T, a *AppService) AIRunView {
 	if err != nil {
 		t.Fatal(err)
 	}
-	run, err := a.StartAIRun(context.Background(), AIStartRequest{Workspace: "workspace", ConversationID: c.ID, Text: "测试"})
+	run, err := a.StartAIRun(context.Background(), AIStartRequest{Workspace: "workspace", ConversationID: c.ID, Mode: "agent", Text: "测试"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -213,7 +213,7 @@ func TestAIRunApprovalAndRealLocalSSHChannel(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, true)
+	aiTestConfigure(t, a, s.URL)
 	aiTestStart(t, a)
 	v := waitAI(t, a, func(v AIRunView) bool { return v.Pending != nil })
 	if a.GetAIActivity().Sessions["workspace"] != "awaiting_approval" || v.ToolID != "call-a" || v.ToolStartedAt == 0 {
@@ -271,7 +271,7 @@ func TestAIRejectedScriptDoesNotRetry(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, true)
+	aiTestConfigure(t, a, s.URL)
 	aiTestStart(t, a)
 	v := waitAI(t, a, func(v AIRunView) bool { return v.Pending != nil })
 	if err := a.RejectAIToolCall(decisionFor(v)); err != nil {
@@ -305,7 +305,7 @@ func TestAILifecycleInvalidatesApproval(t *testing.T) {
 			a, executed := aiTestSSH(t)
 			s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { aiTestCall(w, "call-a", "printf forbidden") }))
 			defer s.Close()
-			aiTestConfigure(t, a, s.URL, true)
+			aiTestConfigure(t, a, s.URL)
 			start := aiTestStart(t, a)
 			v := waitAI(t, a, func(v AIRunView) bool { return v.Pending != nil })
 			d := decisionFor(v)
@@ -318,7 +318,7 @@ func TestAILifecycleInvalidatesApproval(t *testing.T) {
 					t.Fatal(err)
 				}
 			case "disable":
-				if _, err := a.SaveAISettings(AISettingsUpdate{Protocol: "chat_completions", Endpoint: s.URL, Model: "test", APIKeyAction: "keep", ConfirmExec: true}); err != nil {
+				if _, err := a.SaveAISettings(AISettingsUpdate{Protocol: "chat_completions", Endpoint: s.URL, Model: "test", APIKeyAction: "keep"}); err != nil {
 					t.Fatal(err)
 				}
 			case "lock", "system_lock":
@@ -413,8 +413,12 @@ func TestAIUnknownRemoteCommandIsNotReplayed(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, false)
+	aiTestConfigure(t, a, s.URL)
 	aiTestStart(t, a)
+	pending := waitAI(t, a, func(v AIRunView) bool { return v.Pending != nil })
+	if err := a.ApproveAIToolCall(decisionFor(pending)); err != nil {
+		t.Fatal(err)
+	}
 	waitAI(t, a, func(v AIRunView) bool { return v.State == "complete" })
 	if len(executed) != 1 {
 		t.Fatal("状态未知的远端命令被自动重放")
@@ -492,7 +496,7 @@ func TestAIRunContinuesBeyond32Tools(t *testing.T) {
 		aiTestEvents(w, map[string]any{"choices": []any{map[string]any{"delta": map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": fmt.Sprint(calls.Load()), "function": map[string]any{"name": "file_list", "arguments": `{"path":"/"}`}}}}, "finish_reason": "tool_calls"}}})
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, false)
+	aiTestConfigure(t, a, s.URL)
 	aiTestStart(t, a)
 	v := waitAI(t, a, func(v AIRunView) bool { return v.State == "complete" || v.State == "failed" })
 	if v.State != "complete" || calls.Load() != 41 {
@@ -555,7 +559,7 @@ func TestAIRunBudgetEndsWithTextOnlySummary(t *testing.T) {
 				aiTestReply(w)
 			}))
 			defer s.Close()
-			aiTestConfigure(t, a, s.URL, false)
+			aiTestConfigure(t, a, s.URL)
 			start := aiTestStart(t, a)
 			select {
 			case <-firstRequest:
@@ -638,7 +642,7 @@ func TestAIRunModelWaitLeavesBudgetForSummary(t *testing.T) {
 		}
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, false)
+	aiTestConfigure(t, a, s.URL)
 	aiTestStart(t, a)
 	select {
 	case <-firstRequest:
@@ -711,7 +715,7 @@ func TestAIRepeatedFailuresStopRemainingBatchAndSummarize(t *testing.T) {
 		aiTestReply(w)
 	}))
 	defer s.Close()
-	aiTestConfigure(t, a, s.URL, false)
+	aiTestConfigure(t, a, s.URL)
 	aiTestStart(t, a)
 	v := waitAI(t, a, func(v AIRunView) bool { return v.State == "stopped" || v.State == "failed" })
 	if v.State != "stopped" || requests.Load() != 2 || len(executed) != 0 {

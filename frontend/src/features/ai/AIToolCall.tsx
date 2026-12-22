@@ -31,20 +31,11 @@ const labels: Record<string, string> = {
   },
 };
 const names: Record<string, string> = {
-  get tool_search() {
-    return translate('ai:toolSearch');
-  },
   get ask_user() {
     return translate('ai:askOperator');
   },
   get propose_plan() {
     return translate('ai:planReview');
-  },
-  get mcp_search() {
-    return translate('ai:mcpSearch');
-  },
-  get mcp_call() {
-    return translate('ai:mcpCall');
   },
   get load_skill() {
     return translate('ai:skillRead');
@@ -229,7 +220,6 @@ export default function AIToolCall({
                   : translate('ai:interruptedExecutionWasNotResumed')}
           </span>
         </summary>
-        {pending && call.name.startsWith('mcp_') && <pre>{shell}</pre>}
         {script ? (
           <>
             <pre className="ai-script">{script}</pre>

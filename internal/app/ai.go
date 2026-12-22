@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
-	"errors"
 
 	"strings"
 	"sync"
@@ -74,10 +73,8 @@ type AIRunView struct {
 	Model string `json:"model,omitempty"`
 	// Effort reflects the effective request setting, independent of later edits.
 	Effort string `json:"effort,omitempty"`
-	// Mode is fixed for the entire run, including queued messages.
+	// Mode is fixed for the entire run.
 	Mode string `json:"mode"`
-	// Queued counts pending steering and follow-up messages.
-	Queued int `json:"queued"`
 	// InputTokens aggregates provider-reported prompt usage.
 	InputTokens int `json:"input_tokens"`
 	// OutputTokens aggregates generated tokens including compaction.
@@ -120,11 +117,7 @@ type aiRun struct {
 	library AILibrary
 	// answer belongs to the currently pending question.
 	answer string
-	// queues are consumed at Pi's steering and follow-up boundaries.
-	queues map[string][]string
-	// sealed rejects input after the last follow-up poll.
-	sealed bool
-	// prompt is the initial input for Pi's per-turn context.
+	// prompt is the initial input for the agent.
 	prompt          string
 	environment     terminal.RemoteEnvironment
 	mu              sync.Mutex
@@ -191,9 +184,6 @@ func (a *AppService) cancelAIWork() {
 }
 
 func (a *AppService) cancelAILocked() {
-	if a.aiJob != nil {
-		a.aiJob.cancel()
-	}
 	for _, run := range a.aiRuns {
 		run.cancel()
 	}
@@ -220,15 +210,13 @@ func (a *AppService) shutdownAI() error {
 	a.aiWorkers.Wait()
 	a.storeMu.Lock()
 	defer a.storeMu.Unlock()
-	return errors.Join(a.aiSaveError, a.aiRuntime.Close())
+	return a.aiSaveError
 }
 
 // AIActivity omits prompts, output and single-use approval details.
 type AIActivity struct {
 	// Sessions maps live SSH sessions to their interactive turn state.
 	Sessions map[string]string `json:"sessions"`
-	// Job identifies the investigation currently holding execution slots.
-	Job string `json:"job"`
 }
 
 func (a *AppService) GetAIActivity() AIActivity {
@@ -237,9 +225,6 @@ func (a *AppService) GetAIActivity() AIActivity {
 	v := AIActivity{Sessions: make(map[string]string)}
 	if a.aiStopped || a.appLocked.Load() {
 		return v
-	}
-	if a.aiJob != nil {
-		v.Job = a.aiJob.id
 	}
 	for workspace, run := range a.aiRuns {
 		if run.ctx.Err() != nil || run.owner.ctx.Err() != nil {
@@ -299,9 +284,9 @@ func (a *AppService) StopAIRun(workspace, runID string) error {
 
 func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AIRunView, error) {
 	if request.Mode == "" {
-		request.Mode = "agent"
+		request.Mode = "ask"
 	}
-	if request.Mode != "ask" && request.Mode != "investigate" && request.Mode != "agent" {
+	if request.Mode != "ask" && request.Mode != "agent" {
 		return AIRunView{}, appmessage.New("backend:invalidAgentMode", "无效的助手模式")
 	}
 	if len(request.Text) > ai.MaxInputBytes || len(request.References) > 4 || strings.ContainsRune(request.Text, 0) {
@@ -324,12 +309,6 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 		return AIRunView{}, err
 	}
 	active := 0
-	if a.aiJob != nil {
-		if a.aiJob.conversations[request.ConversationID] || a.aiJob.workspaces[request.Workspace] {
-			return AIRunView{}, errJobBusy
-		}
-		active = a.aiJob.slots
-	}
 	for workspace, run := range a.aiRuns {
 		select {
 		case <-run.done:
@@ -419,7 +398,6 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	run.view.Mode = request.Mode
 	run.view.Model = config.Model
 	run.view.Effort = config.Effort
-	run.queues = map[string][]string{}
 	run.mu.Lock()
 	run.resumeBudgetLocked()
 	run.mu.Unlock()

@@ -64,7 +64,7 @@ func TestAIWindowsApprovalUsesDetectedInterpreter(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	aiTestConfigure(t, a, server.URL, true)
+	aiTestConfigure(t, a, server.URL)
 	aiTestStart(t, a)
 	pending := waitAI(t, a, func(v AIRunView) bool { return v.Pending != nil })
 	if pending.Pending.Shell != "powershell" || executed.Load() != 0 {
@@ -84,6 +84,13 @@ func TestAIEncodingFailureIsNotReplayed(t *testing.T) {
 	a, _ := aiTestSSH(t, func(string, string) (string, string, uint32) { executed.Add(1); return string([]byte{0xff}), "", 0 })
 	run := &aiRun{owner: a.workspaces["workspace"], view: AIRunView{Workspace: "workspace"}, ctx: t.Context(), budgetRemaining: maxAIRunDuration, environment: terminal.RemoteEnvironment{OS: "linux", Shell: "sh"}, unknownScripts: map[string]bool{}, rejected: map[string]bool{}}
 	run.view.Mode = "agent"
+	run.approval = make(chan bool, 1)
+	run.approval <- true
+	defer func() {
+		if run.budgetTimer != nil {
+			run.budgetTimer.Stop()
+		}
+	}()
 	args := aiToolArguments{Script: "native_command", TimeoutSeconds: 10, OutputEncoding: "UTF-8"}
 	result, state := a.invokeAITool(t.Context(), run, ai.ToolCall{Name: "exec"}, args)
 	if state != "failed" || result.ErrorCode != "output_encoding" || result.StdoutBase64 == "" || result.StatusUnknown {

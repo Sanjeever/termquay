@@ -27,7 +27,7 @@ Choose **Settings → Appearance → Language** to follow the system or select E
 - **Terminal tools** — snippets, shell completion, tmux, recording/playback.
 - **Linux diagnostics** — resource trends, processes, systemd services, ports, file and service logs.
 - **[Docker containers](docs/development.md#docker-containers)** — inspect, open terminals and manage container state over SSH.
-- **[Pi-powered assistant](docs/development.md#内置-ai-助手)** — attach workspace evidence, investigate with read-only tools, steer running tasks, review proposed file edits and approve commands. Conversations stay encrypted locally.
+- **[SSH assistant](docs/development.md#内置-ai-助手)** — attach workspace evidence, query this host, review proposed file edits and approve commands. Conversations stay encrypted locally.
 - **Remote desktop** — embedded RDP, SSH gateways and the Windows system client.
 - **Workspace recovery** — disconnected layouts and encrypted file drafts; appearance and keyboard shortcuts.
 - **Encrypted backups** — local files and WebDAV snapshots with previewed recovery and selective configuration migration.

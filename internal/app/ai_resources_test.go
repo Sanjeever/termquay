@@ -24,7 +24,7 @@ func TestAIExplicitSkill(t *testing.T) {
 		aiTestReply(w)
 	}))
 	defer server.Close()
-	aiTestConfigure(t, a, server.URL, true)
+	aiTestConfigure(t, a, server.URL)
 	l, err := a.GetAILibrary("workspace")
 	if err != nil {
 		t.Fatal(err)
@@ -61,14 +61,14 @@ func TestAIExplicitSkill(t *testing.T) {
 
 func TestAILibraryIsolation(t *testing.T) {
 	a, _ := aiTestSSH(t)
-	aiTestConfigure(t, a, "https://example.invalid", true)
+	aiTestConfigure(t, a, "https://example.invalid")
 	owner := a.workspaces["workspace"]
 	if strings.Contains(aiResourceKey(owner), owner.target) {
 		t.Fatal("plaintext target in settings index")
 	}
 	l, err := a.GetAILibrary("workspace")
 	if err != nil || len(l.Items) == 0 || !l.Items[0].Builtin {
-		t.Fatal("no Pi skills", err)
+		t.Fatal("missing embedded skills", err)
 	}
 	l.Items = []AIResource{{Kind: "note", Name: "database", Content: "reviewed", Description: "data"}, {Kind: "prompt", Name: "check", Content: "inspect $ARGUMENTS"}}
 	saved, err := a.SaveAILibrary("workspace", l)

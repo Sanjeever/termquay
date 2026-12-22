@@ -1,16 +1,14 @@
 {
   "inputs": {
-    "go.mod": "26ff33ae7991df254b9957a70ae129a80e7ee0a993f8f498399ca163f6a612eb",
-    "go.sum": "7ea71919b5eb003ed411315117bdce558a8a06acea1346d4bffa066c785a748b",
-    "frontend/pnpm-lock.yaml": "26e4452bcb6f89f611e523dbc360be865d2aa2a38ade61cc647bf8a9fc28f396",
-    "build/agent-runtime/pnpm-lock.yaml": "6a0798f500d8db50914b835f6aa1fdbb96b48953b24c772ab423b590ebaed01c",
+    "go.mod": "c32bd9cdf7a5884ea69d81680092d5684912480d1d4e836814f83b251d9f4d58",
+    "go.sum": "9e0d3901e62a95f2da26dea4eb1e8123d455e8312235885384d86e6bba9cf348",
+    "frontend/pnpm-lock.yaml": "16b3b451df76cbb2cf156ab8e0bfe88ef4aa2ae2a4576607f47bdada469830c0",
     "frontend/patches/@xterm__addon-webgl@0.19.0.patch": "0ec2191e0bb422ffed48f568ad1c8ac80421bb925930a3303053cd4b2dd0e1b8",
     "frontend/patches/@devolutions__iron-remote-desktop@0.11.0.patch": "53b4e282385f535f908c6399947350bff05c762c268b5060a9bba9d998fa0168"
   },
-  "pi_worker": {
-    "baseline": "74b708e",
-    "verification": "Compared the frontend lockfile and manifest with the baseline. The frontend adds Pi tooling without changing previous resolutions. The private worker uses Pi 1.11.0 and TypeBox 1.3.27. The separate compiler lock pins Bun 1.5.0 for six native targets. Go adds klauspost/compress v1.21.0. The collected notices include Bun's linked-library list and instructions for rebuilding JavaScriptCore. This records declared inputs and license texts, not a legal determination or verification of binaries on all targets.",
-    "bun_source": "https://github.com/oven-sh/bun/tree/bun-v1.5.0"
+  "ssh_assistant": {
+    "baseline": "bbd3998",
+    "verification": "Compared production-tagged go list -deps output for darwin/arm64, darwin/amd64, windows/amd64 and linux/amd64. Collected original notices for 24 additional modules including Sonic bundled licenses, and verified each against the Go module cache. Removed the Pi worker, Bun runtime, TypeBox and their separate build inputs. Parsed both frontend locks and compared the production importer, both patch declarations and all 420 retained package and snapshot records. Each was unchanged."
   },
   "graphite_ui": {
     "baseline": "4537783",

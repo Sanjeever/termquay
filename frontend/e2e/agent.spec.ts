@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Pi model suggestions preserve the chosen endpoint and separate new credentials', async ({
+test('Custom model names preserve the chosen endpoint and separate new credentials', async ({
   page,
 }) => {
   const endpoint = 'https://example.invalid/custom';
@@ -14,18 +14,7 @@ test('Pi model suggestions preserve the chosen endpoint and separate new credent
         endpoint,
         model: 'deployment',
         has_api_key: true,
-        confirm_exec: true,
       };
-    if (id === 1470321898)
-      value = [
-        {
-          provider: 'sample',
-          model: 'sample-01',
-          protocol: 'responses',
-          reasoning: true,
-          context_window: 16000,
-        },
-      ];
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -33,10 +22,7 @@ test('Pi model suggestions preserve the chosen endpoint and separate new credent
     });
   });
   await page.goto('/e2e/workflow.html?scene=agent-settings');
-  await page.getByRole('button', { name: /Pi model catalog/ }).click();
-  await page.getByRole('option', { name: 'sample', exact: true }).click();
-  await page.getByRole('button', { name: /Model name/ }).click();
-  await page.getByRole('option', { name: 'sample-01' }).click();
+  await page.getByRole('textbox', { name: 'Model name' }).fill('sample-01');
   await expect(page.getByRole('textbox', { name: 'Model name' })).toHaveValue('sample-01');
   await expect(page.getByRole('textbox', { name: 'Request URL' })).toHaveValue(endpoint);
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();

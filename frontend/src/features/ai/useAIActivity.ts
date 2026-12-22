@@ -25,17 +25,14 @@ export function useAIActivity(enabled: boolean) {
           if (id !== generation) return;
           setError('');
           setActivity((prev) =>
-            prev?.job === next.job &&
-            JSON.stringify(prev.sessions) === JSON.stringify(next.sessions)
-              ? prev
-              : next,
+            JSON.stringify(prev?.sessions) === JSON.stringify(next.sessions) ? prev : next,
           );
         })
         .catch((reason) => {
           if (id === generation) setError(errorMessage(reason));
         });
     }
-    const off = [Events.On('ai:changed', refresh), Events.On('ai:job', refresh)];
+    const off = [Events.On('ai:changed', refresh)];
     refresh();
     return () => {
       generation++;
@@ -45,7 +42,7 @@ export function useAIActivity(enabled: boolean) {
     };
   }, [enabled]);
   const sessions = enabled ? activity?.sessions : null;
-  const count = Object.keys(sessions ?? {}).length + Number(enabled && !!activity?.job);
+  const count = Object.keys(sessions ?? {}).length;
   const states = Object.values(sessions ?? {});
   const approvals = states.filter((state) => state === 'awaiting_approval').length;
   const answers = states.filter((state) => state === 'awaiting_answer').length;

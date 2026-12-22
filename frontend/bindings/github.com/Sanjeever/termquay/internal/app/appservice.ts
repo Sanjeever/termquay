@@ -19,9 +19,6 @@ import * as docker$0 from "../docker/models.js";
 import * as files$0 from "../files/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
-import * as pi$0 from "../pi/models.js";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore: Unused imports
 import * as rdp$0 from "../rdp/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -255,10 +252,6 @@ export function CreateTmuxTerminal(workspace: string, name: string): $Cancellabl
 
 export function DeleteAIConversation(workspace: string, id: string): $CancellablePromise<void> {
     return $Call.ByID(393927396, workspace, id);
-}
-
-export function DeleteAIJob(id: string): $CancellablePromise<void> {
-    return $Call.ByID(2296363666, id);
 }
 
 export function DeleteConnection(id: string): $CancellablePromise<void> {
@@ -503,14 +496,6 @@ export function InspectContainer(workspace: string, socket: string, id: string):
 
 export function ListAIConversations(workspace: string, offset: number, limit: number): $CancellablePromise<store$0.AIConversation[] | null> {
     return $Call.ByID(1010652812, workspace, offset, limit);
-}
-
-export function ListAIJobs(): $CancellablePromise<$models.AIJob[] | null> {
-    return $Call.ByID(2148063760);
-}
-
-export function ListAIModels(): $CancellablePromise<pi$0.Model[] | null> {
-    return $Call.ByID(1470321898);
 }
 
 export function ListBackupDevices(): $CancellablePromise<string[] | null> {
@@ -759,10 +744,6 @@ export function ProbeTrustReview(key: string): $CancellablePromise<$models.Trust
 
 export function PuTTYImportAvailable(): $CancellablePromise<boolean> {
     return $Call.ByID(2645956148);
-}
-
-export function QueueAIMessage(workspace: string, runID: string, kind: string, text: string): $CancellablePromise<void> {
-    return $Call.ByID(3097620226, workspace, runID, kind, text);
 }
 
 export function ReadContainerLogs(workspace: string, socket: string, id: string): $CancellablePromise<docker$0.Logs> {
@@ -1065,14 +1046,6 @@ export function SetWorkspaceDirty(id: string, dirty: boolean): $CancellablePromi
     return $Call.ByID(3255489445, id, dirty);
 }
 
-/**
- * StartAIJob starts a new investigation or explicitly resumes unfinished hosts.
- * Comparison is a distinct approval boundary and never opens a remote channel.
- */
-export function StartAIJob(id: string, prompt: string, profile: string, workspaces: string[] | null, compare: boolean): $CancellablePromise<$models.AIJob> {
-    return $Call.ByID(3119215703, id, prompt, profile, workspaces, compare);
-}
-
 export function StartAIRun(request: $models.AIStartRequest): $CancellablePromise<$models.AIRunView> {
     return $Call.ByID(1996449905, request);
 }
@@ -1107,10 +1080,6 @@ export function StartUpload(id: string, directory: string): $CancellablePromise<
 
 export function StartUploads(id: string, directory: string, overwrite: boolean): $CancellablePromise<$models.TransferBatch> {
     return $Call.ByID(565143592, id, directory, overwrite);
-}
-
-export function StopAIJob(id: string): $CancellablePromise<void> {
-    return $Call.ByID(3070114015, id);
 }
 
 export function StopAIRun(workspace: string, runID: string): $CancellablePromise<void> {

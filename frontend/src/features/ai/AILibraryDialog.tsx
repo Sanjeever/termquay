@@ -148,7 +148,6 @@ export default function AILibraryDialog({
               <option value="skill">{t('ai:skill')}</option>
               <option value="note">{t('ai:note')}</option>
               <option value="prompt">{t('ai:prompt')}</option>
-              <option value="mcp">MCP · HTTP</option>
             </SelectControl>
             <label>
               {t('ai:resourceName')}
@@ -173,7 +172,6 @@ export default function AILibraryDialog({
                 rows={9}
                 readOnly={draft.builtin}
                 value={draft.content}
-                placeholder={draft.kind === 'mcp' ? 'https://example.org/mcp' : undefined}
                 onChange={(e) => setDraft({ ...draft, content: e.target.value })}
               />
             </label>
@@ -203,7 +201,7 @@ export default function AILibraryDialog({
               {t('ai:saveResource')}
             </Button>
           )}
-          {selected && !dirty && draft.kind !== 'mcp' && (
+          {selected && !dirty && (
             <Button
               color="primary"
               onPress={() =>

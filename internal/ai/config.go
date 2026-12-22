@@ -17,7 +17,6 @@ type Config struct {
 	Endpoint              string `json:"endpoint"`
 	Model                 string `json:"model"`
 	APIKey                string `json:"api_key"`
-	ConfirmExec           bool   `json:"confirm_exec"`
 	RequestTimeoutMinutes int    `json:"request_timeout_minutes"`
 }
 
@@ -25,7 +24,7 @@ const DefaultRequestTimeoutMinutes = 10
 const MaxRequestTimeoutMinutes = 30
 
 func DefaultConfig() Config {
-	return Config{Protocol: "chat_completions", ConfirmExec: true, RequestTimeoutMinutes: DefaultRequestTimeoutMinutes}
+	return Config{Protocol: "chat_completions", RequestTimeoutMinutes: DefaultRequestTimeoutMinutes}
 }
 
 func (c Config) RequestTimeout() time.Duration {

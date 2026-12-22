@@ -8,16 +8,16 @@ import (
 func TestAIActivity(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
-	a := &AppService{aiJob: &aiJobControl{id: "job"}, aiRuns: map[string]*aiRun{}}
+	a := &AppService{aiRuns: map[string]*aiRun{}}
 	for _, state := range []string{"running", "compressing", "awaiting_approval", "complete"} {
 		a.aiRuns[state] = &aiRun{ctx: ctx, owner: &workspaceOwner{ctx: ctx}, view: AIRunView{State: state}}
 	}
 	v := a.GetAIActivity()
-	if v.Job != "job" || len(v.Sessions) != 3 || v.Sessions["awaiting_approval"] != "awaiting_approval" || v.Sessions["complete"] != "" {
+	if len(v.Sessions) != 3 || v.Sessions["awaiting_approval"] != "awaiting_approval" || v.Sessions["complete"] != "" {
 		t.Fatal(v)
 	}
 	a.appLocked.Store(true)
-	if v = a.GetAIActivity(); v.Job != "" || len(v.Sessions) != 0 {
+	if v = a.GetAIActivity(); len(v.Sessions) != 0 {
 		t.Fatal(v)
 	}
 	a.appLocked.Store(false)
