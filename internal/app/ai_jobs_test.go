@@ -33,6 +33,55 @@ func waitJob(t *testing.T, a *AppService, state string) AIJob {
 	return AIJob{}
 }
 
+func TestAIJobCancellationAndWorkspaceExclusion(t *testing.T) {
+	a, _ := aiTestSSH(t)
+	started := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, err := io.Copy(io.Discard, r.Body); err != nil {
+			t.Error(err)
+			return
+		}
+		close(started)
+		<-r.Context().Done()
+	}))
+	defer server.Close()
+	aiTestConfigure(t, a, server.URL, true)
+	c, err := a.CreateAIConversation(t.Context(), "workspace")
+	if err != nil {
+		t.Fatal(err)
+	}
+	job, err := a.StartAIJob("", "inspect", "", []string{"workspace"}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer a.StopAIJob(job.ID)
+	select {
+	case <-started:
+	case <-time.After(10 * time.Second):
+		t.Fatal("model not reached")
+	}
+	if _, err := a.StartAIRun(t.Context(), AIStartRequest{Workspace: "workspace", ConversationID: c.ID, Text: "other"}); err != errJobBusy {
+		t.Fatal("allowed conflicting interactive run", err)
+	}
+	if err := a.StopAIJob(job.ID); err != nil {
+		t.Fatal(err)
+	}
+	interrupted := waitJob(t, a, "interrupted")
+	if interrupted.Steps[0].State == "complete" {
+		t.Fatal("cancellation marked successful")
+	}
+	// Simulate an interrupted host process with a committed in-flight checkpoint.
+	interrupted.State = "running"
+	interrupted.Steps[0].State = "running"
+	if err := a.checkpointJob(interrupted); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := waitJob(t, a, "interrupted")
+	if snapshot.Steps[0].State != "interrupted" {
+		t.Fatal("stale child shown as running")
+	}
+}
+
 func TestAIJobReadOnlyChildrenRecoveryAndComparison(t *testing.T) {
 	a, commands := aiTestSSH(t)
 	b, otherCommands := aiTestSSH(t)

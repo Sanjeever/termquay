@@ -61,6 +61,8 @@ type aiJobControl struct {
 	slots int
 	// conversations protects live histories from deletion or reuse.
 	conversations map[string]bool
+	// workspaces reserves live owners while their investigations are pending.
+	workspaces map[string]bool
 }
 
 const aiJobsKey = "ai:investigations"
@@ -185,6 +187,13 @@ func (a *AppService) StartAIJob(id, prompt, profile string, workspaces []string,
 	}
 	targets := make([]investigationTarget, 0, len(workspaces))
 	for _, workspace := range workspaces {
+		if run := a.aiRuns[workspace]; run != nil {
+			select {
+			case <-run.done:
+			default:
+				return AIJob{}, errJobBusy
+			}
+		}
 		owner, err := a.aiOwner(workspace, nil)
 		if err != nil {
 			return AIJob{}, err
@@ -240,7 +249,7 @@ func (a *AppService) StartAIJob(id, prompt, profile string, workspaces []string,
 	job.Endpoint, job.Model = cfg.Endpoint, cfg.Model
 	job.State, job.Error = "running", ""
 	pending := map[int]investigationTarget{}
-	control := &aiJobControl{id: job.ID, conversations: map[string]bool{}}
+	control := &aiJobControl{id: job.ID, conversations: map[string]bool{}, workspaces: map[string]bool{}}
 	for i, step := range job.Steps {
 		if step.State == "complete" {
 			continue
@@ -261,6 +270,7 @@ func (a *AppService) StartAIJob(id, prompt, profile string, workspaces []string,
 		job.Steps[i].Result = ""
 		job.Steps[i].ConversationID = aiID()
 		control.conversations[job.Steps[i].ConversationID] = true
+		control.workspaces[pending[i].workspace] = true
 	}
 	if compare {
 		if len(targets) != 0 {

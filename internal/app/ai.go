@@ -273,7 +273,7 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	}
 	active := 0
 	if a.aiJob != nil {
-		if a.aiJob.conversations[request.ConversationID] {
+		if a.aiJob.conversations[request.ConversationID] || a.aiJob.workspaces[request.Workspace] {
 			return AIRunView{}, errJobBusy
 		}
 		active = a.aiJob.slots
