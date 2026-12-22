@@ -85,6 +85,8 @@ type aiWorkspaceConversation struct {
 	id    string
 }
 type aiRun struct {
+	// prompt is the initial input for Pi's per-turn context.
+	prompt          string
 	environment     terminal.RemoteEnvironment
 	mu              sync.Mutex
 	view            AIRunView
@@ -311,6 +313,7 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 		a.aiRuns = map[string]*aiRun{}
 	}
 	a.aiRuns[request.Workspace] = run
+	run.prompt = request.Text
 	run.mu.Lock()
 	run.resumeBudgetLocked()
 	run.mu.Unlock()

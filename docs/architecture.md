@@ -129,6 +129,8 @@ Automatic backup serializes/coalesces bounded pending work. Monitoring/progress/
 <a id="内置-ai-助手"></a>
 ## AI ownership and approvals
 
+[Pi Agent Core](../frontend/agent/main.ts) drives one isolated process per active turn. The [host](../internal/pi/worker.go) supplies an explicit tool set and no credentials. The Go provider streams to the UI and returns complete messages to Pi after encrypted persistence. Pi schedules tools sequentially. Go matches each ID to the next recorded call, validates the original arguments and saves the result before acknowledging it. The process has no local shell or file tools, startup scripts, inherited Pi settings or network permission.
+
 Encrypted model configuration is independent of CLI authorization. Do not echo saved API keys; distinguish keep/replace/clear. Users provide complete URL/protocol. Do not retry/follow redirects automatically. Bound connection/header waits, total request time, SSE bytes/events, text, arguments, history and concurrent runs.
 
 Preserve protocol continuation, tool/result associations, thinking signatures and encrypted reasoning. Responses requests are stateless. Provider tools do not become app tools; execute only after complete valid protocol state. Invalid/truncated arguments block execution. Per-response call/block limits in [protocol bounds](../internal/ai/types.go) protect parsing and allocation; they are separate from turn execution budgets. Context pagination and recovery must retain complete batches.
