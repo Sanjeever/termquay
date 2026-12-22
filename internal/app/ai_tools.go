@@ -238,7 +238,7 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 	workspace := run.view.Workspace
 	switch call.Name {
 	case "mcp_search", "mcp_call":
-		value, err = runMCP(ctx, run.library.mcpServers()[args.Server], args)
+		value, err = a.runMCP(ctx, run.library.mcpServers()[args.Server], args)
 		if err != nil && call.Name == "mcp_call" {
 			return AIToolResult{StatusUnknown: true, Status: "error", ErrorCode: "execution_unknown", Error: err.Error()}, "unknown"
 		}

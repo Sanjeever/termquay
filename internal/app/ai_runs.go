@@ -225,7 +225,7 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 	}
 	protocolErr := errors.New("unexpected Pi event or tool order")
 	started := false
-	runErr = pi.Run(ctx, func(event pi.Event) (any, error) {
+	runErr = a.aiRuntime.Run(ctx, func(event pi.Event) (any, error) {
 		if !started && event.Kind != "start" {
 			return nil, protocolErr
 		}

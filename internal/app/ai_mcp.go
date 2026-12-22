@@ -14,7 +14,7 @@ import (
 
 // Each approval opens a short-lived MCP client. Go owns the destination and
 // transport. The worker receives neither a URL nor access to ambient credentials.
-func runMCP(ctx context.Context, endpoint string, args aiToolArguments) (json.RawMessage, error) {
+func (a *AppService) runMCP(ctx context.Context, endpoint string, args aiToolArguments) (json.RawMessage, error) {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	defer transport.CloseIdleConnections()
 	client := http.Client{Transport: transport, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -22,7 +22,7 @@ func runMCP(ctx context.Context, endpoint string, args aiToolArguments) (json.Ra
 	var failure error
 	requests := 0
 	invoked := false
-	err := pi.Run(ctx, func(event pi.Event) (any, error) {
+	err := a.aiRuntime.Run(ctx, func(event pi.Event) (any, error) {
 		switch event.Kind {
 		case "start":
 			return map[string]any{"mcp": map[string]any{"tool": args.Tool, "args": args.Args, "search": args.Search}}, nil

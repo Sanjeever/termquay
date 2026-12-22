@@ -3,16 +3,36 @@ package pi
 import (
 	"context"
 	"errors"
+	"os"
 	"testing"
 	"time"
 )
 
 func TestWorkerToolAndQueue(t *testing.T) {
+	var runtime Runtime
+	t.Cleanup(func() {
+		if err := runtime.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	for _, phase := range []string{"cold", "warm"} {
+		t.Run(phase, func(t *testing.T) { testTurn(t, &runtime) })
+	}
+	path := runtime.binary
+	if err := runtime.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("worker was not removed", err)
+	}
+}
+
+func testTurn(t *testing.T, runtime *Runtime) {
 	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 	defer cancel()
 	var turns, tools int
 	var queued bool
-	err := Run(ctx, func(e Event) (any, error) {
+	err := runtime.Run(ctx, func(e Event) (any, error) {
 		switch e.Kind {
 		case "start":
 			return map[string]any{"model": "test", "text": "inspect", "tools": []any{map[string]any{"name": "inspect", "description": "inspect", "parameters": map[string]string{"type": "object"}}}}, nil
@@ -45,9 +65,11 @@ func TestWorkerToolAndQueue(t *testing.T) {
 }
 
 func TestWorkerCancellation(t *testing.T) {
+	var runtime Runtime
+	defer runtime.Close()
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
-	err := Run(ctx, func(e Event) (any, error) {
+	err := runtime.Run(ctx, func(e Event) (any, error) {
 		cancel()
 		return nil, ctx.Err()
 	})

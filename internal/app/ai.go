@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 
 	"strings"
 	"sync"
@@ -203,7 +204,7 @@ func (a *AppService) shutdownAI() error {
 	a.aiWorkers.Wait()
 	a.storeMu.Lock()
 	defer a.storeMu.Unlock()
-	return a.aiSaveError
+	return errors.Join(a.aiSaveError, a.aiRuntime.Close())
 }
 
 func (a *AppService) GetAIRun(workspace string) (AIRunView, error) {

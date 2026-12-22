@@ -11,6 +11,8 @@ import (
 )
 
 func TestAIMCPBridge(t *testing.T) {
+	a := NewAppService(BuildInfo{}, nil)
+	defer a.ServiceShutdown()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			ID     int
@@ -43,7 +45,7 @@ func TestAIMCPBridge(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 	defer cancel()
 	for _, test := range []struct{ tool, want string }{{"", "lookup"}, {"lookup", "confirmed"}} {
-		b, err := runMCP(ctx, server.URL, aiToolArguments{Tool: test.tool, Args: json.RawMessage("{}")})
+		b, err := a.runMCP(ctx, server.URL, aiToolArguments{Tool: test.tool, Args: json.RawMessage("{}")})
 		if err != nil || !strings.Contains(string(b), test.want) {
 			t.Fatal(err, string(b))
 		}

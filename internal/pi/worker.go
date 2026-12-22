@@ -3,7 +3,6 @@ package pi
 
 import (
 	"bufio"
-	"bytes"
 	"compress/gzip"
 	"context"
 	"embed"
@@ -15,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"sync"
 	"time"
 )
 
@@ -33,11 +33,12 @@ type Event struct {
 }
 
 func unpack(dir string) (string, error) {
-	data, err := binaries.ReadFile("runtime/" + runtime.GOARCH + "/" + runtime.GOOS + ".gz")
+	data, err := binaries.Open("runtime/" + runtime.GOARCH + "/" + runtime.GOOS + ".gz")
 	if err != nil {
 		return "", fmt.Errorf("Pi runtime unavailable (run pnpm --dir frontend build:agent): %w", err)
 	}
-	reader, err := gzip.NewReader(bytes.NewReader(data))
+	defer data.Close()
+	reader, err := gzip.NewReader(data)
 	if err != nil {
 		return "", err
 	}
@@ -61,18 +62,55 @@ func unpack(dir string) (string, error) {
 	return name, os.WriteFile(filepath.Join(dir, "agent.mjs"), script, 0600)
 }
 
-// Run gives each concurrent turn its own process. Killing a turn cannot interrupt
-// an unrelated workspace. No executable is reused from a previous app launch.
-func Run(ctx context.Context, handle func(Event) (any, error)) (err error) {
+// Runtime shares only immutable worker binaries for the lifetime of the host.
+type Runtime struct {
+	mu     sync.Mutex
+	binary string
+}
+
+func (r *Runtime) executable() (string, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.binary != "" {
+		return r.binary, nil
+	}
 	dir, err := os.MkdirTemp("", "termquay-pi-")
 	if err != nil {
+		return "", err
+	}
+	binary, err := unpack(dir)
+	if err != nil {
+		return "", errors.Join(err, os.RemoveAll(dir))
+	}
+	r.binary = binary
+	return binary, nil
+}
+
+// Close releases the private directory after all turns have stopped.
+func (r *Runtime) Close() error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.binary == "" {
+		return nil
+	}
+	err := os.RemoveAll(filepath.Dir(r.binary))
+	if err == nil {
+		r.binary = ""
+	}
+	return err
+}
+
+// Run gives each concurrent turn its own process. Killing a turn cannot interrupt
+// an unrelated workspace. No executable is reused from a previous app launch.
+func (r *Runtime) Run(ctx context.Context, handle func(Event) (any, error)) (err error) {
+	if err := ctx.Err(); err != nil {
 		return err
 	}
-	defer func() { err = errors.Join(err, os.RemoveAll(dir)) }()
-	binary, err := unpack(dir)
+	binary, err := r.executable()
 	if err != nil {
 		return err
 	}
+	dir := filepath.Dir(binary)
 	child, cancel := context.WithCancel(ctx)
 	defer cancel()
 	cmd := exec.CommandContext(child, binary, "--permission", "--allow-fs-read="+filepath.Join(dir, "agent.mjs"), "--max-old-space-size=128", "agent.mjs")
