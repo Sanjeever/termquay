@@ -11,11 +11,9 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"sync"
-	"time"
 )
 
 //go:embed all:dist
@@ -112,41 +110,44 @@ func (r *Runtime) Run(ctx context.Context, handle func(Event) (any, error)) (err
 	if err != nil {
 		return err
 	}
-	dir := filepath.Dir(binary)
 	child, cancel := context.WithCancel(ctx)
 	defer cancel()
-	cmd := exec.CommandContext(child, binary, "--permission", "--allow-fs-read="+filepath.Join(dir, "agent.mjs"), "--max-old-space-size=128", "agent.mjs")
-	cmd.Dir = dir
-	cmd.Env = []string{"NODE_NO_WARNINGS=1"}
-	configureProcess(cmd)
-	cmd.WaitDelay = time.Second
-	in, err := cmd.StdinPipe()
+	stdin, in, err := os.Pipe()
 	if err != nil {
 		return err
 	}
 	defer in.Close()
-	out, err := cmd.StdoutPipe()
+	out, stdout, err := os.Pipe()
 	if err != nil {
+		stdin.Close()
 		return err
 	}
 	defer out.Close()
-	if err = cmd.Start(); err != nil {
+	args := []string{"--permission", "--allow-fs-read=" + filepath.Join(filepath.Dir(binary), "agent.mjs"), "--max-old-space-size=128", "agent.mjs"}
+	wait, err := startWorker(child, binary, args, stdin, stdout)
+	stdin.Close()
+	stdout.Close()
+	if err != nil {
 		return err
 	}
 	defer func() {
 		if err != nil {
 			cancel()
 		}
-		if wait := cmd.Wait(); err == nil && wait != nil {
-			err = fmt.Errorf("Pi process: %w", wait)
+		if waitErr := wait(); waitErr != nil && ctx.Err() == nil {
+			err = errors.Join(err, fmt.Errorf("Pi process: %w", waitErr))
 		}
 	}()
+	return exchange(in, out, handle, ctx)
+}
+
+func exchange(in io.WriteCloser, out io.Reader, handle func(Event) (any, error), ctx context.Context) error {
 	scan := bufio.NewScanner(out)
 	scan.Buffer(make([]byte, 4096), 256<<10)
 	enc := json.NewEncoder(in)
 	for scan.Scan() {
 		var event Event
-		if err = json.Unmarshal(scan.Bytes(), &event); err != nil {
+		if err := json.Unmarshal(scan.Bytes(), &event); err != nil {
 			return fmt.Errorf("Pi event: %w", err)
 		}
 		reply, err := handle(event)
