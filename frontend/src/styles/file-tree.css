@@ -1,0 +1,176 @@
+.file-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 2px 4px;
+  font-size: 12px;
+  border-radius: 4px;
+}
+.file-list li:hover {
+  background: var(--color-hover);
+}
+.file-list li.selected {
+  background: var(--color-selected);
+  box-shadow: inset 2px 0 var(--color-primary);
+}
+.file-tree {
+  min-width: 0;
+}
+.file-tree li[role='treeitem'] {
+  min-height: min(28px, var(--control-height));
+  padding-block: 1px;
+  border-radius: 2px;
+  outline-offset: -2px;
+}
+.directory-list-headings,
+.directory-list li[data-tree-path] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(34px, 3em) minmax(58px, 5.5em) 24px;
+  gap: 4px;
+  align-items: center;
+  padding-inline: 4px;
+}
+.directory-list-headings {
+  min-block-size: 27px;
+  margin-block-start: 4px;
+  color: var(--color-muted);
+  font-size: 11px;
+  border-block-end: 1px solid var(--color-border);
+}
+.directory-list-headings button {
+  min-inline-size: 0;
+  min-block-size: 24px;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.directory-list-headings button[aria-pressed='true'] {
+  color: var(--color-text);
+}
+.directory-list {
+  margin-block-start: 3px;
+}
+.directory-list li[data-tree-path] {
+  font-size: 12px;
+  min-block-size: min(28px, var(--control-height));
+  padding-block: 1px;
+  outline-offset: -2px;
+}
+.directory-list li:has(.inline-rename) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.directory-list .file-metadata {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.file-toolbar .icon-button[aria-pressed='true'] {
+  color: var(--color-primary);
+  background: var(--color-selected);
+}
+.file-tree .row-menu {
+  height: 24px;
+  min-height: 24px;
+}
+.tree-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 24px;
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+.tree-expand:hover {
+  color: var(--color-text);
+}
+.file-tree .tree-message {
+  min-height: 24px;
+  color: var(--color-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.file-tree .tree-message:hover {
+  background: transparent;
+}
+.file-tree .tree-message.error {
+  color: var(--color-danger);
+}
+.file-tree li.file-uploaded {
+  background: var(--color-selected);
+  box-shadow: inset 2px 0 var(--color-primary);
+}
+.file-tooltip {
+  max-width: min(380px, 60vw);
+  padding: 4px;
+  font-size: 11px;
+}
+.file-tooltip > div {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 10px;
+  padding: 3px 0;
+}
+.file-tooltip dt {
+  color: var(--color-muted);
+}
+.file-tooltip dd {
+  overflow-wrap: anywhere;
+}
+.file-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.file-name span {
+  color: var(--color-muted);
+}
+.file-type-icon {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+.file-type-icon[data-file-icon='link'],
+.file-type-icon[data-file-icon='folder-secure'],
+.file-list li.selected .file-type-icon {
+  color: var(--color-primary);
+}
+.file-list details {
+  position: relative;
+}
+.file-list summary {
+  list-style: none;
+  padding: 0 4px;
+}
+.file-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: var(--color-elevated);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 90px;
+  z-index: 5;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+}
+.file-action {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 8px;
+  margin: 8px 0;
+  font-size: 12px;
+}

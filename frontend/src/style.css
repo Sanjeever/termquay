@@ -6,7 +6,17 @@
 @import './styles/workbench.css';
 @import './styles/connections.css';
 @import './styles/sessions.css';
+@import './styles/terminal.css';
+@import './styles/workspace-tools.css';
+@import './styles/command-index.css';
+@import './styles/command-tasks.css';
+@import './styles/command-history.css';
+@import './styles/session-details.css';
+@import './styles/local-terminal.css';
 @import './styles/files.css';
+@import './styles/file-tree.css';
+@import './styles/editor.css';
+@import './styles/file-preview.css';
 @import './styles/monitor-transfers.css';
 @import './styles/settings-dialogs.css';
 @import './styles/ai.css';
