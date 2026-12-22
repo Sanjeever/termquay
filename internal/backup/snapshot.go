@@ -93,7 +93,7 @@ func encryptSnapshot(snap Snapshot, password, recovery string) ([]byte, error) {
 			version = 9
 		}
 	}
-	if err := validateSettings(settings); err != nil {
+	if err := validateSettings(settings, false); err != nil {
 		return nil, err
 	}
 	snap.Version = version
@@ -173,7 +173,7 @@ func DecryptWithRecovery(encrypted []byte, password, recovery string) (Snapshot,
 		return snap, appmessage.New("backend:legacySnapshotsCannotContainDeviceNamesOrCredential", "旧快照不能包含设备名称或凭据携带标记")
 	}
 	for key := range snap.Settings {
-		if snap.Version < 9 && IsWorkflowSetting(key) {
+		if snap.Version < 9 && (IsWorkflowSetting(key) || IsRetiredSetting(key)) {
 			return snap, appmessage.New("backend:legacySnapshotsCannotContainWorkflowSettings", "旧快照不能包含工作环境设置")
 		}
 	}
@@ -201,7 +201,7 @@ func DecryptWithRecovery(encrypted []byte, password, recovery string) (Snapshot,
 			}
 		}
 	}
-	if err := validateSettings(snap.Settings); err != nil {
+	if err := validateSettings(snap.Settings, true); err != nil {
 		return snap, err
 	}
 	if snap.Version < 4 {
@@ -241,22 +241,27 @@ func validateMetadata(snap Snapshot) error {
 	return nil
 }
 
-func validateSettings(settings map[string]string) error {
+func validateSettings(settings map[string]string, reading bool) error {
 	for key, value := range settings {
 		limit := 1 << 20
 		if key == "workspace_sets" {
 			limit = 2 << 20
 		}
-		if (key != "snippets" && key != "appearance" && key != "shortcuts" && !IsWorkflowSetting(key)) || len(value) > limit || !json.Valid([]byte(value)) {
+		if (key != "snippets" && key != "appearance" && key != "shortcuts" && !IsWorkflowSetting(key) && !(reading && IsRetiredSetting(key))) || len(value) > limit || !json.Valid([]byte(value)) {
 			return appmessage.New("backend:invalidSnapshotSettingTypeSizeOrJSON", "快照设置类型、大小或 JSON 无效")
 		}
 	}
 	return nil
 }
 
+// IsRetiredSetting identifies read-only fields in older version 9 snapshots.
+func IsRetiredSetting(key string) bool {
+	return key == "command_tasks" || key == "workspace_sets" || key == "sync_presets"
+}
+
 func IsWorkflowSetting(key string) bool {
 	switch key {
-	case "command_tasks", "workspace_sets", "tunnel_presets", "sync_presets", "connection_preferences", "log_view_presets":
+	case "tunnel_presets", "connection_preferences", "log_view_presets":
 		return true
 	}
 	return false

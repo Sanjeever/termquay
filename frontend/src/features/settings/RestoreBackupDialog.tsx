@@ -370,6 +370,15 @@ export default function RestoreBackupDialog({
                   </p>
                 </>
               )}
+              {!!preview.skipped_settings?.length && (
+                <p role="status" className="muted">
+                  {translate('settings:skippedSettings', {
+                    names: preview.skipped_settings
+                      .map((key) => backupSettingNames()[key])
+                      .join(', '),
+                  })}
+                </p>
+              )}
               {!!preview.settings?.length && (
                 <fieldset className="backup-restore-settings" disabled={busy || completed}>
                   <legend>{translate('settings:alsoRestore')}</legend>

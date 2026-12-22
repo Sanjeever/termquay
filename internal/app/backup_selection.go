@@ -12,10 +12,7 @@ type BackupSelection struct {
 	Credentials   bool     `json:"credentials"`
 	Snippets      bool     `json:"snippets"`
 	Settings      bool     `json:"settings"`
-	Tasks         bool     `json:"tasks"`
-	Workspaces    bool     `json:"workspaces"`
 	Tunnels       bool     `json:"tunnels"`
-	Sync          bool     `json:"sync"`
 	Preferences   bool     `json:"preferences"`
 	LogRules      bool     `json:"log_rules"`
 }

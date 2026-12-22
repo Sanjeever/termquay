@@ -439,10 +439,7 @@ export interface BackupSelection {
     "credentials": boolean;
     "snippets": boolean;
     "settings": boolean;
-    "tasks": boolean;
-    "workspaces": boolean;
     "tunnels": boolean;
-    "sync": boolean;
     "preferences": boolean;
     "log_rules": boolean;
 }
@@ -914,6 +911,11 @@ export interface RestorePreview {
     "credentials": number;
     "connections": store$0.Connection[] | null;
     "settings": string[] | null;
+
+    /**
+     * SkippedSettings lists retired sections left in the original encrypted backup.
+     */
+    "skipped_settings": string[] | null;
     "setting_counts": { [_ in string]?: number } | null;
     "path_hints": RestorePathHint[] | null;
 }

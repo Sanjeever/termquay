@@ -363,6 +363,7 @@
   "invalidAppearanceSettingsResetThem": "Invalid appearance settings. Reset them.",
   "invalidInterfaceZoomSettings": "Invalid interface zoom settings",
   "invalidTerminalRendererSettings": "Invalid terminal renderer settings",
+  "skippedSettings": "Skipped unsupported settings ({{names}}). Keep the original encrypted backup to access them with an older version.",
   "multiHostTasks": "Multi-host tasks",
   "namedWorkingSets": "Named working sets",
   "tunnelPresets": "Tunnel presets",

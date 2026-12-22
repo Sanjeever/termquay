@@ -26,8 +26,10 @@ type RestorePreview struct {
 	Credentials         int                `json:"credentials"`
 	Connections         []store.Connection `json:"connections"`
 	Settings            []string           `json:"settings"`
-	SettingCounts       map[string]int     `json:"setting_counts"`
-	PathHints           []RestorePathHint  `json:"path_hints"`
+	// SkippedSettings lists retired sections left in the original encrypted backup.
+	SkippedSettings []string          `json:"skipped_settings"`
+	SettingCounts   map[string]int    `json:"setting_counts"`
+	PathHints       []RestorePathHint `json:"path_hints"`
 }
 
 type pendingRestore struct {
@@ -73,6 +75,16 @@ func (a *AppService) prepareRestore(snap backup.Snapshot) (RestorePreview, error
 	id := base64.RawURLEncoding.EncodeToString(randomBytes(24))
 	p := RestorePreview{ID: id, DeviceID: snap.DeviceID, DeviceName: snap.DeviceName, CredentialsIncluded: snap.CredentialsIncluded, CreatedAt: snap.CreatedAt, Added: []string{}, Updated: []string{}, Removed: []string{}, Credentials: len(snap.Data.Credentials), CredentialUpdated: []string{}}
 	p.Connections = snap.Data.Connections
+	settings := make(map[string]string, len(snap.Settings))
+	for key, value := range snap.Settings {
+		if backup.IsRetiredSetting(key) {
+			p.SkippedSettings = append(p.SkippedSettings, key)
+			continue
+		}
+		settings[key] = value
+	}
+	sort.Strings(p.SkippedSettings)
+	snap.Settings = settings
 	p.SettingCounts, p.PathHints, err = validateWorkflowSettings(snap.Settings, snap.Data, true)
 	if err != nil {
 		return RestorePreview{}, err

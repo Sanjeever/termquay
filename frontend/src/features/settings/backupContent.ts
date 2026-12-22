@@ -1,31 +1,10 @@
 import { t as translate } from '../../i18n/index.ts';
 export const workflowBackupOptions = [
   {
-    field: 'tasks',
-    key: 'command_tasks',
-    get label() {
-      return translate('settings:multiHostTasks');
-    },
-  },
-  {
-    field: 'workspaces',
-    key: 'workspace_sets',
-    get label() {
-      return translate('settings:namedWorkingSets');
-    },
-  },
-  {
     field: 'tunnels',
     key: 'tunnel_presets',
     get label() {
       return translate('settings:tunnelPresets');
-    },
-  },
-  {
-    field: 'sync',
-    key: 'sync_presets',
-    get label() {
-      return translate('settings:directorySyncPresets');
     },
   },
   {
@@ -46,6 +25,9 @@ export const workflowBackupOptions = [
 
 export function backupSettingNames(): Record<string, string> {
   return {
+    command_tasks: translate('settings:multiHostTasks'),
+    workspace_sets: translate('settings:namedWorkingSets'),
+    sync_presets: translate('settings:directorySyncPresets'),
     get snippets() {
       return translate('settings:commandSnippets');
     },
@@ -61,10 +43,7 @@ export function backupSettingNames(): Record<string, string> {
 
 export function workflowBackupSelection(data: FormData) {
   return {
-    tasks: data.get('tasks') === 'on',
-    workspaces: data.get('workspaces') === 'on',
     tunnels: data.get('tunnels') === 'on',
-    sync: data.get('sync') === 'on',
     preferences: data.get('preferences') === 'on',
     log_rules: data.get('log_rules') === 'on',
   };

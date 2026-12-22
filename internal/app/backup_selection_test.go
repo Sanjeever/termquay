@@ -15,7 +15,7 @@ func TestBackupSettingsMigrateAndPause(t *testing.T) {
 	if err != nil || defaults.Configured || defaults.Selection.Credentials {
 		t.Fatal("新备份配置默认状态无效", err)
 	}
-	for _, selected := range []bool{defaults.Selection.Snippets, defaults.Selection.Settings, defaults.Selection.Tasks, defaults.Selection.Workspaces, defaults.Selection.Tunnels, defaults.Selection.Sync, defaults.Selection.Preferences, defaults.Selection.LogRules} {
+	for _, selected := range []bool{defaults.Selection.Snippets, defaults.Selection.Settings, defaults.Selection.Tunnels, defaults.Selection.Preferences, defaults.Selection.LogRules} {
 		if !selected {
 			t.Fatal("新备份配置未默认包含工作配置")
 		}
@@ -30,7 +30,7 @@ func TestBackupSettingsMigrateAndPause(t *testing.T) {
 	if err != nil || !settings.Configured || !settings.PasswordSaved || !settings.RecoverySaved || !settings.Selection.Credentials {
 		t.Fatal("旧备份配置未正确载入", err)
 	}
-	if settings.Selection.Settings || settings.Selection.Tasks || settings.Selection.Workspaces || settings.Selection.Tunnels || settings.Selection.Sync || settings.Selection.Preferences || settings.Selection.LogRules {
+	if settings.Selection.Settings || settings.Selection.Tunnels || settings.Selection.Preferences || settings.Selection.LogRules {
 		t.Fatal("新默认值扩大了旧备份范围")
 	}
 	status, err := a.GetAutomaticBackupStatus()
@@ -55,6 +55,30 @@ func TestBackupSettingsMigrateAndPause(t *testing.T) {
 	encoded, err := a.store.Setting("automatic_backup")
 	if err != nil || strings.Contains(encoded, "test-webdav-secret") || strings.Contains(encoded, "test-recovery-secret") {
 		t.Fatal("备份配置没有加密保存", err)
+	}
+}
+
+func TestRestoreSkipsRetiredSettings(t *testing.T) {
+	a := testAppStore(t)
+	snap := backup.Snapshot{Version: 9, Data: store.Data{
+		Connections: []store.Connection{{ID: "target", Name: "Host", Protocol: "ssh", Host: "host.invalid", Port: 22}},
+	}, Settings: map[string]string{"workspace_sets": `{"version":1,"items":[]}`, "command_tasks": "[]", "sync_presets": "[]", "log_view_presets": "[]"}}
+	preview, err := a.prepareRestore(snap)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(preview.SkippedSettings, ",") != "command_tasks,sync_presets,workspace_sets" || strings.Join(preview.Settings, ",") != "log_view_presets" {
+		t.Fatal("unexpected restore options", preview)
+	}
+	if err := a.ConfirmRestoreWithOptions(preview.ID, []string{"target"}, false, []string{"command_tasks"}); err == nil {
+		t.Fatal("accepted retired setting")
+	}
+	if err := a.ConfirmRestoreWithOptions(preview.ID, []string{"target"}, false, preview.Settings); err != nil {
+		t.Fatal(err)
+	}
+	data, err := a.store.Read()
+	if err != nil || len(data.Connections) != 1 || data.Connections[0].Host != "host.invalid" {
+		t.Fatal("missing restored connection", err)
 	}
 }
 

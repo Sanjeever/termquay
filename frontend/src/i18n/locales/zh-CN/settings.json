@@ -363,6 +363,7 @@
   "invalidAppearanceSettingsResetThem": "外观设置无效，请复位",
   "invalidInterfaceZoomSettings": "界面缩放设置无效",
   "invalidTerminalRendererSettings": "终端渲染设置无效",
+  "skippedSettings": "将跳过已不支持的设置（{{names}}）。请保留原加密备份，供旧版本读取。",
   "multiHostTasks": "多主机任务",
   "namedWorkingSets": "命名工作集",
   "tunnelPresets": "隧道预设",

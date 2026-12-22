@@ -11,7 +11,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/Sanjeever/termquay/internal/backup"
-	"github.com/Sanjeever/termquay/internal/files"
 	appmessage "github.com/Sanjeever/termquay/internal/message"
 	"github.com/Sanjeever/termquay/internal/store"
 )
@@ -44,11 +43,7 @@ func validateWorkflowSettings(values map[string]string, data store.Data, checkRe
 		if !backup.IsWorkflowSetting(key) {
 			continue
 		}
-		limit := 1 << 20
-		if key == "workspace_sets" {
-			limit = maxWorkspaceSetBytes
-		}
-		if len(value) > limit || strings.TrimSpace(value) == "null" {
+		if len(value) > 1<<20 || strings.TrimSpace(value) == "null" {
 			return nil, nil, appmessage.New("backend:workflowSettingsAreEmptyOrOversized", "工作环境设置为空或超过大小上限")
 		}
 		switch key {
@@ -62,38 +57,6 @@ func validateWorkflowSettings(values map[string]string, data store.Data, checkRe
 			}
 			if err := validateLogViewPresets(items); err != nil {
 				return nil, nil, err
-			}
-			counts[key] = len(items)
-		case "command_tasks":
-			var items []CommandTask
-			if err := decodeWorkflow(value, &items); err != nil {
-				return nil, nil, err
-			}
-			if len(items) > 64 {
-				return nil, nil, appmessage.New("backend:commandTaskCountExceeds64", "命令任务超过 64 项")
-			}
-			seen := map[string]bool{}
-			for _, item := range items {
-				if !validWorkspaceID(item.ID) || seen[item.ID] {
-					return nil, nil, appmessage.New("backend:invalidOrDuplicateCommandTaskIdentifier", "命令任务标识无效或重复")
-				}
-				if err := validateCommandTask(item); err != nil {
-					return nil, nil, err
-				}
-				seen[item.ID] = true
-			}
-			counts[key] = len(items)
-		case "workspace_sets":
-			items, err := decodeWorkspaceSets(value)
-			if err != nil {
-				return nil, nil, err
-			}
-			for _, item := range items {
-				for _, entry := range item.Layout.Entries {
-					if _, ok := connections[entry.ConnectionID]; checkReferences && (!ok || entry.Target.JumpID != "" && connections[entry.Target.JumpID].ID == "") {
-						return nil, nil, appmessage.New("backend:workingSetReferencesAConnectionOrJumpHost", "工作集引用了快照之外的连接或跳板")
-					}
-				}
 			}
 			counts[key] = len(items)
 		case "tunnel_presets":
@@ -123,27 +86,6 @@ func validateWorkflowSettings(values map[string]string, data store.Data, checkRe
 						return nil, nil, appmessage.New("backend:moreThan4TunnelsStartAutomaticallyForA", "连接自动启动的隧道超过 4 项")
 					}
 				}
-			}
-			counts[key] = len(items)
-		case "sync_presets":
-			var items []SyncPreset
-			if err := decodeWorkflow(value, &items); err != nil {
-				return nil, nil, err
-			}
-			if len(items) > 128 {
-				return nil, nil, appmessage.New("backend:syncPresetCountExceeds128", "同步预设超过 128 项")
-			}
-			seen := map[string]bool{}
-			for _, item := range items {
-				id := item.ConnectionID + "\x00" + item.Name
-				if checkReferences && connections[item.ConnectionID].Protocol != "ssh" || strings.TrimSpace(item.Name) == "" || len(item.Name) > 128 || item.Local == "" || len(item.Local) > 4096 || strings.ContainsRune(item.Local, 0) || !path.IsAbs(item.Remote) || len(item.Remote) > 4096 || (item.Direction != "upload" && item.Direction != "download") || seen[id] {
-					return nil, nil, appmessage.New("backend:invalidSyncPresetNameConnectionPathOrDirection", "同步预设名称、连接、路径或方向无效")
-				}
-				if err := files.ValidateSyncExcludes(item.Exclude); err != nil {
-					return nil, nil, err
-				}
-				seen[id] = true
-				hints = append(hints, RestorePathHint{Setting: key, Name: item.Name, Path: item.Local})
 			}
 			counts[key] = len(items)
 		case "connection_preferences":
@@ -180,14 +122,14 @@ func (a *AppService) captureWorkflowSettings(data store.Data, selection BackupSe
 	choices := []struct {
 		key     string
 		enabled bool
-	}{{"command_tasks", selection.Tasks}, {"workspace_sets", selection.Workspaces}, {"tunnel_presets", selection.Tunnels}, {"sync_presets", selection.Sync}, {"connection_preferences", selection.Preferences}, {"log_view_presets", selection.LogRules}}
+	}{{"tunnel_presets", selection.Tunnels}, {"connection_preferences", selection.Preferences}, {"log_view_presets", selection.LogRules}}
 	for _, choice := range choices {
 		if !choice.enabled {
 			continue
 		}
 		var value string
 		var err error
-		if choice.key == "command_tasks" || choice.key == "log_view_presets" {
+		if choice.key == "log_view_presets" {
 			value, err = a.store.SecretSetting(choice.key)
 		} else {
 			value, err = a.store.Setting(choice.key)
@@ -197,9 +139,6 @@ func (a *AppService) captureWorkflowSettings(data store.Data, selection BackupSe
 		}
 		if value == "" {
 			value = "[]"
-			if choice.key == "workspace_sets" {
-				value = `{"version":1,"items":[]}`
-			}
 			if choice.key == "connection_preferences" {
 				value = "{}"
 			}
@@ -262,76 +201,6 @@ func (a *AppService) remapWorkflowSettings(values map[string]string, data store.
 			if err := encode(key, items); err != nil {
 				return nil, err
 			}
-		case "command_tasks":
-			var items []CommandTask
-			if err := decodeWorkflow(value, &items); err != nil {
-				return nil, err
-			}
-			if importing {
-				current, err := a.commandTasks()
-				if err != nil {
-					return nil, err
-				}
-				for i := range items {
-					items[i].ID = base64.RawURLEncoding.EncodeToString(randomBytes(16))
-				}
-				items = append(current, items...)
-			}
-			if err := encode(key, items); err != nil {
-				return nil, err
-			}
-		case "workspace_sets":
-			items, err := decodeWorkspaceSets(value)
-			if err != nil {
-				return nil, err
-			}
-			output := []WorkspaceSet{}
-			names := map[string]bool{}
-			if importing {
-				output, err = a.workspaceSets()
-				if err != nil {
-					return nil, err
-				}
-				for _, item := range output {
-					names[item.Name] = true
-				}
-			}
-			for _, item := range items {
-				entries := []WorkspaceLayoutEntry{}
-				for _, entry := range item.Layout.Entries {
-					id := connectionID(entry.ConnectionID)
-					if id == "" || entry.Target.JumpID != "" && connectionID(entry.Target.JumpID) == "" {
-						continue
-					}
-					entry.ConnectionID = id
-					if entry.Target.JumpID != "" {
-						entry.Target.JumpID = connectionID(entry.Target.JumpID)
-					}
-					entries = append(entries, entry)
-				}
-				if len(entries) == 0 {
-					continue
-				}
-				item.Layout.Entries = entries
-				activeFound := false
-				for _, entry := range entries {
-					if entry.ID == item.Layout.Active {
-						activeFound = true
-					}
-				}
-				if !activeFound {
-					item.Layout.Active = entries[0].ID
-				}
-				if importing {
-					item.ID = base64.RawURLEncoding.EncodeToString(randomBytes(16))
-					item.Name = importedWorkflowName(item.Name, names)
-					names[item.Name] = true
-				}
-				output = append(output, item)
-			}
-			if err := encode(key, workspaceSetData{Version: 1, Items: output}); err != nil {
-				return nil, err
-			}
 		case "tunnel_presets":
 			var items []TunnelPreset
 			if err := decodeWorkflow(value, &items); err != nil {
@@ -354,30 +223,6 @@ func (a *AppService) remapWorkflowSettings(values map[string]string, data store.
 				if restoring {
 					item.AutoStart = false
 				}
-				output = append(output, item)
-			}
-			if err := encode(key, output); err != nil {
-				return nil, err
-			}
-		case "sync_presets":
-			var items []SyncPreset
-			if err := decodeWorkflow(value, &items); err != nil {
-				return nil, err
-			}
-			output := []SyncPreset{}
-			if importing {
-				var err error
-				output, err = a.syncPresets()
-				if err != nil {
-					return nil, err
-				}
-			}
-			for _, item := range items {
-				id := connectionID(item.ConnectionID)
-				if id == "" {
-					continue
-				}
-				item.ConnectionID = id
 				output = append(output, item)
 			}
 			if err := encode(key, output); err != nil {
