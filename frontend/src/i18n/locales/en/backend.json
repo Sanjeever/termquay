@@ -643,7 +643,7 @@
   "localPathCompletionCurrentlySupportsUnixTerminals": "Local path completion currently supports Unix terminals",
   "completionTerminalClosed": "Completion terminal closed",
   "terminalDisconnected": "Terminal disconnected",
-  "noRecordingOrLogSavedForThisTerminal": "No recording or log saved for this terminal yet",
+  "noLogSavedForThisTerminal": "No output log saved for this terminal",
   "terminalBufferExportExceeds16MiB": "Terminal buffer export exceeds 16 MiB",
   "noPlayableRecordingGeneratedForThisTerminalYet": "No playable recording generated for this terminal yet. ANSI output logs do not support timed playback.",
   "pauseOrFinishRecordingBeforeOpeningPlayback": "Pause or finish recording before opening playback",

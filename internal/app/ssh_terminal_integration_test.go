@@ -116,9 +116,9 @@ func (s *workflowTerminalStream) Send(data []byte) error {
 	}
 }
 
-func TestSG1WorkflowRecordingAndTmux(t *testing.T) {
+func TestSG1WorkflowOutputLogAndTmux(t *testing.T) {
 	r := sg1WorkflowRequest(t)
-	t.Run("录制结束后再次开始", func(t *testing.T) {
+	t.Run("日志结束后再次开始", func(t *testing.T) {
 		connection, err := terminal.Dial(t.Context(), r)
 		if err != nil {
 			t.Fatal(err)
@@ -139,11 +139,11 @@ func TestSG1WorkflowRecordingAndTmux(t *testing.T) {
 		}()
 		var previous string
 		for _, marker := range []string{"TQ_RECORD_ONE", "TQ_RECORD_TWO"} {
-			status, err := connection.StartTimedLog(t.TempDir())
-			if err != nil || status.File == previous {
-				t.Fatalf("开始新录制失败: %v", err)
+			status, err := connection.StartLog(t.TempDir())
+			if err != nil || status.Directory == previous {
+				t.Fatalf("开始新日志失败: %v", err)
 			}
-			previous = status.File
+			previous = status.Directory
 			if err := connection.Resize(120, 40); err != nil {
 				t.Fatal(err)
 			}
@@ -154,16 +154,16 @@ func TestSG1WorkflowRecordingAndTmux(t *testing.T) {
 				case chunk := <-stream.output:
 					output.WriteString(chunk)
 				case <-ctx.Done():
-					t.Fatal("录制未收到真实终端输出")
+					t.Fatal("日志未收到真实终端输出")
 				}
 			}
 			finished := connection.FinishLog()
 			if finished.Recording || !finished.Finished || finished.Error != "" {
-				t.Fatalf("结束录制失败: %+v", finished)
+				t.Fatalf("结束日志失败: %+v", finished)
 			}
-			recording, err := readTerminalRecording(status.File)
-			if err != nil || !strings.Contains(recording.Content, marker) {
-				t.Fatalf("录制回读失败: %v", err)
+			logData, err := os.ReadFile(filepath.Join(status.Directory, "00.ansi"))
+			if err != nil || !strings.Contains(string(logData), marker) {
+				t.Fatalf("日志回读失败: %v", err)
 			}
 		}
 	})

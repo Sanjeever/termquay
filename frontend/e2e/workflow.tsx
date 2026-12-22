@@ -6,7 +6,6 @@ import { appearanceKey, defaultAppearance } from '../src/features/settings/appea
 import MonitorPanel from '../src/features/monitor/MonitorPanel';
 import TunnelPanel from '../src/features/tunnels/TunnelPanel';
 import CodeEditor from '../src/features/files/CodeEditor';
-import FileHistoryDialog from '../src/features/files/FileHistoryDialog';
 import FileBrowser from '../src/features/files/FileBrowser';
 import SSHWorkspace from '../src/features/files/SSHWorkspace';
 import AISettings from '../src/features/settings/AISettings';
@@ -45,7 +44,6 @@ function Fixture() {
   const [editor, setEditor] = useState(false);
   const [content, setContent] = useState('original');
   const [saved, setSaved] = useState('original');
-  const [history, setHistory] = useState<'history' | 'validate'>();
   const [fileTree, setFileTree] = useState(false);
   return (
     <main className="app-shell">
@@ -73,33 +71,9 @@ function Fixture() {
             saving={false}
             onChange={setContent}
             onSave={() => setSaved(content)}
-            onSaveAndValidate={() => setHistory('validate')}
-            onHistory={() => setHistory('history')}
             onReload={() => {}}
             onDownload={() => {}}
           />
-          {history && (
-            <FileHistoryDialog
-              workspace="owner-1"
-              target="user@example.invalid:22"
-              document={{
-                path: '/tmp/config',
-                content,
-                revision: saved,
-                encoding: 'UTF-8',
-                line_ending: 'LF',
-                bom: false,
-              }}
-              dirty={content !== saved}
-              validateOnOpen={history === 'validate'}
-              onSave={async () => {
-                setSaved(content);
-                return true;
-              }}
-              onRestore={(value) => setContent(value.content)}
-              onClose={() => setHistory(undefined)}
-            />
-          )}
         </div>
       )}
       <div className="ssh-workspace" hidden={editor}>

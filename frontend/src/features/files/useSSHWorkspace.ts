@@ -218,11 +218,6 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   }>();
   const sudoAnswer = useRef<(value?: SudoAuthorization) => void>();
   const [sudoConflict, setSudoConflict] = useState<Document>();
-  const [historyRequest, setHistoryRequest] = useState<{
-    path: string;
-    owner: string;
-    validate: boolean;
-  }>();
   const [resourceLog, setResourceLog] = useState('');
   const [resourceService, setResourceService] = useState('');
   const [creating, setCreating] = useState(false);
@@ -354,8 +349,6 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     sudoPrompt,
     sudoConflict,
     setSudoConflict,
-    historyRequest,
-    setHistoryRequest,
     resourceLog,
     setResourceLog,
     resourceService,

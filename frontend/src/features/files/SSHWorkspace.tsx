@@ -1,10 +1,9 @@
 import { t as translate } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
 
-import { forwardRef, lazy, Suspense, useImperativeHandle, type CSSProperties } from 'react';
+import { forwardRef, useImperativeHandle, type CSSProperties } from 'react';
 import { Button } from '../../components/ui';
 import { CloseWorkspace } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
-import { documentFormat } from './editorFormat';
 import { type TerminalAction } from '../terminal/TerminalView';
 import ErrorNotice from '../../components/ErrorNotice';
 import type {
@@ -29,7 +28,6 @@ import SSHDocuments from './SSHDocuments';
 import SSHSidePanels from './SSHSidePanels';
 import SSHFileDialogs from './SSHFileDialogs';
 
-const FileHistoryDialog = lazy(() => import('./FileHistoryDialog'));
 export type SSHWorkspaceHandle = {
   openResource(kind: string, target: string): Promise<void>;
   sudoEdit(): void;
@@ -88,15 +86,12 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
     const tabStrip = sshPaneTabs(workspace, panes, tabActions);
     const {
       sessionID,
-      target,
       state,
       fontSize,
       error,
       setError,
       disposed,
-      drafts,
       draftsRef,
-      updateDrafts,
       saves,
       split,
       splitDirection,
@@ -118,8 +113,6 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
       preparing,
       setPreparing,
       sudoPrompt,
-      historyRequest,
-      setHistoryRequest,
       creating,
       terminalHandles,
     } = workspace;
@@ -367,41 +360,6 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
                 tabActions={tabActions}
               />
             </WorkspacePanes>
-            {historyRequest?.owner === sessionID &&
-              drafts
-                .filter((d) => d.path === historyRequest.path)
-                .map((d) => (
-                  <Suspense
-                    key={`history:${sessionID}:${d.path}`}
-                    fallback={
-                      <div role="status">{translate('files:loadingConfigurationHistory')}</div>
-                    }
-                  >
-                    <FileHistoryDialog
-                      workspace={sessionID}
-                      target={target}
-                      document={d}
-                      dirty={isDirty(d)}
-                      validateOnOpen={historyRequest.validate}
-                      onSave={() => save(d.path)}
-                      onClose={() => setHistoryRequest(undefined)}
-                      onRestore={(version) =>
-                        updateDrafts((previous) =>
-                          previous.map((item) =>
-                            item.path === d.path
-                              ? {
-                                  ...item,
-                                  content: version.content,
-                                  ...documentFormat(version),
-                                  reloadEpoch: (item.reloadEpoch || 0) + 1,
-                                }
-                              : item,
-                          ),
-                        )
-                      }
-                    />
-                  </Suspense>
-                ))}
           </div>
           <SSHSidePanels workspace={workspace} docks={docks} files={files} />
         </div>

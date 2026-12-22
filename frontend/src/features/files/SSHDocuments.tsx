@@ -28,7 +28,6 @@ export default function SSHDocuments({
   const {
     sessionID,
     state,
-    shortcuts,
     visible,
     onReconnect,
     busy,
@@ -49,7 +48,6 @@ export default function SSHDocuments({
     fileJump,
     preparing,
     setDirectSavePath,
-    setHistoryRequest,
   } = workspace;
   const { save, downloadDraft, setConflict, openSudo, openPath } = files;
   const { paneFor, shown, panePosition, imageFile } = panes;
@@ -320,14 +318,6 @@ export default function SSHDocuments({
             >
               <TextDocument
                 workspace={sessionID}
-                onHistory={() =>
-                  setHistoryRequest({ path: d.path, owner: sessionID, validate: false })
-                }
-                onSaveAndValidate={
-                  state === 'connected'
-                    ? () => setHistoryRequest({ path: d.path, owner: sessionID, validate: true })
-                    : undefined
-                }
                 anchor={markdownAnchor?.path === d.path ? markdownAnchor : undefined}
                 onNavigate={(path, hash) => {
                   setMarkdownAnchor((previous) => ({
@@ -337,7 +327,6 @@ export default function SSHDocuments({
                   }));
                   void openPath(path).catch((error) => setError(error));
                 }}
-                completionShortcut={shortcuts.completion}
                 path={d.path}
                 jumpTo={fileJump?.path === d.path ? fileJump : undefined}
                 content={d.content}

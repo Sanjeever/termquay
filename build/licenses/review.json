@@ -1,8 +1,8 @@
 {
   "inputs": {
-    "go.mod": "c32bd9cdf7a5884ea69d81680092d5684912480d1d4e836814f83b251d9f4d58",
-    "go.sum": "9e0d3901e62a95f2da26dea4eb1e8123d455e8312235885384d86e6bba9cf348",
-    "frontend/pnpm-lock.yaml": "16b3b451df76cbb2cf156ab8e0bfe88ef4aa2ae2a4576607f47bdada469830c0",
+    "go.mod": "731dce2cc8a9b5b63706cf1caf74fe0ed4d9b92a952349e2ae0f68618cf6cfb2",
+    "go.sum": "fc54f5f07bfb49822dca2ce4199d065e34d221ebbcfa2a442c75ec34beb22541",
+    "frontend/pnpm-lock.yaml": "f2441d0939aefa88d3f7559e28f730a55f6b0542a861220c528dcd43c6f07315",
     "frontend/patches/@xterm__addon-webgl@0.19.0.patch": "0ec2191e0bb422ffed48f568ad1c8ac80421bb925930a3303053cd4b2dd0e1b8",
     "frontend/patches/@devolutions__iron-remote-desktop@0.11.0.patch": "53b4e282385f535f908c6399947350bff05c762c268b5060a9bba9d998fa0168"
   },
@@ -62,17 +62,7 @@
     "reviewed_at": "2026-11-06"
   },
   "wasm_source_commit": "e45f68c7e52297ca50d33b44c0ace36c9940fbe6",
-  "asciinema_player": {
-    "version": "3.17.0",
-    "source_commit": "8ba9c54008ed1f25d2914abe31ea118dbf7da2e4",
-    "materials": "build/licenses/asciinema-player/3.17.0",
-    "verification": "gh attestation verify asciinema-player.tgz --bundle provenance-bundle.json --repo asciinema/asciinema-player --signer-workflow asciinema/asciinema-player/.github/workflows/release.yml --digest-alg sha512 --format json",
-    "wasm_sha256": "687c86d9026dda465e9adf8e4cfda8e30fa118e8ad3c5f3395055686f8923eb9",
-    "rust_dependency_count": 27,
-    "reviewed_at": "2026-11-04"
-  },
   "npm_declared_mit": {
-    "minimap": "eb03174ce67e177bb86297c84c0389491350ff21",
     "use_composed_ref": "ea2c9d969f2f90a349f4c99338b806423824cea2"
   },
   "mit_text_source": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt",
@@ -82,5 +72,9 @@
     "reviewed_at": "2026-11-10",
     "baseline": "53cb7cb",
     "verification": "Parsed both lockfiles with yaml. All 588 existing package records and 588 existing dependency snapshots are unchanged, as are importer production/optional dependency resolutions, lock settings and the RDP patch. The 44 new package records and 44 snapshots belong to the development-only Oxlint 1.93.0, Oxfmt 0.78.0 and Playwright Test 1.64.0 toolchains. Go audit inputs remain unchanged. pnpm added exact-version age exceptions for the newly published Oxc tools and their platform bindings; no wildcard exceptions were added. Existing production license/provenance materials remain applicable. This review covers the dependency delta, not reproducible artifact provenance."
+  },
+  "editor_and_terminal": {
+    "baseline": "8bb82cb",
+    "verification": "Regenerated the production inventory (220 packages) and removed ten dependencies exclusive to the minimap or playback. No missing license texts were reported. Rechecked all four production Go targets. Only maze.io/x/asciicast left the build. Removed the player WASM materials. The IronRDP WASM inventory and both frontend patches are unchanged."
   }
 }

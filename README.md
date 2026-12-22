@@ -23,8 +23,8 @@ Choose **Settings → Appearance → Language** to follow the system or select E
 - **Connections** — groups, filters, configuration imports, encrypted credentials and master password protection.
 - **[SSH and local terminals](docs/development.md#using-the-workbench)** — split panes, pinned SSH tabs and tools, jump hosts, SOCKS5, port forwarding, reconnect and diagnostics.
 - **Files and transfers** — search, batch uploads and downloads, progress, cancellation and explicit resume.
-- **Remote editing** — encodings and line endings, completion, conflict merging, encrypted version history and explicit validation/reload commands. Preview Markdown and common image formats.
-- **Terminal tools** — snippets, shell completion, tmux, recording/playback.
+- **Remote editing** — syntax highlighting, search and replace, encodings, line endings and conflict merging. Preview Markdown and common image formats.
+- **Terminal tools** — snippets, shell completion, tmux, ANSI output logs.
 - **Linux diagnostics** — resource trends, processes, systemd services, ports, file and service logs.
 - **[Docker containers](docs/development.md#docker-containers)** — inspect, open terminals and manage container state over SSH.
 - **[SSH assistant](docs/development.md#内置-ai-助手)** — attach workspace evidence, query this host, review proposed file edits and approve commands. Conversations stay encrypted locally.

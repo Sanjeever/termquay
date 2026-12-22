@@ -77,8 +77,7 @@ export default function TerminalToolbar({
     setCommandIndexOpen,
     integration,
   } = view;
-  const { setLogConfirm, log, setLogFormat, setPlayback, logBusy, setKeywordOpen, exportBuffer } =
-    recording;
+  const { setLogConfirm, log, logBusy, setKeywordOpen, exportBuffer } = recording;
   const { toggleReminder, toggleBellNotifications } = attention;
   const { openIntegration, insertQuickInput, action } = input;
 
@@ -190,15 +189,13 @@ export default function TerminalToolbar({
               aria-label={translate('terminal:terminalActions')}
               disabledKeys={
                 demoOutput !== undefined
-                  ? ['paste', 'export', 'log', 'outputLog', 'tmux', 'integration']
+                  ? ['paste', 'export', 'outputLog', 'tmux', 'integration']
                   : []
               }
               onAction={(key) => {
                 if (
                   demoOutput !== undefined &&
-                  ['paste', 'export', 'log', 'outputLog', 'tmux', 'integration'].includes(
-                    String(key),
-                  )
+                  ['paste', 'export', 'outputLog', 'tmux', 'integration'].includes(String(key))
                 )
                   return;
                 if (key === 'lock') toggleInputLock();
@@ -306,23 +303,6 @@ export default function TerminalToolbar({
                 {translate('terminal:exportCurrentTerminalContent')}
               </DropdownItem>
               <DropdownItem
-                key="log"
-                className={local || containerConsole ? 'hidden' : ''}
-                isDisabled={
-                  local ||
-                  containerConsole ||
-                  !connected ||
-                  logBusy ||
-                  (!!log?.directory && !log.finished)
-                }
-                onPress={() => {
-                  setLogFormat('asciicast');
-                  setLogConfirm(true);
-                }}
-              >
-                {translate('terminal:startRecording')}
-              </DropdownItem>
-              <DropdownItem
                 key="outputLog"
                 className={local || containerConsole ? 'hidden' : ''}
                 isDisabled={
@@ -333,18 +313,10 @@ export default function TerminalToolbar({
                   (!!log?.directory && !log.finished)
                 }
                 onPress={() => {
-                  setLogFormat('ansi');
                   setLogConfirm(true);
                 }}
               >
                 {translate('terminal:saveOutputLog')}
-              </DropdownItem>
-              <DropdownItem
-                key="playback"
-                isDisabled={demoOutput !== undefined}
-                onPress={() => setPlayback('file')}
-              >
-                {translate('terminal:openTerminalRecording')}
               </DropdownItem>
             </DropdownMenu>
           </Dropdown>

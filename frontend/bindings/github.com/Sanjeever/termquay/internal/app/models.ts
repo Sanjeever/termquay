@@ -419,14 +419,6 @@ export interface DraftRecoveryState {
     "drafts": RecoveryDraftSummary[] | null;
 }
 
-export interface FileHistory {
-    "enabled": boolean;
-    "validate": string;
-    "reload": string;
-    "health_check"?: string;
-    "versions": FileVersion[] | null;
-}
-
 export interface FilePasteChoice {
     "name": string;
     "action": string;
@@ -436,13 +428,6 @@ export interface FilePasteItem {
     "source": string;
     "name": string;
     "exists": boolean;
-}
-
-export interface FileVersion {
-    "id": string;
-    "time": string;
-    "size": number;
-    "revision": string;
 }
 
 export interface ImagePreview {
@@ -800,11 +785,6 @@ export interface SyncPreset {
     "remote": string;
     "direction": string;
     "exclude": string[] | null;
-}
-
-export interface TerminalRecording {
-    "name": string;
-    "content": string;
 }
 
 export interface TmuxSession {

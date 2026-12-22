@@ -6,13 +6,10 @@ import { Dropdown } from '../../components/Popover';
 import Tooltip from '../../components/Tooltip';
 import { undo, redo } from '@codemirror/commands';
 import { openSearchPanel } from '@codemirror/search';
-import { openLintPanel } from '@codemirror/lint';
 import Icon from '../../components/Icon';
 import { editorLanguages, type EditorLanguageID } from './editorLanguage';
-import { startCompletion } from './editorIntelligence';
 import SelectControl from '../../components/SelectControl';
 import ErrorNotice from '../../components/ErrorNotice';
-import { shortcutLabel } from '../../lib/shortcuts';
 import { editorEncodings } from './editorFormat';
 
 import useCodeEditor from './useCodeEditor';
@@ -26,18 +23,13 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
     onSave,
     onReload,
     onDownload,
-    onHistory,
-    onSaveAndValidate,
     demo,
-    completionShortcut,
     host,
     view,
     position,
     historyState,
     fontSize,
     setFontSize,
-    minimap,
-    setMinimap,
     wrap,
     setWrap,
     error,
@@ -45,10 +37,7 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
     languageOverride,
     setLanguageOverride,
     languageError,
-    diagnosticError,
-    problems,
     setLanguageEpoch,
-    setDiagnosticEpoch,
     mode,
     updateFormat,
     preference,
@@ -107,16 +96,6 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
         <span className="editor-save-state" role="status" aria-live="polite">
           {saving ? translate('files:saving') : dirty ? translate('files:unsaved') : null}
         </span>
-        {onSaveAndValidate && (
-          <button className="session-tool" disabled={saving || demo} onClick={onSaveAndValidate}>
-            {translate('files:saveAndValidate')}
-          </button>
-        )}
-        {onHistory && (
-          <button className="session-tool" disabled={saving || demo} onClick={onHistory}>
-            {translate('files:historyAndValidation')}
-          </button>
-        )}
         {action(translate('files:searchF', { value1: mod }), 'search', () => {
           if (view.current) openSearchPanel(view.current);
         })}
@@ -134,20 +113,12 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
             disabledKeys={[
               ...(saving ? ['reload'] : []),
               ...(demo ? ['download'] : []),
-              ...(format.line_ending === 'mixed' ? ['completion'] : []),
               ...(fontSize >= 24 ? ['zoomIn'] : []),
               ...(fontSize <= 10 ? ['zoomOut'] : []),
             ]}
             onAction={(key) => {
               if (key === 'reload') onReload(format.encoding);
               else if (key === 'download') onDownload();
-              else if (key === 'completion') {
-                if (view.current) {
-                  view.current.focus();
-                  startCompletion(view.current);
-                }
-              } else if (key === 'minimap')
-                preference('termquay.editor.minimap', String(!minimap), () => setMinimap(!minimap));
               else if (key === 'wrap') setWrap(!wrap);
               else {
                 const size = key === 'zoomIn' ? fontSize + 1 : fontSize - 1;
@@ -160,14 +131,6 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
             </DropdownItem>
             <DropdownItem key="download" closeOnSelect>
               {translate('files:downloadCurrentContent')}
-            </DropdownItem>
-            <DropdownItem key="completion" closeOnSelect showDivider>
-              {translate('files:triggerCodeCompletion', {
-                value1: shortcutLabel(completionShortcut),
-              })}
-            </DropdownItem>
-            <DropdownItem key="minimap" endContent={minimap ? '✓' : null}>
-              {translate('files:minimap')}
             </DropdownItem>
             <DropdownItem key="wrap" endContent={wrap ? '✓' : null} showDivider>
               {translate('files:wordWrap')}
@@ -186,11 +149,6 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
       <ErrorNotice message={languageError}>
         <button className="session-tool" onClick={() => setLanguageEpoch((value) => value + 1)}>
           {translate('files:reloadLanguage')}
-        </button>
-      </ErrorNotice>
-      <ErrorNotice message={diagnosticError}>
-        <button className="session-tool" onClick={() => setDiagnosticEpoch((value) => value + 1)}>
-          {translate('files:retrySyntaxCheck')}
         </button>
       </ErrorNotice>
       <div
@@ -271,16 +229,6 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
             </DropdownSection>
           </DropdownMenu>
         </Dropdown>
-        {problems > 0 && (
-          <button
-            className="error"
-            onClick={() => {
-              if (view.current) openLintPanel(view.current);
-            }}
-          >
-            {translate('files:problemCount', { count: problems })}
-          </button>
-        )}
         <output aria-label={translate('files:cursorPosition')}>
           {translate('files:cursorCoordinates', { line: position.line, column: position.column })}
         </output>

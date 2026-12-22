@@ -22,8 +22,8 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 - [连接管理](docs/development.zh-CN.md#连接与工作区)：分组与筛选、配置导入、加密凭据与主密码保护。
 - [SSH 与本地终端](docs/development.zh-CN.md#ssh-工作区与本地终端)：分屏、固定 SSH 标签与工具、跳板、SOCKS5、端口转发、重连与诊断。
 - [文件管理与传输](docs/development.zh-CN.md#远端文件与传输)：搜索、批量上传下载、进度、取消与显式续传。
-- [文件编辑](docs/development.zh-CN.md#文件编辑)：多编码、补全、冲突合并、版本历史与配置验证；[文件预览](docs/development.zh-CN.md#文件预览) 支持 Markdown 与常见图片。
-- [终端工具](docs/development.zh-CN.md#终端工具与命令片段)：片段与补全、tmux、录制回放。
+- [文件编辑](docs/development.zh-CN.md#文件编辑)：语法高亮、查找替换、多编码、换行符与冲突合并；[文件预览](docs/development.zh-CN.md#文件预览) 支持 Markdown 与常见图片。
+- [终端工具](docs/development.zh-CN.md#终端工具与命令片段)：片段与补全、tmux、ANSI 输出日志。
 - [Linux 监控与日志](docs/development.zh-CN.md#linux-监控与日志查看)：资源趋势、进程与服务、端口、文件与服务日志。
 - [Docker 容器](docs/development.zh-CN.md#docker-containers)：通过 SSH 查看容器、打开终端和管理运行状态。
 - [SSH 助手](docs/development.zh-CN.md#内置-ai-助手) 支持显式引用、当前主机查询、文件修改审查、命令审批与本机加密历史。

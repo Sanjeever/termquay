@@ -233,10 +233,6 @@ func TestSG1WorkflowEditingSearchAndSudo(t *testing.T) {
 			t.Fatalf("编码 %s 的字节或权限不一致", encoding)
 		}
 	}
-	history, err := a.GetFileHistory(workspace, filename)
-	if err != nil || len(history.Versions) != 4 {
-		t.Fatalf("文件历史不完整: %v, versions=%d", err, len(history.Versions))
-	}
 	stale := document
 	document.Content = "changed\n"
 	document, err = a.SaveRemoteFile(t.Context(), workspace, document)

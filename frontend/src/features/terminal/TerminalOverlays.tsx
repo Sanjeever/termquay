@@ -11,7 +11,6 @@ import TmuxDialog from './TmuxDialog';
 import Icon from '../../components/Icon';
 
 const CommandIndexDialog = lazy(() => import('./CommandIndexDialog'));
-const RecordingPlayer = lazy(() => import('./RecordingPlayer'));
 export default function TerminalOverlays({
   view,
   recording,
@@ -22,7 +21,6 @@ export default function TerminalOverlays({
   input: ReturnType<typeof useTerminalInput>;
 }) {
   const {
-    id,
     workspace,
     demoOutput,
     tmuxSession,
@@ -45,21 +43,13 @@ export default function TerminalOverlays({
     commandToken,
     integration,
   } = view;
-  const { playback, setPlayback, keywordOpen, setKeywordOpen, keyword, setKeyword } = recording;
+  const { keywordOpen, setKeywordOpen, keyword, setKeyword } = recording;
   const { completion, openIntegration, insert, closeSearch } = input;
 
   return (
     <>
       {searchOpen && search.current && (
         <TerminalSearch addon={search.current} initialQuery={searchQuery} onClose={closeSearch} />
-      )}
-      {playback && (
-        <Suspense fallback={<div role="status">{translate('terminal:loadingPlayback')}</div>}>
-          <RecordingPlayer
-            terminal={playback === 'current' ? id : undefined}
-            onClose={() => setPlayback(undefined)}
-          />
-        </Suspense>
       )}
       {commandIndexOpen && (
         <Suspense

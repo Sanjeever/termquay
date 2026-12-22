@@ -25,7 +25,7 @@ func (a *AppService) StartTerminalLog(id string) (terminal.TerminalLogStatus, er
 	}
 	status := t.LogStatus()
 	parent := status.Directory
-	if parent == "" || status.Format == "asciicast" || status.Finished {
+	if parent == "" || status.Finished {
 		parent, err = application.Get().Dialog.OpenFile().SetTitle(nativeText("Select terminal log directory", "选择终端日志目录")).CanChooseFiles(false).CanChooseDirectories(true).PromptForSingleSelection()
 		if err != nil || parent == "" {
 			return terminal.TerminalLogStatus{}, err
@@ -62,7 +62,7 @@ func (a *AppService) OpenTerminalLogDirectory(id string) error {
 	}
 	status := t.LogStatus()
 	if status.Directory == "" {
-		return appmessage.New("backend:noRecordingOrLogSavedForThisTerminal", "本次终端尚未保存录制或日志")
+		return appmessage.New("backend:noLogSavedForThisTerminal", "本次终端尚未保存日志")
 	}
 	return application.Get().Env.OpenFileManager(status.Directory, false)
 }

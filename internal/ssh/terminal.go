@@ -87,7 +87,6 @@ type Terminal struct {
 	logMu            sync.Mutex
 	log              *terminalLog
 	logClosed        bool
-	logCols, logRows int
 	completionLog    completionLogFilter
 	connectionOwner  bool
 }
@@ -326,7 +325,7 @@ func newTerminalCommand(client *gossh.Client, cols, rows int, command string) (*
 		writer.Close()
 		return fail(err)
 	}
-	t := &Terminal{client: client, session: s, Input: input, Output: reader, writer: writer, Done: make(chan struct{}), forwardSlots: make(chan struct{}, 8), forwardRequests: make(chan struct{}, 4), probeSlots: make(chan struct{}, 4), logCols: cols, logRows: rows}
+	t := &Terminal{client: client, session: s, Input: input, Output: reader, writer: writer, Done: make(chan struct{}), forwardSlots: make(chan struct{}, 8), forwardRequests: make(chan struct{}, 4), probeSlots: make(chan struct{}, 4)}
 	go func() {
 		err := s.Wait()
 		t.mu.Lock()
@@ -345,7 +344,6 @@ func (t *Terminal) Resize(cols, rows int) error {
 	if err := t.session.WindowChange(rows, cols); err != nil {
 		return err
 	}
-	t.recordResize(cols, rows)
 	return nil
 }
 

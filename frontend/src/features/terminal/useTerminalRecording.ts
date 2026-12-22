@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react';
 import {
   ExportTerminalBuffer,
   StartTerminalLog,
-  StartTerminalRecording,
   PauseTerminalLog,
   FinishTerminalLog,
   GetTerminalLogStatus,
@@ -15,37 +14,20 @@ import {
 import type { TerminalLogStatus } from '../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models';
 
 export default function useTerminalRecording(view: ReturnType<typeof useTerminalState>) {
-  const { id, visible, reportError, clearError, connected, terminal } = view;
+  const { id, reportError, clearError, connected, terminal } = view;
   const [logError, setLogError] = useMessageState('');
   const [logErrorDismissed, setLogErrorDismissed] = useState(false);
   const [logConfirm, setLogConfirm] = useState(false);
   const [log, setLog] = useState<TerminalLogStatus>();
-  const [logFormat, setLogFormat] = useState('asciicast');
-  const [playback, setPlayback] = useState<'file' | 'current'>();
   const [logBusy, setLogBusy] = useState(false);
-  const [recordingStarted, setRecordingStarted] = useState(0);
-  const [recordingElapsed, setRecordingElapsed] = useState(0);
-  useEffect(() => {
-    if (!recordingStarted || !log?.recording || !connected || !visible) return;
-    const update = () => setRecordingElapsed(Math.floor((Date.now() - recordingStarted) / 1000));
-    update();
-    const timer = setInterval(update, 1000);
-    return () => clearInterval(timer);
-  }, [recordingStarted, log?.recording, connected, visible]);
-  async function startLog(format = logFormat) {
+  async function startLog() {
     if (logBusy) return;
     setLogBusy(true);
     clearError('log');
     setLogErrorDismissed(false);
     try {
-      const value = await (format === 'asciicast'
-        ? StartTerminalRecording(id)
-        : StartTerminalLog(id));
+      const value = await StartTerminalLog(id);
       if (value.directory) {
-        if (!log?.directory || log.finished || value.directory !== log.directory) {
-          setRecordingStarted(Date.now());
-          setRecordingElapsed(0);
-        }
         setLog(value);
         setLogError('');
         setLogConfirm(false);
@@ -147,12 +129,7 @@ export default function useTerminalRecording(view: ReturnType<typeof useTerminal
     setLogConfirm,
     log,
     setLog,
-    logFormat,
-    setLogFormat,
-    playback,
-    setPlayback,
     logBusy,
-    recordingElapsed,
     startLog,
     finishLog,
     keywordOpen,

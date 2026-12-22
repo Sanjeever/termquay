@@ -79,7 +79,5 @@ export interface TerminalLogStatus {
     "recording": boolean;
     "error": string;
     "error_message"?: message$0.Descriptor | null;
-    "format": string;
-    "file": string;
     "finished": boolean;
 }

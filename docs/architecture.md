@@ -71,7 +71,7 @@ SSH trust is keyed by destination, port and the immediate saved jump ID; see the
 <a id="远端文件与监控"></a>
 ## Remote files and monitoring
 
-Saving ordinary/sudo files rechecks original remote bytes/attributes. With history enabled, an encrypted version/index commits locally before remote writing; history failure blocks the write. Scope/bound history by actual destination, user, route identity and path, outside normal backups. Loading history changes a draft, not the live file. Validation/reload/health checks are explicit, with reload separately confirmed.
+Saving ordinary/sudo files rechecks original remote bytes/attributes. Preserve the local draft and the new remote version on conflict.
 
 Ordinary SFTP saves use a private staging directory, preserve reported POSIX mode/UID/GID and publish using server POSIX rename. Reject special permission bits on the file. If the destination directory is group/other-writable and lacks the sticky bit, [staging](../internal/files/staging.go) checks destination ancestors, the server's starting directory and `/tmp` for a protected location. The server's `statvfs` extension filters for the same filesystem ID. The server can still reject a rename across mount boundaries. SFTP checks and rename are not atomic compare-and-swap against external writers. Staged saves can leave staging and do not preserve ACLs or xattrs.
 

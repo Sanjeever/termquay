@@ -274,14 +274,6 @@ export const shortcutDefinitions = [
     scope: 'terminal',
     key: '',
   },
-  {
-    id: 'completion',
-    get label() {
-      return translate('common:triggerCodeCompletion');
-    },
-    scope: 'editor',
-    key: 'Alt+Slash',
-  },
 ] as const;
 export type ShortcutID = (typeof shortcutDefinitions)[number]['id'];
 export type Shortcuts = Record<ShortcutID, string>;

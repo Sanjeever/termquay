@@ -200,9 +200,9 @@ test('activating an editor toolbar keeps focus on the chosen control', async ({ 
   await expect(editor).toBeVisible();
   const terminal = page.locator('.terminal-tab:visible .xterm-helper-textarea');
   await terminal.focus();
-  const history = page.getByRole('button', { name: 'History and validation', exact: true });
-  await history.focus();
-  await expect(history).toBeFocused();
+  const options = page.getByRole('button', { name: 'Editor view options', exact: true });
+  await options.focus();
+  await expect(options).toBeFocused();
   await editor.locator('.cm-content').focus();
   await page.getByRole('button', { name: 'Quick input', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Command draft', exact: true })).toBeFocused();
@@ -329,48 +329,4 @@ test('quick input inserts multiline drafts only with active bracketed paste and 
   await expect(terminal.locator('textarea')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect.poll(() => ssh.inputs.join('')).toBe(`${paste}\r`);
-});
-
-test('the editor saves normally without commands and explicitly saves and validates from its toolbar', async ({
-  page,
-}) => {
-  const actions: unknown[][] = [];
-  await page.route('**/wails/runtime*', async (route) => {
-    const body = route.request().postDataJSON();
-    let value: unknown = null;
-    if (body?.args?.methodID === 1754201140)
-      value = {
-        enabled: true,
-        validate: 'check-config',
-        reload: 'reload-service',
-        health_check: '',
-        versions: [],
-      };
-    if (body?.args?.methodID === 2078851123) {
-      actions.push(body.args.args);
-      value = {
-        stdout: 'validation output',
-        duration_ms: 20,
-        stderr: '',
-        exit_code: 0,
-        truncated: false,
-        error: '',
-      };
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(value),
-    });
-  });
-  await page.goto('/e2e/workflow.html');
-  await page.getByRole('button', { name: 'Configuration editor', exact: true }).click();
-  await page.locator('.cm-content').fill('first edit');
-  await page.locator('.editor-save').click();
-  expect(actions).toHaveLength(0);
-  await page.locator('.cm-content').fill('second edit');
-  await page.getByRole('button', { name: 'Save and validate', exact: true }).click();
-  await expect(page.getByRole('dialog')).toContainText('validation output');
-  expect(actions).toEqual([['owner-1', '/tmp/config', 'validate', 'check-config']]);
-  await expect(page.getByRole('button', { name: 'Confirm reload' })).toBeEnabled();
 });

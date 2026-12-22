@@ -24,10 +24,7 @@ export default function TerminalRecording({
     logConfirm,
     setLogConfirm,
     log,
-    logFormat,
-    setPlayback,
     logBusy,
-    recordingElapsed,
     startLog,
     finishLog,
     pauseLog,
@@ -44,29 +41,14 @@ export default function TerminalRecording({
                 ? translate('terminal:recordingFinished')
                 : log.finished
                   ? translate('terminal:saved2', {
-                      value1:
-                        log.format === 'asciicast'
-                          ? translate('terminal:recordingNoun')
-                          : translate('connections:logs'),
+                      value1: translate('connections:logs'),
                     })
                   : log.recording
-                    ? log.format === 'asciicast'
-                      ? translate('terminal:recording')
-                      : translate('terminal:logging')
+                    ? translate('terminal:logging')
                     : translate('terminal:paused')}
           </span>
-          {log.format === 'asciicast' && !log.finished && (
-            <span className="recording-duration" aria-hidden="true">
-              {Math.floor(recordingElapsed / 60)
-                .toString()
-                .padStart(2, '0')}
-              :{(recordingElapsed % 60).toString().padStart(2, '0')}
-            </span>
-          )}
-          <Tooltip content={log.file || log.directory}>
-            <span className="recording-file file-path">
-              {log.format === 'asciicast' ? 'session.cast' : translate('terminal:aNSIOutputLog')}
-            </span>
+          <Tooltip content={log.directory}>
+            <span className="recording-file file-path">{translate('terminal:aNSIOutputLog')}</span>
           </Tooltip>
           <div className="status-spacer" />
           {connected && !log.finished && (
@@ -79,26 +61,15 @@ export default function TerminalRecording({
                 <button
                   className="session-tool"
                   disabled={logBusy || !!errorMessage(eventError(log))}
-                  onClick={() => void startLog(log.format === 'asciicast' ? 'asciicast' : 'ansi')}
+                  onClick={() => void startLog()}
                 >
                   {translate('terminal:resume')}
                 </button>
               )}
               <button className="session-tool" disabled={logBusy} onClick={() => void finishLog()}>
-                {log.format === 'asciicast'
-                  ? translate('terminal:finishRecording')
-                  : translate('terminal:finishLogging')}
+                {translate('terminal:finishLogging')}
               </button>
             </>
-          )}
-          {!log.recording && log.format === 'asciicast' && (
-            <button
-              className="session-tool"
-              disabled={logBusy}
-              onClick={() => setPlayback(connected ? 'current' : 'file')}
-            >
-              {connected ? translate('terminal:play') : translate('terminal:openRecording')}
-            </button>
           )}
           {connected ? (
             <button
@@ -115,7 +86,7 @@ export default function TerminalRecording({
             <button
               className="session-tool"
               onClick={() => {
-                Clipboard.SetText(log.file || log.directory)
+                Clipboard.SetText(log.directory)
                   .then(() => clearError('clipboard'))
                   .catch((e) => reportError('clipboard', e));
               }}
@@ -143,35 +114,19 @@ export default function TerminalRecording({
         className="app-dialog"
       >
         <ModalContent>
-          <ModalHeader>
-            {logFormat === 'asciicast'
-              ? translate('terminal:startTerminalRecording')
-              : translate('terminal:saveOutputLog2')}
-          </ModalHeader>
+          <ModalHeader>{translate('terminal:saveOutputLog2')}</ModalHeader>
           <ModalBody>
-            <p>
-              {logFormat === 'asciicast'
-                ? translate('terminal:recordTerminalOutputFromNowOnForLocal')
-                : translate('terminal:saveRawANSIOutputFromNowOnFor')}
-            </p>
+            <p>{translate('terminal:saveRawANSIOutputFromNowOnFor')}</p>
             <div className="recording-destination">
               <span className="muted">{translate('terminal:saveLocally')}</span>
-              <span>
-                {logFormat === 'asciicast'
-                  ? translate('terminal:selectedFolderSeparateRecordingDirectorySessionCast')
-                  : translate('terminal:selectedFolderSeparateSessionDirectoryAnsi')}
-              </span>
+              <span>{translate('terminal:selectedFolderSeparateSessionDirectoryAnsi')}</span>
             </div>
             <p className="muted">
               {translate('terminal:outputMayContainPasswordsTokensOrOtherSensitive')}
             </p>
             <details>
               <summary>{translate('terminal:recordingLimits')}</summary>
-              <p className="muted">
-                {logFormat === 'asciicast'
-                  ? translate('terminal:stopsAt16MiBOr100000EventsAnd')
-                  : translate('terminal:keepsUpToThree8MiBLogSegments')}
-              </p>
+              <p className="muted">{translate('terminal:keepsUpToThree8MiBLogSegments')}</p>
             </details>
             <ErrorNotice
               message={error?.source === 'log' ? errorMessage(error.message) : ''}
@@ -190,9 +145,7 @@ export default function TerminalRecording({
               {translate('terminal:cancel')}
             </Button>
             <Button color="primary" isLoading={logBusy} onPress={() => void startLog()}>
-              {logFormat === 'asciicast'
-                ? translate('terminal:selectLocationAndStartRecording')
-                : translate('terminal:selectLocationAndStartLogging')}
+              {translate('terminal:selectLocationAndStartLogging')}
             </Button>
           </ModalFooter>
         </ModalContent>

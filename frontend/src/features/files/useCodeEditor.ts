@@ -31,11 +31,7 @@ import {
 } from '@codemirror/search';
 import { bracketMatching, foldGutter, indentOnInput } from '@codemirror/language';
 import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete';
-import { diagnosticCount, setDiagnostics } from '@codemirror/lint';
-import { showMinimap } from '@replit/codemirror-minimap';
 import { detectEditorLanguage, loadEditorLanguage, type EditorLanguageID } from './editorLanguage';
-import { editorIntelligence, startCompletion } from './editorIntelligence';
-import { eventShortcut } from '../../lib/shortcuts';
 import { useAppearance } from '../settings/AppearanceProvider';
 import { editorTheme } from './editorTheme';
 import { type EditorFormat } from './editorFormat';
@@ -65,12 +61,9 @@ export default function useCodeEditor({
   onSave,
   onReload,
   onDownload,
-  onHistory,
-  onSaveAndValidate,
   focusOnShow = true,
   jumpTo,
   demo = false,
-  completionShortcut = 'Alt+Slash',
 }: {
   path: string;
   content: string;
@@ -86,9 +79,6 @@ export default function useCodeEditor({
   focusOnShow?: boolean;
   jumpTo?: { line: number; sequence: number };
   demo?: boolean;
-  completionShortcut?: string;
-  onHistory?(): void;
-  onSaveAndValidate?(): void;
 }) {
   useTranslation();
   const host = useRef<HTMLDivElement>(null);
@@ -97,10 +87,8 @@ export default function useCodeEditor({
   const locale = currentLocale();
   const localization = useRef(new Compartment());
   const theme = useRef(new Compartment());
-  const map = useRef(new Compartment());
   const wrapping = useRef(new Compartment());
   const language = useRef(new Compartment());
-  const intelligence = useRef(new Compartment());
   const syncing = useRef(false);
   const mixedContent = useRef(content);
   function editorContent(state: EditorState) {
@@ -116,21 +104,14 @@ export default function useCodeEditor({
   const [fontSize, setFontSize] = useState(() =>
     Math.max(10, Math.min(24, Number(localStorage.getItem('termquay.editor.font-size')) || 14)),
   );
-  const [minimap, setMinimap] = useState(
-    () => localStorage.getItem('termquay.editor.minimap') !== 'false',
-  );
   const [wrap, setWrap] = useState(false);
-  const [wide, setWide] = useState(false);
   const [error, setError] = useMessageState('');
   const [languageOverride, setLanguageOverride] = useState<EditorLanguageID | 'auto'>('auto');
   const [languageError, setLanguageError] = useMessageState('');
-  const [diagnosticError, setDiagnosticError] = useMessageState('');
-  const [problems, setProblems] = useState(0);
   const [languageEpoch, setLanguageEpoch] = useState(0);
-  const [diagnosticEpoch, setDiagnosticEpoch] = useState(0);
   const mode = languageOverride === 'auto' ? detectEditorLanguage(path, content) : languageOverride;
-  const callbacks = useRef({ onChange, onSave, completionShortcut });
-  callbacks.current = { onChange, onSave, completionShortcut };
+  const callbacks = useRef({ onChange, onSave });
+  callbacks.current = { onChange, onSave };
   const localizedEditor = useCallback(() => {
     return [
       EditorState.phrases.of({
@@ -151,7 +132,6 @@ export default function useCodeEditor({
         go: translate('files:cmGo'),
         'replaced $ matches': translate('files:cmReplacedMatches'),
         'replaced match on line $': translate('files:cmReplacedMatchLine'),
-        Completions: translate('files:cmCompletions'),
         'folded code': translate('files:cmFoldedCode'),
         to: translate('files:cmTo'),
         unfold: translate('files:cmUnfold'),
@@ -159,8 +139,6 @@ export default function useCodeEditor({
         'Unfolded lines': translate('files:cmUnfoldedLines'),
         'Fold line': translate('files:cmFoldLine'),
         'Unfold line': translate('files:cmUnfoldLine'),
-        Diagnostics: translate('files:cmDiagnostics'),
-        'No diagnostics': translate('files:cmNoDiagnostics'),
         'Control character': translate('files:cmControlCharacter'),
       }),
       EditorView.contentAttributes.of({
@@ -203,23 +181,6 @@ export default function useCodeEditor({
           indentOnInput(),
           highlightSelectionMatches(),
           language.current.of([]),
-          intelligence.current.of([]),
-          EditorView.domEventHandlers({
-            keydown(event, editor) {
-              if (
-                !editor.composing &&
-                !event.isComposing &&
-                callbacks.current.completionShortcut &&
-                eventShortcut(event) === callbacks.current.completionShortcut &&
-                !editor.state.facet(EditorState.readOnly)
-              ) {
-                event.preventDefault();
-                startCompletion(editor);
-                return true;
-              }
-              return false;
-            },
-          }),
           invertedEffects.of((transaction) =>
             transaction.effects.some((effect) => effect.is(changeFormat))
               ? [changeFormat.of(transaction.startState.field(formatState))]
@@ -259,10 +220,8 @@ export default function useCodeEditor({
               const next = { undo: undoDepth(update.state), redo: redoDepth(update.state) };
               return next.undo === previous.undo && next.redo === previous.redo ? previous : next;
             });
-            setProblems(diagnosticCount(update.state));
           }),
           theme.current.of(editorTheme(dark)),
-          map.current.of([]),
           wrapping.current.of([]),
         ],
       }),
@@ -293,38 +252,9 @@ export default function useCodeEditor({
     };
   }, [mode, path, reloadEpoch, languageEpoch, setLanguageError]);
   useEffect(() => {
-    const editor = view.current;
-    if (!editor) return;
-    setDiagnosticError('');
-    if (diagnosticCount(editor.state)) editor.dispatch(setDiagnostics(editor.state, []));
-    editor.dispatch({
-      effects: intelligence.current.reconfigure(
-        editorIntelligence(mode, setDiagnosticError, visible),
-      ),
-    });
-  }, [mode, visible, path, reloadEpoch, diagnosticEpoch, locale, setDiagnosticError]);
-  useEffect(() => {
     view.current?.dispatch({ effects: theme.current.reconfigure(editorTheme(dark)) });
     view.current?.requestMeasure();
   }, [dark, appearance.monoFont, appearance.customMonoFont, path, reloadEpoch]);
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setWide(entry.contentRect.width >= 600));
-    observer.observe(host.current!);
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => {
-    view.current?.dispatch({
-      effects: map.current.reconfigure(
-        visible && wide && minimap
-          ? showMinimap.of({
-              create: () => ({ dom: document.createElement('div') }),
-              displayText: 'blocks',
-              showOverlay: 'always',
-            })
-          : [],
-      ),
-    });
-  }, [visible, wide, minimap, reloadEpoch]);
   useEffect(() => {
     view.current?.dispatch({
       effects: wrapping.current.reconfigure(wrap ? EditorView.lineWrapping : []),
@@ -403,18 +333,13 @@ export default function useCodeEditor({
     onSave,
     onReload,
     onDownload,
-    onHistory,
-    onSaveAndValidate,
     demo,
-    completionShortcut,
     host,
     view,
     position,
     historyState,
     fontSize,
     setFontSize,
-    minimap,
-    setMinimap,
     wrap,
     setWrap,
     error,
@@ -422,10 +347,7 @@ export default function useCodeEditor({
     languageOverride,
     setLanguageOverride,
     languageError,
-    diagnosticError,
-    problems,
     setLanguageEpoch,
-    setDiagnosticEpoch,
     mode,
     updateFormat,
     preference,

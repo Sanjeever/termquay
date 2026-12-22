@@ -643,7 +643,7 @@
   "localPathCompletionCurrentlySupportsUnixTerminals": "本地路径补全当前支持 Unix 终端",
   "completionTerminalClosed": "补全所属终端已关闭",
   "terminalDisconnected": "终端已断开",
-  "noRecordingOrLogSavedForThisTerminal": "本次终端尚未保存录制或日志",
+  "noLogSavedForThisTerminal": "本次终端尚未保存日志",
   "terminalBufferExportExceeds16MiB": "导出终端缓冲区超过 16 MiB",
   "noPlayableRecordingGeneratedForThisTerminalYet": "本次终端尚未生成可回放录制；ANSI 输出日志不能按时间回放",
   "pauseOrFinishRecordingBeforeOpeningPlayback": "请先暂停或结束录制，再打开回放",
