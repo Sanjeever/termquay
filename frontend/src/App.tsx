@@ -413,6 +413,10 @@ export default function App() {
   const [shortcuts, setShortcuts] = useState<Shortcuts>({ ...defaultShortcuts });
   const [shortcutError, setShortcutError] = useMessageState('');
   const current = workspaces.find((w) => w.id === active);
+  const sshTarget =
+    !settings && current?.ssh && current.connection
+      ? `${current.connection.username}@${current.connection.host.includes(':') ? '[' + current.connection.host + ']' : current.connection.host}:${current.connection.port}`
+      : '';
   const focusedWorkspace = useRef(current);
   focusedWorkspace.current = current;
   const localLabels = localTerminalLabels(workspaces);
@@ -2376,12 +2380,24 @@ export default function App() {
           settings={settings}
           status={
             <>
-              <span>
-                {catalog?.session_only
-                  ? translate('common:sessionStorage')
-                  : translate('common:localWorkbench')}
-              </span>
-              <span>{translate('common:workspaceCount', { count: workspaces.length })}</span>
+              {sshTarget && (
+                <>
+                  <Tooltip content={sshTarget}>
+                    <span className="session-target">{sshTarget}</span>
+                  </Tooltip>
+                  <span
+                    className="workbench-connection"
+                    data-connected={current?.state === 'connected'}
+                  >
+                    {connectionStateLabel(current?.state || 'connecting')}
+                  </span>
+                </>
+              )}
+              {catalog?.session_only ? (
+                <span>{translate('common:sessionStorage')}</span>
+              ) : (
+                !sshTarget && <span>{translate('common:localWorkbench')}</span>
+              )}
               <div className="status-spacer" />
               {errorMessage(eventError(recovery)) && (
                 <button
@@ -2798,7 +2814,6 @@ export default function App() {
                     initialLayout={w.restore}
                     connectionID={w.connectionID}
                     target={`${w.connection?.username}@${w.connection?.host}:${w.connection?.port}`}
-                    environment={preferences[w.connectionID]?.environment || ''}
                     state={w.state || 'connecting'}
                     shortcuts={shortcuts}
                     ref={w.ssh}

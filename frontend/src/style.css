@@ -44,18 +44,6 @@
     z-index: 5;
     box-shadow: -12px 0 32px #0005;
   }
-  .ssh-panels:not(.ssh-panels-live):has(> .workspace-tool-rail)
-    > :is(.monitor-dock, .tunnel-dock, .ai-dock) {
-    right: 42px;
-    max-width: calc(100% - 74px);
-  }
-  .ssh-panels:not(.ssh-panels-live):has(> .workspace-tool-rail) > .file-dock {
-    max-width: calc(100% - 42px);
-  }
-  .ssh-panels:not(.ssh-panels-live):has(> .workspace-tool-rail-left) > .file-dock {
-    left: 42px;
-    max-width: calc(100% - 84px);
-  }
   .ssh-panels:not(.ssh-panels-live) > .monitor-dock:not(.monitor-dock-expanded) {
     max-width: min(380px, calc(100% - 74px));
   }
@@ -67,14 +55,6 @@
     min-width: 0;
     width: auto;
     max-width: none;
-  }
-  .ssh-panels:not(.ssh-panels-live):has(> .workspace-tool-rail)
-    > .monitor-dock.monitor-dock-expanded {
-    right: 42px;
-  }
-  .ssh-panels:not(.ssh-panels-live):has(> .workspace-tool-rail-left)
-    > .monitor-dock.monitor-dock-expanded {
-    left: 42px;
   }
 }
 

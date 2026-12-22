@@ -207,7 +207,6 @@ function SSHFixture() {
           sessionID={sessionID}
           connectionID="connection-a"
           target="deploy@app.example.invalid:22"
-          environment="production"
           state={state}
           shortcuts={defaultShortcuts}
           visible={!files}

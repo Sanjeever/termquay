@@ -531,10 +531,11 @@
   margin-left: 8px;
 }
 .connection-environment.production {
-  color: var(--color-danger);
+  color: var(--color-warning);
+  font-weight: 500;
 }
 .connection-environment.staging {
-  color: var(--color-warning);
+  color: var(--color-muted);
 }
 .connection-environment.development {
   color: var(--color-primary);
@@ -634,15 +635,18 @@
   visibility: hidden;
 }
 .workbench-status {
-  height: 25px;
-  min-height: 25px;
+  height: 27px;
+  min-height: 27px;
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   padding: 0 10px;
-  font-size: 11px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }

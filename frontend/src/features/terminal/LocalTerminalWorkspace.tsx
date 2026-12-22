@@ -444,6 +444,23 @@ const LocalTerminalWorkspace = forwardRef<
             </div>
           ))}
         </div>
+        {(['Right', 'Down'] as const).map((direction) => {
+          const label = t(
+            direction === 'Right' ? 'terminal:splitTerminalRight' : 'terminal:splitTerminalDown',
+          );
+          return (
+            <Tooltip content={label} key={direction}>
+              <button
+                className="icon-button local-quick-split"
+                aria-label={label}
+                disabled={busy || !localSplitPlan(layout, panes, active, direction)}
+                onClick={() => void splitTerminal(direction)}
+              >
+                <Icon name={direction === 'Right' ? 'splitColumns' : 'splitRows'} width="15" />
+              </button>
+            </Tooltip>
+          );
+        })}
         <Dropdown onClose={restoreTerminalFocus}>
           <DropdownTrigger>
             <button
@@ -452,7 +469,7 @@ const LocalTerminalWorkspace = forwardRef<
               disabled={busy}
               title={t('terminal:workspaceLayout')}
             >
-              <Icon name="splitColumns" width="16" />
+              <Icon name="workspaces" width="16" />
             </button>
           </DropdownTrigger>
           <DropdownMenu

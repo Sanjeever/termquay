@@ -212,7 +212,8 @@
   gap: 0;
 }
 .file-heading h2 {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   margin-right: auto;
 }
 .file-heading .icon-button {
@@ -234,12 +235,52 @@
   }
 }
 .path-form {
+  position: relative;
   display: flex;
   align-items: center;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  min-height: 32px;
-  background: var(--color-selection-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  min-height: var(--control-height);
+  background: var(--color-control);
+  font: 12px var(--font-mono);
+}
+.path-crumbs {
+  display: flex;
+  align-items: center;
+  color: var(--color-muted);
+  min-width: 0;
+  flex: 1;
+}
+.path-crumbs button {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 3px;
+  border-radius: 2px;
+}
+.path-crumbs button[aria-current] {
+  color: var(--color-text);
+  flex-shrink: 0;
+  max-width: 65%;
+}
+.path-crumbs button:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+.path-edit-icon {
+  position: absolute;
+  inset-inline-end: 6px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+.path-form:has(input:focus) :is(.path-crumbs, .path-edit-icon) {
+  display: none;
+}
+.path-form .path-crumbs + input:not(:focus) {
+  flex: 0 0 26px;
+  color: transparent;
+  cursor: text;
 }
 .path-form:focus-within {
   border-color: var(--color-primary);
@@ -250,12 +291,15 @@
 .file-panel .path-form input {
   flex: 1;
   min-width: 0;
-  height: 30px;
+  height: calc(var(--control-height) - 2px);
   border: 0;
   border-radius: 0;
   padding: 0 6px 0 2px;
   background: transparent;
-  font: 11px var(--font-mono);
+  font: inherit;
+}
+.file-panel .path-form input:focus-visible {
+  outline: none;
 }
 .file-entry-name {
   overflow: hidden;

@@ -82,6 +82,9 @@ export default function FileBrowser({
   onToggleReadOnly,
   changingMode = false,
   onOpen,
+  previewOnClick,
+  onTogglePreview,
+  onPreview,
   onOpenFile,
   onClose,
   initialDirectory = '',
@@ -105,6 +108,9 @@ export default function FileBrowser({
   onToggleReadOnly?(): void;
   changingMode?: boolean;
   onOpen(entry: Entry, view?: 'text' | 'image'): Promise<void>;
+  previewOnClick?: boolean;
+  onTogglePreview?(): void;
+  onPreview?(entry: Entry): Promise<void>;
   onOpenFile?(path: string, line: number): Promise<void>;
   onClose(): void;
   initialDirectory?: string;
@@ -788,6 +794,7 @@ export default function FileBrowser({
               if (key === 'copy')
                 navigator.clipboard.writeText(directory).catch((error) => setError(error));
               if (key === 'hidden') setShowHidden((value) => !value);
+              if (key === 'preview') onTogglePreview?.();
               if (key === 'direction') setDescending((value) => !value);
               if (['name', 'modified', 'size'].includes(String(key))) setSort(String(key));
             }}
@@ -850,6 +857,11 @@ export default function FileBrowser({
             >
               {translate('files:showHiddenFiles2')}
             </DropdownItem>
+            {onTogglePreview && (
+              <DropdownItem key="preview" endContent={previewOnClick ? '✓' : null}>
+                {translate('files:singleClickPreview')}
+              </DropdownItem>
+            )}
             <DropdownItem key="transfers" isDisabled={!directory || !onTransfers}>
               {translate('files:fileTransfers')}
             </DropdownItem>
@@ -1022,6 +1034,34 @@ export default function FileBrowser({
             })}
           </DropdownMenu>
         </Dropdown>
+        {pathParts.length > 0 && (
+          <div className="path-crumbs">
+            {pathParts.length > 3 && <span aria-hidden="true">…</span>}
+            {pathParts.slice(-3).map((part, index, parts) => {
+              const depth = pathParts.length - parts.length + index + 1;
+              const path = '/' + pathParts.slice(0, depth).join('/');
+              const current = depth === pathParts.length;
+              return (
+                <Fragment key={path}>
+                  <span aria-hidden="true">/</span>
+                  <Tooltip content={path}>
+                    <button
+                      type="button"
+                      aria-label={path}
+                      aria-current={current ? 'location' : undefined}
+                      onClick={(event) => {
+                        if (current) event.currentTarget.form?.querySelector('input')?.focus();
+                        else void browse(path);
+                      }}
+                    >
+                      {part}
+                    </button>
+                  </Tooltip>
+                </Fragment>
+              );
+            })}
+          </div>
+        )}
         <input
           ref={pathInputRef}
           data-remote-path-input=""
@@ -1045,6 +1085,7 @@ export default function FileBrowser({
           }}
           onBlur={() => setPathDraft(undefined)}
         />
+        {pathParts.length > 0 && <Icon name="edit" width="13" className="path-edit-icon" />}
       </form>
       {!batch && (!action || action.kind === 'rename') && (
         <ErrorNotice message={error} onDismiss={() => setError('')} className="file-error" />
@@ -1283,6 +1324,18 @@ export default function FileBrowser({
                       aria-pressed={selection.includes(entry.path)}
                       onClick={(e) => {
                         pick(entry.path, e.ctrlKey || e.metaKey, e.shiftKey);
+                        if (
+                          previewOnClick &&
+                          onPreview &&
+                          regular(entry) &&
+                          !e.ctrlKey &&
+                          !e.metaKey &&
+                          !e.shiftKey &&
+                          e.detail === 1
+                        ) {
+                          setError('');
+                          void onPreview(entry).catch(setError);
+                        }
                         if (
                           !listView &&
                           entry.directory &&

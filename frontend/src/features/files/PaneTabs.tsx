@@ -1,5 +1,7 @@
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
+import { useLayoutEffect, useRef } from 'react';
+import { Pin } from 'lucide-react';
 import Tooltip from '../../components/Tooltip';
 import Icon from '../../components/Icon';
 import { commandAttentionLabels, type CommandAttention } from '../terminal/commandAttention';
@@ -17,6 +19,8 @@ export default function PaneTabs({
   onSelect,
   onClose,
   onNew,
+  onPin,
+  onKeepPreview,
   onSplit,
   splitDirections = ['columns', 'rows'],
   numbered = false,
@@ -30,6 +34,8 @@ export default function PaneTabs({
     context?: string;
     terminal: boolean;
     dirty?: boolean;
+    pinned?: boolean;
+    preview?: boolean;
     closingDisabled?: boolean;
     attention?: CommandAttention;
   }[];
@@ -43,6 +49,8 @@ export default function PaneTabs({
   onSelect(id: string): void;
   onClose(id: string): void;
   onNew(): void;
+  onPin?(id: string): void;
+  onKeepPreview?(): void;
   onSplit?(direction: 'rows' | 'columns'): void;
   splitDirections?: readonly ('rows' | 'columns')[];
   numbered?: boolean;
@@ -50,10 +58,19 @@ export default function PaneTabs({
   closeShortcut: string;
 }) {
   useTranslation();
+  const list = useRef<HTMLDivElement>(null);
+  const activeIndex = items.findIndex((item) => item.id === selected);
+  useLayoutEffect(() => {
+    list.current?.querySelector('[aria-selected=true]')?.parentElement?.scrollIntoView({
+      inline: 'nearest',
+      block: 'nearest',
+    });
+  }, [selected, activeIndex]);
   const paneName = translate(pane === 0 ? 'files:main' : stacked ? 'files:bottom' : 'files:right');
   return (
     <div
       className={`inner-tabs pane-tabs ${focused ? 'focused-pane' : ''}`}
+      ref={list}
       role="tablist"
       aria-label={
         numbered
@@ -101,11 +118,15 @@ export default function PaneTabs({
               role="tab"
               aria-label={item.terminal ? item.label : item.id}
               aria-selected={selected === item.id}
+              aria-description={item.preview ? translate('files:previewTab') : undefined}
               tabIndex={selected === item.id ? 0 : -1}
               onClick={() => onSelect(item.id)}
+              onDoubleClick={item.preview ? onKeepPreview : undefined}
             >
               {item.terminal && <Icon name="terminal" width="14" />}
-              <span className="pane-tab-label">{item.label}</span>
+              <span className="pane-tab-label" data-preview={item.preview}>
+                {item.label}
+              </span>
               {item.context && <span className="pane-tab-context">· {item.context}</span>}
               {item.attention && (
                 <span className={`command-attention ${item.attention}`}>
@@ -119,6 +140,24 @@ export default function PaneTabs({
               )}
             </button>
           </Tooltip>
+          {onPin && (
+            <Tooltip
+              content={translate(item.pinned ? 'files:unpinTab' : 'files:pinTab', {
+                name: item.label,
+              })}
+            >
+              <button
+                className="pane-tab-pin"
+                aria-pressed={item.pinned}
+                aria-label={translate(item.pinned ? 'files:unpinTab' : 'files:pinTab', {
+                  name: item.label,
+                })}
+                onClick={() => onPin(item.id)}
+              >
+                <Pin size={12} fill={item.pinned ? 'currentColor' : 'none'} />
+              </button>
+            </Tooltip>
+          )}
           <Tooltip content={translate('files:close2', { value1: closeShortcut })}>
             <button
               className="pane-tab-close"
@@ -155,11 +194,7 @@ export default function PaneTabs({
           return (
             <Tooltip content={label} key={direction}>
               <button aria-label={label} disabled={creating} onClick={() => onSplit(direction)}>
-                <Icon
-                  name="sidebar"
-                  width="14"
-                  style={direction === 'rows' ? { transform: 'rotate(90deg)' } : undefined}
-                />
+                <Icon name={direction === 'rows' ? 'splitRows' : 'splitColumns'} width="14" />
               </button>
             </Tooltip>
           );

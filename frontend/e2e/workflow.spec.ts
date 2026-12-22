@@ -193,11 +193,11 @@ for (const language of ['en', 'zh-CN']) {
     await content.click();
     await page.keyboard.press('ControlOrMeta+Home');
     await page.keyboard.type('# unsaved\n');
-    const rail = page.locator('.workspace-tool-rail:visible');
-    const files = rail.getByRole('button').nth(0);
-    const monitor = rail.getByRole('button').nth(1);
+    const toolbar = page.locator('.ssh-toolbar:visible');
+    const files = toolbar.locator('[data-workspace-tool="files"]');
+    const monitor = toolbar.locator('[data-workspace-tool="monitor"]');
     await files.focus();
-    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
     await expect(monitor).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(monitor).toHaveAttribute('aria-pressed', 'true');
@@ -207,8 +207,8 @@ for (const language of ['en', 'zh-CN']) {
     await expect
       .poll(async () => {
         const dock = await page.locator('.monitor-dock:visible').boundingBox();
-        const tools = await rail.boundingBox();
-        return dock!.x + dock!.width - tools!.x;
+        const tools = await toolbar.boundingBox();
+        return tools!.y + tools!.height - dock!.y;
       })
       .toBeLessThanOrEqual(1);
     await files.click();
@@ -628,7 +628,7 @@ async function sshWorkflow(
     `/e2e/workflow.html?scene=ssh&language=${language}&theme=${autoForward && language === 'zh-CN' ? 'dark' : 'light'}&compactSSH=${compactSSH}`,
   );
   if (showFiles) {
-    await page.locator('.workspace-tool-rail-left').getByRole('button').first().click();
+    await page.locator('.ssh-toolbar [data-workspace-tool="files"]').click();
     await page
       .locator('.file-panel')
       .getByRole('button', {
@@ -673,6 +673,57 @@ test('an SSH file opens as a tab and closing it returns keyboard input to the or
   expect(await terminal.evaluate((element, original) => element === original, instance)).toBe(true);
   await page.keyboard.type('pwd');
   await expect.poll(() => ssh.inputs.join('')).toContain('pwd');
+});
+
+test('single-click previews replace clean tabs and keep pinned or edited files', async ({
+  page,
+}) => {
+  await sshWorkflow(page);
+  const preview = (path: string) => page.locator(`[data-tree-path="${path}"] .file-name`).click();
+  const tab = (name: string) => page.getByRole('tab', { name, exact: true });
+  const editor = page.locator('.cm-content:visible');
+  await page.getByRole('button', { name: 'File view options', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Preview files on single click' }).click();
+  await preview('/release.conf');
+  await expect(editor).toContainText('original file');
+  await preview('/config');
+  await preview('/config/release.conf');
+  await expect(tab('/release.conf')).toHaveCount(0);
+  await expect(tab('/config/release.conf')).toBeVisible();
+  await page.getByRole('button', { name: 'Pin tab release.conf' }).click();
+  await expect(page.locator('.pane-tabs [role="tab"]').first()).toHaveAccessibleName(
+    '/config/release.conf',
+  );
+  await preview('/release.conf');
+  await expect(editor).toContainText('original file');
+  await editor.click();
+  await page.keyboard.type('keep ');
+  await preview('/subdir');
+  await preview('/subdir/release.conf');
+  await expect(tab('/subdir/release.conf')).toBeVisible();
+  await expect(tab('/config/release.conf')).toBeVisible();
+  await tab('/release.conf').click();
+  await expect(editor).toContainText('keep ');
+});
+
+test('pairing keeps the recent SSH terminal and unsaved file side by side', async ({ page }) => {
+  const ssh = await sshWorkflow(page);
+  const toolbar = page.locator('.ssh-toolbar');
+  await toolbar.getByRole('button', { name: 'New terminal in Main pane' }).click();
+  const terminal = page.locator('[data-tab-id="host-a-terminal-2"] .xterm');
+  await expect(terminal).toBeVisible();
+  const instance = await terminal.elementHandle();
+  await page.locator('[data-tree-path="/release.conf"] .file-name').dblclick();
+  const editor = page.locator('.cm-content:visible');
+  await editor.click();
+  await page.keyboard.type('draft ');
+  const calls = ssh.calls.filter((call) => call.method === 272076810).length;
+  await toolbar.getByRole('button', { name: 'Show terminal and file side by side' }).click();
+  await expect(editor).toContainText('draft ');
+  await expect(terminal).toBeVisible();
+  expect(await terminal.evaluate((element, original) => element === original, instance)).toBe(true);
+  expect((await terminal.boundingBox())!.x).toBeLessThan((await editor.boundingBox())!.x);
+  expect(ssh.calls.filter((call) => call.method === 272076810)).toHaveLength(calls);
 });
 
 test('explicit SSH pane layouts preserve the editor and live terminal', async ({ page }) => {
@@ -732,7 +783,7 @@ test('compact SSH starts with a wide terminal and supports docking and splitting
   await expect(page.locator('.file-dock')).toBeHidden();
   await expect(page.locator('.monitor-dock')).toBeVisible();
   expect((await terminal.boundingBox())!.width).toBeGreaterThan(700);
-  expect((await terminal.boundingBox())!.width).toBeLessThan(800);
+  expect((await terminal.boundingBox())!.width).toBeLessThanOrEqual(1080 - 260);
   await page.getByRole('button', { name: 'Files', exact: true }).click();
   await expect(page.locator('.file-dock')).toBeVisible();
   await expect(page.locator('.monitor-dock')).toBeHidden();
@@ -747,7 +798,7 @@ test('compact SSH starts with a wide terminal and supports docking and splitting
   expect(await terminal.first().evaluate((element, handle) => element === handle, original)).toBe(
     true,
   );
-  await page.setViewportSize({ width: 1000, height: 900 });
+  await page.setViewportSize({ width: 920, height: 900 });
   await expect(page.locator('.monitor-dock')).toBeHidden();
   const monitoring = page.getByRole('button', { name: 'Monitoring', exact: true });
   const input = terminal.first().locator('.xterm-helper-textarea');
@@ -979,8 +1030,11 @@ test('selected remote files open in transfers without replacing the other locati
   await expect(page.getByRole('textbox', { name: 'Remote directory', exact: true })).toHaveValue(
     '/config/subdir',
   );
+  await page.getByRole('button', { name: 'More workspace tools' }).click();
+  await page.getByRole('button', { name: 'Pin File transfers to toolbar' }).click();
+  await page.keyboard.press('Escape');
   await page
-    .locator('.workspace-tool-rail')
+    .locator('.ssh-toolbar')
     .getByRole('button', { name: 'File transfers', exact: true })
     .click();
   await expect(right.getByRole('textbox', { name: 'Directory path' })).toHaveValue(
@@ -1297,7 +1351,7 @@ for (const language of ['en', 'zh-CN']) {
     page,
   }) => {
     const { calls } = await sshWorkflow(page, language, true);
-    const button = page.locator('.workspace-tool-rail-right').getByRole('button', {
+    const button = page.locator('.ssh-toolbar').getByRole('button', {
       name: language === 'en' ? 'Port forwarding' : '端口转发',
       exact: true,
     });
@@ -1327,7 +1381,7 @@ for (const language of ['en', 'zh-CN']) {
     await input.fill('127.0.0.2');
     await page.screenshot({ path: test.info().outputPath(`forwarding-wide-${language}.png`) });
     await page
-      .locator('.workspace-tool-rail-right')
+      .locator('.ssh-toolbar')
       .getByRole('button', {
         name: language === 'en' ? 'Monitoring' : '监控',
         exact: true,

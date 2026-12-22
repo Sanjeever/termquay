@@ -1,5 +1,6 @@
 import Modal from '../../components/Modal';
 import { useTranslation } from 'react-i18next';
+import { FileTerminal } from 'lucide-react';
 import { connectionStateLabel } from '../../i18n/connectionState';
 import { t as translate } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
@@ -55,7 +56,7 @@ import MonitorPanel from '../monitor/MonitorPanel';
 import Icon from '../../components/Icon';
 import ErrorNotice from '../../components/ErrorNotice';
 import ResizeHandle from '../../components/layout/ResizeHandle';
-import WorkspaceToolRail from '../../components/layout/WorkspaceToolRail';
+import WorkspaceToolbar from '../../components/layout/WorkspaceToolbar';
 import type {
   RecoveryDraftInput,
   SSHLayout,
@@ -118,7 +119,6 @@ const SSHWorkspace = forwardRef<
     sessionID: string;
     connectionID: string;
     target: string;
-    environment: string;
     state: string;
     shortcuts: Shortcuts;
     initialLayout?: SSHLayout;
@@ -144,7 +144,6 @@ const SSHWorkspace = forwardRef<
     sessionID,
     connectionID,
     target,
-    environment,
     state,
     shortcuts,
     initialLayout,
@@ -311,6 +310,9 @@ const SSHWorkspace = forwardRef<
     (initialLayout?.tabs || []).filter((t) => t.kind === 'file').map((t) => t.path),
   );
   const tabHistory = useRef(new Set<string>());
+  const [pinned, setPinned] = useState<string[]>([]);
+  const [singleClickPreview, setSingleClickPreview] = useState(false);
+  const [previewPath, setPreviewPath] = useState('');
   const [fileViews, setFileViews] = useState<Record<string, 'text' | 'image'>>({});
   const [markdownAnchor, setMarkdownAnchor] = useState<{
     path: string;
@@ -555,6 +557,11 @@ const SSHWorkspace = forwardRef<
     restoring,
   ]);
   const dirty = drafts.some((d) => isDirty(d));
+  useEffect(() => {
+    if (!previewPath) return;
+    const draft = drafts.find((d) => d.path === previewPath);
+    if (draft && (isDirty(draft) || draft.saving || draft.sudo)) setPreviewPath('');
+  }, [drafts, previewPath]);
   currentDirty.current = dirty;
   const rightDock = tunnelsOpen
     ? 'tunnels'
@@ -582,6 +589,10 @@ const SSHWorkspace = forwardRef<
   );
   useEffect(() => {
     const live = new Set(terminals);
+    setPinned((previous) => {
+      const next = previous.filter((id) => live.has(id) || fileOrder.includes(id));
+      return next.length === previous.length ? previous : next;
+    });
     for (const id of tabHistory.current) {
       if (!live.has(id) && !fileOrder.includes(id)) tabHistory.current.delete(id);
     }
@@ -637,14 +648,12 @@ const SSHWorkspace = forwardRef<
       const focused = document.activeElement;
       if (
         focused === document.body ||
-        focused?.closest(
-          '.workspace-tool-rail, [data-workspace-panel][hidden], [data-workspace-return]',
-        )
+        focused?.closest('.ssh-toolbar, [data-workspace-panel][hidden], [data-workspace-return]')
       ) {
         if (target?.isConnected && target.getClientRects().length) {
           target.focus({ preventScroll: true });
         } else if (!focusTab()) {
-          panels.current
+          panels.current?.parentElement
             ?.querySelector<HTMLButtonElement>(`[data-workspace-tool="${previous}"]`)
             ?.focus({ preventScroll: true });
         }
@@ -742,7 +751,14 @@ const SSHWorkspace = forwardRef<
   function revealFile(path: string) {
     if (fileOrder.includes(path)) setActive(path);
     else {
-      const pane = split && splitDirection === 'columns' ? activePane : 0;
+      const paired =
+        split &&
+        splitDirection === 'columns' &&
+        terminals.length > 0 &&
+        terminals.every((id) => paneFor(id) === 0) &&
+        fileOrder.length > 0 &&
+        fileOrder.every((id) => paneFor(id) === 1);
+      const pane = paired ? 1 : split && splitDirection === 'columns' ? activePane : 0;
       if (pane > 0) assignToPane(path, pane);
       setFileOrder((previous) => (previous.includes(path) ? previous : [...previous, path]));
       selectInPane(pane, path);
@@ -819,6 +835,20 @@ const SSHWorkspace = forwardRef<
     setSplitDirection(direction);
     setSplitColumns(undefined);
     setMaximized(false);
+  }
+  function pairFileAndTerminal() {
+    const recent = [...tabHistory.current].reverse();
+    const file = recent.find((path) => fileOrder.includes(path)) ?? fileOrder[0];
+    const terminal = recent.find((id) => terminals.includes(id)) ?? terminals[0];
+    if (!file || !terminal) return;
+    setPaneAssignments(Object.fromEntries(fileOrder.map((path) => [path, 1])));
+    setSelection([terminal, file, '', '']);
+    setActivePane(active === file ? 1 : 0);
+    setSplit(true);
+    setSplitDirection('columns');
+    setSplitColumns(undefined);
+    setMaximized(false);
+    requestAnimationFrame(() => focusTab(active === file ? file : terminal));
   }
   async function newTerminal(
     pane = split && splitDirection === 'rows' && !splitColumns ? 1 : activePane,
@@ -981,7 +1011,7 @@ const SSHWorkspace = forwardRef<
   function closeAI() {
     setAIOpen(false);
     if (narrow) setNarrowPanel(null);
-    aiToggle.current?.focus();
+    else restoreToolFocus(aiToggle);
   }
   function toggleTunnels() {
     setFocus(false);
@@ -994,7 +1024,17 @@ const SSHWorkspace = forwardRef<
   function closeTunnels() {
     setTunnelsOpen(false);
     if (narrow) setNarrowPanel(null);
-    tunnelsToggle.current?.focus();
+    else restoreToolFocus(tunnelsToggle);
+  }
+  function restoreToolFocus(button: React.RefObject<HTMLButtonElement>) {
+    // An unpinned tool leaves the toolbar together with its panel.
+    requestAnimationFrame(() => {
+      if (!panels.current?.getClientRects().length) return;
+      const target =
+        button.current ??
+        panels.current.parentElement?.querySelector<HTMLButtonElement>('[data-tool-picker]');
+      target?.focus({ preventScroll: true });
+    });
   }
   function queueAIReference(reference: Reference) {
     try {
@@ -1317,10 +1357,35 @@ const SSHWorkspace = forwardRef<
   async function open(entry: Entry, view?: 'text' | 'image') {
     await openPath(entry.path, 'UTF-8', view);
   }
-  async function openPath(path: string, encoding = 'UTF-8', view?: 'text' | 'image') {
+  async function preview(entry: Entry) {
+    if (fileOrder.includes(entry.path)) {
+      if (narrow) setNarrowPanel(null);
+      activate(entry.path);
+      return;
+    }
+    await openPath(entry.path, 'UTF-8', undefined, true);
+  }
+  async function openPath(
+    path: string,
+    encoding = 'UTF-8',
+    view?: 'text' | 'image',
+    preview = false,
+  ) {
     if (restoring || !restoreReady) throw uiMessage('files:waitForLocalDraftsToLoadOrRetry');
-    if (!fileOrder.includes(path) && new Set([...fileOrder, ...reads.current.keys()]).size >= 64)
+    const previous = previewPath && draftsRef.current.find((draft) => draft.path === previewPath);
+    const replace =
+      preview &&
+      previewPath &&
+      (!previous || (!previous.saving && !previous.sudo && !isDirty(previous)));
+    if (
+      !replace &&
+      !fileOrder.includes(path) &&
+      new Set([...fileOrder, ...reads.current.keys()]).size >= 64
+    )
       throw uiMessage('files:openFileLimitReached64');
+    if (replace) close(previewPath, false, true);
+    if (preview) setPreviewPath(path);
+    else if (path === previewPath) setPreviewPath('');
     if (view) setFileViews((previous) => ({ ...previous, [path]: view }));
     revealFile(path);
     if (view === 'image' || (view !== 'text' && imageFile(path))) {
@@ -1451,14 +1516,15 @@ const SSHWorkspace = forwardRef<
     requestAnimationFrame(() => focusTab(next));
   }
 
-  function close(path: string, discard = false) {
+  function close(path: string, discard = false, replacing = false) {
     const draft = draftsRef.current.find((d) => d.path === path);
     if (draft?.saving) return;
     if (!discard && draft && isDirty(draft)) {
       setClosing(path);
       return;
     }
-    selectAfterClose(path);
+    if (!replacing) selectAfterClose(path);
+    if (previewPath === path) setPreviewPath('');
     clearDownloadError(path);
     const request = reads.current.get(path);
     reads.current.delete(path);
@@ -1548,6 +1614,8 @@ const SSHWorkspace = forwardRef<
         ? `${tmuxBindings[path] ? `tmux · ${tmuxBindings[path]}` : translate('files:terminal', { value1: terminals.indexOf(path) + 1 })}${ended ? translate('files:disconnected2') : ''}`
         : path.split('/').pop() || path,
       context: terminal ? undefined : fileContexts.get(path),
+      pinned: pinned.includes(path),
+      preview: path === previewPath,
       terminal,
       attention: terminal ? attention[path] : undefined,
       dirty: !!draft && isDirty(draft),
@@ -1555,6 +1623,46 @@ const SSHWorkspace = forwardRef<
     };
   });
   const activeTab = tabs.find((tab) => tab.id === active);
+  const inlineTabs = !split || maximized;
+  function paneTabs(pane: number) {
+    return (
+      <PaneTabs
+        key={`pane-${pane}`}
+        pane={pane}
+        newShortcut={shortcutLabel(shortcuts.newTerminal)}
+        closeShortcut={shortcutLabel(shortcuts.closeContent)}
+        items={tabs
+          .filter((t) => paneFor(t.id) === pane)
+          .sort((a, b) => Number(b.pinned) - Number(a.pinned))}
+        onPin={(id) => {
+          if (id === previewPath) setPreviewPath('');
+          setPinned((previous) =>
+            previous.includes(id) ? previous.filter((item) => item !== id) : [...previous, id],
+          );
+        }}
+        onKeepPreview={() => setPreviewPath('')}
+        selected={paneSelected[pane]}
+        focused={pane === activePane}
+        hidden={false}
+        column={panePosition(pane, true).gridColumn}
+        row={panePosition(pane, true).gridRow}
+        stacked={splitDirection === 'rows'}
+        numbered={!!splitColumns}
+        creating={state !== 'connected' || creating || restoring || terminals.length >= 16}
+        onSelect={activate}
+        onClose={closeTab}
+        onNew={() => void newTerminal(pane)}
+        onSplit={
+          !split && pane === 0
+            ? (direction) => void newTerminal(1, direction)
+            : pane === 1 && paneCount === 2 && splitDirection === 'rows'
+              ? () => void newTerminal(2, 'rows', 'bottom')
+              : undefined
+        }
+        splitDirections={pane === 1 ? ['columns'] : undefined}
+      />
+    );
+  }
   return (
     <div
       className={compact ? 'ssh-workspace compact-ssh' : 'ssh-workspace'}
@@ -1573,37 +1681,107 @@ const SSHWorkspace = forwardRef<
         }
       }}
     >
-      <div className="workspace-toolbar" aria-label={translate('files:sSHWorkspaceTools')}>
-        {toolView && (
-          <button
-            type="button"
-            className="session-tool workspace-return"
-            data-workspace-return=""
-            onClick={() => setNarrowPanel(null)}
-          >
-            <Icon name="back" width="15" />
-            <span>
-              {activeTab
-                ? translate('files:returnToTab', { name: activeTab.label })
-                : translate('files:returnToWorkspace')}
-            </span>
-          </button>
-        )}
-        <Tooltip content={target}>
-          <span className="session-target">{target}</span>
-        </Tooltip>
-        {environment && (
-          <span className={`connection-environment ${environment}`}>
-            {
-              (
+      <WorkspaceToolbar
+        files={{
+          id: 'files',
+          label: translate('files:files'),
+          icon: 'files',
+          active: filesShown,
+          buttonRef: filesToggle,
+          onClick: toggleFiles,
+        }}
+        monitor={{
+          id: 'monitor',
+          label: translate('files:monitoring'),
+          icon: 'monitor',
+          active: monitorShown,
+          buttonRef: monitorToggle,
+          onClick: toggleMonitor,
+        }}
+        tools={[
+          ...(onTransfers
+            ? [
                 {
-                  production: translate('files:production'),
-                  staging: translate('files:staging'),
-                  development: translate('files:development'),
-                } as Record<string, string>
-              )[environment]
-            }
-          </span>
+                  id: 'transfers',
+                  label: translate('files:fileTransfers'),
+                  icon: 'transfer' as const,
+                  disabled: state !== 'connected',
+                  onClick: () => onTransfers(directory, []),
+                },
+              ]
+            : []),
+          {
+            id: 'snippets',
+            label: translate('common:insertSnippet2').trim(),
+            icon: 'code',
+            disabled: state !== 'connected' || !terminals.includes(active),
+            onClick: () => onSnippets(),
+          },
+          ...(aiEnabled
+            ? [
+                {
+                  id: 'ai',
+                  label: translate('files:aIAssistant'),
+                  icon: 'sparkles' as const,
+                  active: aiShown,
+                  disabled: state !== 'connected',
+                  buttonRef: aiToggle,
+                  onClick: toggleAI,
+                },
+              ]
+            : []),
+          {
+            id: 'tunnels',
+            label: translate('files:portForwarding'),
+            icon: 'tunnel',
+            active: tunnelsShown,
+            count: tunnelCount,
+            buttonRef: tunnelsToggle,
+            onClick: toggleTunnels,
+          },
+          ...(onDocker
+            ? [
+                {
+                  id: 'docker',
+                  label: translate('docker:dockerContainers'),
+                  icon: 'container' as const,
+                  disabled: state !== 'connected',
+                  onClick: onDocker,
+                },
+              ]
+            : []),
+        ]}
+        tabs={
+          toolView ? (
+            <button
+              type="button"
+              className="session-tool workspace-return"
+              data-workspace-return=""
+              onClick={() => setNarrowPanel(null)}
+            >
+              <Icon name="back" width="15" />
+              <span>
+                {activeTab
+                  ? translate('files:returnToTab', { name: activeTab.label })
+                  : translate('files:returnToWorkspace')}
+              </span>
+            </button>
+          ) : inlineTabs ? (
+            paneTabs(activePane)
+          ) : null
+        }
+      >
+        {!!fileOrder.length && !!terminals.length && !toolView && (
+          <Tooltip content={translate('files:pairFileAndTerminal')}>
+            <button
+              className="icon-button"
+              aria-label={translate('files:pairFileAndTerminal')}
+              disabled={creating || restoring}
+              onClick={pairFileAndTerminal}
+            >
+              <FileTerminal size={16} />
+            </button>
+          </Tooltip>
         )}
         {state !== 'connected' && (
           <span className="session-state" role="status">
@@ -1722,7 +1900,7 @@ const SSHWorkspace = forwardRef<
             </DropdownItem>
           </DropdownMenu>
         </Dropdown>
-      </div>
+      </WorkspaceToolbar>
       {reconnect.status && (
         <div className="session-status" role="status">
           <span>{reconnect.status}</span>
@@ -1752,37 +1930,6 @@ const SSHWorkspace = forwardRef<
           className="ssh-terminal-width"
           aria-hidden="true"
           style={{ fontSize }}
-        />
-        <WorkspaceToolRail
-          side="left"
-          tools={[
-            {
-              id: 'files',
-              label: translate('files:files'),
-              icon: 'files',
-              active: filesShown,
-              buttonRef: filesToggle,
-              onClick: toggleFiles,
-            },
-            ...(onTransfers
-              ? [
-                  {
-                    id: 'transfers',
-                    label: translate('files:fileTransfers'),
-                    icon: 'transfer' as const,
-                    disabled: state !== 'connected',
-                    onClick: () => onTransfers(directory, []),
-                  },
-                ]
-              : []),
-            {
-              id: 'snippets',
-              label: translate('common:insertSnippet2').trim(),
-              icon: 'code',
-              disabled: state !== 'connected' || !terminals.includes(active),
-              onClick: () => onSnippets(),
-            },
-          ]}
         />
         <div
           className="file-dock"
@@ -1815,6 +1962,12 @@ const SSHWorkspace = forwardRef<
             onTransfers={onTransfers}
             visible={visible && filesShown}
             onOpen={open}
+            previewOnClick={singleClickPreview}
+            onTogglePreview={() => {
+              setSingleClickPreview((value) => !value);
+              setPreviewPath('');
+            }}
+            onPreview={preview}
             onOpenFile={openTerminalFile}
             onClose={() => {
               toggleFiles();
@@ -1873,7 +2026,7 @@ const SSHWorkspace = forwardRef<
             maximized={maximized}
             ratio={ratio}
             onRatio={setRatio}
-            tabHeight={compact ? 30 : undefined}
+            tabHeight={inlineTabs ? 0 : compact ? 30 : 34}
             columns={
               splitColumns
                 ? { mode: splitColumns, ratio: columnRatio, onRatio: setColumnRatio }
@@ -1905,34 +2058,7 @@ const SSHWorkspace = forwardRef<
                   </Button>
                 </div>
               ))}
-            {Array.from({ length: paneCount }, (_, pane) => (
-              <PaneTabs
-                key={`pane-${pane}`}
-                pane={pane}
-                newShortcut={shortcutLabel(shortcuts.newTerminal)}
-                closeShortcut={shortcutLabel(shortcuts.closeContent)}
-                items={tabs.filter((t) => paneFor(t.id) === pane)}
-                selected={paneSelected[pane]}
-                focused={pane === activePane}
-                hidden={maximized && pane !== activePane}
-                column={panePosition(pane, true).gridColumn}
-                row={panePosition(pane, true).gridRow}
-                stacked={splitDirection === 'rows'}
-                numbered={!!splitColumns}
-                creating={state !== 'connected' || creating || restoring || terminals.length >= 16}
-                onSelect={activate}
-                onClose={closeTab}
-                onNew={() => void newTerminal(pane)}
-                onSplit={
-                  compact && !split && pane === 0
-                    ? (direction) => void newTerminal(1, direction)
-                    : compact && pane === 1 && paneCount === 2 && splitDirection === 'rows'
-                      ? () => void newTerminal(2, 'rows', 'bottom')
-                      : undefined
-                }
-                splitDirections={pane === 1 ? ['columns'] : undefined}
-              />
-            ))}
+            {!inlineTabs && Array.from({ length: paneCount }, (_, pane) => paneTabs(pane))}
             {terminals
               .filter((terminal) => !tmuxBindings[terminal] || tmuxAttached.current.has(terminal))
               .map((terminal) => (
@@ -2443,51 +2569,6 @@ const SSHWorkspace = forwardRef<
             </Suspense>
           </div>
         )}
-        <WorkspaceToolRail
-          tools={[
-            {
-              id: 'monitor',
-              label: translate('files:monitoring'),
-              icon: 'monitor',
-              active: monitorShown,
-              buttonRef: monitorToggle,
-              onClick: toggleMonitor,
-            },
-            ...(aiEnabled
-              ? [
-                  {
-                    id: 'ai',
-                    label: translate('files:aIAssistant'),
-                    icon: 'sparkles' as const,
-                    active: aiShown,
-                    disabled: state !== 'connected',
-                    buttonRef: aiToggle,
-                    onClick: toggleAI,
-                  },
-                ]
-              : []),
-            {
-              id: 'tunnels',
-              label: translate('files:portForwarding'),
-              icon: 'tunnel',
-              active: tunnelsShown,
-              count: tunnelCount,
-              buttonRef: tunnelsToggle,
-              onClick: toggleTunnels,
-            },
-            ...(onDocker
-              ? [
-                  {
-                    id: 'docker',
-                    label: translate('docker:dockerContainers'),
-                    icon: 'container' as const,
-                    disabled: state !== 'connected',
-                    onClick: onDocker,
-                  },
-                ]
-              : []),
-          ]}
-        />
       </div>
       {conflict && drafts.find((d) => d.path === conflict) && (
         <Suspense

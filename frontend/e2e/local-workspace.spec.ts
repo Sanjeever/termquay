@@ -130,7 +130,7 @@ test('closing a pane confirms once, preserves other terminals and releases the w
   page,
 }) => {
   const { closed, inputs } = await openWorkspace(page);
-  await layout(page, 'Split right');
+  await page.getByRole('button', { name: 'Split right', exact: true }).click();
   await expect(page.locator('.local-terminal-pane:visible')).toHaveCount(2);
   const close = page
     .locator('[data-terminal-id="local-1"] .local-terminal-pane-header')

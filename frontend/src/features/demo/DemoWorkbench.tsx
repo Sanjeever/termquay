@@ -2,6 +2,7 @@ import { t as translate } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
+import { FileTerminal } from 'lucide-react';
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Button, DropdownItem, DropdownMenu, DropdownTrigger } from '../../components/ui';
@@ -11,7 +12,7 @@ import { Events, System } from '@wailsio/runtime';
 import Workbench from '../../components/layout/Workbench';
 import WorkspaceTabs from '../../components/layout/WorkspaceTabs';
 import ResizeHandle from '../../components/layout/ResizeHandle';
-import WorkspaceToolRail from '../../components/layout/WorkspaceToolRail';
+import WorkspaceToolbar from '../../components/layout/WorkspaceToolbar';
 import CommandPalette, { type WorkbenchCommand } from '../../components/CommandPalette';
 import Icon from '../../components/Icon';
 import ConnectionCenter from '../connections/ConnectionCenter';
@@ -181,13 +182,13 @@ export default function DemoWorkbench({
     setFocus(false);
     setFilesOpen(true);
     if (narrow) setNarrowPanel((previous) => (previous === 'files' ? null : 'files'));
-    else setFilesOpen(!filesOpen);
+    else setFilesOpen(!filesShown);
   }
   function toggleMonitor() {
     setFocus(false);
     setMonitorOpen(true);
     if (narrow) setNarrowPanel((previous) => (previous === 'monitor' ? null : 'monitor'));
-    else setMonitorOpen(!monitorOpen);
+    else setMonitorOpen(!monitorShown);
   }
   function moveWorkspace(id: string, target: string) {
     setItems((previous) => {
@@ -379,6 +380,35 @@ export default function DemoWorkbench({
       dirty: dirty(path),
     })),
   ];
+  function pairFileAndTerminal() {
+    const file = files.includes(selected[activePane])
+      ? selected[activePane]
+      : (files[0] ?? initialFiles[0]);
+    setTerminalOpen(true);
+    setFiles((previous) => (previous.includes(file) ? previous : [...previous, file]));
+    setSplit(true);
+    setSelected(['terminal', file]);
+    setActivePane(selected[activePane] === file ? 1 : 0);
+  }
+  function paneTabs(pane: number) {
+    return (
+      <PaneTabs
+        key={pane}
+        pane={pane}
+        items={tabs.filter((tab) => paneFor(tab.id) === pane)}
+        selected={selected[pane]}
+        focused={activePane === pane}
+        hidden={false}
+        column={pane === 0 ? 1 : 3}
+        creating
+        newShortcut={shortcutLabel(shortcuts.newTerminal)}
+        closeShortcut={shortcutLabel(shortcuts.closeTab)}
+        onSelect={activate}
+        onClose={closeTab}
+        onNew={() => {}}
+      />
+    );
+  }
   return (
     <div
       ref={root}
@@ -397,7 +427,10 @@ export default function DemoWorkbench({
         settings={settings}
         tabs={
           <WorkspaceTabs
-            items={items}
+            items={items.map((item) => ({
+              ...item,
+              environment: demoPreferences[item.id]?.environment,
+            }))}
             active={active}
             onSelect={selectWorkspace}
             onClose={closeWorkspace}
@@ -437,17 +470,24 @@ export default function DemoWorkbench({
         }
         status={
           <>
-            <span>{translate('demo:demoMode')}</span>
-            <button onClick={onExit}>{translate('demo:exit')}</button>
-            <span>
-              {items.length} {translate('demo:workspaces')}
-            </span>
+            {visible && (
+              <>
+                <span className="session-target">
+                  {current.username}@{current.host}:{current.port}
+                </span>
+                <span className="workbench-connection" data-connected="true">
+                  {translate('demo:connected')}
+                </span>
+              </>
+            )}
             <div className="status-spacer" />
             {error && (
               <span className="error" role="alert">
                 {error}
               </span>
             )}
+            <span>{translate('demo:demoMode')}</span>
+            <button onClick={onExit}>{translate('demo:exit')}</button>
           </>
         }
       >
@@ -515,25 +555,32 @@ export default function DemoWorkbench({
           />
         </div>
         <div className="ssh-workspace" hidden={!visible}>
-          <div className="workspace-toolbar">
-            <span className="session-target">
-              {current && `${current.username}@${current.host}:${current.port}`}
-            </span>
-            {current && (
-              <span
-                className={`connection-environment ${demoPreferences[current.id]?.environment}`}
+          <WorkspaceToolbar
+            files={{
+              id: 'files',
+              label: translate('demo:files'),
+              icon: 'files',
+              active: filesShown,
+              onClick: toggleFiles,
+            }}
+            monitor={{
+              id: 'monitor',
+              label: translate('demo:monitoring'),
+              icon: 'monitor',
+              active: monitorShown,
+              onClick: toggleMonitor,
+            }}
+            tabs={split ? null : paneTabs(0)}
+          >
+            <Tooltip content={translate('files:pairFileAndTerminal')}>
+              <button
+                className="icon-button"
+                aria-label={translate('files:pairFileAndTerminal')}
+                onClick={pairFileAndTerminal}
               >
-                {
-                  (
-                    {
-                      production: translate('demo:production'),
-                      staging: translate('demo:staging'),
-                      development: translate('demo:development'),
-                    } as Record<string, string>
-                  )[demoPreferences[current.id]?.environment]
-                }
-              </span>
-            )}
+                <FileTerminal size={16} />
+              </button>
+            </Tooltip>
             <Dropdown>
               <DropdownTrigger>
                 <button className="icon-button" aria-label={translate('demo:paneLayout')}>
@@ -543,15 +590,8 @@ export default function DemoWorkbench({
               <DropdownMenu
                 aria-label={translate('demo:paneActions')}
                 onAction={(key) => {
-                  if (key === 'split') {
-                    setFiles((previous) =>
-                      previous.includes(initialFiles[0])
-                        ? previous
-                        : [...previous, initialFiles[0]],
-                    );
-                    setSplit(true);
-                    setSelected(['terminal', initialFiles[0]]);
-                  } else {
+                  if (key === 'split') pairFileAndTerminal();
+                  else {
                     setSplit(false);
                     setSelected([selected[activePane], '']);
                     setActivePane(0);
@@ -570,7 +610,7 @@ export default function DemoWorkbench({
             >
               <Icon name="focus" width="16" />
             </button>
-          </div>
+          </WorkspaceToolbar>
           <div className="ssh-panels">
             {narrow && narrowPanel && (
               <button
@@ -610,24 +650,14 @@ export default function DemoWorkbench({
                   </Button>
                 </div>
               )}
-              <WorkspacePanes split={split} maximized={false} ratio={ratio} onRatio={setRatio}>
-                {[0, 1].map((pane) => (
-                  <PaneTabs
-                    key={pane}
-                    pane={pane}
-                    items={tabs.filter((tab) => paneFor(tab.id) === pane)}
-                    selected={selected[pane]}
-                    focused={activePane === pane}
-                    hidden={pane === 1 && !split}
-                    column={pane === 0 ? 1 : 3}
-                    creating
-                    newShortcut={shortcutLabel(shortcuts.newTerminal)}
-                    closeShortcut={shortcutLabel(shortcuts.closeTab)}
-                    onSelect={activate}
-                    onClose={closeTab}
-                    onNew={() => {}}
-                  />
-                ))}
+              <WorkspacePanes
+                split={split}
+                maximized={false}
+                ratio={ratio}
+                onRatio={setRatio}
+                tabHeight={split ? 34 : 0}
+              >
+                {split && [0, 1].map(paneTabs)}
                 {terminalOpen && (
                   <div
                     className="terminal-tab"
@@ -719,24 +749,6 @@ export default function DemoWorkbench({
                 if (narrow) setNarrowPanel(null);
                 else setMonitorOpen(false);
               }}
-            />
-            <WorkspaceToolRail
-              tools={[
-                {
-                  id: 'files',
-                  label: translate('demo:files'),
-                  icon: 'files',
-                  active: filesShown,
-                  onClick: toggleFiles,
-                },
-                {
-                  id: 'monitor',
-                  label: translate('demo:monitoring'),
-                  icon: 'monitor',
-                  active: monitorShown,
-                  onClick: toggleMonitor,
-                },
-              ]}
             />
           </div>
         </div>
