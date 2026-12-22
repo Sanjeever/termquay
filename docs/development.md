@@ -83,7 +83,11 @@ pnpm --dir frontend check
 pnpm --dir frontend build
 ```
 
-The frontend build runs `pnpm --dir frontend build:agent`. Run that step separately before backend AI tests if you have not built the frontend. It installs the [pinned runtimes](../build/agent-runtime/package.json) separately from the frontend toolchain. The Pi worker and compressed x64 and arm64 runtimes are prepared for the build OS. Go embeds the matching architecture in each executable, including each half of a macOS universal build. Build on the target OS. Worker assets live outside the WebView bundle.
+The frontend build runs `pnpm --dir frontend build:agent`. Run that step before backend AI tests if you have not built the frontend. It installs the [pinned Bun compiler](../build/agent-runtime/package.json) locally, bundles the reviewed Pi modules and compiles a standalone native worker. The build uses Node's Zstandard API to compress it. Use the Node version in CI. Packaged users need neither Node nor Bun.
+
+Build on the target OS and architecture. Bun AOT and trimming are experimental. The [macOS universal task](../build/darwin/Taskfile.yml) runs the arm64 and x64 compilers on Apple Silicon with Rosetta 2. Each Go executable embeds its matching worker. A cross-build requires a worker built for that target. The worker is separate from the WebView assets.
+
+The assistant requires SSE4.2 on x64 and macOS 13 or later on Mac, as described in [Bun's platform requirements](https://bun.sh/docs/installation). Linux requires Landlock ABI 3 or later and seccomp. Windows must allow AppContainer creation. The app must be able to execute the worker from its private temporary directory.
 
 Do not edit [generated bindings](../frontend/bindings) manually. Choose backend checks proportional to the change:
 

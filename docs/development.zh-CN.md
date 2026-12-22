@@ -18,7 +18,11 @@
 
 ## 首次运行
 
-前端构建会执行 `pnpm --dir frontend build:agent`。未构建前端时，先单独运行这一步再测试 AI 后端。构建流程独立安装[固定版本运行时](../build/agent-runtime/package.json)，为当前系统准备 x64 与 arm64 两种架构的 Node 文件。Go 按架构内嵌对应运行时和 Pi 子进程代码，macOS 通用构建的两个架构分别嵌入。请在目标系统构建。
+前端构建会执行 `pnpm --dir frontend build:agent`。未构建前端时，先单独运行这一步再测试 AI 后端。构建流程在项目内安装[固定版本的 Bun 编译器](../build/agent-runtime/package.json)，将 Pi 编译为独立原生程序，用 Node 的 Zstandard API 压缩后由 Go 内嵌。请使用 CI 对应版本的 Node。使用发行包无需安装 Node 或 Bun。
+
+Bun AOT 和裁剪仍属实验功能。请在目标系统和架构上构建。macOS 通用构建需要 Apple Silicon 与 Rosetta 2，分别运行 arm64 和 x64 编译器。交叉构建需提前准备目标平台的 Agent 产物。
+
+按 [Bun 的平台要求](https://bun.sh/docs/installation)，x64 助手需要 SSE4.2，Mac 需要 macOS 13 或更高版本。Linux 需要 Landlock ABI 3 或更高版本和 seccomp，Windows 需要允许创建 AppContainer。应用需要能从私有临时目录启动助手。
 
 按 [First run](development.md#first-run) 安装依赖、构建前端并启动桌面。其他入口见 [开发命令](development.md#development-commands)。
 

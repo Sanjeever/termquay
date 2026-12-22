@@ -41,6 +41,10 @@ tasks:
       - sh: '{{if eq .OBFUSCATED "true"}}command -v garble >/dev/null 2>&1{{else}}true{{end}}'
         msg: "garble is required for obfuscated builds. Install it with: go install mvdan.cc/garble@v0.16.0 (requires Go 1.24+). See https://github.com/burrowers/garble/releases for version/toolchain compatibility."
     cmds:
+      - task: common:check:agent
+        vars:
+          PLATFORM: darwin
+          CPU: '{{.ARCH | default ARCH}}'
       - wails3 tool prepare-macos-output --dir "{{.BIN_DIR}}"
       - |
         set -e
@@ -78,6 +82,10 @@ tasks:
           Docker image '{{.CROSS_IMAGE}}' not found.
           Build it first: wails3 task setup:docker
     cmds:
+      - task: common:check:agent
+        vars:
+          PLATFORM: darwin
+          CPU: '{{.DOCKER_ARCH}}'
       - docker run --rm -v "{{.ROOT_DIR}}:/app" {{.DOCKER_MOUNTS}} -e APP_NAME="{{.APP_NAME}}" {{if .EXTRA_TAGS}}-e EXTRA_TAGS="{{.EXTRA_TAGS}}"{{end}} {{if eq .OBFUSCATED "true"}}-e OBFUSCATED=true{{end}} {{if .GARBLE_ARGS}}-e GARBLE_ARGS="{{.GARBLE_ARGS}}"{{end}} {{.CROSS_IMAGE}} darwin {{.DOCKER_ARCH}}
       - cmd: docker run --rm -v "{{.ROOT_DIR}}:/app" alpine chown -R $(id -u):$(id -g) /app/bin
         platforms: [linux, darwin]
@@ -95,6 +103,15 @@ tasks:
   build:universal:
     summary: Builds darwin universal binary (arm64 + amd64)
     deps:
+      - task: common:install:frontend:deps
+    cmds:
+      - pnpm --dir frontend build:agent --universal
+      - task: build:universal:slices
+      - task: build:universal:lipo:native
+
+  build:universal:slices:
+    internal: true
+    deps:
       - task: build
         vars:
           ARCH: amd64
@@ -103,8 +120,6 @@ tasks:
         vars:
           ARCH: arm64
           OUTPUT: "{{.BIN_DIR}}/{{.APP_NAME}}-arm64"
-    cmds:
-      - task: '{{if eq OS "darwin"}}build:universal:lipo:native{{else}}build:universal:lipo:go{{end}}'
 
   build:universal:lipo:native:
     summary: Creates universal binary using native lipo (macOS)
