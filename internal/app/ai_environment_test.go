@@ -16,7 +16,7 @@ import (
 
 func TestAIEnvironmentToolBoundaries(t *testing.T) {
 	unknown := terminal.RemoteEnvironment{OS: "unknown"}
-	if tools := aiToolsForEnvironment(unknown); len(tools) != 2 {
+	if tools := aiToolsForEnvironment(unknown); len(tools) != 3 {
 		t.Fatal(tools)
 	}
 	windows := terminal.RemoteEnvironment{OS: "windows", Shell: "powershell", Services: true, Events: true, TCP: true, UDP: true}

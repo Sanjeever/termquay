@@ -12,6 +12,8 @@ import type { Draft } from '../files/fileDrafts';
 import useAIConversation, { aiRunning } from './useAIConversation';
 import AIConversation from './AIConversation';
 import AIHistory from './AIHistory';
+import AILibraryDialog from './AILibraryDialog';
+import { BookOpen } from 'lucide-react';
 import AIToolCall from './AIToolCall';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 import type { AIRunView } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
@@ -93,6 +95,7 @@ export default function AIPanel({
   const { settings } = useAISettings();
   const [profile, setProfile] = useState('');
   const [history, setHistory] = useState(false);
+  const [library, setLibrary] = useState(false);
   const [acceptTarget, setAcceptTarget] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
@@ -144,6 +147,14 @@ export default function AIPanel({
         <div>
           <button
             className="icon-button"
+            aria-label={translate('ai:library')}
+            title={translate('ai:library')}
+            onClick={() => setLibrary(true)}
+          >
+            <BookOpen size={15} />
+          </button>
+          <button
+            className="icon-button"
             aria-label={translate('ai:newConversation')}
             disabled={ai.busy || ai.loading}
             onClick={async () => {
@@ -172,6 +183,21 @@ export default function AIPanel({
           </button>
         </div>
       </header>
+      {library && (
+        <AILibraryDialog
+          workspace={workspace}
+          reply={
+            [...messages].reverse().find((m) => m.message.role === 'assistant' && m.message.content)
+              ?.message.content ?? ''
+          }
+          onClose={() => setLibrary(false)}
+          onInsert={(value) => {
+            setText((previous) => (previous ? previous + '\n' + value : value));
+            setLibrary(false);
+            setHistory(false);
+          }}
+        />
+      )}
       {history ? (
         <AIHistory
           workspace={workspace}

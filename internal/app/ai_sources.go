@@ -67,7 +67,7 @@ func (a *AppService) CaptureAIReference(ctx context.Context, workspace, name, ar
 		return ai.Reference{}, err
 	}
 	run := &aiRun{owner: owner, view: AIRunView{Workspace: workspace, Mode: "investigate"}, budgetRemaining: maxAIRunDuration}
-	if !run.allows(name) {
+	if !run.allows(name) || name == "load_skill" {
 		return ai.Reference{}, appmessage.New("backend:unknownAITool", "未知 AI 工具")
 	}
 	call := ai.ToolCall{Name: name, Arguments: arguments}

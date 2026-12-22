@@ -44,6 +44,18 @@ export interface AIConversationPage {
     "has_more": boolean;
 }
 
+export interface AILibrary {
+    /**
+     * Revision protects against overwriting another workspace's changes.
+     */
+    "revision": string;
+
+    /**
+     * Items includes packaged and host-specific resources.
+     */
+    "items": AIResource[] | null;
+}
+
 export interface AIMessage {
     "result"?: AIToolResult | null;
     "seq": number;
@@ -90,6 +102,33 @@ export interface AIProfile {
      * RequestTimeoutMinutes bounds a single provider operation.
      */
     "request_timeout_minutes": number;
+}
+
+export interface AIResource {
+    /**
+     * Kind is skill, prompt or note.
+     */
+    "kind": string;
+
+    /**
+     * Name identifies this resource within its workspace library.
+     */
+    "name": string;
+
+    /**
+     * Description is advertised to the model before it requests a skill.
+     */
+    "description": string;
+
+    /**
+     * Content contains user-reviewed text, never executable extension code.
+     */
+    "content": string;
+
+    /**
+     * Builtin marks application-owned skills.
+     */
+    "builtin": boolean;
 }
 
 export interface AIRunView {

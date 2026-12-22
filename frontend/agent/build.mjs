@@ -1,4 +1,5 @@
 import { build } from 'vite';
+import { loadSkillsFromDir } from '@earendil-works/pi-coding-agent';
 import { builtinModules } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
@@ -7,6 +8,24 @@ import { resolve } from 'node:path';
 // The Go executable embeds a private worker, outside the WebView's asset server.
 const dir = resolve('../internal/pi/dist');
 await mkdir(dir, { recursive: true });
+const { skills, diagnostics } = loadSkillsFromDir({
+  dir: resolve('agent/skills'),
+  source: 'termquay',
+});
+if (diagnostics.length || !skills.length) throw new Error(JSON.stringify(diagnostics));
+const bundled = await Promise.all(
+  skills.map(async ({ name, description, filePath }) => ({
+    name,
+    description,
+    kind: 'skill',
+    builtin: true,
+    content: await readFile(filePath, 'utf8'),
+  })),
+);
+await writeFile(
+  resolve(dir, 'skills.json'),
+  JSON.stringify(bundled.sort((a, b) => a.name.localeCompare(b.name, 'en'))),
+);
 const os = process.platform === 'win32' ? 'windows' : process.platform;
 const arch = process.arch === 'x64' ? 'amd64' : process.arch;
 const pkg =

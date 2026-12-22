@@ -36,7 +36,7 @@ func aiToolUnavailable(environment terminal.RemoteEnvironment, name string) erro
 		available = environment.OS == "linux"
 	case "log_search", "propose_edit", "propose_plan", "ask_user":
 		available = environment.OS != "" && environment.OS != "unknown"
-	case "file_list", "file_read":
+	case "file_list", "file_read", "load_skill":
 		available = true
 	case "exec":
 		available = environment.Shell != ""

@@ -402,6 +402,10 @@ export function GetAIConversation(workspace: string, id: string, before: number,
     return $Call.ByID(2699538183, workspace, id, before, limit);
 }
 
+export function GetAILibrary(workspace: string): $CancellablePromise<$models.AILibrary> {
+    return $Call.ByID(4285118171, workspace);
+}
+
 export function GetAIRun(workspace: string): $CancellablePromise<$models.AIRunView> {
     return $Call.ByID(3243110741, workspace);
 }
@@ -948,6 +952,10 @@ export function RunFileAction(workspace: string, remote: string, action: string,
 
 export function RunRemoteCommand(workspace: string, script: string, timeoutSeconds: number): $CancellablePromise<ssh$0.CommandResult> {
     return $Call.ByID(1951620378, workspace, script, timeoutSeconds);
+}
+
+export function SaveAILibrary(workspace: string, library: $models.AILibrary): $CancellablePromise<$models.AILibrary> {
+    return $Call.ByID(1359412696, workspace, library);
 }
 
 export function SaveAISettings(update: $models.AISettingsUpdate): $CancellablePromise<$models.AISettings> {

@@ -99,6 +99,8 @@ type aiWorkspaceConversation struct {
 	id    string
 }
 type aiRun struct {
+	// library holds a snapshot scoped to the verified route.
+	library AILibrary
 	// answer belongs to the currently pending question.
 	answer string
 	// queues are consumed at Pi's steering and follow-up boundaries.
@@ -296,12 +298,20 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	}
 	a.storeMu.Lock()
 	c, err := a.store.AIConversation(ctx, request.ConversationID)
+	var library AILibrary
+	if err == nil {
+		library, err = a.aiLibraryLocked(owner)
+	}
 	a.storeMu.Unlock()
 	if err != nil {
 		return AIRunView{}, err
 	}
 	if !aiConversationAllowed(owner, request.Workspace, c) {
 		return AIRunView{}, appmessage.New("backend:aIConversationDoesNotBelongToThisConnection", "AI 对话不属于当前连接")
+	}
+	request.Text = library.expand(request.Text)
+	if len(request.Text) > ai.MaxInputBytes {
+		return AIRunView{}, appmessage.New("backend:aIInputOrReferencesExceedTheLimit", "AI 输入或引用超过限制")
 	}
 	if c.Target != owner.target && !request.AcceptTargetChange {
 		return AIRunView{}, appmessage.New("backend:connectionDestinationChangedVerifyTheOriginalAndCurrent", "连接目标已变化，请核对原目标与当前目标")
@@ -344,6 +354,7 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	}
 	a.aiRuns[request.Workspace] = run
 	run.prompt = request.Text
+	run.library = library
 	run.view.Mode = request.Mode
 	run.queues = map[string][]string{}
 	run.mu.Lock()

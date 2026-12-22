@@ -21,6 +21,10 @@ import (
 //go:embed all:dist
 var assets embed.FS
 
+func Skills() ([]byte, error) {
+	return assets.ReadFile("dist/skills.json")
+}
+
 type Event struct {
 	// Kind selects an operation in the host state machine.
 	Kind string `json:"kind"`

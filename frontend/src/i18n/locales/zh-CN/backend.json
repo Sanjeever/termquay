@@ -1,4 +1,5 @@
 {
+  "invalidAgentLibrary": "检查资源名称、描述和大小。如果资源已更改，请重新打开。",
   "agentEditMismatch": "替换内容必须在文件中恰好出现一次",
   "invalidModelProfile": "模型配置无效或不可用",
   "invalidAgentMode": "无效的助手模式",

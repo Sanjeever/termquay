@@ -1,4 +1,5 @@
 {
+  "invalidAgentLibrary": "Check resource names, descriptions and size, or reopen the library if it changed.",
   "agentEditMismatch": "The replacement must match exactly once in this file",
   "invalidModelProfile": "Invalid or unavailable model profile",
   "invalidAgentMode": "Unknown agent mode",

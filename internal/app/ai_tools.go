@@ -15,6 +15,7 @@ import (
 )
 
 var aiTools = []ai.Tool{
+	skillTool,
 	{Name: "ask_user", Description: "Ask the operator a focused question when required information is missing. Never request credentials.", Parameters: json.RawMessage(`{"type":"object","properties":{"question":{"type":"string","minLength":1,"maxLength":2048}},"required":["question"],"additionalProperties":false}`)},
 	{Name: "propose_plan", Description: "Request review of a numbered plan before a multi-step change. Acceptance does not authorize individual operations.", Parameters: json.RawMessage(`{"type":"object","properties":{"plan":{"type":"string","minLength":1,"maxLength":4096}},"required":["plan"],"additionalProperties":false}`)},
 	{Name: "resource_snapshot", Description: "Take a live Linux CPU, memory and filesystem sample", Parameters: json.RawMessage(`{"type":"object","properties":{},"additionalProperties":false}`)},
@@ -36,6 +37,8 @@ var aiTools = []ai.Tool{
 }
 
 type aiToolArguments struct {
+	// Name selects a resource from this host's library.
+	Name string `json:"name"`
 	// Question asks for operator input.
 	Question string `json:"question"`
 	// Plan records the proposed sequence for review.
@@ -213,6 +216,14 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 	var err error
 	workspace := run.view.Workspace
 	switch call.Name {
+	case "load_skill":
+		err = appmessage.New("backend:invalidAgentLibrary", "无效的助手资源")
+		for _, item := range run.library.Items {
+			if (item.Kind == "skill" || item.Kind == "note") && item.Name == args.Name {
+				value, err = item, nil
+				break
+			}
+		}
 	case "resource_snapshot":
 		var snapshot DiagnosticSnapshot
 		snapshot, err = a.CaptureDiagnosticSnapshot(ctx, workspace, DiagnosticCaptureOptions{System: true, FileSystems: true})
