@@ -1,4 +1,5 @@
 import { createInterface } from 'node:readline';
+import { createToolSearchExtension } from 'termquay:pi-tool-search';
 import { McpClient, StreamableHttpTransport } from '@earendil-works/pi-mcp';
 import { runAgentLoop, type AgentTool } from '@earendil-works/pi-agent-core';
 import {
@@ -20,7 +21,7 @@ interface Reply {
   /** Model identifier, without provider credentials. */
   model: string;
   /** Host-approved tool declarations. */
-  tools: { name: string; description: string; parameters: object }[];
+  tools: { name: string; description: string; parameters: object; deferred?: boolean }[];
   /** User, assistant or tool text. */
   text: string;
   /** Complete provider calls, retained verbatim by Go. */
@@ -32,11 +33,36 @@ interface Reply {
 }
 
 // Only one outstanding request. The host acknowledges storage before the next action.
-async function exchange(kind: string, id?: string): Promise<Reply> {
-  process.stdout.write(JSON.stringify({ kind, id }) + '\n');
+async function exchange(kind: string, id?: string, loaded?: string[]): Promise<Reply> {
+  process.stdout.write(JSON.stringify({ kind, id, loaded }) + '\n');
   const line = await replies.next();
   if (line.done) throw new Error('Agent host disconnected');
   return JSON.parse(line.value);
+}
+
+function searchExtension(tools: Reply['tools']) {
+  const catalog = tools.map((tool) => ({
+    ...tool,
+    exposure: tool.deferred ? ('deferred' as const) : ('direct' as const),
+  }));
+  let active = tools.filter((tool) => !tool.deferred).map((tool) => tool.name);
+  let search:
+    | ((id: string, params: { query: string; limit?: number }) => Promise<string[]>)
+    | undefined;
+  createToolSearchExtension()({
+    getAllTools: () => catalog,
+    getActiveTools: () => active.slice(),
+    setActiveTools: (names) => {
+      active = names;
+    },
+    registerTool(tool) {
+      if (tool.name !== 'tool_search' || search)
+        throw new Error('Unexpected Pi extension registration');
+      search = async (id, params) => (await tool.execute(id, params)).details.loaded;
+    },
+  });
+  if (!search) throw new Error('Missing Pi tool_search');
+  return search;
 }
 
 async function main() {
@@ -59,11 +85,25 @@ async function main() {
     contextWindow: 0,
     maxTokens: 0,
   };
+  const search = searchExtension(init.tools);
   const tools: AgentTool[] = init.tools.map((tool) => ({
     ...tool,
     label: tool.name,
-    async execute(id) {
-      const result = await exchange('tool', id);
+    async execute(id, params) {
+      let loaded: string[] | undefined;
+      if (tool.name === 'tool_search') {
+        if (
+          !params ||
+          typeof params !== 'object' ||
+          !('query' in params) ||
+          typeof params.query !== 'string'
+        )
+          throw new Error('Invalid tool query');
+        const limit =
+          'limit' in params && typeof params.limit === 'number' ? params.limit : undefined;
+        loaded = await search(id, { query: params.query, limit });
+      }
+      const result = await exchange('tool', id, loaded);
       return { content: [{ type: 'text', text: result.text }], details: undefined };
     },
   }));

@@ -31,6 +31,42 @@ const labels: Record<string, string> = {
   },
 };
 const names: Record<string, string> = {
+  get tool_search() {
+    return translate('ai:toolSearch');
+  },
+  get ask_user() {
+    return translate('ai:askOperator');
+  },
+  get propose_plan() {
+    return translate('ai:planReview');
+  },
+  get mcp_search() {
+    return translate('ai:mcpSearch');
+  },
+  get mcp_call() {
+    return translate('ai:mcpCall');
+  },
+  get load_skill() {
+    return translate('ai:skillRead');
+  },
+  get resource_snapshot() {
+    return translate('ai:metrics');
+  },
+  get process_list() {
+    return translate('ai:processes');
+  },
+  get process_inspect() {
+    return translate('ai:processDetails');
+  },
+  get container_stats() {
+    return translate('ai:stats');
+  },
+  get log_search() {
+    return translate('ai:searchLogs');
+  },
+  get propose_edit() {
+    return translate('ai:editProposal');
+  },
   get file_list() {
     return translate('ai:listDirectory');
   },

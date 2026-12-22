@@ -1,4 +1,13 @@
 {
+  "toolSearch": "Discover tools",
+  "askOperator": "Question for you",
+  "planReview": "Review plan",
+  "mcpSearch": "Discover MCP tools",
+  "mcpCall": "Call MCP tool",
+  "skillRead": "Read host resource",
+  "processDetails": "Process details",
+  "searchLogs": "Search log",
+  "editProposal": "File change proposal",
   "catalog": "Pi model catalog",
   "catalogWindow": "{{count}} tokens",
   "catalogReasoning": "Reasoning",

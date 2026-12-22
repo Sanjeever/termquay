@@ -1,4 +1,13 @@
 {
+  "toolSearch": "发现工具",
+  "askOperator": "需要补充信息",
+  "planReview": "审查计划",
+  "mcpSearch": "查找 MCP 工具",
+  "mcpCall": "调用 MCP 工具",
+  "skillRead": "读取主机资源",
+  "processDetails": "进程详情",
+  "searchLogs": "搜索日志",
+  "editProposal": "文件修改提案",
   "catalog": "Pi 模型目录",
   "catalogWindow": "{{count}} 个 Token",
   "catalogReasoning": "推理",

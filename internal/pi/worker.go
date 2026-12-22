@@ -30,6 +30,8 @@ type Event struct {
 	Kind string `json:"kind"`
 	// ID refers to an already persisted tool call.
 	ID string `json:"id"`
+	// Loaded carries the Pi search extension's proposed selections.
+	Loaded []string `json:"loaded,omitempty"`
 }
 
 func unpack(dir string) (string, error) {

@@ -15,6 +15,7 @@ import (
 )
 
 var aiTools = []ai.Tool{
+	{Name: "tool_search", Description: "Search the deferred tool catalog by name or keyword. Matching tools become available on the next model request.", Parameters: json.RawMessage(`{"type":"object","properties":{"query":{"type":"string","minLength":1,"maxLength":256},"limit":{"type":"integer","minimum":1,"maximum":8}},"required":["query"],"additionalProperties":false}`)},
 	{Name: "mcp_search", Description: "Find available MCP tools by server and optional keyword. Obtain the schema before use.", Parameters: json.RawMessage(`{"type":"object","properties":{"server":{"type":"string"},"search":{"type":"string"}},"required":["server"],"additionalProperties":false}`)},
 	{Name: "mcp_call", Description: "Request approval to call a named external MCP tool with exact arguments.", Parameters: json.RawMessage(`{"type":"object","properties":{"server":{"type":"string"},"tool":{"type":"string","minLength":1},"args":{"type":"object"}},"required":["server","tool","args"],"additionalProperties":false}`)},
 	skillTool,
@@ -39,6 +40,8 @@ var aiTools = []ai.Tool{
 }
 
 type aiToolArguments struct {
+	// Query is the search extension's ranking input.
+	Query string `json:"query"`
 	// Server names a reviewed MCP endpoint.
 	Server string `json:"server"`
 	// Tool is the external tool name.

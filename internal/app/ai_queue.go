@@ -12,7 +12,7 @@ func (run *aiRun) allows(name string) bool {
 		return true
 	case "investigate":
 		switch name {
-		case "load_skill":
+		case "load_skill", "tool_search":
 			return true
 		case "resource_snapshot", "process_list", "process_inspect", "container_stats", "log_search":
 			return true

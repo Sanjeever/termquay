@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 
@@ -122,28 +123,11 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 	}()
 	client := ai.NewClient(run.config)
 	defer client.Close()
-	var tools []ai.Tool
 	if run.view.Mode != "ask" {
 		run.environment = a.aiEnvironment(ctx, run)
-		for _, tool := range aiToolsForEnvironment(run.environment) {
-			if strings.HasPrefix(tool.Name, "mcp_") {
-				servers := run.library.mcpServers()
-				if len(servers) == 0 {
-					continue
-				}
-				names := make([]string, 0, len(servers))
-				for _, item := range run.library.Items {
-					if item.Kind == "mcp" {
-						names = append(names, item.Name+" "+item.Description)
-					}
-				}
-				tool.Description += " Servers: " + strings.Join(names, ", ")
-			}
-			if run.allows(tool.Name) {
-				tools = append(tools, tool)
-			}
-		}
 	}
+	catalog := run.toolSet()
+	var tools []ai.Tool
 	var batch []ai.ToolCall
 	var executed bool
 	var response ai.Response
@@ -183,6 +167,7 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 			if run.originalTarget != run.owner.target {
 				system += fmt.Sprintf("\n本对话历史来自原目标 %s，当前目标是 %s。旧工具结果不能代表当前主机；需要实时状态时重新查询。", run.originalTarget, run.owner.target)
 			}
+			tools = catalog.active
 			if stopReason != nil {
 				tools = nil
 				system += "\nThe application is ending this turn: " + stopReason.Error() + ". Tools are disabled. Summarize completed work, actual results, failures, rejected or unexecuted operations, unknown remote state, and remaining work. Do not claim the task is complete unless the results establish it."
@@ -243,9 +228,10 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 				return nil, protocolErr
 			}
 			started = true
-			declarations := make([]map[string]any, 0, len(tools))
-			for _, tool := range tools {
-				declarations = append(declarations, map[string]any{"name": tool.Name, "parameters": tool.Parameters, "description": tool.Description})
+			declarations := make([]map[string]any, 0, len(catalog.all))
+			for _, tool := range catalog.all {
+				_, deferred := catalog.deferred[tool.Name]
+				declarations = append(declarations, map[string]any{"name": tool.Name, "parameters": tool.Parameters, "description": tool.Description, "deferred": deferred})
 			}
 			return map[string]any{"model": run.config.Model, "text": run.prompt, "tools": declarations}, nil
 		case "steer", "follow_up", "done":
@@ -301,6 +287,11 @@ func (a *AppService) executeAIRun(ctx context.Context, run *aiRun) {
 				}
 				result.Error = stopReason.Error()
 				result.ErrorMessage = appmessage.Describe(stopReason)
+			} else if !slices.ContainsFunc(tools, func(t ai.Tool) bool { return t.Name == call.Name }) {
+				result.ErrorCode = "tool_not_declared"
+				result.Error = "Tool was not active for this request. Use tool_search first."
+			} else if call.Name == "tool_search" {
+				result, state = catalog.load(event.Loaded, args.Limit)
 			} else {
 				result, state = a.invokeAITool(ctx, run, call, args)
 			}

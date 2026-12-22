@@ -2,6 +2,7 @@ import { build } from 'vite';
 import { loadSkillsFromDir } from '@earendil-works/pi-coding-agent';
 import { getBuiltinModels, getBuiltinProviders } from '@earendil-works/pi-ai/providers/all';
 import { builtinModules } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { resolve } from 'node:path';
@@ -66,6 +67,18 @@ for (const cpu of ['x64', 'arm64']) {
 }
 await build({
   configFile: false,
+  // Bundle only the reviewed Pi extension. The SDK barrel also imports local
+  // shell tools, package installers and CLI startup code.
+  resolve: {
+    alias: {
+      'termquay:pi-tool-search': fileURLToPath(
+        new URL(
+          './extensions/tool-search/index.js',
+          import.meta.resolve('@earendil-works/pi-coding-agent'),
+        ),
+      ),
+    },
+  },
   build: {
     target: 'es2023',
     outDir: dir,
