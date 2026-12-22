@@ -32,6 +32,10 @@ func (e *aiToolError) DiagnosticParameters() map[string]any {
 func aiToolUnavailable(environment terminal.RemoteEnvironment, name string) error {
 	available := false
 	switch name {
+	case "resource_snapshot", "process_list", "process_inspect":
+		available = environment.OS == "linux"
+	case "log_search", "propose_edit", "propose_plan", "ask_user":
+		available = environment.OS != "" && environment.OS != "unknown"
 	case "file_list", "file_read":
 		available = true
 	case "exec":
@@ -45,7 +49,7 @@ func aiToolUnavailable(environment terminal.RemoteEnvironment, name string) erro
 		}
 	case "port_list":
 		available = environment.TCP || environment.UDP
-	case "container_list", "container_inspect", "container_logs":
+	case "container_list", "container_inspect", "container_logs", "container_stats":
 		if !environment.UnixSocket {
 			return &aiToolError{Code: "unsupported_transport", Message: "当前 SSH 平台不支持既有 Docker Unix socket 查询通道；不能据此判断是否安装 Docker", Detail: appmessage.Describe(appmessage.New("backend:toolDockerTransportUnavailable", "当前 SSH 平台不支持既有 Docker Unix socket 查询通道；不能据此判断是否安装 Docker"))}
 		}

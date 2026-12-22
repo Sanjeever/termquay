@@ -195,6 +195,10 @@ export interface AITestResult {
 }
 
 export interface AIToolDecision {
+    /**
+     * Answer is delivered only to a pending user question.
+     */
+    "answer"?: string;
     "workspace": string;
     "run_id": string;
     "conversation_id": string;

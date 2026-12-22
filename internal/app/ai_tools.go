@@ -15,6 +15,14 @@ import (
 )
 
 var aiTools = []ai.Tool{
+	{Name: "ask_user", Description: "Ask the operator a focused question when required information is missing. Never request credentials.", Parameters: json.RawMessage(`{"type":"object","properties":{"question":{"type":"string","minLength":1,"maxLength":2048}},"required":["question"],"additionalProperties":false}`)},
+	{Name: "propose_plan", Description: "Request review of a numbered plan before a multi-step change. Acceptance does not authorize individual operations.", Parameters: json.RawMessage(`{"type":"object","properties":{"plan":{"type":"string","minLength":1,"maxLength":4096}},"required":["plan"],"additionalProperties":false}`)},
+	{Name: "resource_snapshot", Description: "Take a live Linux CPU, memory and filesystem sample", Parameters: json.RawMessage(`{"type":"object","properties":{},"additionalProperties":false}`)},
+	{Name: "process_list", Description: "List the top Linux processes ordered by cpu or memory", Parameters: json.RawMessage(`{"type":"object","properties":{"order":{"type":"string","enum":["cpu","memory"]}},"required":["order"],"additionalProperties":false}`)},
+	{Name: "process_inspect", Description: "Inspect one Linux process by PID", Parameters: json.RawMessage(`{"type":"object","properties":{"pid":{"type":"integer","minimum":1}},"required":["pid"],"additionalProperties":false}`)},
+	{Name: "container_stats", Description: "Read Docker resource usage for a container ID", Parameters: json.RawMessage(`{"type":"object","properties":{"socket":{"type":"string"},"id":{"type":"string"}},"required":["id"],"additionalProperties":false}`)},
+	{Name: "log_search", Description: "Search the last 128 KiB of a UTF-8 log by literal text. Returns recent matches, scan range and truncation.", Parameters: json.RawMessage(`{"type":"object","properties":{"path":{"type":"string"},"search":{"type":"string"}},"required":["path"],"additionalProperties":false}`)},
+	{Name: "propose_edit", Description: "Propose one exact unique replacement in an existing remote file. Opens a reviewable draft on request. Does not write or imply approval. Use before and after with literal text.", Parameters: json.RawMessage(`{"type":"object","properties":{"path":{"type":"string"},"encoding":{"type":"string"},"before":{"type":"string","minLength":1},"after":{"type":"string"}},"required":["path","before","after"],"additionalProperties":false}`)},
 	{Name: "file_list", Description: "分页列出当前 SSH 主机绝对路径目录，search 按名称包含匹配；用 next_offset 续读，目录变化时分页可能变化。Windows 支持盘符绝对路径", Parameters: json.RawMessage(`{"type":"object","properties":{"path":{"type":"string"},"search":{"type":"string"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":64}},"required":["path"],"additionalProperties":false}`)},
 	{Name: "file_read", Description: "分段读取当前 SSH 主机普通文本文件。encoding 默认 UTF-8，可选 GBK、GB18030。offset 是原文件字节位置，limit 是最多读取字节数；续读使用 next_offset 和 revision，不要自行猜测字符边界。文件属性校验不是原子快照", Parameters: json.RawMessage(`{"type":"object","properties":{"path":{"type":"string"},"encoding":{"type":"string"},"offset":{"type":"integer","minimum":0},"limit":{"type":"integer","minimum":1,"maximum":8192},"revision":{"type":"string"}},"required":["path"],"additionalProperties":false}`)},
 	{Name: "service_list", Description: "查询 systemd 服务，可按 search 筛选", Parameters: json.RawMessage(`{"type":"object","properties":{"search":{"type":"string"}},"additionalProperties":false}`)},
@@ -28,6 +36,18 @@ var aiTools = []ai.Tool{
 }
 
 type aiToolArguments struct {
+	// Question asks for operator input.
+	Question string `json:"question"`
+	// Plan records the proposed sequence for review.
+	Plan string `json:"plan"`
+	// Order selects process ranking.
+	Order string `json:"order"`
+	// PID identifies the inspected process.
+	PID int `json:"pid"`
+	// Before is a unique literal match in a remote revision.
+	Before string `json:"before"`
+	// After is the proposed replacement.
+	After          string `json:"after"`
 	Path           string `json:"path"`
 	Encoding       string `json:"encoding"`
 	OutputEncoding string `json:"output_encoding"`
@@ -96,7 +116,10 @@ func validateAITool(call ai.ToolCall) (aiToolArguments, error) {
 	if err := json.Unmarshal([]byte(call.Arguments), &args); err != nil {
 		return args, err
 	}
-	if call.Name == "file_list" || call.Name == "file_read" {
+	if call.Name == "propose_edit" && (args.Before == "" || args.Before == args.After) {
+		return args, errors.New("expected a nonempty and changed edit target")
+	}
+	if call.Name == "file_list" || call.Name == "file_read" || call.Name == "log_search" || call.Name == "propose_edit" {
 		if (!path.IsAbs(args.Path) && !windowsAbsolutePath(args.Path)) || len(args.Path) > 4096 || strings.ContainsRune(args.Path, 0) {
 			return args, appmessage.New("backend:fileToolsRequireAnAbsoluteRemotePath", "文件工具需要远端绝对路径")
 		}
@@ -142,6 +165,16 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 	if err := aiToolUnavailable(run.environment, call.Name); err != nil {
 		return boundedAIToolResult(nil, err)
 	}
+	if call.Name == "ask_user" || call.Name == "propose_plan" {
+		approved, err := a.awaitAIApproval(ctx, run, call, 0)
+		if err != nil {
+			return boundedAIToolResult(nil, err)
+		}
+		if !approved {
+			return AIToolResult{Status: "not_executed", ErrorCode: "rejected", Error: "Operator declined"}, "rejected"
+		}
+		return boundedAIToolResult(map[string]any{"accepted": true, "answer": run.answer}, nil)
+	}
 	if call.Name == "exec" {
 		if run.unknownScripts[args.Script] {
 			return AIToolResult{Status: "not_executed", ErrorCode: "replay_blocked", Error: "此脚本上次执行状态未知或输出解码失败，本轮禁止自动重试，请先核对远端状态或已有原始输出", ErrorMessage: appmessage.Describe(appmessage.New("backend:unknownExecutionNoRetry", "此脚本上次执行状态未知或输出解码失败，本轮禁止自动重试，请先核对远端状态或已有原始输出"))}, "not_executed"
@@ -180,6 +213,24 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 	var err error
 	workspace := run.view.Workspace
 	switch call.Name {
+	case "resource_snapshot":
+		var snapshot DiagnosticSnapshot
+		snapshot, err = a.CaptureDiagnosticSnapshot(ctx, workspace, DiagnosticCaptureOptions{System: true, FileSystems: true})
+		value = snapshot.Sections
+	case "process_list":
+		var list LinuxProcessList
+		list, err = a.ListLinuxProcesses(ctx, workspace, args.Order)
+		if len(list.Items) > 20 {
+			list.Truncated = true
+			list.Items = list.Items[:20]
+		}
+		value = list
+	case "process_inspect":
+		value, err = a.ReadLinuxProcessDetails(ctx, workspace, args.PID)
+	case "container_stats":
+		value, err = a.ReadContainerStats(ctx, workspace, args.Socket, args.ID)
+	case "log_search", "propose_edit":
+		value, err = a.aiFileAction(ctx, run, call.Name, args)
 	case "file_list":
 		value, err = a.listAIFileDirectory(ctx, run, args)
 	case "file_read":
@@ -383,6 +434,15 @@ func (a *AppService) decideAITool(d AIToolDecision, approved bool) error {
 	}
 	run.view.Pending = nil
 	run.view.Revision++
+	if approved && p.Call.Name == "ask_user" {
+		if len(d.Answer) > 4096 || strings.TrimSpace(d.Answer) == "" {
+			run.view.Pending = p
+			return appmessage.New("backend:aIInputOrReferencesExceedTheLimit", "AI 输入或引用超过限制")
+		}
+		run.answer = d.Answer
+	} else {
+		run.answer = ""
+	}
 	run.approval <- approved
 	return nil
 }

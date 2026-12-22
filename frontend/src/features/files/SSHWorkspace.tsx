@@ -78,6 +78,8 @@ import type { CommandAttention } from '../terminal/commandAttention';
 import { SetWorkspaceBrowseOnly } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import useAISettings from '../ai/useAISettings';
 import { addAIReference } from '../ai/references';
+import type { EditProposal } from '../ai/AIContext';
+import type { Draft } from './fileDrafts';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 import { useAppearance } from '../settings/AppearanceProvider';
 
@@ -352,6 +354,24 @@ const SSHWorkspace = forwardRef<
   const [closing, setClosing] = useState('');
   const [directSavePath, setDirectSavePath] = useState('');
   const [conflict, applyConflict] = useState('');
+  const [review, setReview] = useState<{ draft: Draft; content: string; owner: string }>();
+  async function reviewAgentEdit(proposal: EditProposal) {
+    const { path, before, after, encoding, revision } = proposal;
+    if (!(await openPath(path, encoding, 'text'))) throw uiMessage('ai:staleEdit');
+    const draft = draftsRef.current.find((d) => d.path === path);
+    if (
+      !draft ||
+      draft.sudo ||
+      draft.saving ||
+      isDirty(draft) ||
+      draft.needsReview ||
+      draft.revision !== revision ||
+      !before ||
+      draft.content.split(before).length !== 2
+    )
+      throw uiMessage('ai:staleEdit');
+    setReview({ draft, content: draft.content.replace(before, () => after), owner: sessionID });
+  }
   const [sudoPrompt, setSudoPrompt] = useState<{
     path: string;
     encoding: string;
@@ -1059,7 +1079,9 @@ const SSHWorkspace = forwardRef<
         aiReferencesRef.current,
         {
           ...reference,
-          label: translate('files:terminal', { value1: terminals.indexOf(reference.terminal) + 1 }),
+          label: reference.kind
+            ? reference.label
+            : translate('files:terminal', { value1: terminals.indexOf(reference.terminal) + 1 }),
         },
         sessionID,
       );
@@ -2593,6 +2615,9 @@ const SSHWorkspace = forwardRef<
                 visible={visible && aiShown && state === 'connected'}
                 configRevision={aiSettings.revision}
                 references={aiReferences}
+                drafts={drafts}
+                onAttach={queueAIReference}
+                onReview={reviewAgentEdit}
                 onRemoveReference={(index) =>
                   setAIReferences((previous) => previous.filter((_, i) => i !== index))
                 }
@@ -2607,6 +2632,31 @@ const SSHWorkspace = forwardRef<
           </div>
         )}
       </div>
+      {review?.owner === sessionID && (
+        <Suspense fallback={null}>
+          <FileConflictView
+            sessionID={sessionID}
+            path={review.draft.path}
+            encoding={savedEncoding(review.draft)}
+            lineEnding={review.draft.line_ending || 'LF'}
+            remoteDocument={review.draft}
+            content={review.content}
+            onClose={() => setReview(undefined)}
+            onApply={(content) => {
+              if (!draftsRef.current.includes(review.draft)) setError(uiMessage('ai:staleEdit'));
+              else
+                updateDrafts((prev) =>
+                  prev.map((d) =>
+                    d === review.draft
+                      ? { ...d, content, reloadEpoch: (d.reloadEpoch ?? 0) + 1 }
+                      : d,
+                  ),
+                );
+              setReview(undefined);
+            }}
+          />
+        </Suspense>
+      )}
       {conflict && drafts.find((d) => d.path === conflict) && (
         <Suspense
           fallback={

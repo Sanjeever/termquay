@@ -6,7 +6,12 @@ export function addAIReference(
   reference: Reference,
   workspace: string,
 ): Reference[] {
-  if (!workspace || reference.workspace !== workspace || !reference.terminal || !reference.text)
+  if (
+    !workspace ||
+    reference.workspace !== workspace ||
+    (!reference.terminal && !['snapshot', 'draft'].includes(reference.kind ?? '')) ||
+    !reference.text
+  )
     throw uiMessage('ai:terminalReferenceSourceIsNoLongerAvailable');
   if (current.length >= 4) throw uiMessage('ai:attachUpTo4TerminalReferencesPerTurn');
   const bytes = current.reduce(

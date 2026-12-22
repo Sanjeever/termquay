@@ -7,6 +7,8 @@ import { ArrowUp, Square } from 'lucide-react';
 import { Button } from '../../components/ui';
 import SelectControl from '../../components/SelectControl';
 import useAISettings from './useAISettings';
+import { AIContext, type EditProposal } from './AIContext';
+import type { Draft } from '../files/fileDrafts';
 import useAIConversation, { aiRunning } from './useAIConversation';
 import AIConversation from './AIConversation';
 import AIHistory from './AIHistory';
@@ -65,6 +67,9 @@ export default function AIPanel({
   visible,
   configRevision,
   references,
+  drafts,
+  onAttach,
+  onReview,
   onRemoveReference,
   onReferencesSent,
   onClose,
@@ -73,6 +78,9 @@ export default function AIPanel({
   visible: boolean;
   configRevision: number;
   references: Reference[];
+  drafts: Draft[];
+  onAttach(ref: Reference): void;
+  onReview(proposal: EditProposal): Promise<void>;
   onRemoveReference(index: number): void;
   onReferencesSent(sent: Reference[]): void;
   onClose(): void;
@@ -80,6 +88,7 @@ export default function AIPanel({
   useTranslation();
   const ai = useAIConversation(workspace, visible, configRevision);
   const [text, setText] = useState('');
+  const [attaching, setAttaching] = useState(false);
   const [mode, setMode] = useState('investigate');
   const { settings } = useAISettings();
   const [profile, setProfile] = useState('');
@@ -246,7 +255,8 @@ export default function AIPanel({
               messages={messages}
               run={ai.run}
               busy={ai.busy}
-              onDecide={(approved) => void ai.decide(approved)}
+              onReview={targetChanged ? undefined : (p) => void onReview(p).catch(ai.setError)}
+              onDecide={(approved, answer) => void ai.decide(approved, answer)}
               onError={ai.setError}
             />
             {!ai.browsing && ai.run?.live_text && (
@@ -263,7 +273,7 @@ export default function AIPanel({
               pending
               active
               busy={ai.busy}
-              onDecide={(approved) => void ai.decide(approved)}
+              onDecide={(approved, answer) => void ai.decide(approved, answer)}
             />
           )}
           <AIRequestStatus run={ai.run} visible={visible} />
@@ -282,6 +292,15 @@ export default function AIPanel({
               void send();
             }}
           >
+            {attaching && !running && (
+              <AIContext
+                workspace={workspace}
+                drafts={drafts}
+                onAttach={onAttach}
+                onClose={() => setAttaching(false)}
+                onError={ai.setError}
+              />
+            )}
             {!!references.length && (
               <div
                 className="ai-pending-references"
@@ -316,7 +335,13 @@ export default function AIPanel({
               rows={3}
               maxLength={32768}
               value={text}
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => {
+                setText(event.target.value);
+                if (event.target.value === '@' && !running) {
+                  setText('');
+                  setAttaching(true);
+                }
+              }}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
@@ -325,6 +350,18 @@ export default function AIPanel({
               }}
             />
             <div className="ai-composer-actions">
+              {!running && (
+                <button
+                  type="button"
+                  className="session-tool"
+                  aria-expanded={attaching}
+                  aria-label={translate('ai:source')}
+                  onClick={() => setAttaching(!attaching)}
+                >
+                  {' '}
+                  @{' '}
+                </button>
+              )}
               <SelectControl
                 aria-label={translate('ai:mode')}
                 value={running ? ai.run?.mode : mode}

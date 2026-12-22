@@ -27,7 +27,7 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 - [终端工具与多主机操作](docs/development.zh-CN.md#终端工具与命令片段)：片段与补全、tmux、录制回放、后台执行、巡检与结果比较。
 - [Linux 监控与日志](docs/development.zh-CN.md#linux-监控与日志查看)：资源趋势、进程与服务、端口、多来源日志与排障快照。
 - [Docker 容器](docs/development.zh-CN.md#docker-containers)：通过 SSH 查看容器、打开终端和管理运行状态。
-- [内置 AI 助手](docs/development.zh-CN.md#内置-ai-助手)：SSH 工作区对话、终端选文引用、按远端能力查询与执行脚本、命令批准及本机加密历史。
+- [内置 Pi 助手](docs/development.zh-CN.md#内置-ai-助手) 支持工作区快照、只读调查、运行中插话、文件修改审查、命令审批与本机加密历史。
 - [远程桌面](docs/development.zh-CN.md#远程桌面)：内嵌 RDP、SSH 网关与 Windows 系统客户端。
 - [工作区恢复](docs/development.zh-CN.md#本地草稿与布局恢复)：SSH/RDP 命名工作集、断开布局与加密文件草稿，以及[外观和快捷键](docs/development.zh-CN.md#设置与演示模式)。
 - [加密备份](docs/development.zh-CN.md#备份与恢复)：本地文件与 WebDAV 快照、预览恢复与配置迁移。

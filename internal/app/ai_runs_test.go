@@ -374,12 +374,19 @@ func TestAILifecycleInvalidatesApproval(t *testing.T) {
 }
 
 func TestAIToolBoundary(t *testing.T) {
-	if len(aiTools) != 10 {
-		t.Fatal("工具集变化")
-	}
+	seen := map[string]bool{}
 	for _, tool := range aiTools {
+		if seen[tool.Name] || tool.Name == "" || !json.Valid(tool.Parameters) {
+			t.Fatalf("invalid tool declaration %q", tool.Name)
+		}
+		seen[tool.Name] = true
 		if _, err := validateAITool(ai.ToolCall{Name: tool.Name, Arguments: `{"workspace":"other"}`}); err == nil {
 			t.Fatal("工具可选择工作区")
+		}
+	}
+	for _, name := range []string{"file_read", "file_list", "service_list", "service_inspect", "service_logs", "port_list", "container_list", "container_inspect", "container_logs", "exec", "propose_edit", "log_search", "resource_snapshot", "process_list", "process_inspect", "container_stats"} {
+		if !seen[name] {
+			t.Fatalf("missing tool %s", name)
 		}
 	}
 	for _, call := range []ai.ToolCall{{Name: "file_list", Arguments: `{"path":""}`}, {Name: "file_read", Arguments: `{"path":"relative"}`}, {Name: "exec", Arguments: `{"script":"ls","timeout_seconds":0}`}, {Name: "file_write", Arguments: `{}`}, {Name: "port_list", Arguments: `null`}} {

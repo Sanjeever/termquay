@@ -1,6 +1,8 @@
 import { eventError, errorMessage } from '../../lib/errors.ts';
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
+import type { EditProposal } from './AIContext';
 import { Button } from '../../components/ui';
 import type { ToolCall } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 import type {
@@ -116,6 +118,7 @@ export default function AIToolCall({
   active,
   busy,
   onDecide,
+  onReview,
 }: {
   call: ToolCall;
   result?: AIMessage;
@@ -123,10 +126,37 @@ export default function AIToolCall({
   pending: boolean;
   active: boolean;
   busy: boolean;
-  onDecide(approved: boolean): void;
+  onDecide(approved: boolean, answer?: string): void;
+  onReview?(proposal: EditProposal): void;
 }) {
   useTranslation();
   let script = '';
+  const [answer, setAnswer] = useState('');
+  const question = call.name === 'ask_user';
+  const plan = call.name === 'propose_plan';
+  let proposal: EditProposal | undefined;
+  let prompt = '';
+  if (question || plan || call.name === 'propose_edit') {
+    try {
+      const args = JSON.parse(call.arguments);
+      if (question || plan) prompt = question ? args.question : args.plan;
+      if (call.name === 'propose_edit' && result?.state === 'complete' && result.result) {
+        const { path, revision, encoding } = JSON.parse(result.result.data);
+        if (
+          typeof path === 'string' &&
+          typeof revision === 'string' &&
+          typeof encoding === 'string' &&
+          typeof args.before === 'string' &&
+          typeof args.after === 'string'
+        ) {
+          proposal = { path, revision, encoding, before: args.before, after: args.after };
+        }
+      }
+    } catch {
+      // Invalid calls remain visible as raw arguments below.
+      prompt = call.arguments;
+    }
+  }
   let timeout = 0;
   if (call.name === 'exec') {
     try {
@@ -167,17 +197,41 @@ export default function AIToolCall({
             </span>
           </>
         ) : (
-          <pre>{call.arguments}</pre>
+          <pre>{typeof prompt === 'string' && prompt ? prompt : call.arguments}</pre>
         )}
         {result?.result && <ToolResult result={result.result} />}
       </details>
+      {proposal && onReview && (
+        <Button
+          size="sm"
+          variant="bordered"
+          onPress={() => {
+            if (proposal) onReview(proposal);
+          }}
+        >
+          {translate('ai:reviewEdit')}
+        </Button>
+      )}
+      {pending && question && (
+        <textarea
+          aria-label={translate('ai:answer')}
+          value={answer}
+          onChange={(e) => setAnswer(e.target.value)}
+          maxLength={4096}
+        />
+      )}
       {pending && (
         <div className="ai-approval-actions">
           <Button size="sm" variant="light" isDisabled={busy} onPress={() => onDecide(false)}>
             {translate('ai:deny')}
           </Button>
-          <Button size="sm" variant="bordered" isDisabled={busy} onPress={() => onDecide(true)}>
-            {translate('ai:approveExecution')}
+          <Button
+            size="sm"
+            variant="bordered"
+            isDisabled={busy || (question && !answer.trim())}
+            onPress={() => (question ? onDecide(true, answer) : onDecide(true))}
+          >
+            {translate(question ? 'ai:answer' : plan ? 'ai:acceptPlan' : 'ai:approveExecution')}
           </Button>
         </div>
       )}

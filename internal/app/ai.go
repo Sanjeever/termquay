@@ -47,6 +47,8 @@ type AIPendingApproval struct {
 }
 
 type AIToolDecision struct {
+	// Answer is delivered only to a pending user question.
+	Answer         string `json:"answer,omitempty"`
 	Workspace      string `json:"workspace"`
 	RunID          string `json:"run_id"`
 	ConversationID string `json:"conversation_id"`
@@ -97,6 +99,8 @@ type aiWorkspaceConversation struct {
 	id    string
 }
 type aiRun struct {
+	// answer belongs to the currently pending question.
+	answer string
 	// queues are consumed at Pi's steering and follow-up boundaries.
 	queues map[string][]string
 	// sealed rejects input after the last follow-up poll.
@@ -247,7 +251,7 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	}
 	referenceBytes := 0
 	for _, r := range request.References {
-		if r.Workspace != request.Workspace || r.Terminal == "" || len(r.Terminal) > 128 || len(r.Label) > 128 {
+		if r.Workspace != request.Workspace || (r.Terminal == "" && r.Kind != "snapshot" && r.Kind != "draft") || len(r.Kind) > 16 || len(r.Terminal) > 128 || len(r.Label) > 512 {
 			return AIRunView{}, appmessage.New("backend:terminalReferenceDoesNotBelongToThisWorkspace", "终端引用不属于当前工作区")
 		}
 		referenceBytes += len(r.Text)

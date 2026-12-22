@@ -222,6 +222,8 @@ SFTP uploads and saves normally use [automatic staging](architecture.md#remote-f
 
 See [AI ownership and approvals](architecture.md#ai-ownership-and-approvals) for run budgets, repeated failure handling and command approvals.
 
+Choose **@** to capture a bounded snapshot of a remote file, directory, service, resource sample, process list, port list, log or container, or attach an open editor draft. Inspect the attachment before sending it. **Review edit** opens an editable comparison for an exact replacement. Apply it to a clean draft, then save in the editor. A changed file revision or unsaved edits require a fresh review. Answer questions and accept or decline plans in the conversation. Plan acceptance never grants command approval.
+
 In **Settings → AI assistant**, save a default provider and optionally add named profiles with separate endpoints, models and keys. Choose a profile beside the composer. The next turn sends conversation context to that provider. Set reasoning effort only for compatible Chat Completions or Responses models. Approval policy applies across profiles.
 
 **Investigate** starts with structured read-only queries. **Ask** uses the conversation and attachments without probing SSH. **Agent** adds remote execution under the configured approval policy. During a run, **Steer** delivers text at the next tool-batch boundary and **Queue** waits for pending work to finish. Queued input stays in memory until delivery and expires with the run. Token counters use reported usage, including compaction.

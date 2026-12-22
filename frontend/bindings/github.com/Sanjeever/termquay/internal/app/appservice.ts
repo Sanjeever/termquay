@@ -7,6 +7,9 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as ai$0 from "../ai/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as backup$0 from "../backup/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -82,6 +85,13 @@ export function CancelTransfer(id: string): $CancellablePromise<void> {
 
 export function CancelUpdate(): $CancellablePromise<void> {
     return $Call.ByID(33469453);
+}
+
+/**
+ * CaptureAIReference returns a bounded preview. The caller must still attach and send it.
+ */
+export function CaptureAIReference(workspace: string, name: string, $arguments: string): $CancellablePromise<ai$0.Reference> {
+    return $Call.ByID(1802899607, workspace, name, $arguments);
 }
 
 export function CaptureDiagnosticSnapshot(workspace: string, options: $models.DiagnosticCaptureOptions): $CancellablePromise<$models.DiagnosticSnapshot> {

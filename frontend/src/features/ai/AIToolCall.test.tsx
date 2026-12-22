@@ -3,6 +3,30 @@ import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import AIToolCall from './AIToolCall';
 
+test('questions need an explicit answer and do not grant execution approval', async () => {
+  const user = userEvent.setup();
+  const decide = vi.fn();
+  render(
+    <AIToolCall
+      call={{
+        id: 'q',
+        name: 'ask_user',
+        arguments: JSON.stringify({ question: 'Which service?' }),
+      }}
+      pending
+      active
+      busy={false}
+      onDecide={decide}
+    />,
+  );
+  const answer = screen.getByRole('button', { name: 'Answer' });
+  await user.click(answer);
+  expect(decide).not.toHaveBeenCalled();
+  await user.type(screen.getByRole('textbox'), 'web');
+  await user.click(answer);
+  expect(decide).toHaveBeenCalledWith(true, 'web');
+});
+
 test('pending scripts show their exact content before a decision and cannot be approved twice while busy', async () => {
   const user = userEvent.setup();
   const decide = vi.fn();

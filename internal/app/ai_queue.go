@@ -12,6 +12,8 @@ func (run *aiRun) allows(name string) bool {
 		return true
 	case "investigate":
 		switch name {
+		case "resource_snapshot", "process_list", "process_inspect", "container_stats", "log_search":
+			return true
 		case "file_read", "file_list", "service_list", "service_inspect", "service_logs", "port_list", "container_list", "container_inspect", "container_logs":
 			return true
 		}

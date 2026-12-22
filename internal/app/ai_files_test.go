@@ -10,6 +10,43 @@ import (
 	terminal "github.com/Sanjeever/termquay/internal/ssh"
 )
 
+func TestAIEditProposalAndLogEvidence(t *testing.T) {
+	a, _ := aiTestSSH(t)
+	client, release, err := a.fileClient(t.Context(), "workspace")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	f, err := client.Create("/example.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = f.Write([]byte("port=80\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err = f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	run := &aiRun{view: AIRunView{Workspace: "workspace"}, environment: terminal.RemoteEnvironment{OS: "linux"}}
+	args := aiToolArguments{Path: "/example.txt", Encoding: "UTF-8", Before: "port=80", After: "port=90"}
+	proposal, err := a.aiFileAction(t.Context(), run, "propose_edit", args)
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, err := a.ReadRemoteFile(t.Context(), "workspace", args.Path)
+	if err != nil || doc.Content != "port=80\n" || proposal.(map[string]string)["revision"] != doc.Revision {
+		t.Fatal("proposal changed file or lost version", err)
+	}
+	args.Before = "missing"
+	if _, err = a.aiFileAction(t.Context(), run, "propose_edit", args); err == nil {
+		t.Fatal("accepted stale edit")
+	}
+	result := searchAILog(RemoteLogSlice{Start: 10, Content: "1 warn\n2 info\n3 warn"}, "warn")
+	if !result["truncated"].(bool) || strings.Join(result["matches_newest_first"].([]string), ",") != "3 warn,1 warn" {
+		t.Fatal(result)
+	}
+}
+
 func TestAIWindowsPathAndFileParameters(t *testing.T) {
 	for input, want := range map[string]string{`C:\Windows\System32`: "/C:/Windows/System32", `D:/测试 目录/file.txt`: "/D:/测试 目录/file.txt", `/C:/Windows`: "/C:/Windows"} {
 		if got, err := aiRemotePath(input, "windows"); err != nil || got != want {

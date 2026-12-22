@@ -11,6 +11,7 @@ import type {
 import { errorMessage } from '../../lib/errors';
 import AIToolCall, { ToolResult } from './AIToolCall';
 import { aiRunning } from './useAIConversation';
+import type { EditProposal } from './AIContext';
 
 const AIText = memo(function AIText({
   text,
@@ -53,12 +54,14 @@ export default function AIConversation({
   run,
   busy,
   onDecide,
+  onReview,
   onError,
 }: {
   messages: AIMessage[];
   run?: AIRunView;
   busy: boolean;
-  onDecide(approved: boolean): void;
+  onDecide(approved: boolean, answer?: string): void;
+  onReview?(proposal: EditProposal): void;
   onError(error: string): void;
 }) {
   useTranslation();
@@ -116,7 +119,7 @@ export default function AIConversation({
             {m.references?.map((r, index) => (
               <details className="ai-reference" key={index}>
                 <summary>
-                  {translate('ai:terminalReference')}
+                  {r.kind ? '' : translate('ai:terminalReference')}
                   {r.label || r.terminal.slice(0, 8)}
                 </summary>
                 <pre>{r.text}</pre>
@@ -136,6 +139,7 @@ export default function AIConversation({
                 active={run?.id === item.run_id && aiRunning(run)}
                 busy={busy}
                 onDecide={onDecide}
+                onReview={onReview}
               />
             ))}
           </article>

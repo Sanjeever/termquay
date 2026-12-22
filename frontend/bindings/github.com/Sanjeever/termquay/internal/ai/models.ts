@@ -13,6 +13,10 @@ export interface Message {
 }
 
 export interface Reference {
+    /**
+     * Kind distinguishes explicit snapshots from terminal selections.
+     */
+    "kind"?: string;
     "label"?: string;
     "workspace": string;
     "terminal": string;

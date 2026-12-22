@@ -226,11 +226,12 @@ export default function useAIConversation(
       if (current.current?.id) await StopAIRun(workspace, current.current.id);
     });
   }
-  async function decide(approved: boolean) {
+  async function decide(approved: boolean, answer?: string) {
     return act(async () => {
       const v = current.current;
       if (!v?.pending) throw uiMessage('ai:thisCommandApprovalIsNoLongerValid');
       const d: AIToolDecision = {
+        answer,
         workspace,
         run_id: v.id,
         conversation_id: v.conversation_id,

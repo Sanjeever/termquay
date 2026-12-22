@@ -1,4 +1,5 @@
 {
+  "agentEditMismatch": "The replacement must match exactly once in this file",
   "invalidModelProfile": "Invalid or unavailable model profile",
   "invalidAgentMode": "Unknown agent mode",
   "agentQueueUnavailable": "The run ended or the queue is full. Message not sent.",
