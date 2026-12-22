@@ -1,0 +1,226 @@
+.settings-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.settings-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 10px;
+}
+.settings-header h1 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.settings-sidebar {
+  width: 214px;
+  flex-shrink: 0;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  overflow: auto;
+}
+.settings-search {
+  margin: 0 10px 12px;
+}
+.settings-navigation {
+  padding: 0 8px 16px;
+}
+.settings-navigation small,
+.settings-navigation p {
+  display: block;
+  color: var(--color-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.settings-navigation p {
+  padding: 8px;
+}
+.settings-navigation button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  text-align: left;
+  padding: 5px 10px;
+  min-height: calc(var(--row-height) - 4px);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+  margin-bottom: 2px;
+}
+.settings-navigation button + button:is([data-section='credentials'], [data-section='about']) {
+  margin-top: 12px;
+}
+.settings-navigation button:hover {
+  background: var(--color-hover);
+}
+.settings-navigation button.selected {
+  color: var(--color-text);
+  background: var(--color-selected);
+  box-shadow: inset 2px 0 var(--color-primary);
+  font-weight: 500;
+}
+.settings-content {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+}
+.settings-section {
+  max-width: 800px;
+  padding: 22px 28px;
+}
+.settings-section h2 {
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.settings-group {
+  margin-bottom: 16px;
+}
+.settings-group .settings-row:last-child {
+  border-bottom: 0;
+}
+.settings-group + .terminal-preview {
+  margin-top: 0;
+}
+.about-section > img {
+  margin-bottom: 20px;
+}
+.update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 12px;
+}
+.update-progress {
+  margin: 12px 0;
+}
+.update-checked {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.update-indicator {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.release-notes {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.release-notes > * + * {
+  margin-top: 12px;
+}
+.release-notes :is(h1, h2, h3, h4, h5, h6) {
+  font-size: 14px;
+  font-weight: 600;
+}
+.release-notes ul {
+  list-style: disc;
+  padding-left: 20px;
+}
+.release-notes ol {
+  list-style: decimal;
+  padding-left: 20px;
+}
+.release-notes a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+.release-notes pre {
+  overflow: auto;
+}
+.license-view {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.license-view pre {
+  max-height: 400px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--control-height) + 16px);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+  gap: 16px;
+}
+.settings-row output {
+  width: 40px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.settings-row input[type='range'] {
+  accent-color: var(--color-primary);
+  width: 140px;
+}
+.terminal-preview {
+  margin: 20px 0 16px;
+  padding: 16px;
+  overflow: auto;
+  line-height: 1.6;
+  font-family: var(--font-mono);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-menu);
+}
+.settings-row select {
+  max-width: 55%;
+}
+.settings-row > .select-control {
+  width: 180px;
+  max-width: 55%;
+}
+.settings-font-input {
+  width: 280px;
+  max-width: 55%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 6px 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-control);
+  color: var(--color-text);
+}
+.cm-search {
+  color: var(--color-text);
+  background: var(--color-elevated);
+}
+.cm-search input,
+.cm-search button {
+  background: var(--color-background);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+.cm-merge-a .cm-changedLine,
+.cm-deletedChunk {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+.cm-merge-b .cm-changedLine {
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+}
+.settings-panel h3 {
+  font-size: 13px;
+  font-weight: 500;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}

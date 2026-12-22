@@ -1,0 +1,117 @@
+.rdp-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.rdp-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 4px 12px;
+  min-height: var(--workspace-toolbar-height);
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.rdp-identity {
+  display: flex;
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rdp-identity .session-target {
+  max-width: none;
+}
+.rdp-identity .session-state {
+  font-size: 12px;
+}
+.rdp-identity .session-state[data-connected='true'] {
+  color: var(--color-success);
+}
+.rdp-toolbar-reveal {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  background: var(--color-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-menu) var(--radius-menu);
+  font-size: 12px;
+}
+.rdp-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+.rdp-toolbar label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+.rdp-toolbar .select-trigger {
+  min-height: var(--compact-control-height);
+  height: var(--compact-control-height);
+}
+.rdp-toolbar > .ui-button--danger {
+  margin-left: auto;
+}
+.rdp-options-panel {
+  width: 340px;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.rdp-options-panel > label,
+.rdp-clipboard-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+}
+.rdp-options-panel .select-control {
+  width: min(55%, 170px);
+}
+.monitor-panel .sidebar-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: auto;
+  min-block-size: var(--workspace-toolbar-height);
+  gap: 4px 8px;
+  padding: 4px 0;
+}
+.monitor-panel .sidebar-heading h2 {
+  font-size: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.monitor-panel .sidebar-heading > .session-tool {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+  white-space: normal;
+  text-align: left;
+}
+.monitor-panel .sidebar-heading > .icon-button {
+  grid-column: 2;
+  grid-row: 1;
+}
+.rdp-canvas {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+}
+.rdp-view:fullscreen {
+  background: var(--color-background);
+}

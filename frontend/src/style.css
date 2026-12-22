@@ -5,6 +5,9 @@
 @import './styles/scrollbars.css';
 @import './styles/workbench.css';
 @import './styles/connections.css';
+@import './styles/connection-list.css';
+@import './styles/workspace-status.css';
+@import './styles/connection-form.css';
 @import './styles/sessions.css';
 @import './styles/terminal.css';
 @import './styles/workspace-tools.css';
@@ -18,8 +21,13 @@
 @import './styles/editor.css';
 @import './styles/file-preview.css';
 @import './styles/monitor-transfers.css';
+@import './styles/transfer-panel.css';
 @import './styles/settings-dialogs.css';
+@import './styles/rdp.css';
+@import './styles/settings-view.css';
+@import './styles/inspection-dialogs.css';
 @import './styles/ai.css';
+@import './styles/ai-composer.css';
 @import './styles/controls.css';
 @import './styles/overlays.css';
 @import './styles/motion.css';
