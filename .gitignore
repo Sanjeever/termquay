@@ -2,6 +2,8 @@
 /.tools/
 /node_modules/
 /frontend/node_modules/
+/build/agent-runtime/node_modules/
+/internal/pi/runtime/**/*.gz
 /frontend/dist/
 /internal/pi/dist/*
 !/internal/pi/dist/.gitkeep

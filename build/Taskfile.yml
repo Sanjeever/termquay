@@ -77,6 +77,9 @@ tasks:
     sources:
       - src/**/*
       - agent/**/*
+      - ../build/agent-runtime/package.json
+      - ../build/agent-runtime/pnpm-lock.yaml
+      - ../build/agent-runtime/pnpm-workspace.yaml
       - bindings/**/*
       - public/**/*
       - package.json
@@ -88,6 +91,9 @@ tasks:
     generates:
       - dist/**/*
       - ../internal/pi/dist/agent.mjs
+      - ../internal/pi/dist/skills.json
+      - ../internal/pi/runtime/amd64/{{OS}}.gz
+      - ../internal/pi/runtime/arm64/{{OS}}.gz
     deps:
       - task: install:frontend:deps
       - task: generate:bindings

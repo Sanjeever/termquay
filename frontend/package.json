@@ -16,18 +16,10 @@
     "format": "cd .. && node frontend/node_modules/oxfmt/bin/oxfmt --config .oxfmtrc.json frontend scripts package.json .oxlintrc.json .oxfmtrc.json .github/workflows/ci.yml",
     "format:check": "cd .. && node frontend/node_modules/oxfmt/bin/oxfmt --check --config .oxfmtrc.json frontend scripts package.json .oxlintrc.json .oxfmtrc.json .github/workflows/ci.yml",
     "test:ui": "playwright test",
-    "build:agent": "node agent/build.mjs",
+    "build:agent": "pnpm --dir ../build/agent-runtime install --frozen-lockfile && node agent/build.mjs",
     "build:dev": "tsc && pnpm build:agent && vite build --minify false --mode development",
     "build": "tsc && pnpm build:agent && vite build --mode production",
     "preview": "vite preview --host 127.0.0.1"
-  },
-  "optionalDependencies": {
-    "node-bin-darwin-arm64": "26.15.0",
-    "node-darwin-x64": "26.15.0",
-    "node-linux-arm64": "26.15.0",
-    "node-linux-x64": "26.15.0",
-    "node-win-arm64": "26.15.0",
-    "node-win-x64": "26.15.0"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

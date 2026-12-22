@@ -27,21 +27,24 @@ await writeFile(
   JSON.stringify(bundled.sort((a, b) => a.name.localeCompare(b.name, 'en'))),
 );
 const os = process.platform === 'win32' ? 'windows' : process.platform;
-const arch = process.arch === 'x64' ? 'amd64' : process.arch;
-const pkg =
-  os === 'windows'
-    ? 'node-win'
-    : os === 'darwin' && arch === 'arm64'
-      ? 'node-bin-darwin'
-      : 'node-' + os;
-const binary = resolve(
-  'node_modules',
-  pkg + '-' + process.arch,
-  'bin',
-  os === 'windows' ? 'node.exe' : 'node',
-);
-const runtime = await readFile(binary);
-await writeFile(resolve(dir, os + '-' + arch + '.gz'), gzipSync(runtime, { level: 1 }));
+// Wails builds both halves of the macOS universal binary from the same assets.
+for (const cpu of ['x64', 'arm64']) {
+  const arch = cpu === 'x64' ? 'amd64' : cpu;
+  const pkg =
+    os === 'windows'
+      ? 'node-win'
+      : os === 'darwin' && arch === 'arm64'
+        ? 'node-bin-darwin'
+        : 'node-' + os;
+  const binary = resolve(
+    '../build/agent-runtime/node_modules',
+    pkg + '-' + cpu,
+    'bin',
+    os === 'windows' ? 'node.exe' : 'node',
+  );
+  const runtime = await readFile(binary);
+  await writeFile(resolve(dir, '../runtime', arch, os + '.gz'), gzipSync(runtime, { level: 1 }));
+}
 await build({
   configFile: false,
   build: {

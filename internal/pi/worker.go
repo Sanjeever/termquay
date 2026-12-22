@@ -33,7 +33,7 @@ type Event struct {
 }
 
 func unpack(dir string) (string, error) {
-	data, err := assets.ReadFile("dist/" + runtime.GOOS + "-" + runtime.GOARCH + ".gz")
+	data, err := binaries.ReadFile("runtime/" + runtime.GOARCH + "/" + runtime.GOOS + ".gz")
 	if err != nil {
 		return "", fmt.Errorf("Pi runtime unavailable (run pnpm --dir frontend build:agent): %w", err)
 	}

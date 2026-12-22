@@ -1,0 +1,86 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    optionalDependencies:
+      node-bin-darwin-arm64:
+        specifier: 26.15.0
+        version: 26.15.0
+      node-darwin-x64:
+        specifier: 26.15.0
+        version: 26.15.0
+      node-linux-arm64:
+        specifier: 26.15.0
+        version: 26.15.0
+      node-linux-x64:
+        specifier: 26.15.0
+        version: 26.15.0
+      node-win-arm64:
+        specifier: 26.15.0
+        version: 26.15.0
+      node-win-x64:
+        specifier: 26.15.0
+        version: 26.15.0
+
+packages:
+
+  node-bin-darwin-arm64@26.15.0:
+    resolution: {integrity: sha512-oTps+hjJT01y18CUZHzFKz+jd25e1PCuSvu6FX1KHfqLE2vvUhzo/6OI6afOQ+VFwhTLh6x1h4drt16/BD6ttw==}
+    cpu: arm64
+    os: darwin
+    hasBin: true
+
+  node-darwin-x64@26.15.0:
+    resolution: {integrity: sha512-D2LGACttPdsuubexGv4AAxrDEvz9eG4/QoPP4cDKIg3no/Idcz2ixR1N7p36vOvl+++63Jw2P0TAD3z3Z6lZhg==}
+    cpu: x64
+    os: darwin
+    hasBin: true
+
+  node-linux-arm64@26.15.0:
+    resolution: {integrity: sha512-fWMiHwDIwgnhWAH0i+m5H005V231HOdlePzjJ5yvShRlfkC+7vqAv87FyfNPaCQ2bgOCPZFcHIZhwtbrZfK+gA==}
+    cpu: arm64
+    os: linux
+    hasBin: true
+
+  node-linux-x64@26.15.0:
+    resolution: {integrity: sha512-vNSjNltzqGz+qrKUUnPfss+HztbcJUzS4FRLlC+FDiiZ+jIxBkUwqr4yyFlSuop2fKQIdmUPTsssIs+gHT3x9Q==}
+    cpu: x64
+    os: linux
+    hasBin: true
+
+  node-win-arm64@26.15.0:
+    resolution: {integrity: sha512-OMNdMIsxqQ+ErRvuhmTYgyxGnta6qzmFuw+cMN4/uGqrIT/M98QiGIti07ytZJI4fzAL0AtBz16irMHrCfuN/A==}
+    cpu: arm64
+    os: win32
+    hasBin: true
+
+  node-win-x64@26.15.0:
+    resolution: {integrity: sha512-XeXugBYBWhPL0sp1CVGZC69td/Lx6y+XFA2Z/YNA1WqFuTNSwS5097YkK0TavOG62xp4T4uZSg/2GS9nnVU2ZA==}
+    cpu: x64
+    os: win32
+    hasBin: true
+
+snapshots:
+
+  node-bin-darwin-arm64@26.15.0:
+    optional: true
+
+  node-darwin-x64@26.15.0:
+    optional: true
+
+  node-linux-arm64@26.15.0:
+    optional: true
+
+  node-linux-x64@26.15.0:
+    optional: true
+
+  node-win-arm64@26.15.0:
+    optional: true
+
+  node-win-x64@26.15.0:
+    optional: true

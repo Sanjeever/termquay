@@ -1,0 +1,13 @@
+{
+  "name": "termquay-agent-runtime",
+  "private": true,
+  "packageManager": "pnpm@11.20.0",
+  "optionalDependencies": {
+    "node-bin-darwin-arm64": "26.15.0",
+    "node-darwin-x64": "26.15.0",
+    "node-linux-arm64": "26.15.0",
+    "node-linux-x64": "26.15.0",
+    "node-win-arm64": "26.15.0",
+    "node-win-x64": "26.15.0"
+  }
+}
