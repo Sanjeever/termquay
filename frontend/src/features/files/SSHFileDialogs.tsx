@@ -1,6 +1,5 @@
 import type useSSHWorkspace from './useSSHWorkspace';
 import type useSSHFiles from './useSSHFiles';
-import type useSSHDocks from './useSSHDocks';
 import type useSSHTabs from './useSSHTabs';
 
 import Modal from '../../components/Modal';
@@ -13,23 +12,18 @@ import { formatKey } from './editorFormat';
 import SudoAuthorizationDialog from './SudoAuthorizationDialog';
 import { savedEncoding } from './fileDrafts';
 const FileConflictView = lazy(() => import('./FileConflictView'));
-const RemoteLogDialog = lazy(() => import('./RemoteLogDialog'));
-const LinuxInspectionDialog = lazy(() => import('../monitor/LinuxInspectionDialog'));
 export default function SSHFileDialogs({
   workspace,
   files,
-  docks,
   tabActions,
 }: {
   workspace: ReturnType<typeof useSSHWorkspace>;
   files: ReturnType<typeof useSSHFiles>;
-  docks: ReturnType<typeof useSSHDocks>;
   tabActions: ReturnType<typeof useSSHTabs>;
 }) {
   const {
     sessionID,
     target,
-    visible,
     setError,
     drafts,
     draftsRef,
@@ -37,7 +31,6 @@ export default function SSHFileDialogs({
     rereading,
     setRereading,
     reread,
-    setDirectoryRequest,
     closing,
     setClosing,
     directSavePath,
@@ -47,14 +40,9 @@ export default function SSHFileDialogs({
     setReview,
     sudoPrompt,
     sudoConflict,
-    resourceLog,
-    setResourceLog,
-    resourceService,
-    setResourceService,
     answerSudo,
   } = workspace;
-  const { save, setConflict, openTerminalFile } = files;
-  const { showFiles } = docks;
+  const { save, setConflict } = files;
   const { close, closingDraft } = tabActions;
 
   return (
@@ -120,31 +108,6 @@ export default function SSHFileDialogs({
               );
               setConflict('');
             }}
-          />
-        </Suspense>
-      )}
-      {resourceLog && (
-        <Suspense fallback={<p role="status">{translate('files:loadingLogs')}</p>}>
-          <RemoteLogDialog
-            workspace={sessionID}
-            path={resourceLog}
-            visible={visible}
-            onClose={() => setResourceLog('')}
-          />
-        </Suspense>
-      )}
-      {resourceService && (
-        <Suspense fallback={<p role="status">{translate('files:loadingServices')}</p>}>
-          <LinuxInspectionDialog
-            workspace={sessionID}
-            initialOrder="services"
-            initialUnit={resourceService}
-            onDirectory={(path) => {
-              showFiles();
-              setDirectoryRequest({ path, sequence: Date.now(), locate: true });
-            }}
-            onFile={(path) => openTerminalFile(path, 1)}
-            onClose={() => setResourceService('')}
           />
         </Suspense>
       )}

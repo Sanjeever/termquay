@@ -31,7 +31,6 @@ import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/
 import SSHFileDialogs from './SSHFileDialogs';
 
 export type SSHWorkspaceHandle = {
-  openResource(kind: string, target: string): Promise<void>;
   sudoEdit(): void;
   workspaceAction(action: 'switchPane' | 'closeContent' | 'newTerminal'): boolean;
   layout(): SSHLayout;
@@ -121,7 +120,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
       creating,
       terminalHandles,
     } = workspace;
-    const { save, openResource, openSudo } = files;
+    const { save, openSudo } = files;
     const {
       filesWidth,
       setFocus,
@@ -153,7 +152,6 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
     const { attachTmux, closeTab, workspaceAction } = tabActions;
     const { inlineTabs, paneTabs } = tabStrip;
     useImperativeHandle(ref, () => ({
-      openResource,
       sudoEdit: () => {
         void openSudo();
       },
@@ -385,12 +383,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
             </div>
             <SSHSidePanels workspace={workspace} docks={docks} files={files} />
           </div>
-          <SSHFileDialogs
-            workspace={workspace}
-            files={files}
-            docks={docks}
-            tabActions={tabActions}
-          />
+          <SSHFileDialogs workspace={workspace} files={files} tabActions={tabActions} />
         </AttachmentContext.Provider>
       </div>
     );

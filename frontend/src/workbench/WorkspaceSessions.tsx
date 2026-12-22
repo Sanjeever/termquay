@@ -189,23 +189,18 @@ export default function WorkspaceSessions({
                             !state.appLock.status?.locked
                           }
                           onBack={() => state.setDockerOpen(w.sessionID!, false)}
-                          targets={
-                            w.state === 'connected'
-                              ? [
-                                  {
-                                    id: w.sessionID,
-                                    name: w.name,
-                                    address: `${w.connection?.username}@${w.connection?.host}:${w.connection?.port}`,
-                                    connectionID: state.catalog?.connections.some(
-                                      (item) => item.id === w.connectionID,
-                                    )
-                                      ? w.connectionID
-                                      : undefined,
-                                    socket: preferences[w.connectionID]?.docker_socket,
-                                  },
-                                ]
-                              : []
-                          }
+                          live={w.state === 'connected'}
+                          initialTarget={{
+                            id: w.sessionID,
+                            name: w.name,
+                            address: `${w.connection?.username}@${w.connection?.host}:${w.connection?.port}`,
+                            connectionID: state.catalog?.connections.some(
+                              (item) => item.id === w.connectionID,
+                            )
+                              ? w.connectionID
+                              : undefined,
+                            socket: preferences[w.connectionID]?.docker_socket,
+                          }}
                           fontSize={fontSize}
                           onDirectory={(session, path) => {
                             state.setDockerOpen(session, false);

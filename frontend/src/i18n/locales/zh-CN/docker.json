@@ -39,7 +39,6 @@
   "networkTotalReceivedSent": "网络累计接收 / 发送",
   "diskTotalReadWritten": "磁盘累计读取 / 写入",
   "sampledAt": "采样于 ",
-  "theContainerLinkedInThePlaybookDoesNot": "操作手册关联的容器不存在",
   "containerOperationCompletedButStateRefreshFailed": "容器操作完成，状态刷新失败：",
   "notInCompose": "未归属 Compose",
   "dockerContainers": "Docker 容器",

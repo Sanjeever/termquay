@@ -6,19 +6,16 @@ import { t as translate } from '../../i18n/index.ts';
 import ErrorNotice from '../../components/ErrorNotice';
 import Icon from '../../components/Icon';
 import { Dropdown } from '../../components/Popover';
-import SelectControl from '../../components/SelectControl';
 
 export default function DockerToolbar({
   model,
   onBack,
 }: {
-  onBack?(): void;
+  onBack(): void;
   model: ReturnType<typeof useDockerWorkspace>;
 }) {
   const {
-    targets,
     target,
-    workspace,
     live,
     setRefresh,
     listBusy,
@@ -29,7 +26,6 @@ export default function DockerToolbar({
     saving,
     settingsError,
     consoles,
-    chooseTarget,
     saveSocket,
     revealConsole,
   } = model;
@@ -37,32 +33,11 @@ export default function DockerToolbar({
   return (
     <>
       <header className="docker-toolbar">
-        {onBack ? (
-          <>
-            <Button size="sm" variant="light" onPress={onBack}>
-              ← {translate('docker:sSHWorkspace')}
-            </Button>
-            <strong>{target?.name}</strong>
-            <span>{live ? target?.address : translate('docker:disconnected')}</span>
-          </>
-        ) : (
-          <SelectControl
-            aria-label={translate('docker:sSHWorkspace')}
-            value={workspace}
-            disabled={saving}
-            onChange={(event) => chooseTarget(event.target.value)}
-          >
-            <option value="">{translate('docker:selectWorkspace')}</option>
-            {target && !live && (
-              <option
-                value={workspace}
-              >{`${target.name} · ${translate('docker:disconnected')}`}</option>
-            )}
-            {targets.map((item) => (
-              <option key={item.id} value={item.id}>{`${item.name} · ${item.address}`}</option>
-            ))}
-          </SelectControl>
-        )}
+        <Button size="sm" variant="light" onPress={onBack}>
+          ← {translate('docker:sSHWorkspace')}
+        </Button>
+        <strong>{target.name}</strong>
+        <span>{live ? target.address : translate('docker:disconnected')}</span>
         <Button
           size="sm"
           variant="light"
@@ -130,14 +105,9 @@ export default function DockerToolbar({
           <ErrorNotice message={settingsError} />
         </form>
       )}
-      {!workspace && (
-        <div className="docker-empty" role="status">
-          {translate(targets.length ? 'docker:selectWorkspace' : 'docker:connectSSH')}
-        </div>
-      )}
-      {workspace && !live && (
+      {!live && (
         <div className="docker-disconnected" role="status">
-          {translate('docker:disconnectedContent', { host: target?.name })}
+          {translate('docker:disconnectedContent', { host: target.name })}
         </div>
       )}
     </>

@@ -218,8 +218,6 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   }>();
   const sudoAnswer = useRef<(value?: SudoAuthorization) => void>();
   const [sudoConflict, setSudoConflict] = useState<Document>();
-  const [resourceLog, setResourceLog] = useState('');
-  const [resourceService, setResourceService] = useState('');
   const [creating, setCreating] = useState(false);
   const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
   const terminalHandles = useRef(new Map<string, TerminalHandle>());
@@ -350,10 +348,6 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     sudoPrompt,
     sudoConflict,
     setSudoConflict,
-    resourceLog,
-    setResourceLog,
-    resourceService,
-    setResourceService,
     answerSudo,
     creating,
     setCreating,

@@ -59,31 +59,26 @@ export function stateLabel(state: string) {
 }
 export default function useDockerWorkspace({
   open,
-  targets,
-  request,
+  initialTarget,
+  live,
   fontSize,
   onDirectory,
   onSocketSaved,
   onError,
 }: {
   open: boolean;
-  targets: DockerTarget[];
-  request?: { workspace?: string; container?: string };
+  initialTarget: DockerTarget;
+  live: boolean;
   fontSize: number;
   onDirectory(workspace: string, path: string): void;
   onSocketSaved(connection: string, socket: string): void;
   onError(error: unknown): void;
 }) {
   useTranslation();
-  const [target, setTarget] = useState(
-    () =>
-      targets.find((item) => item.id === request?.workspace) ||
-      (!request?.workspace ? targets[0] : undefined),
-  );
-  const workspace = target?.id || '';
-  const socket = target?.socket || defaultSocket;
+  const [target, setTarget] = useState(initialTarget);
+  const workspace = target.id;
+  const socket = target.socket || defaultSocket;
   const owner = `${workspace}\0${socket}`;
-  const live = targets.some((item) => item.id === workspace);
   const [listing, setListing] = useState<{
     owner: string;
     containers: Container[];
@@ -124,10 +119,9 @@ export default function useDockerWorkspace({
   const active = open && visible && !minimised;
   const pending = useRef(new Set<{ cancel(): void }>());
   const mounted = useRef(true);
-  const current = useRef({ owner, selection, targets });
-  current.current = { owner, selection, targets };
-  const requestedContainer = useRef(request?.container);
-  const handledRequest = useRef<typeof request>();
+  const current = useRef({ owner, selection, live });
+  current.current = { owner, selection, live };
+  const requestedContainer = useRef<string>();
   const lastList = useRef('');
   const lastDetail = useRef('');
   const consoleOpening = useRef(false);
@@ -157,16 +151,6 @@ export default function useDockerWorkspace({
     ];
     return () => off.forEach((dispose) => dispose());
   }, []);
-  useEffect(() => {
-    if (!request?.workspace || handledRequest.current === request) return;
-    const next = targets.find((item) => item.id === request.workspace);
-    if (!next) return;
-    handledRequest.current = request;
-    setTarget(next);
-    requestedContainer.current = request.container;
-    setView('overview');
-    setRefresh((value) => value + 1);
-  }, [request, targets]);
   useEffect(() => {
     setSocketDraft(socket);
     setSettingsError('');
@@ -201,13 +185,11 @@ export default function useDockerWorkspace({
           owner,
           containers: items,
           selected: requested
-            ? items.find((item) => item.id === requested || item.name === requested)?.id
+            ? items.find((item) => item.id === requested)?.id
             : previous?.owner === owner && previous.selected
               ? items.find((item) => item.id === previous.selected)?.id
               : items[0]?.id,
         }));
-        if (requested && !items.some((item) => item.id === requested || item.name === requested))
-          setListError(uiMessage('docker:theContainerLinkedInThePlaybookDoesNot'));
         requestedContainer.current = undefined;
         lastList.current = key;
       })
@@ -258,14 +240,6 @@ export default function useDockerWorkspace({
     };
   }, [selection, workspace, socket, selectedID, refresh, active, live, setDetailError]);
 
-  function chooseTarget(id: string) {
-    const next = targets.find((item) => item.id === id);
-    if (!next) return;
-    requestedContainer.current = undefined;
-    setTarget(next);
-    setView('overview');
-    setSettingsOpen(false);
-  }
   function chooseContainer(id: string) {
     setListing((previous) => previous && { ...previous, selected: id });
     setView('overview');
@@ -322,7 +296,7 @@ export default function useDockerWorkspace({
     pending.current.add(call);
     try {
       const result = await call;
-      if (!mounted.current || !current.current.targets.some((item) => item.id === before.target.id))
+      if (!mounted.current || !current.current.live || current.current.owner !== owner)
         await CloseContainerTerminal(result.id).catch(onError);
       else {
         setConsoles((previous) => [...previous, { ...before, id: result.id }]);
@@ -357,7 +331,8 @@ export default function useDockerWorkspace({
     setView('terminal');
   }
   async function changeState() {
-    if (!action || changing || !targets.some((item) => item.id === action.target.id)) return;
+    if (!action || changing || !live || action.target.id !== workspace || action.socket !== socket)
+      return;
     const before = action;
     setChanging(true);
     setActionError('');
@@ -435,7 +410,6 @@ export default function useDockerWorkspace({
         }
       : undefined;
   return {
-    targets,
     fontSize,
     onDirectory,
     target,
@@ -482,7 +456,6 @@ export default function useDockerWorkspace({
     tunnelError,
     active,
     currentConsole,
-    chooseTarget,
     chooseContainer,
     saveSocket,
     openConsole,

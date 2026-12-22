@@ -9,7 +9,7 @@ export type { DockerTarget } from './useDockerWorkspace';
 export default function DockerWorkspace({
   onBack,
   ...props
-}: Parameters<typeof useDockerWorkspace>[0] & { onBack?(): void }) {
+}: Parameters<typeof useDockerWorkspace>[0] & { onBack(): void }) {
   const model = useDockerWorkspace(props);
   const { workspace, sidebarWidth } = model;
 

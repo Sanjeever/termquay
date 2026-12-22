@@ -18,7 +18,6 @@ export default function ContainerDetails({
   model: ReturnType<typeof useDockerWorkspace>;
 }) {
   const {
-    targets,
     fontSize,
     onDirectory,
     target,
@@ -160,7 +159,7 @@ export default function ContainerDetails({
                 size="sm"
                 color={action.kind === 'start' ? 'primary' : 'danger'}
                 isLoading={changing}
-                isDisabled={!targets.some((item) => item.id === action.target.id)}
+                isDisabled={!live || workspace !== action.target.id || socket !== action.socket}
                 onPress={() => void changeState()}
               >
                 {translate('docker:confirmExecution')}

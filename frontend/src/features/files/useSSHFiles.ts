@@ -59,12 +59,10 @@ export default function useSSHFiles(
     applyConflict,
     setReview,
     setSudoConflict,
-    setResourceLog,
-    setResourceService,
     authorizeSudo,
     terminalHandles,
   } = workspace;
-  const { narrow, setNarrowPanel, showFiles } = docks;
+  const { narrow, setNarrowPanel } = docks;
   const { active, focusTab, setActive, revealFile, imageFile } = panes;
   const { close, activate } = tabActions;
   async function save(path: string, direct = false) {
@@ -113,19 +111,6 @@ export default function useSSHFiles(
     )
       throw uiMessage('ai:staleEdit');
     setReview({ draft, content: draft.content.replace(before, () => after), owner: sessionID });
-  }
-  async function openResource(kind: string, path: string) {
-    if (state !== 'connected') throw uiMessage('files:sSHWorkspaceIsNotConnectedYet');
-    if (kind === 'file') await openPath(path);
-    else if (kind === 'directory') {
-      showFiles();
-      setDirectoryRequest((previous) => ({
-        path,
-        sequence: (previous?.sequence || 0) + 1,
-        locate: true,
-      }));
-    } else if (kind === 'log') setResourceLog(path);
-    else if (kind === 'service') setResourceService(path);
   }
   async function setConflict(path: string) {
     if (!path) {
@@ -333,7 +318,6 @@ export default function useSSHFiles(
     toggleBrowseOnly,
     reviewAgentEdit,
     openPath,
-    openResource,
     setConflict,
     openSudo,
     terminalDirectoryStatus,

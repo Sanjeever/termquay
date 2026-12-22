@@ -64,8 +64,8 @@ function Fixture() {
         }
         tools={
           <>
-            <button className="icon-button" aria-label="Named working sets">
-              <Icon name="workspaceSet" />
+            <button className="icon-button" aria-label="Search">
+              <Icon name="search" />
             </button>
             <button className="icon-button" aria-label="Settings">
               Settings

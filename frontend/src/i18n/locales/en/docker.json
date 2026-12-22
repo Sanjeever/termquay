@@ -39,7 +39,6 @@
   "networkTotalReceivedSent": "Network total received / Sent",
   "diskTotalReadWritten": "Disk total read / Written",
   "sampledAt": "Sampled at ",
-  "theContainerLinkedInThePlaybookDoesNot": "The container linked in the playbook does not exist",
   "containerOperationCompletedButStateRefreshFailed": "Container operation completed, but state refresh failed: ",
   "notInCompose": "Not in Compose",
   "dockerContainers": "Docker containers",
