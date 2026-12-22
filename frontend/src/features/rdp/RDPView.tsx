@@ -25,7 +25,7 @@ import {
   PopoverTrigger,
   PopoverContent,
   Switch,
-} from '@heroui/react';
+} from '../../components/ui';
 import { Dropdown, Popover } from '../../components/Popover';
 import { Events } from '@wailsio/runtime';
 import type { IronError, UserInteraction } from '@devolutions/iron-remote-desktop';

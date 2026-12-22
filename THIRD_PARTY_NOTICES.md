@@ -5,7 +5,7 @@ TermQuay 采用 Apache-2.0。各依赖保留其原有许可证、版权与声明
 - [go.mod](go.mod)、[go.sum](go.sum) 固定 Go 依赖版本。[Go 收集清单](build/licenses/go/modules.json) 记录收集时 macOS、Windows 与 Linux 的依赖解析结果，目录内保存相应模块附带的许可证、NOTICE 和版权文件。
 - Go 工具链原始许可证保存在 `build/licenses/go/Go/LICENSE`。
 - [前端锁文件](frontend/pnpm-lock.yaml) 固定前端依赖。[前端收集清单](build/licenses/frontend/packages.json) 记录收集时的生产依赖元数据，目录内保存包附带的许可文件。以下按用途说明许可，具体版本以锁文件和收集清单分别核对。
-- Wails 与前端运行时采用 MIT；React、HeroUI、xterm.js、CodeMirror 及大部分前端依赖采用 MIT。具体条款以各依赖原文为准。
+- Wails、React、Radix UI、xterm.js 和 CodeMirror 采用 MIT。界面组件基于 [shadcn/ui](https://github.com/shadcn-ui/ui) 源码定制，保留 [MIT 许可](build/licenses/shadcn-ui/LICENSE.md)。Lucide 图标包含 ISC 和 MIT 许可，Geist 和 Geist Mono 字体采用 SIL OFL 1.1，class-variance-authority 采用 Apache-2.0。各包原文见前端许可目录。
 - 离线界面本地化使用 `i18next` 和 `react-i18next`，包括依赖 `html-parse-stringify`，均采用 MIT。许可原文保存在 `build/licenses/frontend/`。
 - 终端搜索与链接使用 `@xterm/addon-search`、`@xterm/addon-web-links`，均采用 MIT；许可原文随包保存在前端许可目录。
 - 终端 Unicode 11 宽度与可选 WebGL 渲染使用 `@xterm/addon-unicode11`、`@xterm/addon-webgl`，采用 MIT；许可原文随包保存在前端许可目录。

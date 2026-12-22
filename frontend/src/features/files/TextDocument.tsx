@@ -1,7 +1,7 @@
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useEffect, useState, type ComponentProps } from 'react';
-import { Button } from '@heroui/react';
+import { Button } from '../../components/ui';
 import type CodeEditorComponent from './CodeEditor';
 import { isMarkdownPath } from './fileTypes';
 import { eventShortcut } from '../../lib/shortcuts';

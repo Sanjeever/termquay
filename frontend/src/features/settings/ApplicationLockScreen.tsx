@@ -3,7 +3,7 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Button } from '@heroui/react';
+import { Button } from '../../components/ui';
 import { UnlockApplication } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { ApplicationLockStatus } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 

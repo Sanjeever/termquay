@@ -2,9 +2,13 @@
   "inputs": {
     "go.mod": "0a951ac612ba5346da42b8a6a1aab560d9c97afdb7bf37e3cb0e5a7d78d14baf",
     "go.sum": "cc5057fd8467af8ee42e503a11552ba4e9ddda40b7550c862cb81d0ad9878b6e",
-    "frontend/pnpm-lock.yaml": "9b34e9fcc2049dd97e89a9b3b30795f8925cd2b0e8bcb9af28fd2df81e975d43",
+    "frontend/pnpm-lock.yaml": "16b3b451df76cbb2cf156ab8e0bfe88ef4aa2ae2a4576607f47bdada469830c0",
     "frontend/patches/@xterm__addon-webgl@0.19.0.patch": "0ec2191e0bb422ffed48f568ad1c8ac80421bb925930a3303053cd4b2dd0e1b8",
     "frontend/patches/@devolutions__iron-remote-desktop@0.11.0.patch": "53b4e282385f535f908c6399947350bff05c762c268b5060a9bba9d998fa0168"
+  },
+  "graphite_ui": {
+    "baseline": "4537783",
+    "verification": "Regenerated the production inventory from pnpm licenses list --prod. All 230 package entries have license material. Radix UI is MIT, class-variance-authority is Apache-2.0, Lucide includes ISC and MIT, and both Geist font families include SIL OFL 1.1. The adapted shadcn/ui source has a separate MIT notice. This review covers dependency declarations and license files, not build provenance."
   },
   "monitor_chart_dependencies": {
     "baseline": "b14d573",

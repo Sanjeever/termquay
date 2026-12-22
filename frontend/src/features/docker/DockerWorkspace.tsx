@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, DropdownTrigger, DropdownMenu, DropdownItem } from '@heroui/react';
+import { Button, DropdownTrigger, DropdownMenu, DropdownItem } from '../../components/ui';
 import { Events } from '@wailsio/runtime';
 import {
   ChangeContainerState,

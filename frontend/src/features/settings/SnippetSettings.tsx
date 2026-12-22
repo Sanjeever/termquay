@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Tooltip from '../../components/Tooltip';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '@heroui/react';
+import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import {
   ListSnippets,
   SaveSnippet,

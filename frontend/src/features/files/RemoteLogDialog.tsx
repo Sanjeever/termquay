@@ -5,7 +5,7 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { eventError } from '../../lib/errors.ts';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import {
   ReadRemoteLog,
   ListLogViewPresets,

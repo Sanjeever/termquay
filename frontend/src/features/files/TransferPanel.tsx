@@ -11,7 +11,6 @@ import Icon from '../../components/Icon';
 import ErrorNotice from '../../components/ErrorNotice';
 import ResizeHandle from '../../components/layout/ResizeHandle';
 import { useEffect, useMemo, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
   GetTransferRate,
   SetTransferRate,
@@ -24,7 +23,7 @@ import {
   ModalFooter,
   PopoverTrigger,
   PopoverContent,
-} from '@heroui/react';
+} from '../../components/ui';
 import { Popover } from '../../components/Popover';
 import { bytes, remaining, transferState, transferSummary, groupTransfers } from './transferFormat';
 
@@ -128,11 +127,7 @@ export default function TransferPanel({
   const retained = ended.filter((task) => task.resumable || task.cleanup_required);
   const removalTasks = removing ? retained.filter((task) => task.id === removing) : retained;
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: 6 }}
-      transition={{ duration: 0.18 }}
+    <div
       className={`transfer-dock${tasks.items.length ? '' : ' transfer-empty'}`}
       style={{ height: tasks.items.length ? height : Math.min(height, 140) }}
     >
@@ -819,6 +814,6 @@ export default function TransferPanel({
           </ModalFooter>
         </ModalContent>
       </Modal>
-    </motion.div>
+    </div>
   );
 }

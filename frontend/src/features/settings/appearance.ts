@@ -19,11 +19,11 @@ export const uiZoomLevels = [1, 1.1, 1.25, 1.5, 1.75, 2];
 export type Appearance = {
   language: LanguagePreference;
   theme: 'dark' | 'light' | 'system';
-  accent?: 'blue' | 'green';
-  uiFont: 'system' | 'yahei' | 'pingfang';
+  accent?: 'teal' | 'blue' | 'green';
+  uiFont: 'geist' | 'system' | 'yahei' | 'pingfang';
   uiZoom: number;
   compactSSH: boolean;
-  monoFont: 'system' | 'cascadia' | 'consolas' | 'jetbrains' | 'custom';
+  monoFont: 'geist' | 'system' | 'cascadia' | 'consolas' | 'jetbrains' | 'custom';
   customMonoFont: string;
   terminalPalette: keyof typeof terminalPalettes;
   terminalLogHighlight: boolean;
@@ -35,11 +35,11 @@ export type Appearance = {
 export const defaultAppearance: Appearance = {
   language: 'auto',
   theme: 'system',
-  accent: 'blue',
-  uiFont: 'system',
+  accent: 'teal',
+  uiFont: 'geist',
   uiZoom: 1,
   compactSSH: false,
-  monoFont: 'system',
+  monoFont: 'geist',
   customMonoFont: '',
   terminalPalette: 'theme',
   terminalLogHighlight: true,
@@ -49,6 +49,7 @@ export const defaultAppearance: Appearance = {
   localEditor: 'vscode',
 };
 export const uiFonts = {
+  geist: '"Geist Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif',
   system:
     '-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif',
   yahei: '"Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
@@ -57,6 +58,7 @@ export const uiFonts = {
 const cjkFontFallbacks =
   '"Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans Mono CJK SC", "Noto Sans CJK SC"';
 export const monoFonts = {
+  geist: `"Geist Mono Variable", "Cascadia Mono", "SFMono-Regular", Consolas, ${cjkFontFallbacks}, monospace`,
   system: `"Cascadia Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", ${cjkFontFallbacks}, monospace`,
   cascadia: `"Cascadia Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", ${cjkFontFallbacks}, monospace`,
   consolas: `Consolas, "SFMono-Regular", Menlo, Monaco, "Liberation Mono", ${cjkFontFallbacks}, monospace`,
@@ -74,7 +76,7 @@ export function parseAppearance(value: string | null): Appearance {
   const settings = JSON.parse(value);
   if (
     !settings ||
-    (settings.accent !== undefined && !['blue', 'green'].includes(settings.accent)) ||
+    (settings.accent !== undefined && !['teal', 'blue', 'green'].includes(settings.accent)) ||
     !['dark', 'light', 'system'].includes(settings.theme) ||
     !Object.prototype.hasOwnProperty.call(uiFonts, settings.uiFont) ||
     (settings.monoFont !== 'custom' &&
@@ -176,10 +178,10 @@ export function terminalTheme(palette: Appearance['terminalPalette'], dark: bool
   const useDark = palette === 'theme' ? dark : palette === 'dark';
   return useDark
     ? {
-        background: '#191a1c',
-        foreground: '#eeeef0',
-        cursor: '#91b5ff',
-        selectionBackground: '#334969',
+        background: '#101214',
+        foreground: '#e8ebed',
+        cursor: '#82d9cc',
+        selectionBackground: '#24443f',
         black: '#282c34',
         red: '#e88b88',
         green: '#8ed6b2',
@@ -198,10 +200,10 @@ export function terminalTheme(palette: Appearance['terminalPalette'], dark: bool
         brightWhite: '#ffffff',
       }
     : {
-        background: '#fcfcfd',
-        foreground: '#242529',
-        cursor: '#245fd5',
-        selectionBackground: '#dce7fb',
+        background: '#ffffff',
+        foreground: '#191d21',
+        cursor: '#006d68',
+        selectionBackground: '#c9eae6',
         black: '#202633',
         red: '#a52131',
         green: '#22613f',

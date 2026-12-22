@@ -4,7 +4,7 @@ import {
   DropdownMenu,
   DropdownSection,
   DropdownTrigger,
-} from '@heroui/react';
+} from '../../components/ui';
 import { useTranslation } from 'react-i18next';
 import { t as translate } from '../../i18n/index.ts';
 import type { LocalShell } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';

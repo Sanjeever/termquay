@@ -3,7 +3,7 @@ import { t as translate } from '../../i18n/index.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
-import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import {
   GetStorageStatus,
   SetStoragePassword,

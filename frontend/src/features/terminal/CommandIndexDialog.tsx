@@ -4,7 +4,7 @@ import { message as uiMessage } from '../../i18n/messages.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import { SaveSnippet } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { CommandIndexEntry } from './shellIntegration';
 

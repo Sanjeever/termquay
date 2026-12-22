@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Tooltip from '../Tooltip';
 import Icon from '../Icon';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { DropdownTrigger, DropdownMenu, DropdownItem } from '@heroui/react';
+import { DropdownTrigger, DropdownMenu, DropdownItem } from '../ui';
 import { Dropdown } from '../Popover';
 import {
   commandAttentionLabels,

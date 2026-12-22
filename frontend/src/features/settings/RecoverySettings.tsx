@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import Tooltip from '../../components/Tooltip';
 
 import { useEffect, useState } from 'react';
-import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '@heroui/react';
+import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import { ReadRecoveryDraft } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { RecoveryDraft } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import type useDraftRecovery from '../workspaces/useDraftRecovery';

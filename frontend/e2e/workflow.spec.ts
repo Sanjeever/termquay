@@ -98,7 +98,19 @@ test('address copy is independent of connection selection and excludes the port'
   page,
   context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await context.addInitScript(() => {
+    let copied = '';
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText(text: string) {
+          copied = text;
+        },
+        async readText() {
+          return copied;
+        },
+      },
+    });
+  });
   await page.route('**/wails/runtime*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: 'null' }),
   );

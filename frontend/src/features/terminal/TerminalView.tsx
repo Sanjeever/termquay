@@ -32,7 +32,7 @@ import {
   ModalBody,
   ModalFooter,
   PopoverContent,
-} from '@heroui/react';
+} from '../../components/ui';
 import { Dropdown, Popover } from '../../components/Popover';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';

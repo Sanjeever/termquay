@@ -11,7 +11,7 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from '@heroui/react';
+} from '../../components/ui';
 import type { LocalShell } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import {
   CloseLocalTerminal,

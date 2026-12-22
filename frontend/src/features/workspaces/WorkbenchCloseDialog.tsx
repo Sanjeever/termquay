@@ -2,7 +2,7 @@ import Modal from '../../components/Modal';
 import { eventError, errorMessage } from '../../lib/errors.ts';
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
-import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import type useWorkbenchClose from './useWorkbenchClose';
 
 export default function WorkbenchCloseDialog({

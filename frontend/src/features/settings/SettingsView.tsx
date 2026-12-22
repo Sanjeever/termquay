@@ -1,7 +1,7 @@
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { lazy, Suspense, useEffect, useRef } from 'react';
-import { Button } from '@heroui/react';
+import { Button } from '../../components/ui';
 import Tooltip from '../../components/Tooltip';
 import KeyboardSettings from './KeyboardSettings';
 import RecoverySettings from './RecoverySettings';

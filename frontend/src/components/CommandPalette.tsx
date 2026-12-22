@@ -2,7 +2,8 @@ import Modal from './Modal';
 import { t as translate } from '../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
-import { ModalContent, Input } from '@heroui/react';
+import { ModalContent, Input } from './ui';
+import { Kbd } from './ui/kbd';
 import Icon from './Icon';
 import { commandResults, commandKinds, type CommandKind } from '../lib/commands';
 
@@ -83,7 +84,7 @@ export default function CommandPalette({
           {command.detail && <small>{command.detail}</small>}
         </span>
         {command.shortcut && command.shortcut !== translate('common:unassigned') && (
-          <kbd>{command.shortcut}</kbd>
+          <Kbd>{command.shortcut}</Kbd>
         )}
       </div>
     );

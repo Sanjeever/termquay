@@ -276,7 +276,7 @@ test('custom font editing updates the preview and editors, persists across remou
   await user.click(screen.getByRole('button', { name: 'Restore defaults' }));
   expect(screen.queryByRole('textbox', { name: 'Font family' })).toBeNull();
   expect(JSON.parse(localStorage.getItem(appearanceKey)!)).toMatchObject({
-    monoFont: 'system',
+    monoFont: 'geist',
     customMonoFont: '',
   });
   expect(fontSize).toHaveBeenCalledWith(14);

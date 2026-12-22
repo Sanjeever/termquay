@@ -3,7 +3,7 @@ import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../../components/Tooltip';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@heroui/react';
+import { Button } from '../../components/ui';
 import useImageResource from './useImageResource';
 import ErrorNotice from '../../components/ErrorNotice';
 import { bytes } from './transferFormat';

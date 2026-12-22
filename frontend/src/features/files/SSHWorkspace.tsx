@@ -28,7 +28,7 @@ import {
   ModalContent,
   ModalFooter,
   ModalHeader,
-} from '@heroui/react';
+} from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
 import { Stream } from '@wailsio/runtime';
 import {

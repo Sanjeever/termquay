@@ -1,6 +1,5 @@
 import ReactDOM from 'react-dom/client';
 import { useRef, useState } from 'react';
-import { HeroUIProvider } from '@heroui/react';
 import { AppearanceProvider, useAppearance } from '../src/features/settings/AppearanceProvider';
 import { appearanceKey, defaultAppearance } from '../src/features/settings/appearance';
 import LocalTerminalWorkspace, {
@@ -71,10 +70,8 @@ function Fixture() {
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <AppearanceProvider>
-    <HeroUIProvider disableAnimation disableRipple>
-      <main className="app-shell">
-        <Fixture />
-      </main>
-    </HeroUIProvider>
+    <main className="app-shell">
+      <Fixture />
+    </main>
   </AppearanceProvider>,
 );

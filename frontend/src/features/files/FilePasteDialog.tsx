@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { t } from '../../i18n';
-import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import Modal from '../../components/Modal';
 import SelectControl from '../../components/SelectControl';
 import { useMessageState } from '../../i18n/useMessageState';

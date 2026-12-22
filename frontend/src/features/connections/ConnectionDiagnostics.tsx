@@ -3,7 +3,7 @@ import { t as translate } from '../../i18n/index.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@heroui/react';
+import { Button } from '../../components/ui';
 import { CheckSSHFileAccess } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { ConnectionStep } from '../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models';
 import { errorMessage } from '../../lib/errors';

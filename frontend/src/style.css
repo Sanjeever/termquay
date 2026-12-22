@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 @import './styles/tokens.css';
 @import './styles/scrollbars.css';
 @import './styles/workbench.css';
@@ -8,8 +10,9 @@
 @import './styles/monitor-transfers.css';
 @import './styles/settings-dialogs.css';
 @import './styles/ai.css';
-@plugin "../hero.js";
-@source "../node_modules/@heroui/theme/dist/**/*.{js,ts,jsx,tsx}";
+@import './styles/controls.css';
+@import './styles/overlays.css';
+@import './styles/motion.css';
 @custom-variant dark (&:is(.dark *));
 
 @media (max-width: 1100px) {

@@ -2,7 +2,7 @@ import Modal from '../../components/Modal';
 import { t as translate } from '../../i18n/index.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { useTranslation } from 'react-i18next';
-import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 
 export type HostTrust = {
   host: string;

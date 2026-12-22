@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import BackupRecoverySettings from './BackupRecoverySettings';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Button, Input } from '@heroui/react';
+import { Button, Input } from '../../components/ui';
 import {
   BackupNow,
   CheckSavedWebDAV,

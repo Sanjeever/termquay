@@ -43,9 +43,9 @@ func TestPortableLocalEditor(t *testing.T) {
 
 func TestPortableAccent(t *testing.T) {
 	base := `"theme":"system","uiFont":"system","monoFont":"system","terminalPalette":"theme"`
-	for _, accent := range []string{`"blue"`, `"green"`, `"unknown"`, `null`} {
+	for _, accent := range []string{`"teal"`, `"blue"`, `"green"`, `"unknown"`, `null`} {
 		err := validatePortableUI(map[string]string{"appearance": "{" + base + `,"accent":` + accent + "}"})
-		if valid := accent == `"blue"` || accent == `"green"`; (err == nil) != valid {
+		if valid := accent == `"teal"` || accent == `"blue"` || accent == `"green"`; (err == nil) != valid {
 			t.Fatalf("accent %s: %v", accent, err)
 		}
 	}

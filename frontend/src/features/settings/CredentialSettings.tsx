@@ -4,7 +4,14 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button, Input, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import {
+  Button,
+  Input,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from '../../components/ui';
 import {
   ListCredentialReferences,
   UpdateCredential,

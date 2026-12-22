@@ -35,7 +35,7 @@ import {
   ModalFooter,
   PopoverTrigger,
   PopoverContent,
-} from '@heroui/react';
+} from '../../components/ui';
 import { Dropdown, Popover } from '../../components/Popover';
 import {
   DeleteConnection,

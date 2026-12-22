@@ -5,7 +5,14 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Input, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import {
+  Button,
+  Input,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from '../../components/ui';
 import { ListTmuxSessions } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { TmuxSession } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import { shellQuote } from './shellIntegration';

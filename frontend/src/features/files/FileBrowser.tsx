@@ -24,7 +24,7 @@ import {
   ModalContent,
   ModalHeader,
   ModalFooter,
-} from '@heroui/react';
+} from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
 import Tooltip from '../../components/Tooltip';
 import {

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Button } from '@heroui/react';
+import { Button } from '../../components/ui';
 import { Events } from '@wailsio/runtime';
 import { useTranslation } from 'react-i18next';
 import {

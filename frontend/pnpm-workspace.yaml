@@ -1,5 +1,4 @@
 allowBuilds:
-  '@heroui/shared-utils': false
   '@tailwindcss/oxide': true
 minimumReleaseAgeExclude:
   - '@oxfmt/binding-android-arm-eabi@0.78.0'
@@ -42,9 +41,6 @@ minimumReleaseAgeExclude:
   - '@oxlint/binding-win32-x64-msvc@1.93.0'
   - oxfmt@0.78.0
   - oxlint@1.93.0
-overrides:
-  motion-dom: 12.23.23
-  motion-utils: 12.23.6
 patchedDependencies:
   '@devolutions/iron-remote-desktop@0.11.0': patches/@devolutions__iron-remote-desktop@0.11.0.patch
   '@xterm/addon-webgl@0.19.0': patches/@xterm__addon-webgl@0.19.0.patch

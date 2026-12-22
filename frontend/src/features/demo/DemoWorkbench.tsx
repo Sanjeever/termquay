@@ -4,7 +4,7 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Button, DropdownItem, DropdownMenu, DropdownTrigger } from '@heroui/react';
+import { Button, DropdownItem, DropdownMenu, DropdownTrigger } from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
 import Tooltip from '../../components/Tooltip';
 import { Events, System } from '@wailsio/runtime';

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import SelectControl from '../../components/SelectControl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '@heroui/react';
+import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import {
   PreviewDirectorySyncFiltered,
   CancelDirectorySyncPreview,

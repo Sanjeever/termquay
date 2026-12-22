@@ -12,7 +12,7 @@ import {
   type Ref,
   type SyntheticEvent,
 } from 'react';
-import { Tooltip as HeroTooltip, type TooltipProps } from '@heroui/react';
+import * as Primitive from '@radix-ui/react-tooltip';
 
 let current: { dismiss(): void } | undefined;
 export const tooltipDelay = 600;
@@ -23,7 +23,7 @@ type Props = Omit<TriggerProps, 'children' | 'content'> & {
   children: ReactElement<TriggerProps>;
   content?: ReactNode;
   isDisabled?: boolean;
-  placement?: TooltipProps['placement'];
+  placement?: Primitive.TooltipContentProps['side'];
 };
 
 export default forwardRef<HTMLElement, Props>(function Tooltip(
@@ -151,56 +151,61 @@ export default forwardRef<HTMLElement, Props>(function Tooltip(
   if (children.props.disabled) props.disabled = true;
   if (!content) return cloneElement(children, { ...props, ref: setTrigger });
   return (
-    <HeroTooltip
-      content={
-        <div
-          ref={body}
-          className="app-tooltip-body"
-          onPointerEnter={keepOpen}
-          onPointerLeave={leave}
-        >
-          {content}
-        </div>
-      }
-      className="app-tooltip"
-      placement={placement}
-      isDisabled={isDisabled}
-      isOpen={open && !disabled.current}
-      onOpenChange={() => {}}
-      delay={tooltipDelay}
-      closeDelay={closeDelay}
-      disableAnimation
-    >
-      {cloneElement(children, {
-        ...props,
-        ref: setTrigger,
-        onPointerEnter: (event) => {
-          props.onPointerEnter?.(event);
-          if (event.pointerType !== 'touch' && !event.buttons) enter(event.currentTarget);
-        },
-        onPointerLeave: (event) => {
-          props.onPointerLeave?.(event);
-          if (!body.current?.contains(event.relatedTarget as Node | null)) leave();
-        },
-        onPointerDown: (event) => {
-          pointerFocus.current = true;
-          props.onPointerDown?.(event);
-        },
-        onFocus: (event) => {
-          props.onFocus?.(event);
-          if (
-            !pointerFocus.current &&
-            event.target instanceof HTMLElement &&
-            event.target.matches(':focus-visible')
-          )
-            enter(event.currentTarget, true);
-        },
-        onBlur: (event) => {
-          props.onBlur?.(event);
-          pointerFocus.current = false;
-          dismiss();
-        },
-      })}
-    </HeroTooltip>
+    <Primitive.Provider delayDuration={tooltipDelay} skipDelayDuration={0}>
+      <Primitive.Root open={open && !unavailable} disableHoverableContent>
+        <Primitive.Trigger asChild>
+          {cloneElement(children, {
+            ...props,
+            ref: setTrigger,
+            onPointerEnter: (event) => {
+              props.onPointerEnter?.(event);
+              if (event.pointerType !== 'touch' && !event.buttons) enter(event.currentTarget);
+            },
+            onPointerLeave: (event) => {
+              props.onPointerLeave?.(event);
+              if (!body.current?.contains(event.relatedTarget as Node | null)) leave();
+            },
+            onPointerDown: (event) => {
+              pointerFocus.current = true;
+              props.onPointerDown?.(event);
+            },
+            onFocus: (event) => {
+              props.onFocus?.(event);
+              if (
+                !pointerFocus.current &&
+                event.target instanceof HTMLElement &&
+                event.target.matches(':focus-visible')
+              )
+                enter(event.currentTarget, true);
+            },
+            onBlur: (event) => {
+              props.onBlur?.(event);
+              pointerFocus.current = false;
+              dismiss();
+            },
+          })}
+        </Primitive.Trigger>
+        {open && !unavailable && (
+          <Primitive.Portal container={document.fullscreenElement}>
+            <Primitive.Content
+              side={placement}
+              sideOffset={5}
+              collisionPadding={8}
+              className="app-tooltip"
+              aria-label={typeof content === 'string' ? content : undefined}
+            >
+              <div
+                ref={body}
+                className="app-tooltip-body"
+                onPointerEnter={keepOpen}
+                onPointerLeave={leave}
+              >
+                {content}
+              </div>
+            </Primitive.Content>
+          </Primitive.Portal>
+        )}
+      </Primitive.Root>
+    </Primitive.Provider>
   );
 });

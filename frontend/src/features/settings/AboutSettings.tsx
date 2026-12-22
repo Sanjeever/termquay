@@ -16,7 +16,7 @@ import {
   ModalHeader,
   Progress,
   Switch,
-} from '@heroui/react';
+} from '../../components/ui';
 import Markdown from 'react-markdown';
 import {
   GetLicenseFiles,

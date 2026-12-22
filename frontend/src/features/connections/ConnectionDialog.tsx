@@ -5,7 +5,14 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import SelectControl from '../../components/SelectControl';
 import { useEffect, useRef, useState } from 'react';
-import { Button, Input, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import {
+  Button,
+  Input,
+  ModalBody,
+  ModalContent,
+  ModalFooter,
+  ModalHeader,
+} from '../../components/ui';
 import {
   SaveConnection,
   GetConnectionPassword,

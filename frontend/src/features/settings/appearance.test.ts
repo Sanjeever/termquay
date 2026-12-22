@@ -9,8 +9,11 @@ import {
   terminalTheme,
 } from './appearance.ts';
 
-test('accent defaults preserve the existing blue theme and green persists', () => {
+test('Graphite uses bundled fonts and teal while saved customizations survive', () => {
   const { accent, ...legacy } = defaultAppearance;
+  assert.equal(accent, 'teal');
+  assert.match(monospaceFont(defaultAppearance), /Geist Mono/);
+  assert.equal(parseAppearance(JSON.stringify({ ...legacy, accent: 'blue' })).accent, 'blue');
   assert.equal(parseAppearance(JSON.stringify(legacy)).accent, accent);
   assert.equal(parseAppearance(JSON.stringify({ ...legacy, accent: 'green' })).accent, 'green');
   assert.throws(() => parseAppearance(JSON.stringify({ ...legacy, accent: 'unknown' })));

@@ -3,7 +3,7 @@ import { t as translate, currentLocale } from '../../i18n/index.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, ModalBody, ModalContent, ModalHeader, ModalFooter } from '@heroui/react';
+import { Button, ModalBody, ModalContent, ModalHeader, ModalFooter } from '../../components/ui';
 import { Browser } from '@wailsio/runtime';
 import { commandByName, detailedCommandCount, posixCommands } from './posixCommands';
 import ErrorNotice from '../../components/ErrorNotice';

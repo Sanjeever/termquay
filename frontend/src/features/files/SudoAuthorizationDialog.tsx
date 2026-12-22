@@ -2,7 +2,7 @@ import Modal from '../../components/Modal';
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '@heroui/react';
+import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../../components/ui';
 import SelectControl from '../../components/SelectControl';
 
 export type SudoAuthorization = { path: string; encoding: string; password: string };

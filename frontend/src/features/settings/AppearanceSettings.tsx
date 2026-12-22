@@ -1,7 +1,7 @@
 import SelectControl from '../../components/SelectControl';
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
-import { Button, Switch } from '@heroui/react';
+import { Button, Switch } from '../../components/ui';
 import { useAppearance } from './AppearanceProvider';
 import {
   defaultAppearance,
@@ -78,11 +78,12 @@ export default function AppearanceSettings({
             <label htmlFor="appearance-accent">{translate('settings:accentColor')}</label>
             <SelectControl
               id="appearance-accent"
-              value={appearance.accent || 'blue'}
+              value={appearance.accent ?? defaultAppearance.accent}
               onChange={(event) =>
-                update({ ...appearance, accent: event.target.value as 'blue' | 'green' })
+                update({ ...appearance, accent: event.target.value as Appearance['accent'] })
               }
             >
+              <option value="teal">{translate('settings:tealAccent')}</option>
               <option value="blue">{translate('settings:blueAccent')}</option>
               <option value="green">{translate('settings:greenAccent')}</option>
             </SelectControl>
@@ -96,6 +97,7 @@ export default function AppearanceSettings({
                 update({ ...appearance, uiFont: e.target.value as Appearance['uiFont'] })
               }
             >
+              <option value="geist">Geist</option>
               <option value="system">{translate('settings:systemDefault')}</option>
               <option value="yahei">{translate('settings:microsoftYaHei')}</option>
               <option value="pingfang">{translate('settings:pingFangSC')}</option>
@@ -148,6 +150,7 @@ export default function AppearanceSettings({
                   update({ ...appearance, monoFont: e.target.value as Appearance['monoFont'] })
                 }
               >
+                <option value="geist">Geist Mono</option>
                 <option value="system">{translate('settings:systemMonospace')}</option>
                 <option value="cascadia">Cascadia Mono</option>
                 <option value="consolas">Consolas</option>
@@ -319,6 +322,7 @@ export default function AppearanceSettings({
             update({
               ...appearance,
               theme: defaultAppearance.theme,
+              accent: defaultAppearance.accent,
               uiFont: defaultAppearance.uiFont,
               uiZoom: defaultAppearance.uiZoom,
               compactSSH: defaultAppearance.compactSSH,

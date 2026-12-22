@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage, eventError } from '../../lib/errors.ts';
 import SelectControl from '../../components/SelectControl';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@heroui/react';
+import { Button } from '../../components/ui';
 import {
   StartTunnel,
   ListTunnels,

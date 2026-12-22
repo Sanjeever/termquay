@@ -4,7 +4,7 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 
 import { useState } from 'react';
-import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '@heroui/react';
+import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import type {
   WorkspaceLayout,
   WorkspaceLayoutEntry,

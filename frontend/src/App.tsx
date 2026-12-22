@@ -19,7 +19,6 @@ import {
   useState,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { AnimatePresence } from 'framer-motion';
 import { Browser, Events, System } from '@wailsio/runtime';
 import {
   Button,
@@ -30,7 +29,7 @@ import {
   ModalHeader,
   ModalBody,
   ModalFooter,
-} from '@heroui/react';
+} from './components/ui';
 import { Dropdown } from './components/Popover';
 import Tooltip from './components/Tooltip';
 import {
@@ -2250,31 +2249,29 @@ export default function App() {
   }, [menuState, demoScene, setPreferenceError]);
   const transferPanel = (
     <Suspense fallback={<div role="status">{translate('common:loadingTransfers')}</div>}>
-      <AnimatePresence initial={false}>
-        {(filesOpen ? filesTransfersOpen : transfersOpen) && (
-          <TransferPanel
-            tasks={transfers}
-            reveal={transferReveal}
-            height={transferHeight}
-            onHeight={setTransferHeight}
-            onClose={() => (filesOpen ? setFilesTransfersOpen(false) : setTransfersOpen(false))}
-            onLocate={(workspace, directory) => {
-              const target = workspaces.find((item) => item.sessionID === workspace);
-              if (target) {
-                select(target.id);
-                target.ssh?.current?.locateDirectory(directory);
-              }
-            }}
-            workspaces={workspaces
-              .filter((workspace) => workspace.sessionID && workspace.state === 'connected')
-              .map((workspace) => ({
-                id: workspace.sessionID!,
-                name: workspace.name,
-                target: `${workspace.connection?.username}@${workspace.connection?.host?.includes(':') ? '[' + workspace.connection.host + ']' : workspace.connection?.host}:${workspace.connection?.port}`,
-              }))}
-          />
-        )}
-      </AnimatePresence>
+      {(filesOpen ? filesTransfersOpen : transfersOpen) && (
+        <TransferPanel
+          tasks={transfers}
+          reveal={transferReveal}
+          height={transferHeight}
+          onHeight={setTransferHeight}
+          onClose={() => (filesOpen ? setFilesTransfersOpen(false) : setTransfersOpen(false))}
+          onLocate={(workspace, directory) => {
+            const target = workspaces.find((item) => item.sessionID === workspace);
+            if (target) {
+              select(target.id);
+              target.ssh?.current?.locateDirectory(directory);
+            }
+          }}
+          workspaces={workspaces
+            .filter((workspace) => workspace.sessionID && workspace.state === 'connected')
+            .map((workspace) => ({
+              id: workspace.sessionID!,
+              name: workspace.name,
+              target: `${workspace.connection?.username}@${workspace.connection?.host?.includes(':') ? '[' + workspace.connection.host + ']' : workspace.connection?.host}:${workspace.connection?.port}`,
+            }))}
+        />
+      )}
     </Suspense>
   );
   const attemptError = errorMessage(eventError(attempt));

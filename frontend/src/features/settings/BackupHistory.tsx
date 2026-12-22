@@ -3,7 +3,7 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../lib/errors';
 import { useEffect, useRef, useState } from 'react';
-import { Button, Input } from '@heroui/react';
+import { Button, Input } from '../../components/ui';
 import {
   GetBackupDeviceAliases,
   GetSnapshotDetails,

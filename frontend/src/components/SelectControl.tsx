@@ -6,10 +6,11 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ReactElement,
+  type ComponentProps,
   type SelectHTMLAttributes,
 } from 'react';
-import { Select, SelectItem } from '@heroui/react';
+import * as Select from '@radix-ui/react-select';
+import { Check, ChevronDown } from 'lucide-react';
 import Tooltip from './Tooltip';
 
 export default function SelectControl({
@@ -23,19 +24,18 @@ export default function SelectControl({
   ...props
 }: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'multiple' | 'size'>) {
   const { i18n } = useTranslation();
-  const options = Children.toArray(children).filter(isValidElement) as ReactElement<{
-    value?: string;
-    children: string;
-    disabled?: boolean;
-  }>[];
-  const [selected, setSelected] = useState(String(defaultValue ?? options[0]?.props.value ?? ''));
+  const options = Children.toArray(children).flatMap((child) => {
+    if (!isValidElement<ComponentProps<'option'>>(child)) return [];
+    const text = Children.toArray(child.props.children).join('');
+    return [{ text, value: String(child.props.value ?? text), disabled: child.props.disabled }];
+  });
+  const [selected, setSelected] = useState(String(defaultValue ?? options[0]?.value ?? ''));
   const native = useRef<HTMLSelectElement>(null);
-  const [portal, setPortal] = useState<HTMLElement>();
+  const trigger = useRef<HTMLButtonElement>(null);
   const ariaLabel = props['aria-label'];
   const [label, setLabel] = useState(props['aria-label'] || title || translate('common:select'));
   const [invalid, setInvalid] = useState(false);
   useLayoutEffect(() => {
-    setPortal(native.current?.closest<HTMLElement>('[role=dialog], details') || document.body);
     if (ariaLabel || title) {
       setLabel(ariaLabel || title!);
       return;
@@ -53,6 +53,7 @@ export default function SelectControl({
     setLabel(text || translate('common:select'));
   }, [id, ariaLabel, title, i18n.resolvedLanguage]);
   const current = String(value ?? selected);
+  const active = options.find((option) => option.value === current);
   return (
     <>
       <select
@@ -67,9 +68,7 @@ export default function SelectControl({
           setInvalid(true);
           const details = native.current?.closest('details');
           if (details) details.open = true;
-          requestAnimationFrame(() =>
-            native.current?.nextElementSibling?.querySelector<HTMLButtonElement>('button')?.focus(),
-          );
+          requestAnimationFrame(() => trigger.current?.focus());
         }}
         onChange={(event) => {
           setInvalid(false);
@@ -79,47 +78,66 @@ export default function SelectControl({
       >
         {children}
       </select>
-      <Tooltip content={title} isDisabled={props.disabled}>
-        <Select
-          id={id}
-          aria-label={label}
-          aria-required={props.required}
-          isInvalid={invalid}
-          errorMessage={translate('common:select2', { value1: label })}
-          validationBehavior="aria"
-          disableAnimation
-          popoverProps={{ portalContainer: portal }}
-          scrollShadowProps={{ hideScrollBar: false }}
-          className={`select-control ${className || ''}`}
-          classNames={{
-            trigger: 'select-trigger',
-            value: 'select-value',
-            popoverContent: 'select-popover',
-            listbox: 'select-options',
-          }}
-          size="sm"
-          variant="bordered"
-          isDisabled={props.disabled}
-          disallowEmptySelection
-          selectedKeys={[current || '__empty__']}
-          onSelectionChange={(keys) => {
-            const key = Array.from(keys)[0];
-            if (key === undefined || !native.current) return;
-            native.current.value = key === '__empty__' ? '' : String(key);
+      <span className={`select-control ${className || ''}`}>
+        <Select.Root
+          disabled={props.disabled}
+          value={`value:${current}`}
+          onValueChange={(key) => {
+            if (!native.current) return;
+            // Radix reserves the empty string. Prefix all values, including user-defined tags.
+            native.current.value = key.slice('value:'.length);
             native.current.dispatchEvent(new Event('change', { bubbles: true }));
           }}
         >
-          {options.map((option) => (
-            <SelectItem
-              key={option.props.value || '__empty__'}
-              textValue={option.props.children}
-              isDisabled={option.props.disabled}
+          <Tooltip content={title} isDisabled={props.disabled}>
+            <Select.Trigger
+              ref={trigger}
+              id={id}
+              className="select-trigger"
+              role="button"
+              aria-haspopup="listbox"
+              aria-autocomplete={undefined}
+              aria-label={[active?.text, label].filter(Boolean).join(' ')}
+              aria-invalid={invalid || undefined}
             >
-              {option.props.children}
-            </SelectItem>
-          ))}
-        </Select>
-      </Tooltip>
+              <span className="select-value">{active?.text}</span>
+              <Select.Icon asChild>
+                <ChevronDown size={14} />
+              </Select.Icon>
+            </Select.Trigger>
+          </Tooltip>
+          <Select.Portal container={document.fullscreenElement}>
+            <Select.Content
+              className="select-popover"
+              position="popper"
+              sideOffset={4}
+              collisionPadding={8}
+              aria-label={label}
+            >
+              <Select.Viewport className="select-options">
+                {options.map((option) => (
+                  <Select.Item
+                    key={option.value}
+                    value={`value:${option.value}`}
+                    disabled={option.disabled}
+                    textValue={option.text}
+                  >
+                    <Select.ItemText>{option.text}</Select.ItemText>
+                    <Select.ItemIndicator>
+                      <Check size={14} aria-hidden />
+                    </Select.ItemIndicator>
+                  </Select.Item>
+                ))}
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
+        {invalid && (
+          <span className="error" role="alert">
+            {translate('common:select2', { value1: label })}
+          </span>
+        )}
+      </span>
     </>
   );
 }

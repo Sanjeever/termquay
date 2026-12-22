@@ -23,7 +23,7 @@ func validatePortableUI(values map[string]string) error {
 			if err := json.Unmarshal([]byte(value), &settings); err != nil || settings == nil {
 				return appmessage.New("backend:invalidAppearanceSettings", "外观设置无效")
 			}
-			for field, options := range map[string]string{"theme": "dark|light|system", "uiFont": "system|yahei|pingfang", "monoFont": "system|cascadia|consolas|jetbrains|custom", "terminalPalette": "theme|dark|light|one-dark|tokyo-night"} {
+			for field, options := range map[string]string{"theme": "dark|light|system", "uiFont": "geist|system|yahei|pingfang", "monoFont": "geist|system|cascadia|consolas|jetbrains|custom", "terminalPalette": "theme|dark|light|one-dark|tokyo-night"} {
 				var selected string
 				if err := json.Unmarshal(settings[field], &selected); err != nil || !slices.Contains(strings.Split(options, "|"), selected) {
 					return appmessage.New("backend:invalidAppearanceSettingsField", "外观设置字段无效")
@@ -37,7 +37,7 @@ func validatePortableUI(values map[string]string) error {
 			}
 			if raw, ok := settings["accent"]; ok {
 				var accent string
-				if err := json.Unmarshal(raw, &accent); err != nil || !slices.Contains([]string{"blue", "green"}, accent) {
+				if err := json.Unmarshal(raw, &accent); err != nil || !slices.Contains([]string{"teal", "blue", "green"}, accent) {
 					return appmessage.New("backend:invalidAppearanceSettingsField", "外观设置字段无效")
 				}
 			}

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@heroui/react';
+import { Button } from '../../components/ui';
 import { t as translate } from '../../i18n/index.ts';
 import { defaultLogViewOptions } from '../files/logView';
 import LogSourcePane, { type LogSource } from '../logs/LogSourcePane';

@@ -5,7 +5,7 @@ import { message as uiMessage } from '../../i18n/messages.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
-import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '@heroui/react';
+import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import type { Snippet } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import { expandSnippet, snippetParameters } from '../../lib/snippets';
 export default function SnippetInsertDialog({

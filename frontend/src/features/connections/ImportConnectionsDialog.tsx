@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import SelectControl from '../../components/SelectControl';
 import KnownHostsImportDialog from '../settings/KnownHostsImportDialog';
 import { useEffect, useState } from 'react';
-import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '@heroui/react';
+import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import {
   SelectSSHImport,
   SelectSessionImport,

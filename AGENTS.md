@@ -18,7 +18,7 @@ Choose context relevant to the task:
 
 ## Implementation boundaries
 
-- Keep Go, Wails v3, React, TypeScript, Vite, Tailwind CSS, HeroUI, pnpm and Go Modules. Check compatibility when upgrading dependencies; keep toolchain configuration local to this project.
+- Keep Go, Wails v3, React, TypeScript, Vite, Tailwind CSS, pnpm and Go Modules. Use the local shadcn/ui components with Radix primitives, Lucide icons and bundled Geist fonts. Check compatibility when upgrading dependencies and keep toolchain configuration local to this project.
 - Go owns networking, authentication, sessions, transfers, collection, storage and backups. React owns views, interactions and editing drafts. Use standard libraries or established dependencies for protocols, encryption and mature file formats; do not replace application protocols with CLI subprocesses.
 - Preserve end-to-end backpressure, channel isolation, lifecycle, identity verification, credential and recovery contracts. Distinguish intended capabilities from implemented ones.
 - Read affected code and direct callers before editing. Make focused changes that solve the task completely. Avoid unrelated refactoring, formatting, dependency upgrades and speculative architecture.

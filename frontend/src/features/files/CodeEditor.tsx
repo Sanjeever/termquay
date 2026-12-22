@@ -3,7 +3,7 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { DropdownTrigger, DropdownMenu, DropdownSection, DropdownItem } from '@heroui/react';
+import { DropdownTrigger, DropdownMenu, DropdownSection, DropdownItem } from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
 import Tooltip from '../../components/Tooltip';
 import { Compartment, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state';
