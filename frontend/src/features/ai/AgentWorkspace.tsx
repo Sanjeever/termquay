@@ -18,11 +18,13 @@ import { AIText } from './AIConversation';
 import '../../styles/agent-workspace.css';
 
 export default function AgentWorkspace({
+  onSettings,
   targets,
   visible,
 }: {
   targets: { id: string; name: string; address: string }[];
   visible: boolean;
+  onSettings(): void;
 }) {
   const { i18n } = useTranslation();
   const { settings, error: settingsError } = useAISettings();
@@ -151,7 +153,14 @@ export default function AgentWorkspace({
         ))}
       </aside>
       <section className="agent-job">
-        {!settings?.enabled && <p role="status">{settingsError || t('ai:jobDisabled')}</p>}
+        {!settings?.enabled && (
+          <div role="status">
+            {settingsError || t('ai:jobDisabled')}
+            <Button size="sm" variant="bordered" onPress={onSettings}>
+              {t('common:openSettings')}
+            </Button>
+          </div>
+        )}
         {!job ? (
           <>
             <h2>{t('ai:newJob')}</h2>

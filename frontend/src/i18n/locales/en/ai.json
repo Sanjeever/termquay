@@ -12,7 +12,7 @@
   "catalogWindow": "{{count}} tokens",
   "catalogReasoning": "Reasoning",
   "catalogHelp": "Suggestions are offline. Confirm availability with your provider.",
-  "jobs": "Agent workspace",
+  "jobs": "AI workspace",
   "jobPrompt": "Investigation question",
   "newJob": "New investigation",
   "noTargets": "Connect an SSH workspace to investigate a host.",

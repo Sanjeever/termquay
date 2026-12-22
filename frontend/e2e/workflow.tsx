@@ -21,6 +21,9 @@ import '../src/style.css';
 
 const parameters = new URLSearchParams(location.search);
 const demoScene = parameters.get('scene');
+function openAISettings() {
+  location.search = '?scene=agent-settings';
+}
 if (demoScene === 'ssh') {
   Reflect.get(window, '_wails').streamFactory = (name: string) => {
     const socket = new WebSocket(`ws://${location.host}/ssh-fixture/${name}`);
@@ -214,6 +217,7 @@ function SSHFixture() {
       </div>
       <div className="workspace" hidden={files}>
         <SSHWorkspace
+          onAISettings={openAISettings}
           id="ssh-view"
           sessionID={sessionID}
           connectionID="connection-a"
@@ -274,6 +278,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     ) : demoScene === 'agent' ? (
       <div style={{ height: '100vh' }}>
         <AgentWorkspace
+          onSettings={openAISettings}
           visible
           targets={[
             { id: 'one', name: 'Alpha', address: 'one.example.invalid' },

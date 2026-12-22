@@ -111,6 +111,7 @@ export type SSHWorkspaceHandle = {
   showFiles(focusPath?: boolean): void;
   locateDirectory(path: string): void;
   toggleMonitor(): void;
+  toggleAI(): void;
   toggleFocus(): void;
   terminalAction(action: TerminalAction): void;
 };
@@ -137,6 +138,7 @@ const SSHWorkspace = forwardRef<
     automaticReconnect: boolean;
     onCancelReconnect(): void;
     onDocker?(): void;
+    onAISettings(): void;
     onTransfers?(directory: string, selected: string[]): void;
     onSnippets(draftTerminal?: string): void;
     busy: boolean;
@@ -162,6 +164,7 @@ const SSHWorkspace = forwardRef<
     automaticReconnect,
     onCancelReconnect,
     onDocker,
+    onAISettings,
     onTransfers,
     onSnippets,
     busy,
@@ -1038,6 +1041,11 @@ const SSHWorkspace = forwardRef<
     else setMonitorOpen(!monitorShown);
   }
   function toggleAI() {
+    if (state !== 'connected' || aiSettings.locked) return;
+    if (!aiEnabled) {
+      onAISettings();
+      return;
+    }
     setFocus(false);
     if (!aiShown) setPreferredDock('ai');
     setTunnelsOpen(false);
@@ -1522,6 +1530,7 @@ const SSHWorkspace = forwardRef<
       }));
     },
     toggleMonitor,
+    toggleAI,
     terminalAction: (action) => terminalHandles.current.get(active)?.action(action),
     toggleFocus: () => setFocus((prev) => !prev),
     async prepareReconnect() {
@@ -1732,6 +1741,15 @@ const SSHWorkspace = forwardRef<
       }}
     >
       <WorkspaceToolbar
+        assistant={{
+          id: 'ai',
+          label: translate('files:aIAssistant'),
+          icon: 'sparkles',
+          active: aiShown,
+          disabled: state !== 'connected' || aiSettings.locked,
+          buttonRef: aiToggle,
+          onClick: toggleAI,
+        }}
         files={{
           id: 'files',
           label: translate('files:files'),
@@ -1767,19 +1785,6 @@ const SSHWorkspace = forwardRef<
             disabled: state !== 'connected' || !terminals.includes(active),
             onClick: () => onSnippets(),
           },
-          ...(aiEnabled
-            ? [
-                {
-                  id: 'ai',
-                  label: translate('files:aIAssistant'),
-                  icon: 'sparkles' as const,
-                  active: aiShown,
-                  disabled: state !== 'connected',
-                  buttonRef: aiToggle,
-                  onClick: toggleAI,
-                },
-              ]
-            : []),
           {
             id: 'tunnels',
             label: translate('files:portForwarding'),

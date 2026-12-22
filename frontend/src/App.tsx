@@ -666,6 +666,14 @@ export default function App() {
     });
     select(commandTasksTabID);
   }
+  function openAgent() {
+    setAgentTab(true);
+    select(agentTabID);
+  }
+  function openAISettings() {
+    setSettingsSection('ai');
+    setSettings(true);
+  }
   function openLogs(source?: LogSource) {
     if (!logsTab)
       setLogsInitial(source?.workspace || (current?.ssh ? current.sessionID : undefined));
@@ -1102,7 +1110,7 @@ export default function App() {
         (d) =>
           shortcutKey(shortcuts[d.id]) === key &&
           (d.id !== 'lineBreak' || current?.local) &&
-          (d.id !== 'focusRemotePath' || current?.ssh) &&
+          ((d.id !== 'focusRemotePath' && d.id !== 'toggleAI') || current?.ssh) &&
           (d.scope === 'app' ||
             (d.scope === 'workspace' && !settings && (current?.ssh || current?.local)) ||
             (d.scope === 'local' && !settings && current?.local) ||
@@ -1127,6 +1135,7 @@ export default function App() {
       } else if (action.id === 'closeTab') shortcutActions.current.closeCurrentTab();
       else if (action.id === 'closeWorkspace') shortcutActions.current.closeWorkspace();
       else if (action.id === 'focusRemotePath') current?.ssh?.current?.showFiles(true);
+      else if (action.id === 'toggleAI') current?.ssh?.current?.toggleAI();
       else if (action.id === 'nextWorkspace' || action.id === 'previousWorkspace') {
         const ids = [
           '',
@@ -1636,6 +1645,10 @@ export default function App() {
           <Icon name="workspaceSet" />
         </button>
       </Tooltip>
+      <button className="session-tool" aria-pressed={agentOpen} onClick={openAgent}>
+        <Icon name="sparkles" width="15" />
+        {translate('ai:jobs')}
+      </button>
       <Dropdown>
         <DropdownTrigger>
           <button className="session-tool" aria-label={translate('common:workbenchTools')}>
@@ -1647,10 +1660,7 @@ export default function App() {
           aria-label={translate('common:workbenchTools')}
           onAction={(key) => {
             if (key === 'execute') openCommandTasks();
-            else if (key === 'agent') {
-              setAgentTab(true);
-              select(agentTabID);
-            } else if (key === 'inspect') openCommandTasks('inspect');
+            else if (key === 'inspect') openCommandTasks('inspect');
             else if (key === 'history') openCommandTasks('history');
             else if (key === 'logs') openLogs();
             else if (key === 'docker') openDocker();
@@ -1661,7 +1671,6 @@ export default function App() {
           <DropdownItem key="execute">{translate('common:multiHostOperations')}</DropdownItem>
           <DropdownItem key="inspect">{translate('common:multiHostInspection')}</DropdownItem>
           <DropdownItem key="history">{translate('common:taskHistory')}</DropdownItem>
-          <DropdownItem key="agent">{translate('ai:jobs')}</DropdownItem>
           <DropdownItem key="logs">{translate('common:multiSourceLogs')}</DropdownItem>
           <DropdownItem key="docker">Docker</DropdownItem>
           <DropdownItem key="files">{translate('files:fileTransfers')}</DropdownItem>
@@ -1768,17 +1777,13 @@ export default function App() {
           },
         ]
       : []),
-    ...(agentTab
-      ? [
-          {
-            id: 'workspace-agent',
-            label: translate('ai:jobs'),
-            kind: 'workspace' as const,
-            priority: workspacePriority(agentTabID),
-            run: () => select(agentTabID),
-          },
-        ]
-      : []),
+    {
+      id: 'workspace-agent',
+      label: translate('ai:jobs'),
+      kind: agentTab ? 'workspace' : 'command',
+      priority: workspacePriority(agentTabID),
+      run: openAgent,
+    },
     ...(commandTasksTab
       ? [
           {
@@ -1913,6 +1918,13 @@ export default function App() {
             run: () => current.ssh?.current?.showFiles(true),
           },
           {
+            id: 'toggle-ai',
+            label: translate('ai:aIAssistant'),
+            shortcut: shortcutLabel(shortcuts.toggleAI),
+            kind: 'command' as const,
+            run: () => current.ssh?.current?.toggleAI(),
+          },
+          {
             id: 'monitor',
             label: translate('common:toggleMonitoringPanel'),
             priority: 2,
@@ -1944,7 +1956,7 @@ export default function App() {
       : []),
     ...(current?.ssh || current?.local
       ? shortcutDefinitions
-          .filter((d) => d.id !== 'focusRemotePath')
+          .filter((d) => d.id !== 'focusRemotePath' && d.id !== 'toggleAI')
           .filter((d) => d.scope === 'workspace' || (d.scope === 'local' && current?.local))
           .map((d) => ({
             id: d.id,
@@ -2675,6 +2687,7 @@ export default function App() {
             <div className="workspace" hidden={!agentOpen}>
               <Suspense fallback={null}>
                 <AgentWorkspace
+                  onSettings={openAISettings}
                   visible={agentOpen}
                   targets={taskTargets.filter((t) => !t.disconnected)}
                 />
@@ -2798,6 +2811,7 @@ export default function App() {
                   />
                 ) : w.sessionID ? (
                   <SSHWorkspace
+                    onAISettings={openAISettings}
                     onDocker={() => openDocker(w.sessionID)}
                     onTransfers={(directory, selected) =>
                       openFileTransfers(w.sessionID, directory, selected)

@@ -147,6 +147,14 @@ export const shortcutDefinitions = [
     key: 'Mod+Alt+KeyW',
   },
   {
+    id: 'toggleAI',
+    get label() {
+      return translate('ai:aIAssistant');
+    },
+    scope: 'workspace',
+    key: 'Mod+Shift+KeyI',
+  },
+  {
     id: 'focusRemotePath',
     get label() {
       return translate('common:showRemoteFiles');

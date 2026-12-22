@@ -160,6 +160,7 @@ function ToolPicker({ tools }: { tools: Tool[] }) {
 }
 
 export default function WorkspaceToolbar({
+  assistant,
   files,
   monitor,
   tools,
@@ -168,6 +169,7 @@ export default function WorkspaceToolbar({
 }: {
   files: Tool;
   monitor: Tool;
+  assistant?: Tool;
   tools?: Tool[];
   tabs?: ReactNode;
   children: ReactNode;
@@ -204,6 +206,7 @@ export default function WorkspaceToolbar({
       <ToolButton tool={files} label />
       <div className="ssh-toolbar__tabs">{tabs}</div>
       <ToolButton tool={monitor} label />
+      {assistant && <ToolButton tool={assistant} label />}
       {tools && <ToolPicker tools={tools} />}
       {children}
     </div>

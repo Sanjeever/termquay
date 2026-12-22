@@ -661,6 +661,14 @@ async function sshWorkflow(
   };
 }
 
+test('the unconfigured SSH assistant opens settings directly from the toolbar', async ({
+  page,
+}) => {
+  await sshWorkflow(page);
+  await page.getByRole('button', { name: 'AI assistant', exact: true }).click();
+  await expect(page).toHaveURL(/scene=agent-settings/);
+});
+
 test('an SSH file opens as a tab and closing it returns keyboard input to the originating terminal', async ({
   page,
 }) => {

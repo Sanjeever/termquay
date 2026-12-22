@@ -12,7 +12,7 @@
   "catalogWindow": "{{count}} 个 Token",
   "catalogReasoning": "推理",
   "catalogHelp": "目录为离线参考，请核对服务商实际可用模型。",
-  "jobs": "Agent 工作台",
+  "jobs": "AI 工作台",
   "jobPrompt": "调查问题",
   "newJob": "新建调查",
   "noTargets": "连接 SSH 工作区后可以开始调查。",
