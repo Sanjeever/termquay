@@ -14,7 +14,9 @@ import useAIConversation, { aiRunning } from './useAIConversation';
 import AIConversation, { ReasoningSummary } from './AIConversation';
 import AIHistory from './AIHistory';
 import AILibraryDialog from './AILibraryDialog';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Layers } from 'lucide-react';
+import { GetAILibrary } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
+import type { AIResource } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import AIToolCall from './AIToolCall';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 import type { AIRunView } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
@@ -114,6 +116,31 @@ export default function AIPanel({
   }
   const [history, setHistory] = useState(false);
   const [library, setLibrary] = useState(false);
+  const [resources, setResources] = useState<AIResource[]>([]);
+  const [resourceError, setResourceError] = useState('');
+  useEffect(() => {
+    if (!visible || library) return;
+    let active = true;
+    const request = GetAILibrary(workspace);
+    request
+      .then((value) => {
+        if (!active) return;
+        setResources(
+          (value.items ?? []).filter((item) => item.kind === 'skill' || item.kind === 'prompt'),
+        );
+        setResourceError('');
+      })
+      .catch((reason) => {
+        if (active) {
+          setResources([]);
+          setResourceError(errorMessage(reason));
+        }
+      });
+    return () => {
+      active = false;
+      void request.cancel();
+    };
+  }, [workspace, visible, library]);
   const [acceptTarget, setAcceptTarget] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
@@ -127,7 +154,20 @@ export default function AIPanel({
       pinned.current = true;
     }
   }
+  const skills = resources.filter((item) => item.kind === 'skill');
+  const skill = text.startsWith('/skill:')
+    ? skills.find((item) => item.name === text.split(/\s/u, 1)[0].slice(7))
+    : undefined;
   const commands: Completion[] = [
+    {
+      label: '/skills',
+      detail: translate('ai:browseSkills'),
+      options: skills.map((item) => ({
+        label: item.name,
+        detail: item.description,
+        insert: '/skill:' + item.name + ' ',
+      })),
+    },
     {
       label: '/model',
       detail: translate('ai:profile'),
@@ -194,6 +234,11 @@ export default function AIPanel({
       detail: translate('ai:newConversation'),
       choose: () => void newConversation(),
     },
+    ...resources.map((item) => ({
+      label: '/' + item.kind + ':' + item.name,
+      detail: item.description || translate('ai:prompt'),
+      insert: '/' + item.kind + ':' + item.name + ' ',
+    })),
   ];
   const completion = useAICompletion(
     input,
@@ -300,7 +345,13 @@ export default function AIPanel({
           }
           onClose={() => setLibrary(false)}
           onInsert={(value) => {
-            setText((previous) => (previous ? previous + '\n' + value : value));
+            setText((previous) =>
+              /^\/(skill|prompt):/u.test(value)
+                ? value + previous.replace(/^\/(skill|prompt):\S+\s*/u, '')
+                : previous
+                  ? previous + '\n' + value
+                  : value,
+            );
             setLibrary(false);
             setHistory(false);
           }}
@@ -470,6 +521,20 @@ export default function AIPanel({
                 ))}
               </div>
             )}
+            {resourceError && (
+              <div role="alert" className="ai-error">
+                {resourceError}
+              </div>
+            )}
+            {skill && !running && (
+              <details className="ai-selected-skill">
+                <summary>
+                  {translate('ai:skill')} · {skill.name}
+                </summary>
+                <p>{skill.description}</p>
+                <pre>{skill.content}</pre>
+              </details>
+            )}
             {completion.menu}
             <textarea
               ref={input}
@@ -477,7 +542,7 @@ export default function AIPanel({
               aria-controls={completion.controls}
               aria-activedescendant={completion.active}
               onBlur={completion.close}
-              onClick={(event) => completion.update(event.currentTarget)}
+              onClick={completion.close}
               disabled={ai.busy || !visible}
               aria-label={translate('ai:questionToSendToAI')}
               placeholder={translate('ai:askAboutThisHost')}
@@ -555,6 +620,19 @@ export default function AIPanel({
               </div>
             )}
             <div className="ai-composer-actions">
+              {!running && (
+                <button
+                  type="button"
+                  className="session-tool"
+                  disabled={!skills.length}
+                  aria-label={translate('ai:browseSkills')}
+                  title={translate('ai:browseSkills')}
+                  onClick={() => completion.show('/skills ')}
+                >
+                  <Layers size={14} />
+                  {translate('ai:skill')}
+                </button>
+              )}
               {!running && (
                 <button
                   type="button"

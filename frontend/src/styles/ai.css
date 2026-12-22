@@ -341,6 +341,23 @@
 .ai-composer:focus-within {
   border-color: var(--color-primary);
 }
+.ai-selected-skill {
+  padding: 6px 10px;
+  color: var(--color-muted);
+  font-size: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.ai-selected-skill summary {
+  cursor: pointer;
+  color: var(--color-primary);
+  overflow-wrap: anywhere;
+}
+.ai-selected-skill pre {
+  max-height: 150px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .ai-completion {
   max-height: min(32vh, 256px);
   overflow: auto;

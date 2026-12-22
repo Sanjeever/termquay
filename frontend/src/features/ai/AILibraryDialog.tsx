@@ -207,7 +207,11 @@ export default function AILibraryDialog({
             <Button
               color="primary"
               onPress={() =>
-                onInsert(draft.kind === 'prompt' ? '/' + draft.name + ' ' : draft.content)
+                onInsert(
+                  draft.kind === 'prompt' || draft.kind === 'skill'
+                    ? '/' + draft.kind + ':' + draft.name + ' '
+                    : draft.content,
+                )
               }
             >
               {t('ai:insert')}

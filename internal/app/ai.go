@@ -365,7 +365,9 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	if !aiConversationAllowed(owner, request.Workspace, c) {
 		return AIRunView{}, appmessage.New("backend:aIConversationDoesNotBelongToThisConnection", "AI 对话不属于当前连接")
 	}
-	request.Text = library.expand(request.Text)
+	if err := library.prepare(&request, referenceBytes); err != nil {
+		return AIRunView{}, err
+	}
 	if len(request.Text) > ai.MaxInputBytes {
 		return AIRunView{}, appmessage.New("backend:aIInputOrReferencesExceedTheLimit", "AI 输入或引用超过限制")
 	}

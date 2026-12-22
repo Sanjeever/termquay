@@ -137,7 +137,7 @@ func (a *AppService) SaveAILibrary(workspace string, library AILibrary) (AILibra
 func (library AILibrary) expand(text string) string {
 	cmd, args, _ := strings.Cut(text, " ")
 	for _, item := range library.Items {
-		if item.Kind == "prompt" && cmd == "/"+item.Name {
+		if item.Kind == "prompt" && (cmd == "/"+item.Name || cmd == "/prompt:"+item.Name) {
 			if strings.Contains(item.Content, "$ARGUMENTS") {
 				return strings.ReplaceAll(item.Content, "$ARGUMENTS", args)
 			}
@@ -145,6 +145,44 @@ func (library AILibrary) expand(text string) string {
 		}
 	}
 	return text
+}
+
+// Resolve explicit selections against the verified owner's library at send time.
+func (library AILibrary) prepare(request *AIStartRequest, referenceBytes int) error {
+	const prefix = "/skill:"
+	if !strings.HasPrefix(request.Text, prefix) {
+		if strings.HasPrefix(request.Text, "/prompt:") {
+			cmd, _, _ := strings.Cut(request.Text, " ")
+			if !library.contains("prompt", strings.TrimPrefix(cmd, "/prompt:")) {
+				return appmessage.New("backend:invalidAgentLibrary", "无效的助手资源")
+			}
+		}
+		request.Text = library.expand(request.Text)
+		return nil
+	}
+	name := strings.TrimPrefix(strings.Fields(request.Text)[0], prefix)
+	for _, item := range library.Items {
+		if item.Kind != "skill" || item.Name != name {
+			continue
+		}
+		if len(request.References) >= 4 || referenceBytes+len(item.Content) > ai.MaxReferenceBytes {
+			return appmessage.New("backend:aIInputOrReferencesExceedTheLimit", "AI 输入或引用超过限制")
+		}
+		request.References = append(request.References, ai.Reference{
+			Kind: "skill", Workspace: request.Workspace, Label: item.Name, Text: item.Content,
+		})
+		return nil
+	}
+	return appmessage.New("backend:invalidAgentLibrary", "无效的助手资源")
+}
+
+func (library AILibrary) contains(kind, name string) bool {
+	for _, item := range library.Items {
+		if item.Kind == kind && item.Name == name {
+			return true
+		}
+	}
+	return false
 }
 
 func (library AILibrary) instructions() string {

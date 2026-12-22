@@ -10,6 +10,8 @@ export type Completion = {
   detail: string;
   /** Related options, such as saved deployments. */
   options?: Completion[];
+  /** Resource commands insert an editable invocation without sending it. */
+  insert?: string;
   /** Apply a local action after removing the trigger from the draft. */
   choose?: () => void;
 };
@@ -32,6 +34,7 @@ export function useAICompletion(
 ) {
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
+  const trigger = useRef<{ symbol: string; start: number }>();
   const [range, setRange] = useState<ReturnType<typeof completionAt>>();
   const [index, setIndex] = useState(0);
   const token = enabled ? range?.token : undefined;
@@ -69,16 +72,33 @@ export function useAICompletion(
     if (open) list.current?.children[selected]?.scrollIntoView({ block: 'nearest' });
   }, [open, selected, token]);
   function close() {
+    trigger.current = undefined;
     setRange(undefined);
     setIndex(0);
   }
-  function show(symbol: '/' | '@') {
-    const end = symbol === '/' ? 0 : (input.current?.selectionEnd ?? text.length);
+  function show(symbol: '/' | '@' | '/skills ') {
+    const end = symbol === '@' ? (input.current?.selectionEnd ?? text.length) : 0;
+    trigger.current = { symbol, start: end };
     setRange({ token: symbol, start: end, end });
     setIndex(0);
     input.current?.focus();
+    input.current?.setSelectionRange(end, end);
   }
   function update(target: HTMLTextAreaElement) {
+    const manual = trigger.current;
+    if (
+      manual &&
+      target.selectionEnd >= manual.start &&
+      target.selectionStart === target.selectionEnd
+    ) {
+      const typed = target.value.slice(manual.start, target.selectionEnd);
+      if (!/\s/u.test(typed)) {
+        setRange({ token: manual.symbol + typed, start: manual.start, end: target.selectionEnd });
+        setIndex(0);
+        return;
+      }
+    }
+    trigger.current = undefined;
     setRange(
       enabled && target.selectionStart === target.selectionEnd
         ? completionAt(target.value, target.selectionEnd)
@@ -88,13 +108,17 @@ export function useAICompletion(
   }
   function choose(option: Completion) {
     if (!range) return;
-    const prefix = option.options ? option.label + ' ' : '';
-    const next = text.slice(0, range.start) + prefix + text.slice(range.end);
+    const prefix = option.insert ?? (option.options ? option.label + ' ' : '');
+    const suffix = text.slice(range.end);
+    const next =
+      text.slice(0, range.start) +
+      prefix +
+      (option.insert ? suffix.replace(/^\/(skill|prompt):\S+\s*/u, '') : suffix);
     setText(next);
     close();
     if (option.options) setRange({ token: prefix, start: 0, end: prefix.length });
     option.choose?.();
-    if (!option.choose || context) {
+    if (!option.choose || context || group) {
       requestAnimationFrame(() => {
         const field = context
           ? input.current?.form?.querySelector<HTMLInputElement>('.ai-context-controls input')
@@ -138,7 +162,8 @@ export function useAICompletion(
             id={id + '-' + i}
             aria-selected={i === selected}
             tabIndex={-1}
-            key={option.label}
+            key={option.label + '-' + i}
+            title={option.detail}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => choose(option)}
           >

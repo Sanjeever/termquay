@@ -556,6 +556,32 @@ async function sshWorkflow(
           other: { model: 'alternate', protocol: 'messages' },
         },
       };
+    else if (method === 4285118171)
+      value = {
+        items: [
+          {
+            kind: 'skill',
+            name: 'nginx',
+            description: 'Check upstream errors',
+            content: 'Review listener settings',
+            builtin: true,
+          },
+          {
+            kind: 'skill',
+            name: 'logs',
+            description: 'Inspect log entries',
+            content: 'Review recent entries',
+            builtin: false,
+          },
+          {
+            kind: 'prompt',
+            name: 'model',
+            description: 'Inspect model',
+            content: 'Inspect $ARGUMENTS',
+            builtin: false,
+          },
+        ],
+      };
     else if (method === 1802899607)
       value = { workspace: 'host-a', kind: 'snapshot', text: args[2], terminal: '' };
     else if (method === 3243110741)
@@ -738,6 +764,34 @@ async function openAssistant(page: Page, language = 'en') {
   await expect(page.locator('.ai-panel')).toBeVisible();
   return turns;
 }
+
+test('assistant searches and previews skills and disambiguates template names', async ({
+  page,
+}) => {
+  const turns = await openAssistant(page);
+  const input = page.locator('.ai-composer textarea');
+  await input.fill('Check the site');
+  await page.getByRole('button', { name: 'Browse skills' }).click();
+  await expect(page.getByRole('option', { name: /logs/ })).toBeVisible();
+  await input.pressSequentially('upstream');
+  await page.getByRole('option', { name: /nginx/ }).click();
+  await expect(input).toHaveValue('/skill:nginx Check the site');
+  await page.locator('.ai-selected-skill summary').click();
+  await expect(page.getByText('Review listener settings')).toBeVisible();
+  expect(turns).toEqual([]);
+  await input.press('Enter');
+  await expect.poll(() => turns.length).toBe(1);
+  expect(turns[0]).toMatchObject({ text: '/skill:nginx Check the site' });
+  await input.fill('/prompt:mod');
+  await input.press('Tab');
+  await expect(input).toHaveValue('/prompt:model ');
+  await input.fill('/skills log');
+  await input.press('Enter');
+  await expect(input).toHaveValue('/skill:logs ');
+  await input.fill('/skill:ng');
+  await input.press('Enter');
+  await expect(input).toHaveValue('/skill:nginx ');
+});
 
 test('assistant completes commands and attaches a file without submitting the draft', async ({
   page,

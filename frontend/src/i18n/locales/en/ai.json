@@ -149,6 +149,7 @@
   "questionToSendToAI": "Question to send to AI",
   "askAboutThisHost": "Ask about this host, / for commands, @ for context",
   "commands": "Assistant commands",
+  "browseSkills": "Browse skills",
   "stop": "Stop",
   "send": "Send",
   "reload": "Reload",
