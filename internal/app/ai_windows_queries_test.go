@@ -40,6 +40,7 @@ func TestWindowsAIQueriesThroughLocalSSHAndNativePowerShell(t *testing.T) {
 	})
 	run := &aiRun{owner: a.workspaces["workspace"], view: AIRunView{Workspace: "workspace"}, ctx: t.Context(), budgetRemaining: maxAIRunDuration, rejected: map[string]bool{}, unknownScripts: map[string]bool{}}
 	run.environment = a.aiEnvironment(t.Context(), run)
+	run.view.Mode = "investigate"
 	if run.environment.OS != "windows" || run.environment.Shell != "powershell" || !strings.HasPrefix(run.environment.Version, "5.1") {
 		t.Fatal(run.environment)
 	}
@@ -65,6 +66,7 @@ func TestWindowsAIQueriesThroughLocalSSHAndNativePowerShell(t *testing.T) {
 			}
 		})
 	}
+	run.view.Mode = "agent"
 	result, state := a.invokeAITool(t.Context(), run, ai.ToolCall{Name: "exec"}, aiToolArguments{Script: "'中文 SSH 执行'", TimeoutSeconds: 10, OutputEncoding: "UTF-8"})
 	if state != "complete" || strings.TrimSpace(result.Data) != "中文 SSH 执行" || result.Shell != "powershell" {
 		t.Fatal(result, state)
