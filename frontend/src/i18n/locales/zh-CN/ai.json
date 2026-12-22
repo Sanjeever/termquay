@@ -124,7 +124,6 @@
   "cancel": "取消",
   "delete2": "删除",
   "processing": "正在处理",
-  "awaitingCommandApproval": "等待命令批准",
   "compactingEarlierContext": "正在压缩较早上下文",
   "waitingForModelResponse": "等待模型响应",
   "waitingForModelToContinue": "等待模型继续响应",

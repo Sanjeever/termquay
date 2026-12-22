@@ -247,9 +247,12 @@ func (a *AppService) GetAIActivity() AIActivity {
 		}
 		run.mu.Lock()
 		state := run.view.State
+		if state == "awaiting_approval" && run.view.Pending != nil && run.view.Pending.Call.Name == "ask_user" {
+			state = "awaiting_answer"
+		}
 		run.mu.Unlock()
 		switch state {
-		case "running", "awaiting_approval", "compressing":
+		case "running", "awaiting_approval", "awaiting_answer", "compressing":
 			v.Sessions[workspace] = state
 		}
 	}

@@ -124,7 +124,6 @@
   "cancel": "Cancel",
   "delete2": "Delete",
   "processing": "Processing",
-  "awaitingCommandApproval": "Awaiting command approval",
   "compactingEarlierContext": "Compacting earlier context",
   "waitingForModelResponse": "Waiting for model response",
   "waitingForModelToContinue": "Waiting for model to continue",

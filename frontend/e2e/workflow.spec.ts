@@ -520,6 +520,7 @@ async function sshWorkflow(
   compactSSH = false,
   showFiles = true,
   assistantTurns?: unknown[],
+  approval = false,
 ) {
   const calls: { method: number; args: unknown[] }[] = [];
   const forwards: unknown[] = [];
@@ -584,6 +585,24 @@ async function sshWorkflow(
       };
     else if (method === 1802899607)
       value = { workspace: 'host-a', kind: 'snapshot', text: args[2], terminal: '' };
+    else if (method === 3243110741 && approval)
+      value = {
+        workspace: 'host-a',
+        id: 'turn',
+        conversation_id: 'conversation',
+        state: 'awaiting_approval',
+        mode: 'agent',
+        model: 'main',
+        pending: {
+          shell: 'sh',
+          token: crypto.randomUUID(),
+          call: {
+            id: 'pending',
+            name: 'exec',
+            arguments: JSON.stringify({ script: 'pwd', timeout_seconds: 10 }),
+          },
+        },
+      };
     else if (method === 3243110741)
       value = { workspace: 'host-a', conversation_id: 'conversation', state: 'idle' };
     else if (method === 2699538183)
@@ -764,6 +783,26 @@ async function openAssistant(page: Page, language = 'en') {
   await expect(page.locator('.ai-panel')).toBeVisible();
   return turns;
 }
+
+test('assistant restores a pending approval in a narrow panel without executing it', async ({
+  page,
+}) => {
+  const turns: unknown[] = [];
+  const { calls } = await sshWorkflow(page, 'en', false, false, false, turns, true);
+  await page.setViewportSize({ width: 750, height: 620 });
+  const button = page.locator('[data-workspace-tool="ai"]');
+  await button.click();
+  await expect(page.getByRole('button', { name: 'Approve execution' })).toBeVisible();
+  await page.getByRole('button', { name: 'Collapse AI assistant' }).click();
+  await button.click();
+  await expect(page.locator('.ai-script')).toHaveText('pwd');
+  await expect(page.getByRole('button', { name: 'Deny' })).toBeVisible();
+  expect(await page.locator('.ai-panel').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  expect(calls.some((call) => call.method === 1643667531)).toBe(false);
+  expect(turns).toEqual([]);
+});
 
 test('assistant searches and previews skills and disambiguates template names', async ({
   page,

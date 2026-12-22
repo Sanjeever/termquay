@@ -223,7 +223,7 @@ export default function AIToolCall({
             {result
               ? labels[result.state] || result.state
               : pending
-                ? translate('ai:awaitingApproval')
+                ? translate(question ? 'ai:needsAction' : 'ai:awaitingApproval')
                 : active
                   ? translate(executing ? 'ai:awaitingResult' : 'ai:jobWaiting')
                   : translate('ai:interruptedExecutionWasNotResumed')}

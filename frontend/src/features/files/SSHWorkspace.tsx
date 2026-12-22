@@ -1754,7 +1754,7 @@ const SSHWorkspace = forwardRef<
           icon: 'sparkles',
           active: aiShown,
           status: activityLabel(aiState),
-          attention: aiState === 'awaiting_approval',
+          attention: aiState === 'awaiting_approval' || aiState === 'awaiting_answer',
           disabled: state !== 'connected' || aiSettings.locked,
           buttonRef: aiToggle,
           onClick: toggleAI,

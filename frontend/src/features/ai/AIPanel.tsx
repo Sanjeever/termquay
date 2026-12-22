@@ -26,7 +26,7 @@ const states: Record<string, string> = {
     return translate('ai:processing');
   },
   get awaiting_approval() {
-    return translate('ai:awaitingCommandApproval');
+    return translate('ai:awaitingApproval');
   },
   get compressing() {
     return translate('ai:compactingEarlierContext');
@@ -44,6 +44,7 @@ function AIRequestStatus({ run, visible }: { run?: AIRunView; visible: boolean }
     return () => clearInterval(timer);
   }, [visible, started]);
   let label = states[run?.state || ''] || '';
+  if (run?.pending?.call.name === 'ask_user') label = translate('ai:askOperator');
   if (run?.model_started_at && run.state === 'running') {
     const idle = now - (run.model_last_activity_at || started);
     label =
@@ -291,6 +292,16 @@ export default function AIPanel({
     }
   }
   const pending = ai.run?.pending;
+  useEffect(() => {
+    if (!visible || !pending?.token) return;
+    setHistory(false);
+    const frame = requestAnimationFrame(() =>
+      transcript.current
+        ?.querySelector('.ai-tool-call.pending')
+        ?.scrollIntoView({ block: 'nearest' }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [visible, pending?.token, ai.page]);
   const pendingInPage =
     pending &&
     messages.some(

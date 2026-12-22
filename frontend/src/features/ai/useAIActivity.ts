@@ -6,7 +6,8 @@ import { errorMessage } from '../../lib/errors';
 import { t } from '../../i18n';
 
 export function activityLabel(state?: string) {
-  if (state === 'awaiting_approval') return t('ai:needsAction');
+  if (state === 'awaiting_approval') return t('ai:awaitingApproval');
+  if (state === 'awaiting_answer') return t('ai:askOperator');
   if (state === 'compressing') return t('ai:compactingEarlierContext');
   return state === 'running' ? t('ai:processing') : '';
 }
@@ -45,8 +46,8 @@ export function useAIActivity(enabled: boolean) {
   }, [enabled]);
   const sessions = enabled ? activity?.sessions : null;
   const count = Object.keys(sessions ?? {}).length + Number(enabled && !!activity?.job);
-  const pending = Object.values(sessions ?? {}).filter(
-    (state) => state === 'awaiting_approval',
-  ).length;
-  return { sessions, count, pending, error };
+  const states = Object.values(sessions ?? {});
+  const approvals = states.filter((state) => state === 'awaiting_approval').length;
+  const answers = states.filter((state) => state === 'awaiting_answer').length;
+  return { sessions, count, approvals, answers, error };
 }

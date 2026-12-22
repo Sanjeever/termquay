@@ -216,6 +216,9 @@ func TestAIRunApprovalAndRealLocalSSHChannel(t *testing.T) {
 	aiTestConfigure(t, a, s.URL, true)
 	aiTestStart(t, a)
 	v := waitAI(t, a, func(v AIRunView) bool { return v.Pending != nil })
+	if a.GetAIActivity().Sessions["workspace"] != "awaiting_approval" || v.ToolID != "call-a" || v.ToolStartedAt == 0 {
+		t.Fatal("pending operation was not reflected in background activity")
+	}
 	select {
 	case <-executed:
 		t.Fatal("未批准已执行")
@@ -251,6 +254,9 @@ func TestAIRunApprovalAndRealLocalSSHChannel(t *testing.T) {
 	}
 	if len(page.Messages) != 5 || page.Messages[2].Message.Role != "tool" || page.Messages[2].Result == nil || page.Messages[2].Result.ExitCode == nil || *page.Messages[2].Result.ExitCode != 0 {
 		t.Fatalf("历史缺少工具结果: %+v", page.Messages)
+	}
+	if len(a.GetAIActivity().Sessions) != 0 || page.Messages[1].ElapsedMS <= 0 || page.Messages[2].ElapsedMS <= 0 {
+		t.Fatal("completed activity or elapsed times did not settle")
 	}
 }
 

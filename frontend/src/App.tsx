@@ -1659,9 +1659,11 @@ export default function App() {
           ? ' !'
           : aiActivity.count > 0 && (
               <span role="status" className="ai-activity">
-                {aiActivity.pending
-                  ? translate('ai:needsAction') + ' ' + aiActivity.pending
-                  : translate('ai:activeCount', { count: aiActivity.count })}
+                {aiActivity.approvals
+                  ? translate('ai:awaitingApproval') + ' ' + aiActivity.approvals
+                  : aiActivity.answers
+                    ? translate('ai:needsAction') + ' ' + aiActivity.answers
+                    : translate('ai:activeCount', { count: aiActivity.count })}
               </span>
             )}
       </button>
