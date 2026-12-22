@@ -25,12 +25,6 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     tunnelsToggle,
   } = workspace;
   const [tunnelsOpen, setTunnelsOpen] = useState(false);
-  const [tunnelsWidth, setTunnelsWidth] = useState(() =>
-    Math.max(
-      280,
-      Math.min(520, Number(localStorage.getItem('termquay.layout.tunnels-width')) || 360),
-    ),
-  );
   const [tunnelCount, setTunnelCount] = useState(0);
   const [filesOpen, setFilesOpen] = useState(initialLayout?.files_open ?? false);
   const [filesWidth, setFilesWidth] = useState(
@@ -77,35 +71,18 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
   const filePathInput = useRef<HTMLInputElement>(null);
   const focusFilePathOnOpen = useRef(false);
   const previousToolView = useRef<WorkspacePanel | null>(null);
-  const rightDock = tunnelsOpen
-    ? 'tunnels'
-    : aiOpen && aiEnabled
-      ? 'ai'
-      : monitorOpen
-        ? 'monitor'
-        : null;
+  const rightDock = aiOpen && aiEnabled ? 'ai' : monitorOpen ? 'monitor' : null;
   const bothFit = !rightDock || filesWidth + rightDockMinimum[rightDock] <= dockSpace;
   const dockedFiles = filesOpen && (bothFit || preferredDock === 'files');
   const dockedRight = !filesOpen || bothFit || preferredDock !== 'files' ? rightDock : null;
   const toolView = narrow && !focus && (narrowPanel !== 'ai' || aiEnabled) ? narrowPanel : null;
   const filesShown = !focus && (narrow ? toolView === 'files' : dockedFiles);
   const rightShown = focus ? null : narrow ? toolView : dockedRight;
-  const tunnelsShown = rightShown === 'tunnels';
   const aiShown = rightShown === 'ai';
   const monitorShown = rightShown === 'monitor';
   function showNarrowPanel(panel: WorkspacePanel, toggle = false) {
     if (!narrowPanel) panelReturnFocus.current = lastContentFocus.current;
     setNarrowPanel(toggle && narrowPanel === panel ? null : panel);
-  }
-  function applyPanelPreset(preset: 'development' | 'operations' | 'diagnostics') {
-    const preferred = preset === 'development' ? 'files' : 'monitor';
-    setFocus(false);
-    setAIOpen(false);
-    setTunnelsOpen(false);
-    setPreferredDock(preferred);
-    setFilesOpen(preset !== 'operations');
-    setMonitorOpen(preset !== 'development');
-    if (narrow) showNarrowPanel(preferred);
   }
   function showFiles(focusPath = false) {
     setFocus(false);
@@ -129,8 +106,7 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
   function toggleMonitor() {
     setFocus(false);
     if (!monitorShown) setPreferredDock('monitor');
-    setTunnelsOpen(false);
-    if (aiShown || tunnelsShown) {
+    if (aiShown) {
       setAIOpen(false);
       setMonitorOpen(true);
       if (narrow) showNarrowPanel('monitor');
@@ -145,7 +121,6 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     }
     setFocus(false);
     if (!aiShown) setPreferredDock('ai');
-    setTunnelsOpen(false);
     setAIVisited(true);
     if (narrow) showNarrowPanel('ai', true);
     else setAIOpen(!aiShown);
@@ -156,26 +131,16 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     else restoreToolFocus(aiToggle);
   }
   function toggleTunnels() {
-    setFocus(false);
-    if (!tunnelsShown) setPreferredDock('tunnels');
-    setAIOpen(false);
-    setMonitorOpen(false);
-    if (narrow) showNarrowPanel('tunnels', true);
-    else setTunnelsOpen(!tunnelsShown);
+    setTunnelsOpen(true);
   }
   function closeTunnels() {
     setTunnelsOpen(false);
-    if (narrow) setNarrowPanel(null);
-    else restoreToolFocus(tunnelsToggle);
+    restoreToolFocus(tunnelsToggle);
   }
   function restoreToolFocus(button: React.RefObject<HTMLButtonElement>) {
-    // An unpinned tool leaves the toolbar together with its panel.
     requestAnimationFrame(() => {
       if (!panels.current?.getClientRects().length) return;
-      const target =
-        button.current ??
-        panels.current.parentElement?.querySelector<HTMLButtonElement>('[data-tool-picker]');
-      target?.focus({ preventScroll: true });
+      button.current?.focus({ preventScroll: true });
     });
   }
   function queueAIReference(reference: Reference) {
@@ -195,7 +160,6 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
       setFocus(false);
       setPreferredDock('ai');
       setAIVisited(true);
-      setTunnelsOpen(false);
       setAIOpen(true);
       if (narrow) showNarrowPanel('ai');
     } catch (e) {
@@ -203,12 +167,12 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     }
   }
   // Persist only widths changed in this workspace, after a drag settles.
-  const savedWidths = useRef({ ai: aiWidth, files: filesWidth, tunnels: tunnelsWidth });
+  const savedWidths = useRef({ ai: aiWidth, files: filesWidth });
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      const widths = { ai: aiWidth, files: filesWidth, tunnels: tunnelsWidth };
+      const widths = { ai: aiWidth, files: filesWidth };
       try {
-        for (const key of ['ai', 'files', 'tunnels'] as const) {
+        for (const key of ['ai', 'files'] as const) {
           if (savedWidths.current[key] === widths[key]) continue;
           localStorage.setItem(`termquay.layout.${key}-width`, String(widths[key]));
           savedWidths.current[key] = widths[key];
@@ -218,7 +182,7 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
       }
     }, 180);
     return () => window.clearTimeout(timer);
-  }, [aiWidth, filesWidth, tunnelsWidth, setError]);
+  }, [aiWidth, filesWidth, setError]);
   useLayoutEffect(() => {
     const element = panels.current;
     const reserve = terminalWidth.current;
@@ -246,7 +210,6 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
           setMonitorOpen(true);
         }
         if (narrowPanel === 'ai') setAIOpen(true);
-        if (narrowPanel === 'tunnels') setTunnelsOpen(true);
         setNarrowPanel(null);
       }
     });
@@ -271,8 +234,6 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     };
   }, [id, setError, disposed]);
   return {
-    tunnelsWidth,
-    setTunnelsWidth,
     tunnelCount,
     setTunnelCount,
     showFiles,
@@ -304,10 +265,9 @@ export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace
     previousToolView,
     toolView,
     filesShown,
-    tunnelsShown,
+    tunnelsShown: tunnelsOpen,
     aiShown,
     monitorShown,
-    applyPanelPreset,
     toggleFiles,
     toggleMonitor,
     toggleAI,

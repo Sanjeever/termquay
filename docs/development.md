@@ -162,13 +162,13 @@ Follow the [localization contract](architecture.md#localization-and-collaboratio
 <a id="内置-ai-助手"></a>
 ## Using the workbench
 
-In an SSH workspace, **Pane layout → Panel presets** opens files for development, monitoring for operations, or both for diagnostics. Diagnostics prioritizes monitoring when space is limited. Presets preserve open tabs and pane assignments. Files, monitoring, port forwarding and AI panels remember their widths on this device.
+In **Pane layout**, use the diagrams to choose two panes, an editor over two terminals, or a four-pane grid. Merging panes preserves the open tabs. A single terminal leaves the tab strip clear. Its actions stay in the workspace header.
 
 The status bar shows the active SSH destination and connection state. Choose **Transfer tasks** to review progress, cancellation and resume options. Check automatic backups in settings.
 
 The RDP toolbar wraps on narrow windows to keep the destination and desktop controls accessible.
 
-Open **Files**, **Monitoring** and **AI assistant** from the SSH toolbar. The assistant opens AI settings when disabled. Use command search or the configurable **AI assistant** shortcut to toggle it. **More workspace tools** offers file transfers, snippets, port forwarding and Docker. Use the pin beside a tool to keep it on the toolbar across SSH workspaces on this device. Active panels and running forwards remain visible even when unpinned. Use Tab to navigate the toolbar or Left and Right to move between tool buttons. The toolbar also includes **Pane layout**, focus mode and session actions.
+Open **Files**, **Monitoring** and **AI assistant** from the SSH toolbar. The assistant opens AI settings when disabled. Use command search or the configurable **AI assistant** shortcut to toggle it. The toolbar also opens transfers, snippets, port forwarding and Docker. Use Tab to navigate the toolbar or Left and Right to move between tool buttons. The toolbar also includes **Pane layout**, focus mode and session actions.
 
 Command search lists the active and recent workspaces first, then favorite and recently connected hosts and contextual actions. With a search term, exact names and name prefixes rank ahead of other matches across all results. Search a saved connection by name to switch to its open workspace or choose **New workspace for …** to make a separate connection. Search for **demo** to find the demo scenes.
 
@@ -194,7 +194,7 @@ Connection progress and errors appear on the matching catalog row or workspace. 
 
 Use **Quick input** to edit a command draft or add a reviewed snippet. Insert at an empty shell prompt, then press Enter to run. Multiline drafts open a preview and require active bracketed paste. Cancellation or an unavailable paste mode keeps the draft.
 
-In **Port forwarding**, choose **New** and review the route before starting. Local and dynamic forwards listen on this computer. Remote forwards listen on the SSH host. Closing the panel retains the draft and running tunnels. See the [SSH workspace guide](development.zh-CN.md#ssh-工作区与本地终端) for presets, listener options and route details.
+In **Port forwarding**, choose **New** and review the route before starting. Local and dynamic forwards listen on this computer. Remote forwards listen on the SSH host. Closing the dialog retains the draft and running tunnels. See the [SSH workspace guide](development.zh-CN.md#ssh-工作区与本地终端) for presets, listener options and route details.
 
 - **Connections:** the fixed connection center manages groups, filters and saved metadata. Environment, tags and saved filters are under **Filters**; active conditions remain visible and **Clear filters** also resets the protocol. The catalog footer shows the result count and selection actions. Outer tabs hold connection workspaces and local terminals. SSH inner tabs hold terminals/files. The workspace switcher stays outside the scrolling tab strip, and duplicate file names show distinguishing parent paths. Quick connect parses supported addresses/options for review and does not execute the entered text.
 - **Identity and credentials:** verify new fingerprints/certificates against a trusted source. Changed identities block connection. Review legitimate changes in identity settings. Shared credential updates require reviewing the affected connection set.

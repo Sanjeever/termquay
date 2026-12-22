@@ -95,16 +95,6 @@
 .local-terminal-tab.active > .local-terminal-tab-close {
   opacity: 1;
 }
-.local-layout-preview {
-  display: grid;
-  width: 18px;
-  height: 14px;
-  gap: 2px;
-}
-.local-layout-preview > i {
-  border: 1px solid currentColor;
-  border-radius: 1px;
-}
 .local-workspace-toolbar > .session-tool {
   display: inline-flex;
   align-items: center;

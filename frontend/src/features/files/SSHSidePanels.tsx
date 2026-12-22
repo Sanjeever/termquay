@@ -28,8 +28,6 @@ export default function SSHSidePanels({
     monitorToggle,
   } = workspace;
   const {
-    tunnelsWidth,
-    setTunnelsWidth,
     setTunnelCount,
     filesWidth,
     aiSettings,
@@ -53,43 +51,14 @@ export default function SSHSidePanels({
 
   return (
     <>
-      {tunnelsShown && !narrow && (
-        <ResizeHandle
-          label={translate('tunnels:panelWidth')}
-          value={tunnelsWidth}
-          min={280}
-          max={520}
-          reverse
-          onChange={setTunnelsWidth}
-        />
-      )}
-      <div
-        className="tunnel-dock"
-        data-workspace-panel="tunnels"
-        tabIndex={-1}
-        hidden={!tunnelsShown}
-        style={{ width: tunnelsWidth }}
-        onKeyDown={(event) => {
-          if (
-            event.key === 'Escape' &&
-            !event.defaultPrevented &&
-            !event.nativeEvent.isComposing &&
-            !(event.target as HTMLElement).closest('[role=dialog],[role=listbox]')
-          ) {
-            event.preventDefault();
-            closeTunnels();
-          }
-        }}
-      >
-        <TunnelPanel
-          id={sessionID}
-          connectionID={connectionID}
-          target={target}
-          visible={visible && tunnelsShown}
-          onClose={closeTunnels}
-          onCountChange={setTunnelCount}
-        />
-      </div>
+      <TunnelPanel
+        id={sessionID}
+        connectionID={connectionID}
+        target={target}
+        visible={visible && tunnelsShown}
+        onClose={closeTunnels}
+        onCountChange={setTunnelCount}
+      />
       <MonitorPanel
         id={sessionID}
         visible={visible && monitorShown}

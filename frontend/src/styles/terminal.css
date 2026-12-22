@@ -102,6 +102,14 @@
 .terminal-path-confirm input {
   margin-top: 2px;
 }
+.ssh-terminal-actions:empty {
+  display: none;
+}
+.ssh-terminal-actions:not(:empty, [hidden]) {
+  margin-inline: 3px;
+  padding-inline: 4px;
+  border-inline: 1px solid var(--color-border);
+}
 .terminal-tools {
   display: flex;
   justify-content: flex-end;

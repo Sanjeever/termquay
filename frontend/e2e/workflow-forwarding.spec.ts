@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { sshWorkflow } from './ssh-workflow';
 
 for (const language of ['en', 'zh-CN']) {
-  test(`forwarding uses the auxiliary panel and retains its draft and automatic tunnel (${language})`, async ({
+  test(`forwarding opens in a dialog and retains its draft and automatic tunnel (${language})`, async ({
     page,
   }) => {
     const { calls } = await sshWorkflow(page, language, true);
@@ -10,7 +10,7 @@ for (const language of ['en', 'zh-CN']) {
       name: language === 'en' ? 'Port forwarding' : '端口转发',
       exact: true,
     });
-    const dock = page.locator('.tunnel-dock');
+    const dock = page.getByRole('dialog');
     await expect.poll(() => calls.filter((call) => call.method === 4013407056).length).toBe(1);
     await expect(dock).toBeHidden();
     await expect(button.locator('.workspace-tool-count')).toHaveText('1');
@@ -35,6 +35,8 @@ for (const language of ['en', 'zh-CN']) {
     });
     await input.fill('127.0.0.2');
     await page.screenshot({ path: test.info().outputPath(`forwarding-wide-${language}.png`) });
+    await input.press('Escape');
+    await expect(button).toBeFocused();
     await page
       .locator('.ssh-toolbar')
       .getByRole('button', {
@@ -45,7 +47,6 @@ for (const language of ['en', 'zh-CN']) {
     await expect(dock).toBeHidden();
     await expect(page.locator('.monitor-dock')).toBeVisible();
     await button.click();
-    await expect(page.locator('.monitor-dock')).toBeHidden();
     await expect(input).toHaveValue('127.0.0.2');
     await page.setViewportSize({ width: 620, height: 650 });
     await expect(dock).toBeVisible();
@@ -57,7 +58,7 @@ for (const language of ['en', 'zh-CN']) {
     await page.screenshot({ path: test.info().outputPath(`forwarding-narrow-${language}.png`) });
     await input.press('Escape');
     await expect(dock).toBeHidden();
-    await expect(terminalInput).toBeFocused();
+    await expect(button).toBeFocused();
     await button.click();
     await expect(input).toHaveValue('127.0.0.2');
     expect(await terminal!.evaluate((element) => element.isConnected)).toBe(true);

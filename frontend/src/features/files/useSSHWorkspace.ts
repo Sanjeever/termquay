@@ -12,9 +12,9 @@ import { CreateTmuxTerminal } from '../../../bindings/github.com/Sanjeever/termq
 import type { CommandAttention } from '../terminal/commandAttention';
 import { SetWorkspaceBrowseOnly } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { Draft } from './fileDrafts';
-export type WorkspacePanel = 'files' | 'monitor' | 'ai' | 'tunnels';
+export type WorkspacePanel = 'files' | 'monitor' | 'ai';
 export const minimumDockSpace = 260;
-export const rightDockMinimum = { monitor: 220, ai: 300, tunnels: 280 };
+export const rightDockMinimum = { monitor: 220, ai: 300 };
 export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   const {
     id,
@@ -221,6 +221,7 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   const [resourceLog, setResourceLog] = useState('');
   const [resourceService, setResourceService] = useState('');
   const [creating, setCreating] = useState(false);
+  const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
   const terminalHandles = useRef(new Map<string, TerminalHandle>());
   const filesToggle = useRef<HTMLButtonElement>(null);
   const monitorToggle = useRef<HTMLButtonElement>(null);
@@ -356,6 +357,8 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     answerSudo,
     creating,
     setCreating,
+    toolbarHost,
+    setToolbarHost,
     terminalHandles,
     filesToggle,
     monitorToggle,

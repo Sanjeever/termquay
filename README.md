@@ -21,7 +21,7 @@ Choose **Settings → General → Appearance → Language** to follow the system
 ## Features
 
 - **Connections** — groups, filters, configuration imports, encrypted credentials and master password protection.
-- **[SSH and local terminals](docs/development.md#using-the-workbench)** — split panes, pinned SSH tabs and tools, jump hosts, SOCKS5, port forwarding, reconnect and diagnostics.
+- **[SSH and local terminals](docs/development.md#using-the-workbench)** — split panes, pinned SSH tabs, jump hosts, SOCKS5, port forwarding, reconnect and diagnostics.
 - **Files and transfers** — search, batch uploads and downloads, progress, cancellation and explicit resume.
 - **Remote editing** — syntax highlighting, search and replace, encodings, line endings and conflict merging. Preview Markdown and common image formats.
 - **Terminal tools** — snippets, shell completion, tmux, ANSI output logs.

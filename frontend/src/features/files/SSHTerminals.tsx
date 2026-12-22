@@ -57,6 +57,12 @@ export default function SSHTerminals({
             key={terminal}
           >
             <TerminalView
+              toolbarHost={workspace.toolbarHost}
+              showTools={
+                !!workspace.toolbarHost &&
+                (panes.active === terminal ||
+                  (!terminals.includes(panes.active) && terminals.find(shown) === terminal))
+              }
               onAIReference={
                 aiEnabled &&
                 state === 'connected' &&

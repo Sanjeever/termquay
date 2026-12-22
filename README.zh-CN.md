@@ -20,7 +20,7 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 ## 当前能力
 
 - [连接管理](docs/development.zh-CN.md#连接与工作区)：分组与筛选、配置导入、加密凭据与主密码保护。
-- [SSH 与本地终端](docs/development.zh-CN.md#ssh-工作区与本地终端)：分屏、固定 SSH 标签与工具、跳板、SOCKS5、端口转发、重连与诊断。
+- [SSH 与本地终端](docs/development.zh-CN.md#ssh-工作区与本地终端)：分屏、固定 SSH 标签、跳板、SOCKS5、端口转发、重连与诊断。
 - [文件管理与传输](docs/development.zh-CN.md#远端文件与传输)：搜索、批量上传下载、进度、取消与显式续传。
 - [文件编辑](docs/development.zh-CN.md#文件编辑)：语法高亮、查找替换、多编码、换行符与冲突合并；[文件预览](docs/development.zh-CN.md#文件预览) 支持 Markdown 与常见图片。
 - [终端工具](docs/development.zh-CN.md#终端工具与命令片段)：片段与补全、tmux、ANSI 输出日志。
@@ -41,7 +41,7 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 
 ## 界面预览
 
-以下截图展示 Slate 深色主题和中文界面，使用浏览器演示模式的示例数据。面板预设和快捷操作见[使用说明](docs/development.zh-CN.md#使用说明)。
+以下截图展示 Slate 深色主题和中文界面，使用浏览器演示模式的示例数据。窗格布局和快捷操作见[使用说明](docs/development.zh-CN.md#使用说明)。
 
 ![连接中心，支持分组、协议筛选与延迟探测](docs/images/screenshots/connection-center.png)
 

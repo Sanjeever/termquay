@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { errorMessage, eventError } from '../../lib/errors.ts';
 import SelectControl from '../../components/SelectControl';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '../../components/ui';
+import { Button, ModalContent } from '../../components/ui';
+import Modal from '../../components/Modal';
+import { Title } from '@radix-ui/react-dialog';
 import {
   StartTunnel,
   ListTunnels,
@@ -153,10 +155,16 @@ export default function TunnelPanel({
     },
     [id],
   );
-  return (
+  const content = (
     <section className="tunnel-panel" aria-label={translate('tunnels:portForwarding')}>
       <header className="tunnel-heading">
-        <h2>{translate('tunnels:portForwarding')}</h2>
+        {onClose ? (
+          <Title asChild>
+            <h2>{translate('tunnels:portForwarding')}</h2>
+          </Title>
+        ) : (
+          <h2>{translate('tunnels:portForwarding')}</h2>
+        )}
         <Button ref={newButton} size="sm" variant="light" onPress={() => setEditing(!editing)}>
           {translate(editing ? 'tunnels:backToList' : 'tunnels:new')}
         </Button>
@@ -490,5 +498,11 @@ export default function TunnelPanel({
         </div>
       ))}
     </section>
+  );
+  if (!onClose) return content;
+  return (
+    <Modal isOpen={visible} onClose={onClose} className="app-dialog tunnel-dock" hideCloseButton>
+      <ModalContent>{content}</ModalContent>
+    </Modal>
   );
 }

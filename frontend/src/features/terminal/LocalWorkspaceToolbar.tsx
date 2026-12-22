@@ -1,3 +1,4 @@
+import PaneLayoutIcon from '../../components/layout/PaneLayoutIcon';
 import type useLocalWorkspace from './useLocalWorkspace';
 
 import { DropdownItem, DropdownMenu, DropdownSection, DropdownTrigger } from '../../components/ui';
@@ -7,7 +8,6 @@ import { Dropdown } from '../../components/Popover';
 import Tooltip from '../../components/Tooltip';
 import { commandAttentionLabels } from './commandAttention';
 import {
-  localPaneCount,
   localSplitPlan,
   localWorkspaceLayouts,
   type LocalWorkspaceLayout,
@@ -164,20 +164,7 @@ export default function LocalWorkspaceToolbar({
                 <DropdownItem
                   key={value}
                   endContent={layout === value ? '✓' : undefined}
-                  startContent={
-                    <span
-                      className="local-layout-preview"
-                      aria-hidden="true"
-                      style={{
-                        gridTemplateColumns: `repeat(${localWorkspaceLayouts[value].columns}, 1fr)`,
-                        gridTemplateRows: `repeat(${localWorkspaceLayouts[value].rows}, 1fr)`,
-                      }}
-                    >
-                      {Array.from({ length: localPaneCount(value) }, (_, index) => (
-                        <i key={index} />
-                      ))}
-                    </span>
-                  }
+                  startContent={<PaneLayoutIcon {...localWorkspaceLayouts[value]} />}
                 >
                   {t(`terminal:layout_${value}`)}
                 </DropdownItem>

@@ -4,17 +4,12 @@ import type useSSHPanes from './useSSHPanes';
 import type useSSHTabs from './useSSHTabs';
 import type sshPaneTabs from './sshPaneTabs';
 
+import PaneLayoutIcon from '../../components/layout/PaneLayoutIcon';
 import { FileTerminal } from 'lucide-react';
 import { connectionStateLabel } from '../../i18n/connectionState';
 import { t as translate } from '../../i18n/index.ts';
 import Tooltip from '../../components/Tooltip';
-import {
-  Button,
-  DropdownTrigger,
-  DropdownSection,
-  DropdownMenu,
-  DropdownItem,
-} from '../../components/ui';
+import { Button, DropdownTrigger, DropdownMenu, DropdownItem } from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
 import Icon from '../../components/Icon';
 import WorkspaceToolbar from '../../components/layout/WorkspaceToolbar';
@@ -77,7 +72,6 @@ export default function SSHSessionToolbar({
     tunnelsShown,
     aiShown,
     monitorShown,
-    applyPanelPreset,
     toggleFiles,
     toggleMonitor,
     toggleAI,
@@ -178,6 +172,7 @@ export default function SSHSessionToolbar({
           ) : null
         }
       >
+        <div className="ssh-terminal-actions" ref={workspace.setToolbarHost} hidden={!!toolView} />
         {!!fileOrder.length && !!terminals.length && !toolView && (
           <Tooltip content={translate('files:pairFileAndTerminal')}>
             <button
@@ -219,8 +214,6 @@ export default function SSHSessionToolbar({
               ...(!split ? ['maximize', 'merge'] : []),
             ]}
             onAction={(key) => {
-              if (key === 'development' || key === 'operations' || key === 'diagnostics')
-                applyPanelPreset(key);
               if (key === 'rows' || key === 'columns') applyTwoPanes(key);
               if (key === 'bottom' || key === 'grid') applyColumns(key);
               if (key === 'new') void newTerminal(splitColumns ? activePane : 1);
@@ -238,20 +231,30 @@ export default function SSHSessionToolbar({
           >
             <DropdownItem
               key="rows"
+              startContent={<PaneLayoutIcon rows={2} columns={1} />}
               endContent={split && !splitColumns && splitDirection === 'rows' ? '✓' : null}
             >
               {translate('files:splitVertically')}
             </DropdownItem>
             <DropdownItem
               key="columns"
-              endContent={split && splitDirection === 'columns' ? '✓' : null}
+              startContent={<PaneLayoutIcon rows={1} columns={2} />}
+              endContent={split && !splitColumns && splitDirection === 'columns' ? '✓' : null}
             >
               {translate('files:splitHorizontally')}
             </DropdownItem>
-            <DropdownItem key="bottom" endContent={splitColumns === 'bottom' ? '✓' : null}>
+            <DropdownItem
+              key="bottom"
+              startContent={<PaneLayoutIcon rows={2} columns={2} wideTop />}
+              endContent={splitColumns === 'bottom' ? '✓' : null}
+            >
               {translate('files:editorAndTwoTerminals')}
             </DropdownItem>
-            <DropdownItem key="grid" endContent={splitColumns === 'grid' ? '✓' : null}>
+            <DropdownItem
+              key="grid"
+              startContent={<PaneLayoutIcon rows={2} columns={2} />}
+              endContent={splitColumns === 'grid' ? '✓' : null}
+            >
               {translate('files:fourPaneGrid')}
             </DropdownItem>
             <DropdownItem key="new">
@@ -272,11 +275,6 @@ export default function SSHSessionToolbar({
             <DropdownItem key="merge" showDivider>
               {translate('files:mergePanes')}
             </DropdownItem>
-            <DropdownSection title={translate('files:panelPresets')}>
-              <DropdownItem key="development">{translate('files:developmentPanels')}</DropdownItem>
-              <DropdownItem key="operations">{translate('files:operationsPanels')}</DropdownItem>
-              <DropdownItem key="diagnostics">{translate('files:diagnosticPanels')}</DropdownItem>
-            </DropdownSection>
           </DropdownMenu>
         </Dropdown>
         <Tooltip content={translate('files:focusMode')}>

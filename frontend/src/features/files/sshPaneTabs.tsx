@@ -64,6 +64,7 @@ export default function sshPaneTabs(
       <PaneTabs
         key={`pane-${pane}`}
         pane={pane}
+        solo={!split && tabs.length === 1 && tabs[0].terminal}
         newShortcut={shortcutLabel(shortcuts.newTerminal)}
         closeShortcut={shortcutLabel(shortcuts.closeContent)}
         items={tabs

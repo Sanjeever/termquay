@@ -69,6 +69,17 @@
   align-items: center;
   margin-inline: 5px;
 }
+.pane-layout-icon {
+  display: grid;
+  width: 20px;
+  height: 16px;
+  gap: 2px;
+}
+.pane-layout-icon > i {
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  background: var(--color-selected);
+}
 .ssh-toolbar__tabs:not(:empty) {
   border-left: 1px solid var(--color-border);
 }
@@ -98,31 +109,6 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-primary);
 }
-.workspace-tool-picker {
-  min-width: 208px;
-  max-height: var(--radix-popover-content-available-height);
-  overflow: auto;
-  padding: 4px;
-  background: var(--color-elevated);
-  color: var(--color-text);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-menu);
-  box-shadow: var(--shadow-floating);
-  z-index: 100;
-}
-.workspace-tool-picker__row {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-}
-.workspace-tool-picker__row .session-tool {
-  flex: 1;
-  min-height: 30px;
-  text-align: left;
-  color: var(--color-text);
-  border-radius: var(--radius);
-  font-size: 13px;
-}
 @container (width < 880px) {
   .workspace-tool__label {
     display: none;
@@ -146,7 +132,7 @@
 .ssh-panels-live:not(.ssh-panels-tool-view) > .file-dock {
   max-inline-size: var(--workspace-dock-space);
 }
-.ssh-panels-live:not(.ssh-panels-tool-view) > :is(.monitor-dock, .tunnel-dock, .ai-dock) {
+.ssh-panels-live:not(.ssh-panels-tool-view) > :is(.monitor-dock, .ai-dock) {
   max-inline-size: var(--workspace-right-dock-space);
 }
 .workspace-return {

@@ -9,6 +9,7 @@ import { commandAttentionLabels, type CommandAttention } from '../terminal/comma
 export default function PaneTabs({
   pane,
   items,
+  solo = false,
   selected,
   focused,
   hidden,
@@ -28,6 +29,7 @@ export default function PaneTabs({
   closeShortcut,
 }: {
   pane: number;
+  solo?: boolean;
   items: {
     id: string;
     label: string;
@@ -71,7 +73,7 @@ export default function PaneTabs({
     <div
       className={`inner-tabs pane-tabs ${focused ? 'focused-pane' : ''}`}
       ref={list}
-      role="tablist"
+      role={solo ? 'group' : 'tablist'}
       aria-label={
         numbered
           ? translate('files:numberedPaneTabs', { number: pane + 1 })
@@ -99,80 +101,81 @@ export default function PaneTabs({
         requestAnimationFrame(() => tabs[next]?.focus());
       }}
     >
-      {items.map((item) => (
-        <div
-          key={item.id}
-          className={selected === item.id ? 'selected' : ''}
-          onMouseDown={(event) => {
-            if (event.button === 1) event.preventDefault();
-          }}
-          onAuxClick={(event) => {
-            if (event.button !== 1) return;
-            event.preventDefault();
-            event.stopPropagation();
-            if (!item.closingDisabled) onClose(item.id);
-          }}
-        >
-          <Tooltip content={item.terminal ? item.label : item.id}>
-            <button
-              role="tab"
-              aria-label={item.terminal ? item.label : item.id}
-              aria-selected={selected === item.id}
-              aria-description={item.preview ? translate('files:previewTab') : undefined}
-              tabIndex={selected === item.id ? 0 : -1}
-              onClick={() => onSelect(item.id)}
-              onDoubleClick={item.preview ? onKeepPreview : undefined}
-            >
-              {item.terminal && <Icon name="terminal" width="14" />}
-              <span className="pane-tab-label" data-preview={item.preview}>
-                {item.label}
-              </span>
-              {item.context && <span className="pane-tab-context">· {item.context}</span>}
-              {item.attention && (
-                <span className={`command-attention ${item.attention}`}>
-                  {commandAttentionLabels[item.attention]}
-                </span>
-              )}
-              {item.dirty && (
-                <span className="dirty-dot" aria-label={translate('files:unsaved')}>
-                  ●
-                </span>
-              )}
-            </button>
-          </Tooltip>
-          {onPin && (
-            <Tooltip
-              content={translate(item.pinned ? 'files:unpinTab' : 'files:pinTab', {
-                name: item.label,
-              })}
-            >
+      {!solo &&
+        items.map((item) => (
+          <div
+            key={item.id}
+            className={selected === item.id ? 'selected' : ''}
+            onMouseDown={(event) => {
+              if (event.button === 1) event.preventDefault();
+            }}
+            onAuxClick={(event) => {
+              if (event.button !== 1) return;
+              event.preventDefault();
+              event.stopPropagation();
+              if (!item.closingDisabled) onClose(item.id);
+            }}
+          >
+            <Tooltip content={item.terminal ? item.label : item.id}>
               <button
-                className="pane-tab-pin"
-                aria-pressed={item.pinned}
-                aria-label={translate(item.pinned ? 'files:unpinTab' : 'files:pinTab', {
-                  name: item.label,
-                })}
-                onClick={() => onPin(item.id)}
+                role="tab"
+                aria-label={item.terminal ? item.label : item.id}
+                aria-selected={selected === item.id}
+                aria-description={item.preview ? translate('files:previewTab') : undefined}
+                tabIndex={selected === item.id ? 0 : -1}
+                onClick={() => onSelect(item.id)}
+                onDoubleClick={item.preview ? onKeepPreview : undefined}
               >
-                <Pin size={12} fill={item.pinned ? 'currentColor' : 'none'} />
+                {item.terminal && <Icon name="terminal" width="14" />}
+                <span className="pane-tab-label" data-preview={item.preview}>
+                  {item.label}
+                </span>
+                {item.context && <span className="pane-tab-context">· {item.context}</span>}
+                {item.attention && (
+                  <span className={`command-attention ${item.attention}`}>
+                    {commandAttentionLabels[item.attention]}
+                  </span>
+                )}
+                {item.dirty && (
+                  <span className="dirty-dot" aria-label={translate('files:unsaved')}>
+                    ●
+                  </span>
+                )}
               </button>
             </Tooltip>
-          )}
-          <Tooltip content={translate('files:close2', { value1: closeShortcut })}>
-            <button
-              className="pane-tab-close"
-              aria-label={translate('files:close3', {
-                value1: item.terminal ? '' : translate('files:file'),
-                value2: item.label,
-              })}
-              disabled={item.closingDisabled}
-              onClick={() => onClose(item.id)}
-            >
-              <Icon name="close" width="12" />
-            </button>
-          </Tooltip>
-        </div>
-      ))}
+            {onPin && (
+              <Tooltip
+                content={translate(item.pinned ? 'files:unpinTab' : 'files:pinTab', {
+                  name: item.label,
+                })}
+              >
+                <button
+                  className="pane-tab-pin"
+                  aria-pressed={item.pinned}
+                  aria-label={translate(item.pinned ? 'files:unpinTab' : 'files:pinTab', {
+                    name: item.label,
+                  })}
+                  onClick={() => onPin(item.id)}
+                >
+                  <Pin size={12} fill={item.pinned ? 'currentColor' : 'none'} />
+                </button>
+              </Tooltip>
+            )}
+            <Tooltip content={translate('files:close2', { value1: closeShortcut })}>
+              <button
+                className="pane-tab-close"
+                aria-label={translate('files:close3', {
+                  value1: item.terminal ? '' : translate('files:file'),
+                  value2: item.label,
+                })}
+                disabled={item.closingDisabled}
+                onClick={() => onClose(item.id)}
+              >
+                <Icon name="close" width="12" />
+              </button>
+            </Tooltip>
+          </div>
+        ))}
       <Tooltip content={translate('files:newTerminal', { value1: newShortcut })}>
         <button
           aria-label={
