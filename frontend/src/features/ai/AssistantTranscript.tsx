@@ -85,15 +85,23 @@ export default function AssistantTranscript({
   useLayoutEffect(() => {
     const host = transcript.current;
     if (!visible || !following || ai.browsing || !host || !content.current) return;
-    const follow = () => {
-      host.scrollTop = host.scrollHeight;
-    };
-    follow();
-    const observer = new ResizeObserver(follow);
+    host.scrollTop = host.scrollHeight;
+    let lastBottom = host.scrollTop;
+    const observer = new ResizeObserver(() => {
+      if (!host.clientHeight) return;
+      // A resize notification can precede the scroll event from the reader.
+      const bottom = host.scrollHeight - host.clientHeight;
+      if (host.scrollTop < Math.min(lastBottom, bottom) - 12) {
+        setFollowing(false);
+        return;
+      }
+      host.scrollTop = bottom;
+      lastBottom = host.scrollTop;
+    });
     observer.observe(host);
     observer.observe(content.current);
     return () => observer.disconnect();
-  }, [transcript, visible, following, ai.browsing]);
+  }, [transcript, visible, following, ai.browsing, setFollowing]);
 
   return (
     <>
