@@ -1,6 +1,7 @@
 import { t as translate } from '../../src/i18n/index.ts';
 
 import { Monitor, PanelLeft, PanelRight, Scan } from 'lucide-react';
+import { useState } from 'react';
 import CommandCenter, { useLocationHistory } from '../../src/components/layout/CommandCenter';
 import Tooltip from '../../src/components/Tooltip';
 import Workbench from '../../src/components/layout/Workbench';
@@ -40,6 +41,7 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
   } = model;
 
   const sidebar = model.sidebar && !!current && !settings;
+  const [groupsVisible, setGroupsVisible] = useState(true);
   const history = useLocationHistory(
     active,
     ['', ...items.map((item) => item.id)],
@@ -84,8 +86,18 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
           <button
             className="icon-button catalog-toggle"
             aria-label={translate('common:connectionCenter')}
-            aria-pressed={sidebar || !current}
-            onClick={() => (visible ? model.setSidebar(!sidebar) : selectWorkspace(''))}
+            aria-pressed={current ? sidebar : groupsVisible}
+            onClick={() => {
+              if (!current) {
+                setGroupsVisible(!groupsVisible);
+                return;
+              }
+              if (!sidebar) {
+                model.setFilesOpen(false);
+                if (model.narrowPanel === 'files') model.setNarrowPanel(null);
+              }
+              model.setSidebar(!sidebar);
+            }}
           >
             <Monitor size={16} />
           </button>
@@ -209,6 +221,7 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
           hidden={settings || (!!current && !sidebar)}
         >
           <ConnectionCenter
+            groupsVisible={groupsVisible}
             active={!settings && (!current || sidebar)}
             sidebar={
               sidebar && current

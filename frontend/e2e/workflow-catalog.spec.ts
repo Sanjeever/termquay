@@ -203,10 +203,11 @@ for (const language of ['en', 'zh-CN']) {
     const toolbar = page.locator('.ssh-toolbar:visible');
     const rail = page.locator('.activity-bar');
     const files = rail.locator('[data-workspace-tool="files"]');
-    const monitor = rail.locator('[data-workspace-tool="monitor"]');
+    const monitor = toolbar.locator('[data-workspace-tool="monitor"]');
     await files.focus();
     await page.keyboard.press('ArrowRight');
-    await expect(monitor).toBeFocused();
+    await expect(rail.locator('.catalog-toggle')).toBeFocused();
+    await monitor.focus();
     await page.keyboard.press('Enter');
     await expect(monitor).toHaveAttribute('aria-pressed', 'true');
     await page.setViewportSize({ width: 760, height: 650 });
