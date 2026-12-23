@@ -17,8 +17,15 @@
   background: var(--color-surface);
   flex-shrink: 0;
 }
-.docker-toolbar > .select-control {
-  width: min(380px, 45%);
+.docker-toolbar > :is(strong, span) {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.docker-toolbar > span {
+  color: var(--color-muted);
+  font: 12px var(--font-mono);
 }
 .docker-toolbar-spacer {
   flex: 1;
@@ -40,6 +47,7 @@
 }
 .docker-body {
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: min(var(--docker-sidebar-width), 42%) 5px minmax(0, 1fr);
   flex: 1;
   min-height: 0;
@@ -60,7 +68,9 @@
   padding: 10px;
   border-bottom: 1px solid var(--color-border);
 }
-.docker-filters > input {
+.docker-filters > input,
+.docker-log-toolbar > input,
+.docker-log-options input:not([type='checkbox']) {
   width: 100%;
   min-width: 0;
   height: var(--control-height);
@@ -245,6 +255,13 @@
 .docker-page h3:first-child {
   margin-top: 0;
 }
+.docker-page > details {
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.docker-page summary {
+  cursor: pointer;
+}
 .docker-properties {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -342,8 +359,12 @@
   gap: 8px;
   padding: 10px 16px 12px;
 }
-.docker-log-page > .remote-log-filters {
-  margin: 0;
+.docker-log-toolbar > input {
+  flex: 1 1 140px;
+}
+.docker-log-options > .remote-log-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 8px 0;
 }
 .docker-log-page > .log-source-pane {
   flex: 1;
@@ -355,9 +376,6 @@
 }
 .docker-log-options > summary {
   cursor: pointer;
-}
-.docker-log-options > .remote-log-filters {
-  margin: 8px 0;
 }
 .docker-empty {
   display: grid;
@@ -386,27 +404,14 @@
   .docker-toolbar {
     flex-wrap: wrap;
   }
-  .docker-toolbar > .select-control {
-    flex: 1;
-    width: auto;
-    min-width: 150px;
-  }
   .docker-body {
     grid-template-columns: min(var(--docker-sidebar-width), 35%) 5px minmax(0, 1fr);
   }
-  .docker-container-row {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-  }
   .docker-container-image {
-    max-width: 100%;
+    grid-column: 1 / -1;
   }
-  .docker-container-header {
-    flex-wrap: wrap;
-  }
-  .docker-container-header > div {
-    flex-basis: 100%;
+  .docker-container-row > .docker-container-state {
+    grid-row: 1;
   }
   .docker-tabs {
     gap: 10px;

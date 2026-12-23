@@ -37,6 +37,9 @@
   min-width: 0;
   min-height: 0;
 }
+.workspace > .workspace {
+  height: 100%;
+}
 .workspace-empty {
   flex: 1;
   display: grid;
@@ -73,7 +76,8 @@
   font-size: 12px;
   white-space: nowrap;
   overflow-x: auto;
-  scrollbar-width: thin;
+  overflow-y: hidden;
+  scrollbar-width: none;
   color: var(--color-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -81,7 +85,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 25px;
+  min-block-size: 0;
+  height: 100%;
   padding: 0 6px;
 }
 .workbench-status button:hover {

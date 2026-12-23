@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '../../components/ui';
+import IconAction from '../../components/IconAction';
 import { t as translate } from '../../i18n/index.ts';
 import { defaultLogViewOptions } from '../files/logView';
 import LogSourcePane, { type LogSource } from '../logs/LogSourcePane';
@@ -27,14 +27,12 @@ export default function ContainerLogs({
   return (
     <div className="docker-log-page" hidden={hidden}>
       <div className="docker-log-toolbar">
-        <Button
-          size="sm"
-          variant="light"
+        <IconAction
+          icon="refresh"
+          label={translate('docker:refresh')}
           isDisabled={!live}
           onPress={() => setRefresh((value) => value + 1)}
-        >
-          {translate('docker:refresh')}
-        </Button>
+        />
         <label className="checkbox-label">
           <input
             type="checkbox"
@@ -44,8 +42,6 @@ export default function ContainerLogs({
           />
           {translate('docker:follow')}
         </label>
-      </div>
-      <div className="remote-log-filters">
         <input
           aria-label={translate('logs:filterReadContent')}
           placeholder={translate('logs:filterReadContent')}

@@ -5,7 +5,7 @@ import { Button, DropdownTrigger, DropdownMenu, DropdownItem } from '../../compo
 import { t as translate } from '../../i18n/index.ts';
 import { errorMessage, eventError } from '../../lib/errors';
 import ErrorNotice from '../../components/ErrorNotice';
-import Icon from '../../components/Icon';
+import IconAction from '../../components/IconAction';
 import { Dropdown } from '../../components/Popover';
 import SelectControl from '../../components/SelectControl';
 import TerminalView from '../terminal/TerminalView';
@@ -78,22 +78,20 @@ export default function ContainerDetails({
                   {selected.image}
                 </span>
               </div>
-              <Button
-                size="sm"
-                variant="light"
+              <IconAction
+                icon="console"
+                label={translate('docker:openTerminal')}
                 isDisabled={!live || selected.state !== 'running' || !!opening}
                 isLoading={opening === selection}
                 onPress={() => void openConsole()}
-              >
-                <Icon name="terminal" width="14" />
-                {translate('docker:openTerminal')}
-              </Button>
+              />
               <Dropdown>
                 <DropdownTrigger>
-                  <button className="session-tool" disabled={!live || changing}>
-                    {translate('docker:actions')}
-                    <Icon name="chevron" width="12" />
-                  </button>
+                  <IconAction
+                    icon="more"
+                    label={translate('docker:actions')}
+                    disabled={!live || changing}
+                  />
                 </DropdownTrigger>
                 <DropdownMenu
                   aria-label={translate('docker:actions')}

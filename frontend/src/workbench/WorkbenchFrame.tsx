@@ -214,14 +214,17 @@ export default function WorkbenchFrame({
                 {translate('common:interfaceSettingsNotSaved')}
               </button>
             )}
-            <button
-              className="session-tool"
-              aria-expanded={transfersOpen}
-              onClick={() => setTransfersOpen(!transfersOpen)}
-            >
-              <Icon name="transfer" width="14" /> {translate('files:transferTasks')}{' '}
-              {transfers.summary}
-            </button>
+            <Tooltip content={translate('files:transferTasks')}>
+              <button
+                className="session-tool"
+                aria-expanded={transfersOpen}
+                onClick={() => setTransfersOpen(!transfersOpen)}
+              >
+                <Icon name="transfer" width="15" />
+                <span className="sr-only">{translate('files:transferTasks')}</span>
+                {transfers.summary}
+              </button>
+            </Tooltip>
           </>
         }
       >

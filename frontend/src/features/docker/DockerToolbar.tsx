@@ -5,6 +5,7 @@ import { Button, DropdownTrigger, DropdownMenu, DropdownItem } from '../../compo
 import { t as translate } from '../../i18n/index.ts';
 import ErrorNotice from '../../components/ErrorNotice';
 import Icon from '../../components/Icon';
+import IconAction from '../../components/IconAction';
 import { Dropdown } from '../../components/Popover';
 
 export default function DockerToolbar({
@@ -33,21 +34,18 @@ export default function DockerToolbar({
   return (
     <>
       <header className="docker-toolbar">
-        <Button size="sm" variant="light" onPress={onBack}>
-          ← {translate('docker:sSHWorkspace')}
-        </Button>
-        <strong>{target.name}</strong>
-        <span>{live ? target.address : translate('docker:disconnected')}</span>
-        <Button
-          size="sm"
-          variant="light"
+        <IconAction icon="back" label={translate('docker:sSHWorkspace')} onPress={onBack} />
+        <strong title={target.name}>{target.name}</strong>
+        <span title={target.address}>
+          {live ? target.address : translate('docker:disconnected')}
+        </span>
+        <IconAction
+          icon="refresh"
+          label={translate('docker:refresh')}
           isDisabled={!live || listBusy}
           isLoading={listBusy}
           onPress={() => setRefresh((value) => value + 1)}
-        >
-          <Icon name="refresh" width="14" />
-          {translate('docker:refresh')}
-        </Button>
+        />
         <div className="docker-toolbar-spacer" />
         {consoles.length > 0 && (
           <Dropdown>
@@ -71,15 +69,13 @@ export default function DockerToolbar({
             </DropdownMenu>
           </Dropdown>
         )}
-        <button
-          className="session-tool"
+        <IconAction
+          icon="settings"
+          label={translate('docker:connectionSettings')}
           aria-expanded={settingsOpen}
           disabled={!target || saving}
           onClick={() => setSettingsOpen((value) => !value)}
-        >
-          <Icon name="settings" width="14" />
-          {translate('docker:connectionSettings')}
-        </button>
+        />
       </header>
       {settingsOpen && (
         <form

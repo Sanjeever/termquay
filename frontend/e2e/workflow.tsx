@@ -8,6 +8,7 @@ import { AppearanceProvider } from '../src/features/settings/AppearanceProvider'
 import { appearanceKey, defaultAppearance } from '../src/features/settings/appearance';
 import MonitorPanel from '../src/features/monitor/MonitorPanel';
 import TunnelPanel from '../src/features/tunnels/TunnelPanel';
+import DockerWorkspace from '../src/features/docker/DockerWorkspace';
 import CodeEditor from '../src/features/files/CodeEditor';
 import FileBrowser from '../src/features/files/FileBrowser';
 import SSHWorkspace from '../src/features/files/SSHWorkspace';
@@ -136,6 +137,32 @@ function Fixture() {
   );
 }
 
+function DockerFixture() {
+  return (
+    <main className="app-shell">
+      <div className="workspace">
+        <div className="workspace">
+          <DockerWorkspace
+            initialTarget={{ id: 'host-a', name: 'Staging', address: 'user@host.invalid:22' }}
+            live
+            open
+            fontSize={14}
+            onBack={() => {}}
+            onDirectory={() => {}}
+            onSocketSaved={() => {}}
+            onError={(error) => {
+              throw error;
+            }}
+          />
+        </div>
+      </div>
+      <div className="workbench-status">
+        <button className="session-tool">Transfer tasks</button>
+      </div>
+    </main>
+  );
+}
+
 function SSHFixture() {
   const [sessionID, setSessionID] = useState('host-a');
   const [state, setState] = useState('connected');
@@ -189,6 +216,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
       />
     ) : demoScene === 'agent-settings' ? (
       <AISettings />
+    ) : demoScene === 'docker' ? (
+      <DockerFixture />
     ) : demoScene === 'ssh' ? (
       <SSHFixture />
     ) : (
