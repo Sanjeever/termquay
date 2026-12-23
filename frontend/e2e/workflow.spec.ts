@@ -1,6 +1,52 @@
 import { expect, test } from '@playwright/test';
 import { sshWorkflow } from './ssh-workflow';
 
+test('Markdown opens beside its source and keeps edits through resizing and preview changes', async ({
+  page,
+}) => {
+  await sshWorkflow(page);
+  await page.route('**/wails/runtime*', async (route) => {
+    const request = route.request().postDataJSON()?.args;
+    if (request?.methodID === 504709045 && request.args[1] === '/config') {
+      await route.fulfill({
+        json: {
+          path: '/config',
+          parent: '/',
+          entries: [
+            {
+              name: 'README.md',
+              path: '/config/README.md',
+              mode: '-rw-r--r--',
+              size: 32,
+              modified: 1700000000000,
+              directory: false,
+              symlink: false,
+            },
+          ],
+        },
+      });
+    } else await route.fallback();
+  });
+  await page.locator('[data-tree-path="/config"] .file-name').click();
+  await page.locator('[data-tree-path="/config/README.md"] .file-name').dblclick();
+  const editor = page.locator('.cm-content:visible');
+  const preview = page.locator('.markdown-preview:visible');
+  await expect(preview).toContainText('original file');
+  await editor.click();
+  await page.keyboard.type('draft');
+  await expect(preview).toContainText('draft');
+  const divider = page.locator('.markdown-panes [role=separator]');
+  await expect(divider).toHaveAttribute('aria-orientation', 'vertical');
+  await divider.press('ArrowRight');
+  await expect(divider).toHaveAttribute('aria-valuenow', '60');
+  await page.setViewportSize({ width: 560, height: 720 });
+  await expect(divider).toHaveAttribute('aria-orientation', 'horizontal');
+  await page.locator('.markdown-toolbar button').nth(1).click();
+  await expect(editor).toHaveCount(0);
+  await page.locator('.markdown-toolbar button').nth(2).click();
+  await expect(editor).toContainText('draft');
+});
+
 test('an SSH file opens as a tab and closing it returns keyboard input to the originating terminal', async ({
   page,
 }) => {

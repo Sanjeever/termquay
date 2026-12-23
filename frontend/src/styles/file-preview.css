@@ -43,9 +43,6 @@
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
 }
-.markdown-split {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
 .markdown-source,
 .markdown-rendered {
   display: flex;
@@ -53,9 +50,6 @@
   min-height: 0;
   min-width: 0;
   overflow: hidden;
-}
-.markdown-split .markdown-source {
-  border-right: 1px solid var(--color-border);
 }
 .markdown-preview {
   flex: 1;
@@ -93,6 +87,8 @@
 }
 .markdown-preview h2 {
   font-size: 21px;
+  border-bottom: 1px solid var(--color-border-strong);
+  padding-bottom: 6px;
 }
 .markdown-preview h3 {
   font-size: 17px;
@@ -287,14 +283,6 @@
   color: #795e26;
 }
 @container (max-width: 600px) {
-  .markdown-split {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .markdown-split .markdown-source {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-border);
-  }
   .markdown-preview {
     padding: 16px;
   }

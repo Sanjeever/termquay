@@ -185,7 +185,15 @@ export default function SSHSessionToolbar({
             </button>
           ) : inlineTabs ? (
             paneTabs(activePane)
-          ) : null
+          ) : (
+            <span
+              className="pane-location"
+              title={fileOrder.includes(active) ? active : workspace.target}
+            >
+              <Icon name={fileOrder.includes(active) ? 'files' : 'terminal'} width={15} />
+              <span>{fileOrder.includes(active) ? active : workspace.target}</span>
+            </span>
+          )
         }
       >
         <div className="ssh-terminal-actions" ref={workspace.setToolbarHost} hidden={!!toolView} />

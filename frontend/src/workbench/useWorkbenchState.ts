@@ -216,6 +216,14 @@ export default function useWorkbenchState() {
       else current?.local?.terminal.current?.focus();
     });
   }
+  const tabsChanged = useCallback(
+    (id: string, active: string, files: string[], terminals: string[]) => {
+      setWorkspaces((items) =>
+        items.map((w) => (w.id === id ? { ...w, tabs: { active, files, terminals } } : w)),
+      );
+    },
+    [],
+  );
   function sshAction(
     action: Extract<(typeof shortcutDefinitions)[number], { scope: 'ssh' }>['id'],
   ) {
@@ -241,6 +249,7 @@ export default function useWorkbenchState() {
     }
   }
   return {
+    tabsChanged,
     sshAction,
     appearance,
     updateAppearance,

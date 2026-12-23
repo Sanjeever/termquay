@@ -65,17 +65,45 @@ export default function WorkbenchFrame({
   const { localLauncher } = shells;
   const { closeWorkspace } = lifecycle;
   const { openDialog } = connections;
+  const locations = new Map<string, () => void>([
+    ['', () => select('')],
+    ['settings', () => setSettings(true)],
+  ]);
+  let location = active;
+  let documentName = '';
+  for (const workspace of workspaces) {
+    const { id, tabs, ssh } = workspace;
+    const ids = tabs ? [...tabs.terminals, ...tabs.files] : [];
+    if (!ids.length || !tabs || !tabs.active) locations.set(id, () => select(id));
+    if (!tabs) continue;
+    for (const tab of ids) {
+      const key = JSON.stringify([id, tab]);
+      if (id === active && tab === tabs.active) {
+        location = key;
+        if (tabs.files.includes(tab)) documentName = tab.slice(tab.lastIndexOf('/') + 1);
+      }
+      locations.set(key, () => {
+        if (workspace.docker?.open && workspace.sessionID)
+          state.setDockerOpen(workspace.sessionID, false);
+        select(id);
+        state.tabsChanged(id, tab, tabs.files, tabs.terminals);
+        ssh?.current?.activateTab(tab);
+      });
+    }
+  }
   const history = useLocationHistory(
-    settings ? 'settings' : active,
-    ['', 'settings', ...workspaces.map((w) => w.id)],
-    (id) => {
-      if (id === 'settings') setSettings(true);
-      else select(id);
-    },
+    settings ? 'settings' : location,
+    [...locations.keys()],
+    (key) => locations.get(key)?.(),
   );
   const title = settings
     ? translate('common:settings')
-    : localLabels.get(active) || current?.name || translate('common:connectionCenter');
+    : [
+        documentName,
+        localLabels.get(active) || current?.name || translate('common:connectionCenter'),
+      ]
+        .filter(Boolean)
+        .join(' — ');
   const toggleSidebar = () => {
     if (state.sidebarVisible) state.closeSidebar();
     else if (current?.ssh?.current && !current.docker?.open && !settings)

@@ -33,6 +33,8 @@ export type Workspace = {
   };
   view?: RefObject<RDPHandle>;
   ssh?: RefObject<SSHWorkspaceHandle>;
+  // Live tab identities for navigation. File content stays in the SSH workspace.
+  tabs?: { active: string; files: string[]; terminals: string[] };
   dirty?: boolean;
   attention?: CommandAttention;
 };

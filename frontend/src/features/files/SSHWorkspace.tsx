@@ -1,7 +1,7 @@
 import { t as translate } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
 
-import { forwardRef, useImperativeHandle, type CSSProperties } from 'react';
+import { forwardRef, useImperativeHandle, useLayoutEffect, type CSSProperties } from 'react';
 import { Button } from '../../components/ui';
 import { CloseWorkspace } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import { type TerminalAction } from '../terminal/TerminalView';
@@ -44,6 +44,9 @@ export type SSHWorkspaceHandle = {
   prepareReconnect(): Promise<boolean>;
   showFiles(focusPath?: boolean): void;
   toggleFiles(): void;
+  quickFiles(): string[];
+  openFile(path: string): void;
+  activateTab(id: string): void;
   searchFiles(): void;
   toggleBottomTerminal(): void;
   pairFileAndTerminal(): void;
@@ -65,6 +68,7 @@ export type SSHWorkspaceProps = {
   initialLayout?: SSHLayout;
   sidebarVisible?: boolean;
   onShowFiles?(): void;
+  onTabsChange?(id: string, active: string, files: string[], terminals: string[]): void;
   visible: boolean;
   fontSize?: number;
   onDirtyChange(dirty: boolean): void;
@@ -155,6 +159,11 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
     } = panes;
     const { attachTmux, closeTab, workspaceAction } = tabActions;
     const { inlineTabs, paneTabs } = tabStrip;
+    const { onTabsChange, id } = props;
+    const { fileOrder } = workspace;
+    useLayoutEffect(() => {
+      onTabsChange?.(id, active, fileOrder, terminals);
+    }, [onTabsChange, id, active, fileOrder, terminals]);
     useImperativeHandle(ref, () => ({
       sudoEdit: () => {
         void openSudo();
@@ -191,6 +200,16 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
       },
       showFiles,
       toggleFiles: docks.toggleFiles,
+      quickFiles: () => [...new Set([...fileOrder, ...(workspace.quickFiles.current?.() || [])])],
+      openFile(path) {
+        if (state !== 'connected') return;
+        void files.openPath(path).catch(setError);
+      },
+      activateTab(id) {
+        if (!tabIDs.includes(id)) return;
+        setNarrowPanel(null);
+        tabActions.activate(id);
+      },
       searchFiles: () => {
         if (state === 'connected') workspace.setFileTool('search');
       },

@@ -138,6 +138,19 @@
   flex-shrink: 0;
   color: var(--color-muted);
 }
+.file-type-icon:is([data-file-icon^='folder'], [data-file-icon='docker']) {
+  color: color-mix(in srgb, var(--color-text) 55%, #6491e2);
+}
+.file-type-icon:is(
+  [data-file-icon='markdown'],
+  [data-file-icon='nginx'],
+  [data-file-icon='config']
+) {
+  color: var(--color-primary);
+}
+.file-type-icon:is([data-file-icon='json'], [data-file-icon='yaml'], [data-file-icon='toml']) {
+  color: var(--color-warning);
+}
 .file-type-icon[data-file-icon='link'],
 .file-type-icon[data-file-icon='folder-secure'],
 .file-list li.selected .file-type-icon {

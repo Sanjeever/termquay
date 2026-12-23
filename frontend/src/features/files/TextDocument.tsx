@@ -1,6 +1,7 @@
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
-import { lazy, Suspense, useEffect, useState, type ComponentProps } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps } from 'react';
+import ResizeHandle from '../../components/layout/ResizeHandle';
 import { Button } from '../../components/ui';
 import type CodeEditorComponent from './CodeEditor';
 import { isMarkdownPath } from './fileTypes';
@@ -22,14 +23,26 @@ export default function TextDocument({
   useTranslation();
   const markdown = isMarkdownPath(editor.path);
   const [mode, setMode] = useState<'source' | 'preview' | 'split'>(
-    editor.jumpTo ? 'source' : 'preview',
+    editor.jumpTo ? 'source' : 'split',
   );
-  const [sourceOpened, setSourceOpened] = useState(!!editor.jumpTo);
   const [previewOpened, setPreviewOpened] = useState(!editor.jumpTo);
+  const panes = useRef<HTMLDivElement>(null);
+  const [ratio, setRatio] = useState(50);
+  const [size, setSize] = useState({ stacked: false, extent: 1 });
+  useEffect(() => {
+    if (!markdown || mode !== 'split' || !panes.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (!width || !height) return;
+      const stacked = width <= 600;
+      setSize({ stacked, extent: stacked ? height : width });
+    });
+    observer.observe(panes.current);
+    return () => observer.disconnect();
+  }, [markdown, mode]);
   const jumpTo = editor.jumpTo;
   useEffect(() => {
     if (jumpTo) {
-      setSourceOpened(true);
       setMode('source');
     }
   }, [jumpTo]);
@@ -69,7 +82,6 @@ export default function TextDocument({
               type="button"
               aria-pressed={mode === id}
               onClick={() => {
-                if (id !== 'preview') setSourceOpened(true);
                 if (id !== 'source') setPreviewOpened(true);
                 setMode(id);
               }}
@@ -96,20 +108,40 @@ export default function TextDocument({
           </>
         )}
       </div>
-      <div className={`markdown-panes markdown-${mode}`}>
-        <div className="markdown-source" hidden={mode === 'preview'}>
-          {sourceOpened && (
-            <Suspense
-              fallback={
-                <div className="view-loading" role="status">
-                  {translate('files:loadingEditor')}
-                </div>
+      <div
+        ref={panes}
+        className={`markdown-panes markdown-${mode}`}
+        style={
+          mode === 'split'
+            ? {
+                [size.stacked ? 'gridTemplateRows' : 'gridTemplateColumns']:
+                  `minmax(0,${ratio}fr) 3px minmax(0,${100 - ratio}fr)`,
               }
-            >
-              <CodeEditor {...editor} visible={editor.visible && mode !== 'preview'} />
-            </Suspense>
-          )}
+            : undefined
+        }
+      >
+        <div className="markdown-source" hidden={mode === 'preview'}>
+          <Suspense
+            fallback={
+              <div className="view-loading" role="status">
+                {translate('files:loadingEditor')}
+              </div>
+            }
+          >
+            <CodeEditor {...editor} visible={editor.visible && mode !== 'preview'} />
+          </Suspense>
         </div>
+        {mode === 'split' && (
+          <ResizeHandle
+            label={translate('files:splitPaneRatio')}
+            value={ratio}
+            onChange={setRatio}
+            min={20}
+            max={80}
+            horizontal={size.stacked}
+            pixelsPerUnit={size.extent / 100}
+          />
+        )}
         <div className="markdown-rendered" hidden={mode === 'source'}>
           {previewOpened && (
             <Suspense

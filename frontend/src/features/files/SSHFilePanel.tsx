@@ -51,6 +51,7 @@ export default function SSHFilePanel({
       >
         {visible && filesShown && <ExplorerWorkspaces />}
         <FileBrowser
+          quickFiles={workspace.quickFiles}
           pathInputRef={filePathInput}
           readOnly={browseOnly}
           onToggleReadOnly={() => void toggleBrowseOnly()}

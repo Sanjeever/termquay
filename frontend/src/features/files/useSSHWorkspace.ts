@@ -196,6 +196,7 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   const terminalOwners = useRef(new Map([[sessionID, sessionID]]));
   const [directory, setDirectory] = useState(initialLayout?.directory || '');
   const [fileTool, setFileTool] = useState<'search' | 'logs'>();
+  const quickFiles = useRef<() => string[]>(null);
   useEffect(() => {
     if (!visible || state !== 'connected') setFileTool(undefined);
   }, [visible, state]);
@@ -331,6 +332,7 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     directory,
     setDirectory,
     fileTool,
+    quickFiles,
     setFileTool,
     followDirectory,
     setFollowDirectory,

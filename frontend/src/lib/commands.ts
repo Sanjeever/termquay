@@ -1,5 +1,5 @@
-export type CommandKind = 'workspace' | 'connection' | 'command';
-export const commandKinds: CommandKind[] = ['workspace', 'connection', 'command'];
+export type CommandKind = 'workspace' | 'file' | 'connection' | 'command';
+export const commandKinds: CommandKind[] = ['workspace', 'file', 'connection', 'command'];
 export function commandResults<
   T extends {
     kind: CommandKind;
@@ -14,8 +14,8 @@ export function commandResults<
   const normalized = query.trim().toLowerCase();
   const terms = normalized.split(/\s+/).filter(Boolean);
   const limits = normalized
-    ? { workspace: 16, command: 20, connection: 14 }
-    : { workspace: 4, command: 8, connection: 5 };
+    ? { workspace: 12, file: 10, command: 16, connection: 12 }
+    : { workspace: 4, file: 5, command: 8, connection: 5 };
   const results = commandKinds.flatMap((kind) => {
     if (scope !== 'all' && kind !== scope) return [];
     const matches = commands

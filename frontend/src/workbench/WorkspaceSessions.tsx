@@ -118,6 +118,7 @@ export default function WorkspaceSessions({
                   }}
                 >
                   <SSHWorkspace
+                    onTabsChange={state.tabsChanged}
                     sidebarVisible={state.sidebarVisible && active === w.id}
                     onShowFiles={() => state.setSidebarOpen(false)}
                     onDocker={() => state.setDockerOpen(w.sessionID!, true)}

@@ -1,11 +1,12 @@
 import Modal from './Modal';
 import { t as translate } from '../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ModalContent, Input } from './ui';
 import { Kbd } from './ui/kbd';
 import { Title } from '@radix-ui/react-dialog';
 import Icon from './Icon';
+import FileIcon from '../features/files/FileIcon';
 import { commandResults, commandKinds, type CommandKind } from '../lib/commands';
 
 export type WorkbenchCommand = {
@@ -24,6 +25,7 @@ export type WorkbenchCommand = {
 function scopeLabel(scope: 'all' | CommandKind) {
   if (scope === 'all') return translate('common:all');
   if (scope === 'workspace') return translate('common:workspaces2');
+  if (scope === 'file') return translate('files:files');
   if (scope === 'connection') return translate('common:connect');
   return translate('common:commands');
 }
@@ -36,6 +38,8 @@ export default function CommandPalette({
   initialQuery = '',
   onAddress,
   onPath,
+  listFiles,
+  onFile,
 }: {
   commands: WorkbenchCommand[];
   onClose(): void;
@@ -44,6 +48,8 @@ export default function CommandPalette({
   initialQuery?: string;
   onAddress?(value: string): void;
   onPath?(value: string): void;
+  listFiles?(): string[];
+  onFile?(path: string): void;
 }) {
   useTranslation();
   const [query, setQuery] = useState(initialQuery);
@@ -51,7 +57,24 @@ export default function CommandPalette({
   const [scope, setScope] = useState(initialScope);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
-  const filtered = commandResults(commands, query, scope);
+  const [files] = useState(() => listFiles?.() ?? []);
+  const choices = useMemo<WorkbenchCommand[]>(
+    () =>
+      onFile && files.length && (scope === 'file' || scope === 'all')
+        ? [
+            ...commands,
+            ...files.map((path, index) => ({
+              kind: 'file' as const,
+              id: 'file-' + index,
+              label: path.slice(path.lastIndexOf('/') + 1),
+              detail: path,
+              run: () => onFile(path),
+            })),
+          ]
+        : commands,
+    [commands, files, onFile, scope],
+  );
+  const filtered = commandResults(choices, query, scope);
   const value = query.trim();
   if (value && value.length <= 4096 && !/[\r\n\0]/.test(value)) {
     if (value.startsWith('/') && onPath && (scope === 'all' || scope === 'command')) {
@@ -99,16 +122,20 @@ export default function CommandPalette({
         onMouseMove={() => setSelected(index)}
         onClick={() => run(index)}
       >
-        <Icon
-          name={
-            command.kind === 'workspace'
-              ? 'terminal'
-              : command.kind === 'connection'
-                ? 'connections'
-                : 'chevron'
-          }
-          width="16"
-        />
+        {command.kind === 'file' ? (
+          <FileIcon name={command.label} directory={false} symlink={false} mode="" />
+        ) : (
+          <Icon
+            name={
+              command.kind === 'workspace'
+                ? 'terminal'
+                : command.kind === 'connection'
+                  ? 'connections'
+                  : 'chevron'
+            }
+            width="16"
+          />
+        )}
         <span>
           {command.label}
           {command.detail && <small>{command.detail}</small>}
@@ -180,19 +207,21 @@ export default function CommandPalette({
           role="group"
           aria-label={translate('common:searchScope')}
         >
-          {(['all', ...commandKinds] as const).map((kind) => (
-            <button
-              key={kind}
-              aria-pressed={scope === kind}
-              onClick={() => {
-                setScope(kind);
-                setSelected(0);
-                input.current?.focus();
-              }}
-            >
-              {scopeLabel(kind)}
-            </button>
-          ))}
+          {(['all', ...commandKinds] as const)
+            .filter((kind) => kind !== 'file' || (files.length && onFile))
+            .map((kind) => (
+              <button
+                key={kind}
+                aria-pressed={scope === kind}
+                onClick={() => {
+                  setScope(kind);
+                  setSelected(0);
+                  input.current?.focus();
+                }}
+              >
+                {scopeLabel(kind)}
+              </button>
+            ))}
         </div>
         <div
           className="command-results"

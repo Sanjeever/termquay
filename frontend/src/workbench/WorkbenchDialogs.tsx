@@ -289,6 +289,16 @@ export default function WorkbenchDialogs({
       )}
       {palette && (
         <CommandPalette
+          key={current?.sessionID}
+          listFiles={() => current?.ssh?.current?.quickFiles() ?? []}
+          onFile={
+            current?.ssh &&
+            current.state === 'connected' &&
+            !state.settings &&
+            !current.docker?.open
+              ? (path) => current.ssh?.current?.openFile(path)
+              : undefined
+          }
           commands={commands}
           initialScope={paletteScope}
           initialQuery={paletteQuery}

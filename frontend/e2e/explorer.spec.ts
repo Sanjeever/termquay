@@ -51,9 +51,16 @@ test('workspace navigation and SSH tools preserve live panes and unsaved files',
   const terminal = page.locator('.terminal-tab .xterm');
   const instance = await terminal.elementHandle();
   await expect(page.locator('.explorer-list [role=tab]')).toContainText('Production');
-  await page.locator('[data-tree-path="/release.conf"] .file-name').dblclick();
+  await page.locator('.command-center__input').click();
+  await page.getByRole('combobox').fill('release.conf');
+  await page.getByRole('option', { name: /release.conf/ }).click();
   const editor = page.locator('.cm-content');
   await expect(editor).toContainText('original file');
+  await expect(page.locator('.command-center__input')).toContainText('release.conf');
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await expect(terminal).toBeVisible();
+  await page.getByRole('button', { name: 'Go forward', exact: true }).click();
+  await expect(editor).toBeVisible();
   await editor.click();
   await page.keyboard.type('draft');
   await page.getByRole('button', { name: 'Show terminal and file side by side' }).click();
@@ -71,9 +78,13 @@ test('workspace navigation and SSH tools preserve live panes and unsaved files',
   await page.keyboard.press('Escape');
   await rail.locator('[data-workspace-tool="files"]').click();
   await expect(page.locator('.workspace-switcher [role=tab]')).toContainText('Production');
-  await page.getByRole('button', { name: 'Go back', exact: true }).click();
+  await page.locator('.catalog-toggle').click();
+  await page
+    .locator('.connection-sidebar')
+    .getByRole('button', { name: 'Connection center' })
+    .click();
   await expect(page.locator('.connection-catalog')).toBeVisible();
-  await page.getByRole('button', { name: 'Go forward', exact: true }).click();
+  await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await expect(editor).toContainText('draft');
   expect(await terminal.evaluate((node, original) => node === original, instance)).toBe(true);
 });

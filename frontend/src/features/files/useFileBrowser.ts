@@ -1,6 +1,6 @@
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useState, type Ref } from 'react';
 import type { Entry } from '../../../bindings/github.com/Sanjeever/termquay/internal/files/models';
 import useDirectoryNavigation from './useDirectoryNavigation';
 import useFileOperations from './useFileOperations';
@@ -30,6 +30,7 @@ export type FileBrowserProps = {
   onTerminalDirectory?(path: string): void;
   demoDirectories?: Record<string, Entry[]>;
   pathInputRef?: Ref<HTMLInputElement>;
+  quickFiles?: Ref<() => string[]>;
 };
 export default function useFileBrowser({
   id,
@@ -56,6 +57,7 @@ export default function useFileBrowser({
   onTerminalDirectory,
   demoDirectories,
   pathInputRef,
+  quickFiles,
 }: FileBrowserProps) {
   useTranslation();
   const [menu, setMenu] = useState('');
@@ -159,6 +161,10 @@ export default function useFileBrowser({
     selectedEntries,
     pick,
   });
+  useImperativeHandle(
+    quickFiles,
+    () => () => visibleEntries.filter(regular).map((entry) => entry.path),
+  );
   async function open(entry: Entry, view?: 'text' | 'image') {
     if (entry.directory) await browse(entry.path);
     else {

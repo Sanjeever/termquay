@@ -2,6 +2,7 @@ import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { useLayoutEffect, useRef } from 'react';
 import { Pin } from 'lucide-react';
+import FileIcon from './FileIcon';
 import Tooltip from '../../components/Tooltip';
 import Icon from '../../components/Icon';
 import { commandAttentionLabels, type CommandAttention } from '../terminal/commandAttention';
@@ -126,7 +127,11 @@ export default function PaneTabs({
                 onClick={() => onSelect(item.id)}
                 onDoubleClick={item.preview ? onKeepPreview : undefined}
               >
-                {item.terminal && <Icon name="terminal" width="14" />}
+                {item.terminal ? (
+                  <Icon name="terminal" width="14" />
+                ) : (
+                  <FileIcon name={item.label} directory={false} symlink={false} mode="" />
+                )}
                 <span className="pane-tab-label" data-preview={item.preview}>
                   {item.label}
                 </span>
