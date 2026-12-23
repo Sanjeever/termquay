@@ -155,8 +155,12 @@ func validateAITool(call ai.ToolCall) (aiToolArguments, error) {
 	return args, nil
 }
 
+func (run *aiRun) hasAgentTools() bool {
+	return run.view.Mode == "agent" || run.view.Mode == "auto"
+}
+
 func (run *aiRun) allows(name string) bool {
-	if run.view.Mode == "agent" {
+	if run.hasAgentTools() {
 		return true
 	}
 	if run.view.Mode != "reference" {
@@ -189,6 +193,9 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 		}
 		if !approved {
 			return AIToolResult{Status: "not_executed", ErrorCode: "rejected", Error: "Operator declined"}, "rejected"
+		}
+		if call.Name == "propose_plan" {
+			return boundedAIToolResult(map[string]any{"accepted": true}, nil)
 		}
 		return boundedAIToolResult(map[string]any{"accepted": true, "answer": run.answer}, nil)
 	}
@@ -402,6 +409,12 @@ func boundedAIToolResult(value any, err error) (AIToolResult, string) {
 }
 
 func (a *AppService) awaitAIApproval(ctx context.Context, run *aiRun, call ai.ToolCall, timeout int) (bool, error) {
+	if run.view.Mode == "auto" && (call.Name == "exec" || call.Name == "propose_plan") {
+		if err := context.Cause(ctx); err != nil {
+			return false, err
+		}
+		return true, nil
+	}
 	run.mu.Lock()
 	run.pauseBudgetLocked()
 	if ctx.Err() != nil {

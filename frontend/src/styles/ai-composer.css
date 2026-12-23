@@ -105,6 +105,11 @@
   width: 100%;
   font-size: 12px;
 }
+.ai-auto-warning {
+  padding: 2px 10px 7px;
+  font-size: 12px;
+  color: var(--color-danger);
+}
 .ai-composer-actions {
   display: flex;
   flex-wrap: wrap;

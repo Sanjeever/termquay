@@ -150,7 +150,11 @@ func aiTestEvents(w http.ResponseWriter, events ...any) {
 
 func aiTestCall(w http.ResponseWriter, id, script string) {
 	args, _ := json.Marshal(map[string]any{"script": script, "timeout_seconds": 10})
-	aiTestEvents(w, map[string]any{"choices": []any{map[string]any{"delta": map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": id, "function": map[string]any{"name": "exec", "arguments": string(args)}}}}, "finish_reason": "tool_calls"}}})
+	aiTestTool(w, id, "exec", string(args))
+}
+
+func aiTestTool(w http.ResponseWriter, id, name, args string) {
+	aiTestEvents(w, map[string]any{"choices": []any{map[string]any{"delta": map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": id, "function": map[string]any{"name": name, "arguments": args}}}}, "finish_reason": "tool_calls"}}})
 }
 
 func aiTestReply(w http.ResponseWriter) {
@@ -257,6 +261,54 @@ func TestAIRunApprovalAndRealLocalSSHChannel(t *testing.T) {
 	}
 	if len(a.GetAIActivity().Sessions) != 0 || page.Messages[1].ElapsedMS <= 0 || page.Messages[2].ElapsedMS <= 0 {
 		t.Fatal("completed activity or elapsed times did not settle")
+	}
+}
+
+func TestAIAutoModeRunsPlansAndCommandsButWaitsForAnswers(t *testing.T) {
+	a, executed := aiTestSSH(t)
+	var count atomic.Int32
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch count.Add(1) {
+		case 1:
+			aiTestTool(w, "plan", "propose_plan", `{"plan":"1. Print the test message"}`)
+		case 2:
+			aiTestCall(w, "command", "printf test")
+		case 3:
+			aiTestTool(w, "question", "ask_user", `{"question":"What next?"}`)
+		default:
+			aiTestReply(w)
+		}
+	}))
+	defer s.Close()
+	aiTestConfigure(t, a, s.URL)
+	c, err := a.CreateAIConversation(t.Context(), "workspace")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = a.StartAIRun(t.Context(), AIStartRequest{Workspace: "workspace", ConversationID: c.ID, Mode: "auto", Text: "Print test"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	v := waitAI(t, a, func(v AIRunView) bool { return v.Pending != nil || v.State == "failed" || v.State == "complete" })
+	if v.Pending == nil || v.Pending.Call.Name != "ask_user" || v.Mode != "auto" {
+		t.Fatalf("expected a question after automatic execution, got %s, %s", v.State, v.Error)
+	}
+	select {
+	case script := <-executed:
+		if script != "printf test" {
+			t.Fatalf("unexpected script %q", script)
+		}
+	default:
+		t.Fatal("command was not executed")
+	}
+	decision := decisionFor(v)
+	decision.Answer = "Finish"
+	if err := a.ApproveAIToolCall(decision); err != nil {
+		t.Fatal(err)
+	}
+	v = waitAI(t, a, func(v AIRunView) bool { return v.State == "complete" || v.State == "failed" })
+	if v.State != "complete" {
+		t.Fatal(v.Error)
 	}
 }
 

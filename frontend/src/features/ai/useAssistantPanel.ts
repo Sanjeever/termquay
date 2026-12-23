@@ -38,7 +38,7 @@ export default function useAssistantPanel({
   const ai = useAIConversation(workspace, visible, configRevision);
   const [text, setText] = useState('');
   const [attaching, setAttaching] = useState('');
-  const [mode, setMode] = useState('ask');
+  const [mode, setMode] = useState('agent');
   const { settings } = useAISettings();
   const [profile, setProfile] = useState('');
   const [effort, setEffort] = useState<string>();
@@ -149,6 +149,7 @@ export default function useAssistantPanel({
       options: [
         { label: 'ask', detail: translate('ai:modeAsk'), choose: () => setMode('ask') },
         { label: 'agent', detail: translate('ai:modeAgent'), choose: () => setMode('agent') },
+        { label: 'auto', detail: translate('ai:modeAuto'), choose: () => setMode('auto') },
       ],
     },
     {

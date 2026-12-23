@@ -2,11 +2,10 @@ import type useAssistantPanel from './useAssistantPanel';
 
 import { t as translate } from '../../i18n/index.ts';
 import Icon from '../../components/Icon';
-import { ArrowUp, Square } from 'lucide-react';
+import { ArrowUp, AtSign, Layers, Slash, Square } from 'lucide-react';
 import { Button } from '../../components/ui';
 import SelectControl from '../../components/SelectControl';
 import { AIContext } from './AIContext';
-import { Layers } from 'lucide-react';
 
 export default function AssistantComposer({
   model,
@@ -45,6 +44,7 @@ export default function AssistantComposer({
     send,
   } = model;
 
+  const activeMode = running ? ai.run?.mode : mode;
   return (
     <>
       <form
@@ -197,47 +197,57 @@ export default function AssistantComposer({
             {translate('ai:missingProfile')}
           </div>
         )}
+        {activeMode === 'auto' && (
+          <p role="status" className="ai-auto-warning">
+            {translate('ai:modeAuto')}
+          </p>
+        )}
         <div className="ai-composer-actions">
           {!running && (
             <button
               type="button"
-              className="session-tool"
+              className="icon-button"
               disabled={!skills.length}
               aria-label={translate('ai:browseSkills')}
               title={translate('ai:browseSkills')}
               onClick={() => completion.show('/skills ')}
             >
               <Layers size={14} />
-              {translate('ai:skill')}
             </button>
           )}
           {!running && (
             <button
               type="button"
-              className="session-tool"
+              className="icon-button"
               aria-label={translate('ai:commands')}
               title={translate('ai:commands')}
               onClick={() => completion.show('/')}
             >
-              /
+              <Slash size={14} />
             </button>
           )}
           {!running && (
             <button
               type="button"
-              className="session-tool"
+              className="icon-button"
               aria-expanded={!!attaching}
               aria-label={translate('ai:source')}
               title={translate('ai:source')}
               onClick={() => (attaching ? setAttaching('') : completion.show('@'))}
             >
-              {' '}
-              @{' '}
+              <AtSign size={14} />
             </button>
           )}
           <SelectControl
             aria-label={translate('ai:mode')}
-            value={running ? ai.run?.mode : mode}
+            value={activeMode}
+            title={translate(
+              activeMode === 'auto'
+                ? 'ai:modeAuto'
+                : activeMode === 'agent'
+                  ? 'ai:modeAgent'
+                  : 'ai:modeAsk',
+            )}
             disabled={running || ai.busy}
             onChange={(event) => setMode(event.target.value)}
           >
@@ -247,23 +257,29 @@ export default function AssistantComposer({
             <option value="agent" title={translate('ai:modeAgent')}>
               {translate('ai:agent')}
             </option>
+            <option value="auto">{translate('ai:auto')}</option>
           </SelectControl>
           {running ? (
             <Button
               type="button"
               size="sm"
               variant="bordered"
+              isIconOnly
+              title={translate('ai:stop')}
+              aria-label={translate('ai:stop')}
               isDisabled={ai.busy}
               onPress={() => void ai.stop()}
             >
               <Square size={12} aria-hidden />
-              {translate('ai:stop')}
             </Button>
           ) : (
             <Button
               type="submit"
               size="sm"
               color="primary"
+              isIconOnly
+              title={translate('ai:send')}
+              aria-label={translate('ai:send')}
               isDisabled={
                 !visible ||
                 !selected ||
@@ -276,7 +292,6 @@ export default function AssistantComposer({
               }
             >
               <ArrowUp size={14} aria-hidden />
-              {translate('ai:send')}
             </Button>
           )}
         </div>

@@ -65,6 +65,8 @@
   "mode": "Tool permissions",
   "ask": "Ask",
   "agent": "Agent",
+  "auto": "No approval",
+  "modeAuto": "The assistant can run commands and change this host without asking.",
   "usage": "{{input}} in · {{output}} out",
   "modeAsk": "Use attached context without querying the host",
   "modeAgent": "Query this host and approve each command separately",

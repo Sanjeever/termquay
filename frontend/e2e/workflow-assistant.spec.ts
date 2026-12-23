@@ -9,6 +9,24 @@ async function openAssistant(page: Page, language = 'en') {
   return turns;
 }
 
+test('assistant defaults to Agent and scopes automatic approval to the SSH instance', async ({
+  page,
+}) => {
+  const turns = await openAssistant(page);
+  const mode = page.getByRole('button', { name: /Tool permissions/ });
+  await expect(mode).toHaveText('Agent');
+  await mode.click();
+  await page.getByRole('option', { name: 'No approval' }).click();
+  await expect(page.getByText(/change this host without asking/)).toBeVisible();
+  const input = page.locator('.ai-composer textarea');
+  await input.fill('Run the check');
+  await input.press('Enter');
+  await expect.poll(() => turns.length).toBe(1);
+  expect(turns[0]).toMatchObject({ mode: 'auto', workspace: 'host-a' });
+  await page.getByRole('button', { name: 'Reconnect SSH' }).click();
+  await expect(mode).toHaveText('Agent');
+});
+
 test('assistant restores a pending approval in a narrow panel without executing it', async ({
   page,
 }) => {
@@ -65,7 +83,7 @@ test('assistant searches and previews skills and disambiguates template names', 
   expect(turns).toEqual([]);
   await input.press('Enter');
   await expect.poll(() => turns.length).toBe(1);
-  expect(turns[0]).toMatchObject({ text: '/skill:nginx Check the site' });
+  expect(turns[0]).toMatchObject({ text: '/skill:nginx Check the site', mode: 'agent' });
   await input.fill('/prompt:mod');
   await input.press('Tab');
   await expect(input).toHaveValue('/prompt:model ');

@@ -286,7 +286,7 @@ func (a *AppService) StartAIRun(ctx context.Context, request AIStartRequest) (AI
 	if request.Mode == "" {
 		request.Mode = "ask"
 	}
-	if request.Mode != "ask" && request.Mode != "agent" {
+	if request.Mode != "ask" && request.Mode != "agent" && request.Mode != "auto" {
 		return AIRunView{}, appmessage.New("backend:invalidAgentMode", "无效的助手模式")
 	}
 	if len(request.Text) > ai.MaxInputBytes || len(request.References) > 4 || strings.ContainsRune(request.Text, 0) {
