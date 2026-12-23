@@ -1,6 +1,6 @@
 import { t as translate } from '../../src/i18n/index.ts';
 
-import { Monitor } from 'lucide-react';
+import { Monitor, PanelLeft, PanelRight, Scan } from 'lucide-react';
 import CommandCenter, { useLocationHistory } from '../../src/components/layout/CommandCenter';
 import Tooltip from '../../src/components/Tooltip';
 import Workbench from '../../src/components/layout/Workbench';
@@ -68,32 +68,39 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
             title={
               settings
                 ? translate('demo:settings')
-                : current?.name || translate('common:connectionCenter')
+                : [
+                    model.selected[model.activePane]?.startsWith('/') && current
+                      ? model.selected[model.activePane].split('/').pop()
+                      : null,
+                    current?.name || translate('common:connectionCenter'),
+                  ]
+                    .filter(Boolean)
+                    .join(' — ')
             }
             onOpen={() => setPalette(true)}
           />
         }
         navigation={
-          <>
+          <button
+            className="icon-button catalog-toggle"
+            aria-label={translate('common:connectionCenter')}
+            aria-pressed={sidebar || !current}
+            onClick={() => (visible ? model.setSidebar(!sidebar) : selectWorkspace(''))}
+          >
+            <Monitor size={16} />
+          </button>
+        }
+        settingsAction={
+          <Tooltip content={translate('demo:settings')}>
             <button
-              className="icon-button catalog-toggle"
-              aria-label={translate('common:connectionCenter')}
-              aria-pressed={sidebar || !current}
-              onClick={() => model.setSidebar(!sidebar)}
+              className="icon-button relative"
+              aria-label={translate('demo:settings')}
+              aria-pressed={settings}
+              onClick={() => setSettings(!settings)}
             >
-              <Monitor size={16} />
+              <Icon name="settings" />
             </button>
-            <Tooltip content={translate('demo:settings')}>
-              <button
-                className="icon-button relative"
-                aria-label={translate('demo:settings')}
-                aria-pressed={settings}
-                onClick={() => setSettings(!settings)}
-              >
-                <Icon name="settings" />
-              </button>
-            </Tooltip>
-          </>
+          </Tooltip>
         }
         tabs={
           <WorkspaceTabs
@@ -115,7 +122,34 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
             }
           />
         }
-        tools={null}
+        tools={
+          visible && (
+            <>
+              <button
+                className="icon-button"
+                aria-label={translate('common:toggleSidebar')}
+                onClick={model.toggleFiles}
+              >
+                <PanelLeft size={16} />
+              </button>
+              <button
+                className="icon-button"
+                aria-label={translate('demo:focusMode')}
+                aria-pressed={model.focus}
+                onClick={() => model.setFocus(!model.focus)}
+              >
+                <Scan size={16} />
+              </button>
+              <button
+                className="icon-button"
+                aria-label={translate('common:toggleMonitoringPanel')}
+                onClick={model.toggleMonitor}
+              >
+                <PanelRight size={16} />
+              </button>
+            </>
+          )
+        }
         status={
           <>
             {visible && current && (

@@ -65,6 +65,9 @@ export default function useSSHPanes(
     directorySetups,
     setDirectorySetups,
     terminalHandles,
+    monitorToggle,
+    filesToggle,
+    aiToggle,
     changeCallback,
   } = workspace;
   const {
@@ -184,18 +187,29 @@ export default function useSSHPanes(
       const focused = document.activeElement;
       if (
         focused === document.body ||
-        focused?.closest('.ssh-toolbar, [data-workspace-panel][hidden], [data-workspace-return]')
+        focused?.closest(
+          '.ssh-toolbar, .activity-tools, [data-workspace-panel][hidden], [data-workspace-return]',
+        )
       ) {
         if (target?.isConnected && target.getClientRects().length) {
           target.focus({ preventScroll: true });
         } else if (!focusPaneContent(center.current, active)) {
-          panels.current?.parentElement
-            ?.querySelector<HTMLButtonElement>(`[data-workspace-tool="${previous}"]`)
-            ?.focus({ preventScroll: true });
+          const toggle = { files: filesToggle, monitor: monitorToggle, ai: aiToggle }[previous];
+          toggle.current?.focus({ preventScroll: true });
         }
       }
     }
-  }, [active, toolView, visible, previousToolView, panels, panelReturnFocus]);
+  }, [
+    active,
+    toolView,
+    visible,
+    previousToolView,
+    panels,
+    panelReturnFocus,
+    filesToggle,
+    monitorToggle,
+    aiToggle,
+  ]);
   useLayoutEffect(() => {
     if (visible && filesShown && focusFilePathOnOpen.current) {
       focusFilePathOnOpen.current = false;

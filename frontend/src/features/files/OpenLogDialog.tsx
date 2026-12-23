@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { t as translate } from '../../i18n';
 import Modal from '../../components/Modal';
 import { Button, ModalBody, ModalContent, ModalHeader, ModalFooter } from '../../components/ui';
 import RemoteLogDialog from './RemoteLogDialog';
@@ -15,14 +16,14 @@ export default function OpenLogDialog({
   initialPath: string;
   onClose(): void;
 }) {
-  const { t } = useTranslation();
+  useTranslation();
   const [path, setPath] = useState(initialPath);
   const [open, setOpen] = useState(false);
   if (open) return <RemoteLogDialog workspace={workspace} path={path} visible onClose={onClose} />;
   return (
     <Modal isOpen onClose={onClose} className="app-dialog">
       <ModalContent>
-        <ModalHeader>{t('remoteLog')}</ModalHeader>
+        <ModalHeader>{translate('common:remoteLog')}</ModalHeader>
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -32,7 +33,7 @@ export default function OpenLogDialog({
           <ModalBody>
             <p className="file-path">{target}</p>
             <label className="form-field">
-              {t('absoluteLogPath')}
+              {translate('common:absoluteLogPath')}
               <input
                 autoFocus
                 required
@@ -45,10 +46,10 @@ export default function OpenLogDialog({
           </ModalBody>
           <ModalFooter>
             <Button variant="light" onPress={onClose}>
-              {t('cancel')}
+              {translate('common:cancel')}
             </Button>
             <Button type="submit" color="primary">
-              {t('open', { ns: 'files' })}
+              {translate('files:open')}
             </Button>
           </ModalFooter>
         </form>

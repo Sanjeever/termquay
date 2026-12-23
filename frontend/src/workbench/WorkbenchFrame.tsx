@@ -229,9 +229,38 @@ export default function WorkbenchFrame({
                 <Monitor size={16} />
               </button>
             </Tooltip>
-            {settingsButton}
+            {(!current?.ssh || !current.sessionID || current.docker?.open || settings) && (
+              <>
+                <Tooltip content={translate('common:quickOpen')} placement="right">
+                  <button
+                    className="icon-button"
+                    aria-label={translate('common:quickOpen')}
+                    onClick={() => {
+                      setPaletteScope('all');
+                      setPaletteQuery('');
+                      setPalette(true);
+                    }}
+                  >
+                    <Icon name="search" />
+                  </button>
+                </Tooltip>
+                {!settings && (
+                  <Tooltip content={translate('common:viewTransfers')} placement="right">
+                    <button
+                      className="icon-button"
+                      aria-label={translate('common:viewTransfers')}
+                      aria-pressed={transfersOpen}
+                      onClick={() => setTransfersOpen(!transfersOpen)}
+                    >
+                      <Icon name="transfer" />
+                    </button>
+                  </Tooltip>
+                )}
+              </>
+            )}
           </>
         }
+        settingsAction={settingsButton}
         tabs={
           <WorkspaceTabs
             items={[

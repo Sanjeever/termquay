@@ -84,7 +84,18 @@ export default function DemoSSHWorkspace({
             active: monitorShown,
             onClick: toggleMonitor,
           }}
-          tabs={split ? null : paneTabs(0)}
+          tabs={
+            split ? (
+              <span className="pane-location">
+                <Icon name={selected[activePane] === 'terminal' ? 'terminal' : 'files'} />
+                <span>
+                  {selected[activePane] === 'terminal' ? current?.name : selected[activePane]}
+                </span>
+              </span>
+            ) : (
+              paneTabs(0)
+            )
+          }
         >
           <div className="ssh-terminal-actions" ref={setToolbar} />
           <Tooltip content={translate('files:pairFileAndTerminal')}>

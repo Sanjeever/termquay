@@ -62,8 +62,9 @@ export default function WorkspaceTabs({
     setRenaming(undefined);
   }
   function focusTab(id: string) {
+    const shell = list.current?.closest('.app-shell');
     requestAnimationFrame(() =>
-      list.current
+      (list.current ?? shell)
         ?.querySelector<HTMLElement>(`[data-workspace-id="${CSS.escape(id)}"] [role=tab]`)
         ?.focus(),
     );

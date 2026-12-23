@@ -117,11 +117,11 @@ export default function WorkspaceToolbar({
       }}
     >
       <ToolButton tool={files} />
-      <ToolButton tool={monitor} />
-      {assistant && <ToolButton tool={assistant} />}
       {tools?.map((tool) => (
         <ToolButton key={tool.id} tool={tool} />
       ))}
+      <ToolButton tool={monitor} />
+      {assistant && <ToolButton tool={assistant} />}
     </div>
   );
   return (

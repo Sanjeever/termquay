@@ -122,7 +122,7 @@
   background: transparent;
   box-shadow: inset 2px 0 var(--color-primary);
 }
-.activity-bar .relative {
+.activity-bar > button:last-child {
   order: 20;
   margin-top: auto;
 }
@@ -131,12 +131,6 @@
 }
 .activity-bar [data-workspace-tool='search'] {
   order: -1;
-}
-.activity-bar [data-workspace-tool='monitor'] {
-  order: 3;
-}
-.activity-bar [data-workspace-tool='ai'] {
-  order: 4;
 }
 .activity-bar .workspace-tool-count,
 .activity-bar .ai-activity {

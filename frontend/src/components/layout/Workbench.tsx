@@ -11,6 +11,7 @@ export default function Workbench({
   sidebarWidth,
   commandCenter,
   navigation,
+  settingsAction,
   tabs,
   tools,
   settings,
@@ -20,6 +21,7 @@ export default function Workbench({
   sidebarWidth?: number;
   commandCenter: ReactNode;
   navigation: ReactNode;
+  settingsAction: ReactNode;
   tabs: ReactNode;
   tools: ReactNode;
   settings: boolean;
@@ -37,6 +39,7 @@ export default function Workbench({
         <nav className="activity-bar" aria-label={translate('common:activityBar')}>
           {navigation}
           <div ref={setActivity} className="activity-host" />
+          {settingsAction}
         </nav>
         <div
           className="app-body"
