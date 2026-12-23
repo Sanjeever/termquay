@@ -201,8 +201,9 @@ for (const language of ['en', 'zh-CN']) {
     await page.keyboard.press('ControlOrMeta+Home');
     await page.keyboard.type('# unsaved\n');
     const toolbar = page.locator('.ssh-toolbar:visible');
-    const files = toolbar.locator('[data-workspace-tool="files"]');
-    const monitor = toolbar.locator('[data-workspace-tool="monitor"]');
+    const rail = page.locator('.activity-bar');
+    const files = rail.locator('[data-workspace-tool="files"]');
+    const monitor = rail.locator('[data-workspace-tool="monitor"]');
     await files.focus();
     await page.keyboard.press('ArrowRight');
     await expect(monitor).toBeFocused();

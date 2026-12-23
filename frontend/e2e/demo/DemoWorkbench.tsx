@@ -1,6 +1,7 @@
 import { t as translate } from '../../src/i18n/index.ts';
 
-import { PanelLeft } from 'lucide-react';
+import { Monitor } from 'lucide-react';
+import CommandCenter, { useLocationHistory } from '../../src/components/layout/CommandCenter';
 import Tooltip from '../../src/components/Tooltip';
 import Workbench from '../../src/components/layout/Workbench';
 import WorkspaceTabs from '../../src/components/layout/WorkspaceTabs';
@@ -39,6 +40,11 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
   } = model;
 
   const sidebar = model.sidebar && !!current && !settings;
+  const history = useLocationHistory(
+    active,
+    ['', ...items.map((item) => item.id)],
+    selectWorkspace,
+  );
   return (
     <div
       ref={root}
@@ -56,7 +62,18 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
       <Workbench
         sidebarWidth={sidebar ? model.sidebarWidth : undefined}
         settings={settings}
-        tabs={
+        commandCenter={
+          <CommandCenter
+            {...history}
+            title={
+              settings
+                ? translate('demo:settings')
+                : current?.name || translate('common:connectionCenter')
+            }
+            onOpen={() => setPalette(true)}
+          />
+        }
+        navigation={
           <>
             <button
               className="icon-button catalog-toggle"
@@ -64,51 +81,41 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
               aria-pressed={sidebar || !current}
               onClick={() => model.setSidebar(!sidebar)}
             >
-              <PanelLeft size={16} />
+              <Monitor size={16} />
             </button>
-            <WorkspaceTabs
-              items={items.map((item) => ({
-                ...item,
-                environment: demoPreferences[item.id]?.environment,
-              }))}
-              active={active}
-              onSelect={selectWorkspace}
-              onClose={closeWorkspace}
-              onNew={() => setPalette(true)}
-              disableNew
-              onSearch={() => setPalette(true)}
-              onMove={moveWorkspace}
-              onRename={(id, name) =>
-                setItems((previous) =>
-                  previous.map((item) => (item.id === id ? { ...item, name } : item)),
-                )
-              }
-            />
-          </>
-        }
-        tools={
-          <>
-            <Tooltip content={translate('demo:commandSearch')}>
-              <button
-                className="icon-button"
-                aria-label={translate('demo:commandSearch')}
-                onClick={() => setPalette(true)}
-              >
-                <Icon name="search" />
-              </button>
-            </Tooltip>
             <Tooltip content={translate('demo:settings')}>
               <button
-                className="icon-button"
+                className="icon-button relative"
                 aria-label={translate('demo:settings')}
                 aria-pressed={settings}
-                onClick={() => setSettings((value) => !value)}
+                onClick={() => setSettings(!settings)}
               >
                 <Icon name="settings" />
               </button>
             </Tooltip>
           </>
         }
+        tabs={
+          <WorkspaceTabs
+            items={items.map((item) => ({
+              ...item,
+              environment: demoPreferences[item.id]?.environment,
+            }))}
+            active={active}
+            onSelect={selectWorkspace}
+            onClose={closeWorkspace}
+            onNew={() => setPalette(true)}
+            disableNew
+            onSearch={() => setPalette(true)}
+            onMove={moveWorkspace}
+            onRename={(id, name) =>
+              setItems((previous) =>
+                previous.map((item) => (item.id === id ? { ...item, name } : item)),
+              )
+            }
+          />
+        }
+        tools={null}
         status={
           <>
             {visible && current && (

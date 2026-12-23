@@ -6,6 +6,7 @@ import type useSSHPanes from './useSSHPanes';
 import { t as translate } from '../../i18n/index.ts';
 import FileBrowser from './FileBrowser';
 import ResizeHandle from '../../components/layout/ResizeHandle';
+import { ExplorerWorkspaces } from '../../components/layout/WorkbenchSlots';
 
 export default function SSHFilePanel({
   workspace,
@@ -48,6 +49,7 @@ export default function SSHFilePanel({
         hidden={!filesShown}
         style={{ width: filesWidth }}
       >
+        {visible && filesShown && <ExplorerWorkspaces />}
         <FileBrowser
           defaultListView
           pathInputRef={filePathInput}

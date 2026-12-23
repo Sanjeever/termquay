@@ -43,6 +43,7 @@ export type SSHWorkspaceHandle = {
   saveAll(): Promise<boolean>;
   prepareReconnect(): Promise<boolean>;
   showFiles(focusPath?: boolean): void;
+  toggleFiles(): void;
   locateDirectory(path: string): void;
   toggleMonitor(): void;
   toggleAI(): void;
@@ -186,6 +187,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
           focusTab();
       },
       showFiles,
+      toggleFiles: docks.toggleFiles,
       locateDirectory: (path) => {
         showFiles();
         setDirectoryRequest((previous) => ({

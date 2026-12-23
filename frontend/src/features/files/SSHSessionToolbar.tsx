@@ -85,6 +85,7 @@ export default function SSHSessionToolbar({
   return (
     <>
       <WorkspaceToolbar
+        visible={workspace.visible}
         assistant={{
           id: 'ai',
           label: translate('files:aIAssistant'),

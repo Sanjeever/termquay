@@ -2,7 +2,8 @@ import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../Tooltip';
 import Icon from '../Icon';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { VerticalTabs } from './WorkbenchSlots';
 import { DropdownTrigger, DropdownMenu, DropdownItem } from '../ui';
 import { Dropdown } from '../Popover';
 import {
@@ -42,6 +43,7 @@ export default function WorkspaceTabs({
   disableNew?: boolean;
 }) {
   useTranslation();
+  const vertical = useContext(VerticalTabs);
   const [renaming, setRenaming] = useState<string>();
   const [name, setName] = useState('');
   const list = useRef<HTMLDivElement>(null);
@@ -73,6 +75,7 @@ export default function WorkspaceTabs({
         className="workspace-tabs"
         ref={list}
         role="tablist"
+        aria-orientation={vertical ? 'vertical' : 'horizontal'}
         aria-label={translate('common:workspaceTabs')}
       >
         {tabs.map((item, index) => (
@@ -158,15 +161,16 @@ export default function WorkspaceTabs({
                       }
                       return;
                     }
-                    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+                    const previous = vertical ? 'ArrowUp' : 'ArrowLeft';
+                    const nextKey = vertical ? 'ArrowDown' : 'ArrowRight';
+                    if ([previous, nextKey, 'Home', 'End'].includes(e.key)) {
                       e.preventDefault();
                       const next =
                         e.key === 'Home'
                           ? 0
                           : e.key === 'End'
                             ? tabs.length - 1
-                            : (index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) %
-                              tabs.length;
+                            : (index + (e.key === nextKey ? 1 : -1) + tabs.length) % tabs.length;
                       if (tabs[next].id !== active) onSelect(tabs[next].id, true);
                       focusTab(tabs[next].id);
                     }

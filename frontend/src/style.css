@@ -29,6 +29,7 @@
 @import './styles/controls.css';
 @import './styles/overlays.css';
 @import './styles/motion.css';
+@import './styles/explorer.css';
 @custom-variant dark (&:is(.dark *));
 
 @media (max-width: 1100px) {

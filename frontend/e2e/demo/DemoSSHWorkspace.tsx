@@ -8,6 +8,7 @@ import { Dropdown } from '../../src/components/Popover';
 import Tooltip from '../../src/components/Tooltip';
 import ResizeHandle from '../../src/components/layout/ResizeHandle';
 import WorkspaceToolbar from '../../src/components/layout/WorkspaceToolbar';
+import { ExplorerWorkspaces } from '../../src/components/layout/WorkbenchSlots';
 import Icon from '../../src/components/Icon';
 import FileBrowser from '../../src/features/files/FileBrowser';
 import WorkspacePanes from '../../src/features/files/WorkspacePanes';
@@ -68,6 +69,7 @@ export default function DemoSSHWorkspace({
     <>
       <div className="ssh-workspace" hidden={!visible}>
         <WorkspaceToolbar
+          visible={visible}
           files={{
             id: 'files',
             label: translate('demo:files'),
@@ -133,6 +135,7 @@ export default function DemoSSHWorkspace({
             />
           )}
           <div className="file-dock" hidden={!filesShown} style={{ width: filesWidth }}>
+            {visible && filesShown && <ExplorerWorkspaces />}
             <FileBrowser
               id="demo-files"
               connectionID=""

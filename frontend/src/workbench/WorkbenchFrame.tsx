@@ -6,7 +6,8 @@ import type useWorkspaceConnections from './useWorkspaceConnections';
 import { eventError, errorMessage } from '../lib/errors.ts';
 import { connectionStateLabel } from '../i18n/connectionState';
 import { t as translate } from '../i18n/index.ts';
-import { PanelLeft } from 'lucide-react';
+import { Monitor, PanelLeft, PanelRight, Scan, LockKeyhole, ChevronsLeftRight } from 'lucide-react';
+import CommandCenter, { useLocationHistory } from '../components/layout/CommandCenter';
 import Tooltip from '../components/Tooltip';
 import Workbench from '../components/layout/Workbench';
 import WorkspaceTabs from '../components/layout/WorkspaceTabs';
@@ -56,59 +57,114 @@ export default function WorkbenchFrame({
   const { localLauncher } = shells;
   const { closeWorkspace } = lifecycle;
   const { openDialog } = connections;
+  const history = useLocationHistory(
+    settings ? 'settings' : active,
+    ['', 'settings', ...workspaces.map((w) => w.id)],
+    (id) => {
+      if (id === 'settings') setSettings(true);
+      else select(id);
+    },
+  );
+  const title = settings
+    ? translate('common:settings')
+    : localLabels.get(active) || current?.name || translate('common:connectionCenter');
+  const toggleSidebar = () => {
+    if (state.sidebarVisible) state.closeSidebar();
+    else if (current?.ssh?.current && !current.docker?.open && !settings)
+      current.ssh.current.toggleFiles();
+    else if (current && !current.rdp && !settings) state.setSidebarOpen(true);
+    else select('');
+  };
   const tools = (
     <>
-      {appLock.status?.available && (
-        <button className="session-tool" onClick={() => void appLock.lock()}>
-          {translate('common:lock')}
-        </button>
+      {current && !settings && !current.rdp && (
+        <Tooltip content={translate('common:toggleSidebar')}>
+          <button
+            className="icon-button"
+            aria-label={translate('common:toggleSidebar')}
+            onClick={toggleSidebar}
+          >
+            <PanelLeft size={16} />
+          </button>
+        </Tooltip>
       )}
-      <Tooltip
-        content={translate('common:commandSearch', { value1: shortcutLabel(shortcuts.palette) })}
-      >
+      {current?.ssh && current.sessionID && !current.docker?.open && !settings && (
+        <>
+          <Tooltip content={translate('files:focusMode')}>
+            <button
+              className="icon-button"
+              aria-label={translate('files:focusMode')}
+              onClick={() => current.ssh?.current?.toggleFocus()}
+            >
+              <Scan size={16} />
+            </button>
+          </Tooltip>
+          <Tooltip content={translate('files:monitoring')}>
+            <button
+              className="icon-button"
+              aria-label={translate('files:monitoring')}
+              onClick={() => current.ssh?.current?.toggleMonitor()}
+            >
+              <PanelRight size={16} />
+            </button>
+          </Tooltip>
+        </>
+      )}
+      {appLock.status?.available && (
         <button
           className="icon-button"
-          aria-label={translate('common:commandSearch2')}
-          onClick={() => {
-            setPaletteScope('all');
-            setPaletteQuery('');
-            setPalette(true);
-          }}
+          title={translate('common:lock')}
+          aria-label={translate('common:lock')}
+          onClick={() => void appLock.lock()}
         >
-          <Icon name="search" />
+          <LockKeyhole size={16} />
         </button>
-      </Tooltip>
-      <Tooltip
-        content={
+      )}
+    </>
+  );
+  const settingsButton = (
+    <Tooltip
+      content={
+        updates.status?.version
+          ? translate('common:settingsUpdateAvailable')
+          : translate('common:settings')
+      }
+    >
+      <button
+        className="icon-button relative"
+        aria-label={
           updates.status?.version
-            ? translate('common:settingsUpdateAvailable')
+            ? translate('common:settingsUpdateAvailable2')
             : translate('common:settings')
         }
+        aria-pressed={settings}
+        onClick={() => {
+          if (updates.status?.version) setSettingsSection('about');
+          setSettings(!settings);
+        }}
       >
-        <button
-          className="icon-button relative"
-          aria-label={
-            updates.status?.version
-              ? translate('common:settingsUpdateAvailable2')
-              : translate('common:settings')
-          }
-          aria-pressed={settings}
-          onClick={() => {
-            if (updates.status?.version) setSettingsSection('about');
-            setSettings(!settings);
-          }}
-        >
-          <Icon name="settings" />
-          {updates.status?.version && <span className="update-indicator" aria-hidden="true" />}
-        </button>
-      </Tooltip>
-    </>
+        <Icon name="settings" />
+        {updates.status?.version && <span className="update-indicator" aria-hidden="true" />}
+      </button>
+    </Tooltip>
   );
   return (
     <>
       <Workbench
         sidebarWidth={state.sidebarVisible ? state.sidebarWidth : undefined}
-        tabs={
+        commandCenter={
+          <CommandCenter
+            {...history}
+            title={title}
+            shortcut={shortcutLabel(shortcuts.palette)}
+            onOpen={() => {
+              setPaletteScope('all');
+              setPaletteQuery('');
+              setPalette(true);
+            }}
+          />
+        }
+        navigation={
           <>
             <Tooltip content={translate('common:connectionCenter')}>
               <button
@@ -125,41 +181,44 @@ export default function WorkbenchFrame({
                   else state.setSidebarOpen(true);
                 }}
               >
-                <PanelLeft size={16} />
+                <Monitor size={16} />
               </button>
             </Tooltip>
-            <WorkspaceTabs
-              items={[
-                ...workspaces.map((workspace) => ({
-                  ...workspace,
-                  name: localLabels.get(workspace.id) || workspace.name,
-                  detail: workspace.local
-                    ? `${workspace.local.shell} · ${workspace.local.directory}`
-                    : undefined,
-                  environment: preferences[workspace.connectionID]?.environment,
-                })),
-              ]}
-              active={active}
-              onSelect={select}
-              onClose={closeWorkspace}
-              onSearch={() => {
-                setPaletteScope('workspace');
-                setPalette(true);
-              }}
-              onNew={() => openDialog(false)}
-              newAction={localLauncher(true)}
-              onMove={moveWorkspace}
-              onRename={(id, name) =>
-                setWorkspaces((prev) =>
-                  prev.map((w) =>
-                    w.id === id
-                      ? { ...w, name, local: w.local ? { ...w.local, renamed: true } : undefined }
-                      : w,
-                  ),
-                )
-              }
-            />
+            {settingsButton}
           </>
+        }
+        tabs={
+          <WorkspaceTabs
+            items={[
+              ...workspaces.map((workspace) => ({
+                ...workspace,
+                name: localLabels.get(workspace.id) || workspace.name,
+                detail: workspace.local
+                  ? `${workspace.local.shell} · ${workspace.local.directory}`
+                  : undefined,
+                environment: preferences[workspace.connectionID]?.environment,
+              })),
+            ]}
+            active={active}
+            onSelect={select}
+            onClose={closeWorkspace}
+            onSearch={() => {
+              setPaletteScope('workspace');
+              setPalette(true);
+            }}
+            onNew={() => openDialog(false)}
+            newAction={localLauncher(true)}
+            onMove={moveWorkspace}
+            onRename={(id, name) =>
+              setWorkspaces((prev) =>
+                prev.map((w) =>
+                  w.id === id
+                    ? { ...w, name, local: w.local ? { ...w.local, renamed: true } : undefined }
+                    : w,
+                ),
+              )
+            }
+          />
         }
         tools={tools}
         settings={settings}
@@ -168,7 +227,10 @@ export default function WorkbenchFrame({
             {sshTarget && (
               <>
                 <Tooltip content={sshTarget}>
-                  <span className="session-target">{sshTarget}</span>
+                  <span className="session-target">
+                    <ChevronsLeftRight size={15} />
+                    {sshTarget}
+                  </span>
                 </Tooltip>
                 <span
                   className="workbench-connection"

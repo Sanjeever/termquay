@@ -1,4 +1,6 @@
-import { type ComponentProps, type ReactNode, type Ref } from 'react';
+import { useContext, type ComponentProps, type ReactNode, type Ref } from 'react';
+import { createPortal } from 'react-dom';
+import { ActivityHost } from './WorkbenchSlots';
 import { useTranslation } from 'react-i18next';
 import { t } from '../../i18n/index.ts';
 import Icon from '../Icon';
@@ -65,6 +67,7 @@ function ToolButton({ tool }: { tool: Tool }) {
 }
 
 export default function WorkspaceToolbar({
+  visible = true,
   assistant,
   files,
   monitor,
@@ -72,6 +75,7 @@ export default function WorkspaceToolbar({
   tabs,
   children,
 }: {
+  visible?: boolean;
   files: Tool;
   monitor: Tool;
   assistant?: Tool;
@@ -80,16 +84,17 @@ export default function WorkspaceToolbar({
   children: ReactNode;
 }) {
   useTranslation();
-  return (
+  const host = useContext(ActivityHost);
+  const buttons = (
     <div
-      className="workspace-toolbar ssh-toolbar"
+      className="activity-tools"
       role="group"
       aria-label={t('files:sSHWorkspaceTools')}
       onKeyDown={(event) => {
         if (
           !(event.target instanceof HTMLButtonElement) ||
           !event.target.matches('[data-workspace-tool]') ||
-          !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)
+          !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
         )
           return;
         const buttons = Array.from(
@@ -104,17 +109,25 @@ export default function WorkspaceToolbar({
             ? 0
             : event.key === 'End'
               ? buttons.length - 1
-              : (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+              : (index +
+                  (['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1) +
+                  buttons.length) %
+                buttons.length;
         buttons[next]?.focus();
       }}
     >
       <ToolButton tool={files} />
-      <div className="ssh-toolbar__tabs">{tabs}</div>
       <ToolButton tool={monitor} />
       {assistant && <ToolButton tool={assistant} />}
       {tools?.map((tool) => (
         <ToolButton key={tool.id} tool={tool} />
       ))}
+    </div>
+  );
+  return (
+    <div className="workspace-toolbar ssh-toolbar">
+      {host ? visible && createPortal(buttons, host) : buttons}
+      <div className="ssh-toolbar__tabs">{tabs}</div>
       {children}
     </div>
   );
