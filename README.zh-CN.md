@@ -41,13 +41,13 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 
 ## 界面预览
 
-以下截图展示 Slate 深色主题和中文界面，使用浏览器演示模式的示例数据。窗格布局和快捷操作见[使用说明](docs/development.zh-CN.md#使用说明)。
+从左侧活动栏打开 SSH 工具，点击标题栏搜索框查找工作区、文件和连接。窗格布局和快捷操作见[使用说明](docs/development.zh-CN.md#使用说明)。以下截图使用中文界面、深色主题和演示数据。
 
 ![连接中心，支持分组、协议筛选与延迟探测](docs/images/screenshots/connection-center.png)
 
 ![SSH 终端、远端文件树与 Linux 监控](docs/images/screenshots/ssh-workspace.png)
 
-![远端文件编辑器，支持语法高亮、编码与换行符](docs/images/screenshots/remote-file-editor.png)
+![远端文件编辑器和 SSH 终端并排显示](docs/images/screenshots/remote-file-editor.png)
 
 ## 运行与开发
 
