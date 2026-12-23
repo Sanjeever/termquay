@@ -367,6 +367,12 @@ Report unit tests, local protocol integration, browser substitutes, native deskt
 
 Historical evidence and unresolved gaps remain in the [Chinese acceptance ledger](development.zh-CN.md#已有验收记录与缺口), including [AI acceptance](development.zh-CN.md#内置-ai-验收2026-11-06) and [Windows SSH AI adaptation](development.zh-CN.md#windows-ssh-ai-适配验收2026-11-09). Platform input/IME, RDP clipboard/concurrency, native menus/dialogs, real multi-hop reconnect, provider behavior and sustained application-wide resource measurements need environment-specific evidence. Do not present historical results as current checks.
 
+### 1.7.0 workbench verification (2026-12-23)
+
+On macOS 27.2.1 arm64, the workbench through `8e4bbf3` passed 109 Playwright tests using installed Chrome. Two Windows font checks skipped. The tests exercised sidebar switching and keyboard focus at 1440 and 760 CSS pixels, terminal identity, unsaved edits, Markdown resizing, snippet review and assistant input. They used simulated Wails calls and streams.
+
+With the 1.7.0 version resources, the release audit, formatting, frontend lint, TypeScript, five script tests, 160 frontend tests, Go tests and vet passed with Node 26.13.1, pnpm 11.20.0 and Go 1.26.10. Five frontend tests skipped. Native GUI interaction, live SSH, RDP and WebDAV sessions and end-to-end desktop updates require separate platform checks.
+
 ### 1.6.1 workbench verification (2026-12-23)
 
 On Windows amd64, the changes through `94b34ef` passed TypeScript, frontend lint, formatting and documentation checks with Node 26.15.0 and pnpm 11.20.0. Local SSH and model-stream fixtures with Go 1.27.5 covered manual approval, automatic execution and questions that still require an answer. Chromium fixtures covered the SSH toolbar, forwarding in both languages, Docker layout at 750 and 1280 CSS pixels, assistant mode reset on reconnect and scroll tracking during streamed replies and resize.
