@@ -39,15 +39,10 @@ export default function SSHSessionToolbar({
     onSnippets,
     busy,
     reconnect,
-    setSelection,
     activePane,
-    setActivePane,
-    setPaneAssignments,
     split,
-    setSplit,
     splitDirection,
     splitColumns,
-    setSplitColumns,
     maximized,
     setMaximized,
     terminals,
@@ -77,8 +72,7 @@ export default function SSHSessionToolbar({
     toggleAI,
     toggleTunnels,
   } = docks;
-  const { paneSelected, active, moveActive, applyColumns, applyTwoPanes, pairFileAndTerminal } =
-    panes;
+  const { active, moveActive, applyColumns, applyTwoPanes, pairFileAndTerminal } = panes;
   const { newTerminal } = tabActions;
   const { activeTab, inlineTabs, paneTabs } = tabStrip;
 
@@ -114,6 +108,27 @@ export default function SSHSessionToolbar({
           onClick: toggleMonitor,
         }}
         tools={[
+          {
+            id: 'search',
+            label: translate('files:searchRemoteFiles'),
+            icon: 'search',
+            disabled: state !== 'connected',
+            onClick: () => workspace.setFileTool('search'),
+          },
+          {
+            id: 'terminal',
+            label: translate('common:focusTerminal'),
+            icon: 'console',
+            disabled: creating || restoring || (!terminals.length && state !== 'connected'),
+            onClick: tabActions.focusTerminal,
+          },
+          {
+            id: 'logs',
+            label: translate('common:remoteLog'),
+            icon: 'logs',
+            disabled: state !== 'connected',
+            onClick: () => workspace.setFileTool('logs'),
+          },
           ...(onTransfers
             ? [
                 {
@@ -180,7 +195,7 @@ export default function SSHSessionToolbar({
               className="icon-button"
               aria-label={translate('files:pairFileAndTerminal')}
               disabled={creating || restoring}
-              onClick={pairFileAndTerminal}
+              onClick={() => pairFileAndTerminal()}
             >
               <FileTerminal size={16} />
             </button>
@@ -220,14 +235,7 @@ export default function SSHSessionToolbar({
               if (key === 'new') void newTerminal(splitColumns ? activePane : 1);
               if (key === 'move') moveActive();
               if (key === 'maximize') setMaximized((v) => !v);
-              if (key === 'merge') {
-                setSplit(false);
-                setSplitColumns(undefined);
-                setPaneAssignments({});
-                setSelection([active || paneSelected[0], '', '', '']);
-                setActivePane(0);
-                setMaximized(false);
-              }
+              if (key === 'merge') panes.mergePanes();
             }}
           >
             <DropdownItem

@@ -3,6 +3,54 @@ const mac = /Mac|iPhone|iPad/.test(navigator.platform);
 
 export const shortcutDefinitions = [
   {
+    id: 'quickOpen',
+    get label() {
+      return translate('common:quickOpen');
+    },
+    scope: 'app',
+    key: mac ? 'Mod+KeyP' : 'Mod+Alt+KeyP',
+  },
+  {
+    id: 'toggleSidebar',
+    get label() {
+      return translate('common:toggleSidebar');
+    },
+    scope: 'ssh',
+    key: mac ? 'Mod+KeyB' : 'Mod+Shift+KeyB',
+  },
+  {
+    id: 'explorer',
+    get label() {
+      return translate('files:remoteFiles');
+    },
+    scope: 'ssh',
+    key: 'Mod+Shift+KeyE',
+  },
+  {
+    id: 'searchFiles',
+    get label() {
+      return translate('files:searchRemoteFiles');
+    },
+    scope: 'ssh',
+    key: mac ? 'Mod+Shift+KeyF' : 'Mod+Alt+KeyF',
+  },
+  {
+    id: 'bottomTerminal',
+    get label() {
+      return translate('common:bottomTerminal');
+    },
+    scope: 'ssh',
+    key: 'Ctrl+Backquote',
+  },
+  {
+    id: 'pairFileAndTerminal',
+    get label() {
+      return translate('files:pairFileAndTerminal');
+    },
+    scope: 'ssh',
+    key: mac ? 'Mod+Backslash' : 'Mod+Shift+Backslash',
+  },
+  {
     id: 'palette',
     get label() {
       return translate('common:commandSearch2');
@@ -282,6 +330,7 @@ export const weztermShortcuts: Shortcuts = {
   nextWorkspace: 'Ctrl+Tab',
   previousWorkspace: 'Ctrl+Shift+Tab',
   workspaceSearch: 'Ctrl+Shift+KeyO',
+  searchFiles: 'Mod+Alt+KeyF',
   find: 'Ctrl+Shift+KeyF',
   copy: 'Ctrl+Shift+KeyC',
   paste: 'Ctrl+Shift+KeyV',
@@ -323,6 +372,8 @@ function overlappingScopes(first: string, second: string) {
     second === 'app' ||
     first === 'workspace' ||
     second === 'workspace' ||
+    first === 'ssh' ||
+    second === 'ssh' ||
     (first === 'local' && second === 'terminal') ||
     (first === 'terminal' && second === 'local')
   );
@@ -333,7 +384,7 @@ export function eventShortcut(event: KeyboardEvent, platform = navigator.platfor
     event.keyCode === 229 ||
     event.key === 'Process' ||
     event.getModifierState('AltGraph') ||
-    !/^(Key[A-Z]|Digit[0-9]|Comma|Period|Slash|Backslash|Semicolon|Quote|BracketLeft|BracketRight|Minus|Equal|Enter|Tab|Space|PageUp|PageDown|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|F[1-9]|F1[0-2])$/.test(
+    !/^(Key[A-Z]|Digit[0-9]|Comma|Period|Slash|Backslash|Backquote|Semicolon|Quote|BracketLeft|BracketRight|Minus|Equal|Enter|Tab|Space|PageUp|PageDown|ArrowLeft|ArrowRight|ArrowUp|ArrowDown|F[1-9]|F1[0-2])$/.test(
       event.code,
     )
   )
@@ -365,6 +416,7 @@ export function shortcutLabel(key: string) {
     Minus: '-',
     Equal: '=',
     Backslash: '\\',
+    Backquote: '`',
     Slash: '/',
     BracketLeft: '[',
     BracketRight: ']',

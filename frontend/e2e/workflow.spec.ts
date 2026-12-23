@@ -67,7 +67,7 @@ test('pairing keeps the recent SSH terminal and unsaved file side by side', asyn
   await expect(editor).toContainText('draft ');
   await expect(terminal).toBeVisible();
   expect(await terminal.evaluate((element, original) => element === original, instance)).toBe(true);
-  expect((await terminal.boundingBox())!.x).toBeLessThan((await editor.boundingBox())!.x);
+  expect((await editor.boundingBox())!.x).toBeLessThan((await terminal.boundingBox())!.x);
   expect(ssh.calls.filter((call) => call.method === 272076810)).toHaveLength(calls);
 });
 

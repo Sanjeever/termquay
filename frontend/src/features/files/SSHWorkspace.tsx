@@ -44,6 +44,9 @@ export type SSHWorkspaceHandle = {
   prepareReconnect(): Promise<boolean>;
   showFiles(focusPath?: boolean): void;
   toggleFiles(): void;
+  searchFiles(): void;
+  toggleBottomTerminal(): void;
+  pairFileAndTerminal(): void;
   locateDirectory(path: string): void;
   toggleMonitor(): void;
   toggleAI(): void;
@@ -188,6 +191,11 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
       },
       showFiles,
       toggleFiles: docks.toggleFiles,
+      searchFiles: () => {
+        if (state === 'connected') workspace.setFileTool('search');
+      },
+      toggleBottomTerminal: tabActions.toggleBottomTerminal,
+      pairFileAndTerminal: panes.pairFileAndTerminal,
       locateDirectory: (path) => {
         showFiles();
         setDirectoryRequest((previous) => ({
@@ -385,7 +393,13 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
             </div>
             <SSHSidePanels workspace={workspace} docks={docks} files={files} />
           </div>
-          <SSHFileDialogs workspace={workspace} files={files} tabActions={tabActions} />
+          <SSHFileDialogs
+            workspace={workspace}
+            files={files}
+            tabActions={tabActions}
+            docks={docks}
+            activeFile={workspace.fileOrder.includes(active) ? active : ''}
+          />
         </AttachmentContext.Provider>
       </div>
     );

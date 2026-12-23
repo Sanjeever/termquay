@@ -9,6 +9,23 @@ export async function sshWorkflow(
   assistantTurns?: unknown[],
   approval = false,
 ) {
+  const fixture = await mockSSH(page, autoForward, assistantTurns, approval);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(
+    `/e2e/workflow.html?scene=ssh&language=${language}&theme=${autoForward && language === 'zh-CN' ? 'dark' : 'light'}&compactSSH=${compactSSH}`,
+  );
+  await expect(page.locator('.file-panel [data-tree-path="/config"]')).toBeVisible();
+  if (!showFiles) await page.locator('[data-workspace-tool="files"]').click();
+  await fixture.connected();
+  return fixture;
+}
+
+export async function mockSSH(
+  page: Page,
+  autoForward = false,
+  assistantTurns?: unknown[],
+  approval = false,
+) {
   const calls: { method: number; args: unknown[] }[] = [];
   const forwards: unknown[] = [];
   const inputs: string[] = [];
@@ -231,23 +248,8 @@ export async function sshWorkflow(
       body: JSON.stringify(value),
     });
   });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(
-    `/e2e/workflow.html?scene=ssh&language=${language}&theme=${autoForward && language === 'zh-CN' ? 'dark' : 'light'}&compactSSH=${compactSSH}`,
-  );
-  if (showFiles) {
-    await page.locator('.ssh-toolbar [data-workspace-tool="files"]').click();
-    await page
-      .locator('.file-panel')
-      .getByRole('button', {
-        name: language === 'zh-CN' ? '目录列表' : 'Directory list',
-        exact: true,
-      })
-      .click();
-    await expect(page.locator('.file-panel [data-tree-path="/config"]')).toBeVisible();
-  }
-  await expect.poll(() => sockets.length).toBe(2);
   return {
+    connected: () => expect.poll(() => sockets.length).toBe(2),
     calls,
     inputs,
     async streamReply(revision: number, text: string) {

@@ -54,6 +54,17 @@ export default function useWorkbenchCommands(
       shortcut: shortcutLabel(shortcuts.palette),
       kind: 'command',
       run: () => {
+        setPaletteScope('command');
+        setPaletteQuery('');
+        setPalette(true);
+      },
+    },
+    {
+      id: 'quickOpen',
+      label: translate('common:quickOpen'),
+      shortcut: shortcutLabel(shortcuts.quickOpen),
+      kind: 'command',
+      run: () => {
         setPaletteScope('all');
         setPaletteQuery('');
         setPalette(true);

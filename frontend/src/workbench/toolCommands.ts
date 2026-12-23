@@ -104,6 +104,17 @@ export default function toolCommands(
           },
         ]
       : []),
+    ...(current?.ssh && !state.settings && !current.docker?.open
+      ? shortcutDefinitions
+          .filter((d) => d.scope === 'ssh')
+          .map((d) => ({
+            id: d.id,
+            label: d.label,
+            shortcut: shortcutLabel(shortcuts[d.id]),
+            kind: 'command' as const,
+            run: () => state.sshAction(d.id),
+          }))
+      : []),
     ...(current?.ssh || current?.local
       ? shortcutDefinitions
           .filter((d) => d.scope === 'terminal')

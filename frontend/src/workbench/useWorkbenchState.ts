@@ -23,6 +23,7 @@ import useUpdates from '../features/settings/useUpdates';
 import { localTerminalLabels } from '../features/terminal/localTerminal';
 import type { CommandAttention } from '../features/terminal/commandAttention';
 import { defaultShortcuts, type Shortcuts } from '../lib/shortcuts';
+import type { shortcutDefinitions } from '../lib/shortcuts';
 import useDraftRecovery from '../features/workspaces/useDraftRecovery';
 import useWorkspaceRestore from '../features/workspaces/useWorkspaceRestore';
 import type { CommandKind } from '../lib/commands';
@@ -215,7 +216,32 @@ export default function useWorkbenchState() {
       else current?.local?.terminal.current?.focus();
     });
   }
+  function sshAction(
+    action: Extract<(typeof shortcutDefinitions)[number], { scope: 'ssh' }>['id'],
+  ) {
+    const ssh = current?.ssh?.current;
+    if (!ssh || settings || !current || current.docker?.open) return;
+    switch (action) {
+      case 'toggleSidebar':
+        if (sidebarVisible) closeSidebar();
+        else ssh.toggleFiles();
+        break;
+      case 'explorer':
+        ssh.showFiles(true);
+        break;
+      case 'searchFiles':
+        ssh.searchFiles();
+        break;
+      case 'bottomTerminal':
+        ssh.toggleBottomTerminal();
+        break;
+      case 'pairFileAndTerminal':
+        ssh.pairFileAndTerminal();
+        break;
+    }
+  }
   return {
+    sshAction,
     appearance,
     updateAppearance,
     workspaces,

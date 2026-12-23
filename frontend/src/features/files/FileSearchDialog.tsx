@@ -17,18 +17,20 @@ import ErrorNotice from '../../components/ErrorNotice';
 export default function FileSearchDialog({
   workspace,
   directory,
+  searchContent = false,
   onOpen,
   onClose,
 }: {
   workspace: string;
   directory: string;
+  searchContent?: boolean;
   onOpen(match: SearchMatch): Promise<void>;
   onClose(): void;
 }) {
   useTranslation();
   const [root, setRoot] = useState(directory);
   const [query, setQuery] = useState('');
-  const [content, setContent] = useState(false);
+  const [content, setContent] = useState(searchContent);
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [regex, setRegex] = useState(false);
   const [exclude, setExclude] = useState('');

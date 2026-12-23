@@ -195,6 +195,10 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   const restoreApplied = useRef(!initialLayout);
   const terminalOwners = useRef(new Map([[sessionID, sessionID]]));
   const [directory, setDirectory] = useState(initialLayout?.directory || '');
+  const [fileTool, setFileTool] = useState<'search' | 'logs'>();
+  useEffect(() => {
+    if (!visible || state !== 'connected') setFileTool(undefined);
+  }, [visible, state]);
   const [followDirectory, setFollowDirectory] = useState(false);
   const [directoryRequest, setDirectoryRequest] = useState<{
     path: string;
@@ -326,6 +330,8 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     terminalOwners,
     directory,
     setDirectory,
+    fileTool,
+    setFileTool,
     followDirectory,
     setFollowDirectory,
     directoryRequest,

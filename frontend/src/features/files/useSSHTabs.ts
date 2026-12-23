@@ -184,6 +184,31 @@ export default function useSSHTabs(
     setActive(path);
     requestAnimationFrame(() => focusTab(path));
   }
+  function focusTerminal() {
+    if (restoring || creating) return;
+    setNarrowPanel(null);
+    const terminal =
+      [...tabHistory.current].reverse().find((id) => terminals.includes(id)) ?? terminals[0];
+    if (terminal) activate(terminal);
+    else void newTerminal();
+  }
+  function toggleBottomTerminal() {
+    if (creating || restoring) return;
+    if (!workspace.fileOrder.length) return focusTerminal();
+    if (!terminals.length) {
+      if (!split) void newTerminal(1, 'rows');
+      else void newTerminal();
+      return;
+    }
+    const stacked =
+      split &&
+      !splitColumns &&
+      splitDirection === 'rows' &&
+      terminals.every((id) => paneFor(id) === 1) &&
+      workspace.fileOrder.every((id) => paneFor(id) === 0);
+    if (stacked && !workspace.maximized) panes.mergePanes(paneSelected[0]);
+    else panes.pairFileAndTerminal('rows');
+  }
   function paneActivation(path: string) {
     function activatePane(
       event: React.FocusEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>,
@@ -238,6 +263,8 @@ export default function useSSHTabs(
   }
   return {
     newTerminal,
+    focusTerminal,
+    toggleBottomTerminal,
     attachTmux,
     unbindTmux,
     activate,

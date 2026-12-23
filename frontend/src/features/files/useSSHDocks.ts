@@ -30,7 +30,7 @@ export default function useSSHDocks(
   } = workspace;
   const [tunnelsOpen, setTunnelsOpen] = useState(false);
   const [tunnelCount, setTunnelCount] = useState(0);
-  const [filesOpen, setFilesOpen] = useState(initialLayout?.files_open ?? false);
+  const [filesOpen, setFilesOpen] = useState(initialLayout?.files_open ?? true);
   const [filesWidth, setFilesWidth] = useState(
     () =>
       initialLayout?.files_width ??

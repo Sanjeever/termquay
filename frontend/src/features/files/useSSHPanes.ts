@@ -55,6 +55,7 @@ export default function useSSHPanes(
     setPreviewPath,
     fileViews,
     restoring,
+    creating,
     restoreReady,
     terminalOwners,
     directory,
@@ -253,10 +254,10 @@ export default function useSSHPanes(
         split &&
         splitDirection === 'columns' &&
         terminals.length > 0 &&
-        terminals.every((id) => paneFor(id) === 0) &&
+        terminals.every((id) => paneFor(id) === 1) &&
         fileOrder.length > 0 &&
-        fileOrder.every((id) => paneFor(id) === 1);
-      const pane = paired ? 1 : split && splitDirection === 'columns' ? activePane : 0;
+        fileOrder.every((id) => paneFor(id) === 0);
+      const pane = !paired && split && splitDirection === 'columns' ? activePane : 0;
       if (pane > 0) assignToPane(path, pane);
       setFileOrder((previous) => (previous.includes(path) ? previous : [...previous, path]));
       selectInPane(pane, path);
@@ -334,19 +335,32 @@ export default function useSSHPanes(
     setSplitColumns(undefined);
     setMaximized(false);
   }
-  function pairFileAndTerminal() {
+  function mergePanes(path = active || paneSelected.find(Boolean) || '') {
+    setSplit(false);
+    setSplitColumns(undefined);
+    setPaneAssignments({});
+    setSelection([path, '', '', '']);
+    setActivePane(0);
+    setMaximized(false);
+    requestAnimationFrame(() => focusTab(path));
+  }
+  function pairFileAndTerminal(direction: 'columns' | 'rows' = 'columns') {
+    if (restoring || creating) return;
     const recent = [...tabHistory.current].reverse();
     const file = recent.find((path) => fileOrder.includes(path)) ?? fileOrder[0];
     const terminal = recent.find((id) => terminals.includes(id)) ?? terminals[0];
     if (!file || !terminal) return;
-    setPaneAssignments(Object.fromEntries(fileOrder.map((path) => [path, 1])));
-    setSelection([terminal, file, '', '']);
-    setActivePane(active === file ? 1 : 0);
+    setNarrowPanel(null);
+    setPaneAssignments(Object.fromEntries(terminals.map((path) => [path, 1])));
+    setSelection([file, terminal, '', '']);
+    setActivePane(direction === 'rows' || active === terminal ? 1 : 0);
     setSplit(true);
-    setSplitDirection('columns');
+    setSplitDirection(direction);
     setSplitColumns(undefined);
     setMaximized(false);
-    requestAnimationFrame(() => focusTab(active === file ? file : terminal));
+    requestAnimationFrame(() =>
+      focusTab(direction === 'rows' || active === terminal ? terminal : file),
+    );
   }
   function layout(): SSHLayout {
     if (restoring && initialLayout) return initialLayout;
@@ -410,6 +424,7 @@ export default function useSSHPanes(
     applyColumns,
     applyTwoPanes,
     pairFileAndTerminal,
+    mergePanes,
     layout,
   };
 }

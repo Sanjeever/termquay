@@ -73,6 +73,7 @@ export default function useWorkbenchShortcuts(
     settings,
   ]);
   const shortcutActions = useRef({
+    sshAction: state.sshAction,
     openDialog,
     newTerminal,
     newLocalTerminal,
@@ -80,6 +81,7 @@ export default function useWorkbenchShortcuts(
     closeWorkspace,
   });
   shortcutActions.current = {
+    sshAction: state.sshAction,
     openDialog,
     newTerminal,
     newLocalTerminal,
@@ -128,6 +130,7 @@ export default function useWorkbenchShortcuts(
           (d.id !== 'lineBreak' || current?.local) &&
           ((d.id !== 'focusRemotePath' && d.id !== 'toggleAI') || current?.ssh) &&
           (d.scope === 'app' ||
+            (d.scope === 'ssh' && !settings && current?.ssh && !current.docker?.open) ||
             (d.scope === 'workspace' && !settings && (current?.ssh || current?.local)) ||
             (d.scope === 'local' && !settings && current?.local) ||
             (terminal && d.scope === 'terminal')),
@@ -136,8 +139,9 @@ export default function useWorkbenchShortcuts(
       event.preventDefault();
       event.stopImmediatePropagation();
       if (event.repeat) return;
-      if (action.id === 'palette') {
-        setPaletteScope('all');
+      if (action.scope === 'ssh') shortcutActions.current.sshAction(action.id);
+      else if (action.id === 'palette' || action.id === 'quickOpen') {
+        setPaletteScope(action.id === 'palette' ? 'command' : 'all');
         setPaletteQuery('');
         setPalette((prev) => !prev);
       } else if (action.id === 'settings') setSettings(true);

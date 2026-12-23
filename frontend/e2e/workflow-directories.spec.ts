@@ -198,6 +198,7 @@ test('typing a path opens its directory and reveals it when switching to the tre
   await page.setViewportSize({ width: 1280, height: 420 });
   await page.getByRole('button', { name: 'Files', exact: true }).click();
   const panel = page.getByRole('complementary', { name: 'Remote files' });
+  await panel.getByRole('button', { name: 'Directory list', exact: true }).click();
   const list = panel.getByRole('list', { name: 'Directory list' });
   const path = panel.getByRole('textbox', { name: 'Remote directory' });
   const target = '/subdir/subdir/subdir/subdir';
@@ -228,6 +229,7 @@ test('the SSH file tool opens at its path and keeps the selected file after edit
   await expect(page.getByRole('textbox', { name: 'Terminal input' })).toBeFocused();
   await files.click();
   await expect(path).toBeFocused();
+  await page.getByRole('button', { name: 'Directory list', exact: true }).click();
   await path.fill('/config');
   await path.press('Enter');
   const list = page.getByRole('list', { name: 'Directory list' });

@@ -85,7 +85,7 @@ export default function useDemoWorkbench({
   const visible = !!current && !settings;
   const filesShown = !sidebar && !focus && filesOpen && (!narrow || narrowPanel === 'files');
   const monitorShown = !focus && monitorOpen && (!narrow || narrowPanel === 'monitor');
-  const paneFor = (id: string) => (split && id !== 'terminal' ? 1 : 0);
+  const paneFor = (id: string) => (split && id === 'terminal' ? 1 : 0);
   const shown = (id: string) => selected[paneFor(id)] === id;
   const dirty = (path: string) =>
     documents[path].content !== documents[path].saved ||
@@ -137,7 +137,7 @@ export default function useDemoWorkbench({
       return;
     }
     setSelected((previous) => [
-      previous[0] === id ? (terminalOpen ? 'terminal' : remaining[0] || '') : previous[0],
+      previous[0] === id ? (!split && terminalOpen ? 'terminal' : remaining[0] || '') : previous[0],
       previous[1] === id ? remaining[0] || '' : previous[1],
     ]);
   }
@@ -364,8 +364,8 @@ export default function useDemoWorkbench({
     setTerminalOpen(true);
     setFiles((previous) => (previous.includes(file) ? previous : [...previous, file]));
     setSplit(true);
-    setSelected(['terminal', file]);
-    setActivePane(selected[activePane] === file ? 1 : 0);
+    setSelected([file, 'terminal']);
+    setActivePane(selected[activePane] === file ? 0 : 1);
   }
   function paneTabs(pane: number) {
     return (

@@ -178,8 +178,8 @@ export default function DemoSSHWorkspace({
                 <div
                   className="terminal-tab"
                   hidden={!shown('terminal')}
-                  style={{ gridColumn: 1, gridRow: 2 }}
-                  onFocusCapture={() => setActivePane(0)}
+                  style={{ gridColumn: split ? 3 : 1, gridRow: 2 }}
+                  onFocusCapture={() => setActivePane(paneFor('terminal'))}
                 >
                   <TerminalView
                     ref={terminal}

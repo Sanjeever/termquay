@@ -6,7 +6,15 @@ import type useWorkspaceConnections from './useWorkspaceConnections';
 import { eventError, errorMessage } from '../lib/errors.ts';
 import { connectionStateLabel } from '../i18n/connectionState';
 import { t as translate } from '../i18n/index.ts';
-import { Monitor, PanelLeft, PanelRight, Scan, LockKeyhole, ChevronsLeftRight } from 'lucide-react';
+import {
+  Monitor,
+  PanelLeft,
+  PanelBottom,
+  PanelRight,
+  Scan,
+  LockKeyhole,
+  ChevronsLeftRight,
+} from 'lucide-react';
 import CommandCenter, { useLocationHistory } from '../components/layout/CommandCenter';
 import Tooltip from '../components/Tooltip';
 import Workbench from '../components/layout/Workbench';
@@ -99,10 +107,19 @@ export default function WorkbenchFrame({
               <Scan size={16} />
             </button>
           </Tooltip>
-          <Tooltip content={translate('files:monitoring')}>
+          <Tooltip content={translate('common:bottomTerminal')}>
             <button
               className="icon-button"
-              aria-label={translate('files:monitoring')}
+              aria-label={translate('common:bottomTerminal')}
+              onClick={() => current.ssh?.current?.toggleBottomTerminal()}
+            >
+              <PanelBottom size={16} />
+            </button>
+          </Tooltip>
+          <Tooltip content={translate('common:toggleMonitoringPanel')}>
+            <button
+              className="icon-button"
+              aria-label={translate('common:toggleMonitoringPanel')}
               onClick={() => current.ssh?.current?.toggleMonitor()}
             >
               <PanelRight size={16} />
@@ -156,7 +173,7 @@ export default function WorkbenchFrame({
           <CommandCenter
             {...history}
             title={title}
-            shortcut={shortcutLabel(shortcuts.palette)}
+            shortcut={shortcutLabel(shortcuts.quickOpen)}
             onOpen={() => {
               setPaletteScope('all');
               setPaletteQuery('');
