@@ -1,20 +1,20 @@
 :root {
-  --color-background: #141517;
-  --color-surface: #191a1d;
-  --color-elevated: #25272c;
-  --color-control: #1e2024;
-  --color-hover: #25272c;
-  --color-border: #303238;
-  --color-border-strong: #484e55;
-  --color-text: #e6e7ea;
-  --color-muted: #a0a3ad;
-  --color-primary: #91aeff;
-  --color-selected: #232d42;
+  --color-background: #222222;
+  --color-surface: #222222;
+  --color-elevated: #2b2b2b;
+  --color-control: #2d2d2c;
+  --color-hover: #323230;
+  --color-border: #30302f;
+  --color-border-strong: #50504b;
+  --color-text: #d1cec5;
+  --color-muted: #a09e96;
+  --color-primary: #83bea4;
+  --color-selected: #33493f;
   --color-selection-muted: #ffffff0d;
   --color-success: #79c99e;
   --color-warning: #e9b872;
   --color-danger: #f48b91;
-  --color-material: #191a1df2;
+  --color-material: #222222fa;
   --scrollbar-thumb: #ffffff55;
   --scrollbar-thumb-hover: #ffffff80;
   --scrollbar-thumb-active: #ffffffa0;
@@ -23,9 +23,9 @@
   --font-mono:
     'Geist Mono Variable', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono',
     'Microsoft YaHei', monospace;
-  --radius: 5px;
-  --radius-menu: 8px;
-  --radius-dialog: 10px;
+  --radius: 4px;
+  --radius-menu: 5px;
+  --radius-dialog: 7px;
   --control-height: 30px;
   --compact-control-height: 26px;
   --workspace-toolbar-height: 32px;
@@ -47,22 +47,22 @@
 }
 
 :root.light {
-  --color-background: #ffffff;
-  --color-surface: #f6f7f9;
+  --color-background: #faf9f6;
+  --color-surface: #f5f4f0;
   --color-elevated: #ffffff;
   --color-control: #ffffff;
-  --color-hover: #f1f2f5;
-  --color-border: #e1e3e8;
-  --color-border-strong: #bdc3ca;
-  --color-text: #202126;
-  --color-muted: #616672;
-  --color-primary: #365fc7;
-  --color-selected: #e8eefc;
+  --color-hover: #e9e7e1;
+  --color-border: #e2dfd7;
+  --color-border-strong: #bdbab2;
+  --color-text: #282723;
+  --color-muted: #6e6b64;
+  --color-primary: #26725d;
+  --color-selected: #d9ece5;
   --color-selection-muted: #00000006;
   --color-success: #237747;
   --color-warning: #956000;
   --color-danger: #bd3542;
-  --color-material: #f6f7f9f2;
+  --color-material: #f5f4f0fa;
   --scrollbar-thumb: #00000066;
   --scrollbar-thumb-hover: #00000088;
   --scrollbar-thumb-active: #000000a6;

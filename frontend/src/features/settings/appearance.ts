@@ -170,10 +170,10 @@ export function terminalTheme(palette: Appearance['terminalPalette'], dark: bool
   const useDark = palette === 'theme' ? dark : palette === 'dark';
   return useDark
     ? {
-        background: '#101113',
-        foreground: '#e6e7ea',
-        cursor: '#91aeff',
-        selectionBackground: '#29395a',
+        background: palette === 'theme' ? '#222222' : '#101113',
+        foreground: palette === 'theme' ? '#d1cec5' : '#e6e7ea',
+        cursor: palette === 'theme' ? '#d1cec5' : '#91aeff',
+        selectionBackground: palette === 'theme' ? '#395547' : '#29395a',
         black: '#282c34',
         red: '#e88b88',
         green: '#8ed6b2',
@@ -192,10 +192,10 @@ export function terminalTheme(palette: Appearance['terminalPalette'], dark: bool
         brightWhite: '#ffffff',
       }
     : {
-        background: '#ffffff',
-        foreground: '#202126',
-        cursor: '#365fc7',
-        selectionBackground: '#cedbff',
+        background: palette === 'theme' ? '#faf9f6' : '#ffffff',
+        foreground: palette === 'theme' ? '#282723' : '#202126',
+        cursor: palette === 'theme' ? '#26725d' : '#365fc7',
+        selectionBackground: palette === 'theme' ? '#c3dfd1' : '#cedbff',
         black: '#202633',
         red: '#a52131',
         green: '#22613f',

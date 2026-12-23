@@ -14,7 +14,9 @@ test('Slate drops obsolete overrides and keeps font selections', () => {
   const migrated = parseAppearance(JSON.stringify(legacy));
   assert.deepEqual(migrated, { ...defaultAppearance, uiFont: 'system' });
   assert.match(monospaceFont(migrated), /Geist Mono/);
-  assert.equal(terminalTheme('theme', true).background, '#101113');
+  assert.equal(terminalTheme('theme', true).background, '#222222');
+  assert.equal(terminalTheme('theme', false).background, '#faf9f6');
+  assert.equal(terminalTheme('dark', false).background, '#101113');
 });
 
 test('local editor defaults migrate and invalid editor identifiers are rejected', () => {
@@ -114,8 +116,15 @@ test('local terminals default to WebGL independently of remote renderer preferen
 });
 
 test('终端跟随主题与独立配色都提供完整 ANSI 颜色', () => {
-  assert.deepEqual(terminalTheme('theme', false), terminalTheme('light', true));
-  assert.deepEqual(terminalTheme('theme', true), terminalTheme('dark', false));
+  for (const dark of [false, true]) {
+    const fixed = dark ? 'dark' : 'light';
+    assert.deepEqual(terminalTheme(fixed, true), terminalTheme(fixed, false));
+    const ansi = (theme: ReturnType<typeof terminalTheme>) =>
+      Object.entries(theme).filter(
+        ([key]) => !['background', 'foreground', 'cursor', 'selectionBackground'].includes(key),
+      );
+    assert.deepEqual(ansi(terminalTheme('theme', dark)), ansi(terminalTheme(fixed, dark)));
+  }
   assert.notEqual(
     terminalTheme('theme', true).background,
     terminalTheme('theme', false).background,

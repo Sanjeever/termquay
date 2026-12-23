@@ -50,17 +50,17 @@ export function editorTheme(dark: boolean) {
     ),
     syntaxHighlighting(
       HighlightStyle.define([
-        { tag: tags.keyword, color: dark ? '#ceb0f4' : '#7339a9' },
-        { tag: [tags.propertyName, tags.attributeName], color: dark ? '#96baf4' : '#385eaa' },
-        { tag: [tags.string, tags.special(tags.string)], color: dark ? '#a6d6b4' : '#23643e' },
-        { tag: [tags.number, tags.bool, tags.null], color: dark ? '#edb789' : '#944812' },
-        { tag: tags.comment, color: dark ? '#929da8' : '#616b76', fontStyle: 'italic' },
+        { tag: [tags.keyword, tags.heading], color: dark ? '#84b99f' : '#327967' },
+        { tag: [tags.propertyName, tags.attributeName], color: dark ? '#a5bad2' : '#496899' },
+        { tag: [tags.string, tags.special(tags.string)], color: dark ? '#ce9282' : '#ac5942' },
+        { tag: [tags.number, tags.bool, tags.null], color: dark ? '#d9b47d' : '#7e6244' },
+        { tag: tags.comment, color: 'var(--color-muted)', fontStyle: 'italic' },
         {
           tag: [tags.function(tags.variableName), tags.labelName],
           color: dark ? '#ebcd91' : '#7d580a',
         },
         { tag: [tags.typeName, tags.className], color: dark ? '#82d9cc' : '#006d68' },
-        { tag: [tags.operator, tags.punctuation], color: dark ? '#c8ccd4' : '#434b59' },
+        { tag: [tags.operator, tags.punctuation], color: 'var(--color-text)' },
         { tag: tags.meta, color: dark ? '#d7ba7d' : '#795e26' },
         {
           tag: tags.invalid,
