@@ -12,13 +12,14 @@ export async function sshWorkflow(
   const calls: { method: number; args: unknown[] }[] = [];
   const forwards: unknown[] = [];
   const inputs: string[] = [];
-  const sockets: { send(data: Buffer): void; id: string; terminal: boolean }[] = [];
+  const sockets: { send(data: Buffer): void; id: string; terminal: boolean; ai: boolean }[] = [];
   let terminalNumber = 1;
   await page.routeWebSocket('**/ssh-fixture/*', (socket) => {
     const entry = {
       send: (data: Buffer) => socket.send(data),
       id: '',
       terminal: socket.url().endsWith('/terminal'),
+      ai: socket.url().endsWith('/ai'),
     };
     sockets.push(entry);
     socket.onMessage((data) => {
@@ -249,6 +250,23 @@ export async function sshWorkflow(
   return {
     calls,
     inputs,
+    async streamReply(revision: number, text: string) {
+      await expect
+        .poll(() => sockets.some((socket) => socket.ai && socket.id === 'host-a'))
+        .toBe(true);
+      const frame = {
+        workspace: 'host-a',
+        conversation_id: 'conversation',
+        id: 'live',
+        state: 'running',
+        mode: 'agent',
+        revision,
+        live_text: text,
+      };
+      sockets
+        .find((socket) => socket.ai && socket.id === 'host-a')!
+        .send(Buffer.from(JSON.stringify(frame)));
+    },
     send(data: string) {
       for (const socket of sockets) {
         if (socket.terminal) socket.send(Buffer.from(data));

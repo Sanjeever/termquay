@@ -27,6 +27,34 @@ test('assistant defaults to Agent and scopes automatic approval to the SSH insta
   await expect(mode).toHaveText('Agent');
 });
 
+test('assistant follows streaming text and viewport changes until the reader scrolls up', async ({
+  page,
+}) => {
+  const { streamReply } = await sshWorkflow(page, 'en', false, false, false, []);
+  await page.locator('[data-workspace-tool="ai"]').click();
+  const transcript = page.locator('.ai-transcript');
+  const distance = () =>
+    transcript.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight);
+  await streamReply(1, 'First line\n'.repeat(120));
+  await expect(page.locator('.ai-stream-text')).toBeVisible();
+  await expect.poll(distance).toBeLessThan(2);
+  await page.setViewportSize({ width: 1100, height: 620 });
+  await expect.poll(distance).toBeLessThan(2);
+  await transcript.evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  const follow = page.getByRole('button', { name: 'Jump to latest and follow replies' });
+  await expect(follow).toBeVisible();
+  await streamReply(2, 'First line\n'.repeat(160) + 'Second chunk');
+  await expect(page.locator('.ai-stream-text')).toContainText('Second chunk');
+  expect(await transcript.evaluate((el) => el.scrollTop)).toBe(0);
+  await follow.click();
+  await expect.poll(distance).toBeLessThan(2);
+  await streamReply(3, 'First line\n'.repeat(200) + 'Last chunk');
+  await expect(page.locator('.ai-stream-text')).toContainText('Last chunk');
+  await expect.poll(distance).toBeLessThan(2);
+});
+
 test('assistant restores a pending approval in a narrow panel without executing it', async ({
   page,
 }) => {

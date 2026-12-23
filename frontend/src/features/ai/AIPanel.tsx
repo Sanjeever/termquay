@@ -19,7 +19,7 @@ export default function AIPanel(props: Parameters<typeof useAssistantPanel>[0]) 
     setHistory,
     library,
     setLibrary,
-    pinned,
+    setFollowing,
     messages,
     newConversation,
   } = model;
@@ -93,7 +93,7 @@ export default function AIPanel(props: Parameters<typeof useAssistantPanel>[0]) 
             const ok = await ai.openConversation(id);
             if (ok) {
               setHistory(false);
-              pinned.current = true;
+              setFollowing(true);
             }
             return ok;
           }}

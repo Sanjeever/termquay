@@ -117,12 +117,32 @@
   display: flex;
   gap: 2px;
 }
-.ai-transcript {
+.ai-transcript-frame {
+  position: relative;
   flex: 1;
   min-height: 0;
+}
+.ai-transcript {
+  height: 100%;
   overflow: auto;
   padding: 12px;
   overscroll-behavior: contain;
+}
+.ai-follow-latest {
+  position: absolute;
+  right: 18px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-control);
+  box-shadow: 0 2px 6px #0002;
+}
+.ai-follow-latest:hover {
+  background: var(--color-hover);
 }
 .ai-message {
   margin-bottom: 16px;

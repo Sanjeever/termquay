@@ -2,7 +2,9 @@ import type useAssistantPanel from './useAssistantPanel';
 
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown } from 'lucide-react';
+import Tooltip from '../../components/Tooltip';
 import AIConversation, { ReasoningSummary } from './AIConversation';
 import AIToolCall from './AIToolCall';
 import type { AIRunView } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
@@ -71,12 +73,27 @@ export default function AssistantTranscript({
     acceptTarget,
     setAcceptTarget,
     transcript,
-    pinned,
+    following,
+    setFollowing,
     messages,
     targetChanged,
     pending,
     pendingInPage,
   } = model;
+
+  const content = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const host = transcript.current;
+    if (!visible || !following || ai.browsing || !host || !content.current) return;
+    const follow = () => {
+      host.scrollTop = host.scrollHeight;
+    };
+    follow();
+    const observer = new ResizeObserver(follow);
+    observer.observe(host);
+    observer.observe(content.current);
+    return () => observer.disconnect();
+  }, [transcript, visible, following, ai.browsing]);
 
   return (
     <>
@@ -106,58 +123,75 @@ export default function AssistantTranscript({
           </label>
         </div>
       )}
-      <div
-        ref={transcript}
-        className="ai-transcript"
-        aria-label={translate('ai:aIConversationHistory')}
-        onScroll={(event) => {
-          const host = event.currentTarget;
-          pinned.current = host.scrollHeight - host.scrollTop - host.clientHeight < 48;
-        }}
-      >
-        {ai.page?.has_more && (
-          <button
-            className="session-tool"
-            disabled={ai.busy}
-            onClick={() => void ai.loadPage(true)}
-          >
-            {translate('ai:earlierMessages')}
-          </button>
-        )}
-        {ai.browsing && (
-          <button
-            className="session-tool"
-            disabled={ai.busy}
-            onClick={() => {
-              pinned.current = true;
-              void ai.loadPage(false);
-            }}
-          >
-            {translate('ai:recentMessages')}
-          </button>
-        )}
-        {ai.loading && (
-          <p className="muted" role="status">
-            {translate('ai:loading')}
-          </p>
-        )}
-        <AIConversation
-          onFork={(seq) => void ai.fork(seq)}
-          messages={messages}
-          run={ai.run}
-          busy={ai.busy}
-          onReview={targetChanged ? undefined : (p) => void onReview(p).catch(ai.setError)}
-          onDecide={(approved, answer) => void ai.decide(approved, answer)}
-          onError={ai.setError}
-        />
-        {!ai.browsing && ai.run?.live_summary && (
-          <ReasoningSummary text={ai.run.live_summary} live />
-        )}
-        {!ai.browsing && ai.run?.live_text && (
-          <article className="ai-message assistant">
-            <div className="ai-message-role">{translate('ai:assistant')}</div>
-            <div className="ai-stream-text">{ai.run.live_text}</div>
-          </article>
+      <div className="ai-transcript-frame">
+        <div
+          ref={transcript}
+          className="ai-transcript"
+          aria-label={translate('ai:aIConversationHistory')}
+          onScroll={(event) => {
+            const host = event.currentTarget;
+            if (visible && !ai.browsing && host.clientHeight) {
+              setFollowing(host.scrollHeight - host.scrollTop - host.clientHeight <= 12);
+            }
+          }}
+        >
+          <div ref={content} className="flow-root">
+            {ai.page?.has_more && (
+              <button
+                className="session-tool"
+                disabled={ai.busy}
+                onClick={() => void ai.loadPage(true)}
+              >
+                {translate('ai:earlierMessages')}
+              </button>
+            )}
+            {ai.browsing && (
+              <button
+                className="session-tool"
+                disabled={ai.busy}
+                onClick={() => {
+                  setFollowing(true);
+                  void ai.loadPage(false);
+                }}
+              >
+                {translate('ai:recentMessages')}
+              </button>
+            )}
+            {ai.loading && (
+              <p className="muted" role="status">
+                {translate('ai:loading')}
+              </p>
+            )}
+            <AIConversation
+              onFork={(seq) => void ai.fork(seq)}
+              messages={messages}
+              run={ai.run}
+              busy={ai.busy}
+              onReview={targetChanged ? undefined : (p) => void onReview(p).catch(ai.setError)}
+              onDecide={(approved, answer) => void ai.decide(approved, answer)}
+              onError={ai.setError}
+            />
+            {!ai.browsing && ai.run?.live_summary && (
+              <ReasoningSummary text={ai.run.live_summary} live />
+            )}
+            {!ai.browsing && ai.run?.live_text && (
+              <article className="ai-message assistant">
+                <div className="ai-message-role">{translate('ai:assistant')}</div>
+                <div className="ai-stream-text">{ai.run.live_text}</div>
+              </article>
+            )}
+          </div>
+        </div>
+        {!following && !ai.browsing && (
+          <Tooltip content={translate('ai:followLatest')}>
+            <button
+              className="ai-follow-latest"
+              aria-label={translate('ai:followLatest')}
+              onClick={() => setFollowing(true)}
+            >
+              <ArrowDown size={16} />
+            </button>
+          </Tooltip>
         )}
       </div>
       {pending && !pendingInPage && (

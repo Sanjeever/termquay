@@ -65,6 +65,7 @@
   "mode": "Tool permissions",
   "ask": "Ask",
   "agent": "Agent",
+  "followLatest": "Jump to latest and follow replies",
   "auto": "No approval",
   "modeAuto": "The assistant can run commands and change this host without asking.",
   "usage": "{{input}} in · {{output}} out",

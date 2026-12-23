@@ -226,6 +226,8 @@ In **Settings → AI assistant**, save a default provider and optionally add nam
 
 The assistant opens in **Agent** mode. It can query the current host and propose file edits. Review each command and its interpreter before approving it. Choose **Ask** to use the conversation and explicit attachments without querying the host.
 
+The conversation follows new output. Scroll up to pause. Scroll to the bottom or click the down arrow to resume.
+
 Choose **No approval** under **Tool permissions** or enter `/mode auto` to let the assistant accept plans and run commands without prompting. Commands can modify or delete data with the SSH account’s permissions. Questions still wait for your answer. This choice applies to subsequent turns on the current SSH instance until you switch modes or reconnect.
 
 **Terminal shortcuts:** **Settings → Keyboard shortcuts → WezTerm** applies the supported Control-based bindings for new local tabs, tab switching/search, copy/paste, close, find and font size. Existing custom bindings stay until explicitly replaced. Control and Command are distinct on macOS. New local terminals and new terminals inside SSH workspaces have separate actions. Terminal search starts with the current selection.

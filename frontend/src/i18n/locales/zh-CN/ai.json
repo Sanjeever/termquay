@@ -65,6 +65,7 @@
   "mode": "工具权限",
   "ask": "咨询",
   "agent": "执行",
+  "followLatest": "回到底部并跟随回复",
   "auto": "免审批",
   "modeAuto": "助手可直接执行命令并修改当前主机，无需确认。",
   "usage": "输入 {{input}} · 输出 {{output}}",

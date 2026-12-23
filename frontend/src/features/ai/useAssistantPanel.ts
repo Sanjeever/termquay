@@ -82,14 +82,14 @@ export default function useAssistantPanel({
   const [acceptTarget, setAcceptTarget] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
-  const pinned = useRef(true);
+  const [following, setFollowing] = useState(true);
   const running = aiRunning(ai.run);
   const messages = ai.page?.messages || [];
   const targetChanged = !!ai.page && ai.page.current_target !== ai.page.conversation.target;
   async function newConversation() {
     if (await ai.newConversation()) {
       setHistory(false);
-      pinned.current = true;
+      setFollowing(true);
     }
   }
   const skills = resources.filter((item) => item.kind === 'skill');
@@ -194,10 +194,6 @@ export default function useAssistantPanel({
     const frame = requestAnimationFrame(() => input.current?.focus());
     return () => cancelAnimationFrame(frame);
   }, [visible, history, references]);
-  useEffect(() => {
-    if (visible && pinned.current && !ai.browsing)
-      transcript.current?.scrollTo({ top: transcript.current.scrollHeight });
-  }, [visible, ai.run?.revision, ai.page, history, ai.browsing]);
   async function send() {
     if (!visible || ai.busy || ai.loading || (!text.trim() && !references.length)) return;
     if (completion.open || attaching) return;
@@ -219,7 +215,7 @@ export default function useAssistantPanel({
       setText('');
       setEffort(undefined);
       onReferencesSent(sent);
-      pinned.current = true;
+      setFollowing(true);
       input.current?.focus();
     }
   }
@@ -273,7 +269,8 @@ export default function useAssistantPanel({
     setAcceptTarget,
     input,
     transcript,
-    pinned,
+    following,
+    setFollowing,
     running,
     messages,
     targetChanged,
