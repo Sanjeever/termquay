@@ -34,6 +34,7 @@
   "saveChanges": "保存修改",
   "addService": "添加服务",
   "portForwarding": "端口转发",
+  "empty": "暂无端口转发",
   "backToList": "返回列表",
   "closePanel": "关闭端口转发面板",
   "panelWidth": "端口转发面板宽度",

@@ -86,12 +86,12 @@ test('forwarding route follows local, remote and dynamic form values without sta
   await expect(route).toContainText('127.0.0.1:13306');
   await expect(route).toContainText('127.0.0.1:3306');
   await expect(route).toContainText('Destination reached by SSH host');
-  await page.getByRole('button', { name: 'Forwarding type' }).click();
-  await page.getByRole('option', { name: 'Remote', exact: true }).click();
+  await page.getByText('Remote', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Remote', exact: true })).toBeChecked();
   await expect(route.locator('li').first()).toContainText('SSH host');
   await expect(route).toContainText('Destination reached by this computer');
-  await page.getByRole('button', { name: 'Forwarding type' }).click();
-  await page.getByRole('option', { name: 'Dynamic SOCKS5', exact: true }).click();
+  await page.getByRole('radio', { name: 'Remote', exact: true }).press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Dynamic SOCKS5' })).toBeChecked();
   await expect(route).toContainText('Requested by SOCKS5 client');
   await expect(page.getByRole('spinbutton', { name: 'Forward destination port' })).toHaveCount(0);
   await page.setViewportSize({ width: 620, height: 650 });

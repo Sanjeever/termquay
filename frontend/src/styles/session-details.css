@@ -35,7 +35,7 @@
   gap: 3px;
   min-width: 0;
 }
-.tunnel-form input:not([type='checkbox']) {
+.tunnel-form > label > input {
   padding: 4px 8px;
   min-height: var(--control-height);
   background: var(--color-control);
@@ -49,13 +49,11 @@
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  justify-content: space-between;
   padding: 10px 0;
-  border-top: 1px solid var(--color-border);
   font-size: 12px;
 }
 .tunnel-row > span {
-  flex-basis: 100%;
+  flex: 1 1 200px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -74,8 +72,8 @@
 .tunnel-row[data-state='closing'] .tunnel-state {
   color: var(--color-warning);
 }
-.tunnel-heading + .tunnel-row {
-  border-top: 0;
+.tunnel-row + .tunnel-row {
+  border-top: 1px solid var(--color-border);
 }
 .app-dialog.file-conflict-dialog {
   max-width: min(1100px, calc(100vw - 24px));

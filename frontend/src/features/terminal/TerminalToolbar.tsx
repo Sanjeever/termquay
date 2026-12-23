@@ -18,6 +18,7 @@ import {
 } from '../../components/ui';
 import { Dropdown, Popover } from '../../components/Popover';
 import Icon from '../../components/Icon';
+import { LockKeyhole, LockKeyholeOpen } from 'lucide-react';
 
 function TerminalTools({
   host,
@@ -80,6 +81,7 @@ export default function TerminalToolbar({
   const { setLogConfirm, log, logBusy, setKeywordOpen, exportBuffer } = recording;
   const { toggleReminder, toggleBellNotifications } = attention;
   const { openIntegration, insertQuickInput, action } = input;
+  const lockLabel = translate(locked ? 'terminal:inputLockedUnlock' : 'terminal:lockInput');
 
   return (
     <>
@@ -103,7 +105,7 @@ export default function TerminalToolbar({
                 aria-controls={visible && quickInputOpen ? quickInputID : undefined}
                 onClick={() => setQuickInputOpen((open) => !open)}
               >
-                <Icon name="code" width="15" />
+                <Icon name="console" width="15" />
               </button>
               <PopoverContent
                 id={quickInputID}
@@ -152,9 +154,16 @@ export default function TerminalToolbar({
             </Popover>
           )}
           {demoOutput === undefined && (!local || locked) && (
-            <button className="session-tool" aria-pressed={locked} onClick={toggleInputLock}>
-              {locked ? translate('terminal:inputLockedUnlock') : translate('terminal:lockInput')}
-            </button>
+            <Tooltip content={lockLabel}>
+              <button
+                className="icon-button"
+                aria-label={lockLabel}
+                aria-pressed={locked}
+                onClick={toggleInputLock}
+              >
+                {locked ? <LockKeyhole size={15} /> : <LockKeyholeOpen size={15} />}
+              </button>
+            </Tooltip>
           )}
           {!containerConsole && !onQuickInputSnippets && (
             <Tooltip content={translate('terminal:commandSnippets')}>

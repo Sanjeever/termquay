@@ -26,7 +26,7 @@ type Tool = {
   onClick(): void;
 };
 
-function ToolButton({ tool, label = false }: { tool: Tool; label?: boolean }) {
+function ToolButton({ tool }: { tool: Tool }) {
   return (
     <Tooltip
       content={
@@ -48,11 +48,10 @@ function ToolButton({ tool, label = false }: { tool: Tool; label?: boolean }) {
         onClick={tool.onClick}
       >
         <Icon name={tool.icon} width="15" />
-        {label && <span className="workspace-tool__label">{tool.label}</span>}
         {tool.status && (
           <span className="ai-activity" role="status">
             {tool.attention ? '!' : '…'}
-            <span className="workspace-tool__label"> {tool.status}</span>
+            <span className="sr-only"> {tool.status}</span>
           </span>
         )}
         {!!tool.count && (
@@ -109,10 +108,10 @@ export default function WorkspaceToolbar({
         buttons[next]?.focus();
       }}
     >
-      <ToolButton tool={files} label />
+      <ToolButton tool={files} />
       <div className="ssh-toolbar__tabs">{tabs}</div>
-      <ToolButton tool={monitor} label />
-      {assistant && <ToolButton tool={assistant} label />}
+      <ToolButton tool={monitor} />
+      {assistant && <ToolButton tool={assistant} />}
       {tools?.map((tool) => (
         <ToolButton key={tool.id} tool={tool} />
       ))}

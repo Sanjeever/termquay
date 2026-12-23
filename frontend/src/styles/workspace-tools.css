@@ -51,16 +51,16 @@
   width: min(520px, calc(100vw - 32px));
   max-height: min(640px, calc(100dvh - 48px));
   padding: 0;
-  background: var(--color-surface);
+  background: var(--color-background);
 }
 .tunnel-panel {
   flex: 1;
   min-width: 0;
-  padding: 0 12px 10px;
+  padding: 0 16px;
   overflow: auto;
   overscroll-behavior: contain;
 }
-.tunnel-heading {
+.tunnel-panel .tunnel-heading {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -68,22 +68,42 @@
   align-items: center;
   gap: 6px;
   min-height: var(--workspace-toolbar-height);
-  margin-inline: -12px;
-  padding-inline: 12px 6px;
+  margin-inline: -16px;
+  padding: 10px 12px 10px 16px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
 }
 .tunnel-heading h2 {
   flex: 1;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
+}
+.tunnel-empty {
+  padding: 24px 0;
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+.tunnel-route-details {
+  margin: 0 0 14px;
+  padding-inline: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
 }
 .tunnel-route-summary {
-  display: flex;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  max-width: calc(100% - 18px);
+  color: var(--color-text);
   flex-wrap: wrap;
   gap: 6px;
   font: 12px/1.5 var(--font-mono);
   overflow-wrap: anywhere;
+}
+.tunnel-route-summary svg {
+  color: var(--color-primary);
 }
 .tunnel-panel summary {
   cursor: pointer;
@@ -93,23 +113,52 @@
 }
 .tunnel-form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
   align-items: end;
-  gap: 10px;
+  gap: 12px;
   font-size: 12px;
   margin-bottom: 12px;
 }
-.tunnel-form .select-control {
-  width: 100%;
-}
-.tunnel-form .ui-button {
-  white-space: normal;
-  height: auto;
-  min-height: var(--control-height);
-}
-.tunnel-form > label:first-child,
+.tunnel-actions,
+.tunnel-types,
 .tunnel-advanced {
   grid-column: 1 / -1;
+}
+.tunnel-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  padding: 3px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.tunnel-types label {
+  display: grid;
+  place-items: center;
+  min-height: var(--compact-control-height);
+  border-radius: calc(var(--radius) - 2px);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.tunnel-types label:hover {
+  background: var(--color-hover);
+}
+.tunnel-types label:has(:checked) {
+  color: var(--color-primary);
+  background: var(--color-selected);
+  font-weight: 600;
+}
+.tunnel-types label:focus-within {
+  outline: 2px solid var(--color-primary);
+}
+.tunnel-actions {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
 }
 .tunnel-advanced .checkbox-label {
   align-items: flex-start;

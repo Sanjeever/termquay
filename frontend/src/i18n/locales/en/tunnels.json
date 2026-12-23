@@ -34,6 +34,7 @@
   "saveChanges": "Save changes",
   "addService": "Add service",
   "portForwarding": "Port forwarding",
+  "empty": "No port forwards",
   "backToList": "Back to list",
   "closePanel": "Close port forwarding panel",
   "panelWidth": "Port forwarding panel width",

@@ -36,6 +36,8 @@ import {
   Sparkles,
   SquareTerminal,
   Terminal,
+  Trash2,
+  Square,
   Undo2,
   X,
   ArrowDownUp,
@@ -43,6 +45,8 @@ import {
 } from 'lucide-react';
 
 const icons = {
+  delete: Trash2,
+  stop: Square,
   copy: Copy,
   check: Check,
   undo: Undo2,

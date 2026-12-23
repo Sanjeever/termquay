@@ -23,6 +23,8 @@ import type { ForwardSpec } from '../../../bindings/github.com/Sanjeever/termqua
 import { Browser } from '@wailsio/runtime';
 import ErrorNotice from '../../components/ErrorNotice';
 import Icon from '../../components/Icon';
+import IconAction from '../../components/IconAction';
+import { ArrowRight, Play } from 'lucide-react';
 export default function TunnelPanel({
   id,
   visible,
@@ -158,6 +160,14 @@ export default function TunnelPanel({
   const content = (
     <section className="tunnel-panel" aria-label={translate('tunnels:portForwarding')}>
       <header className="tunnel-heading">
+        {editing && (
+          <IconAction
+            icon="back"
+            label={translate('tunnels:backToList')}
+            onPress={() => setEditing(false)}
+          />
+        )}
+        <Icon name="tunnel" />
         {onClose ? (
           <Title asChild>
             <h2>{translate('tunnels:portForwarding')}</h2>
@@ -165,17 +175,23 @@ export default function TunnelPanel({
         ) : (
           <h2>{translate('tunnels:portForwarding')}</h2>
         )}
-        <Button ref={newButton} size="sm" variant="light" onPress={() => setEditing(!editing)}>
-          {translate(editing ? 'tunnels:backToList' : 'tunnels:new')}
-        </Button>
+        {!editing && (
+          <IconAction
+            ref={newButton}
+            icon="plus"
+            color="primary"
+            variant="solid"
+            label={translate('tunnels:new')}
+            onPress={() => setEditing(true)}
+          />
+        )}
         {onClose && (
-          <button
-            className="icon-button"
-            aria-label={translate('tunnels:closePanel')}
-            onClick={onClose}
-          >
-            <Icon name="close" width="15" />
-          </button>
+          <IconAction
+            icon="close"
+            variant="light"
+            label={translate('tunnels:closePanel')}
+            onPress={onClose}
+          />
         )}
       </header>
       <div hidden={!editing}>
@@ -218,17 +234,16 @@ export default function TunnelPanel({
                 />
                 {translate('tunnels:startAfterConnecting')}
               </label>
-              <Button
-                size="sm"
-                variant="light"
+              <IconAction
+                icon="save"
+                label={translate('tunnels:savePreset')}
                 isDisabled={busy || !name.trim()}
                 onPress={() => void savePreset()}
-              >
-                {translate('tunnels:savePreset')}
-              </Button>
-              <Button
-                size="sm"
-                variant="light"
+              />
+              <IconAction
+                icon="delete"
+                color="danger"
+                label={translate('tunnels:delete')}
                 isDisabled={busy || !presets.some((p) => p.name === name)}
                 onPress={async () => {
                   setBusy(true);
@@ -242,21 +257,20 @@ export default function TunnelPanel({
                     setBusy(false);
                   }
                 }}
-              >
-                {translate('tunnels:delete')}
-              </Button>
+              />
             </div>
           </details>
         )}
-        <p className="tunnel-route-summary">
-          <span>
-            {translate(remote ? 'tunnels:sSHHost' : 'tunnels:thisComputer')} · {bindAddress}
-          </span>
-          <span aria-hidden="true">→</span>
-          <span>{spec.kind === 'dynamic' ? 'SOCKS5' : destination}</span>
-        </p>
         <details className="tunnel-route-details">
-          <summary>{translate('tunnels:forwardingRoute')}</summary>
+          <summary aria-label={translate('tunnels:forwardingRoute')}>
+            <span className="tunnel-route-summary">
+              <span>
+                {translate(remote ? 'tunnels:sSHHost' : 'tunnels:thisComputer')} · {bindAddress}
+              </span>
+              <ArrowRight size={14} aria-hidden />
+              <span>{spec.kind === 'dynamic' ? 'SOCKS5' : destination}</span>
+            </span>
+          </summary>
           <ol className="tunnel-route" aria-label={translate('tunnels:forwardingRoute')}>
             <li>
               <span>{translate(remote ? 'tunnels:sSHHost' : 'tunnels:thisComputer')}</span>
@@ -310,19 +324,21 @@ export default function TunnelPanel({
             }
           }}
         >
-          <label>
-            {translate('tunnels:type')}
-            <SelectControl
-              aria-label={translate('tunnels:forwardingType')}
-              value={spec.kind}
-              disabled={busy}
-              onChange={(e) => setSpec({ ...spec, kind: e.target.value })}
-            >
-              <option value="local">{translate('tunnels:local')}</option>
-              <option value="remote">{translate('tunnels:remote')}</option>
-              <option value="dynamic">{translate('tunnels:dynamicSOCKS5')}</option>
-            </SelectControl>
-          </label>
+          <fieldset className="tunnel-types" disabled={busy}>
+            <legend className="sr-only">{translate('tunnels:forwardingType')}</legend>
+            {(['local', 'remote', 'dynamic'] as const).map((kind) => (
+              <label key={kind}>
+                <input
+                  type="radio"
+                  className="sr-only"
+                  name="forwarding-type"
+                  checked={spec.kind === kind}
+                  onChange={() => setSpec({ ...spec, kind })}
+                />
+                {translate(kind === 'dynamic' ? 'tunnels:dynamicSOCKS5' : `tunnels:${kind}`)}
+              </label>
+            ))}
+          </fieldset>
           <label>
             {translate(remote ? 'tunnels:listenOnServer' : 'tunnels:listenOnComputer')}
             <input
@@ -386,21 +402,24 @@ export default function TunnelPanel({
               {translate('tunnels:allowNonLoopbackListenersExposingForwardingToThe')}
             </label>
           </details>
-          <Button size="sm" type="submit" color="primary" isDisabled={busy}>
-            {translate('tunnels:startForwarding')}
-          </Button>
-          {busy && (
-            <Button
-              size="sm"
-              variant="light"
-              onPress={() => {
-                cancelled.current = true;
-                request.current?.cancel();
-              }}
-            >
-              {translate('tunnels:cancelStartup')}
+          <div className="tunnel-actions">
+            <Button type="submit" color="primary" isDisabled={busy}>
+              <Play size={14} aria-hidden />
+              {translate('tunnels:startForwarding')}
             </Button>
-          )}
+            {busy && request.current && (
+              <Button
+                size="sm"
+                variant="light"
+                onPress={() => {
+                  cancelled.current = true;
+                  request.current?.cancel();
+                }}
+              >
+                {translate('tunnels:cancelStartup')}
+              </Button>
+            )}
+          </div>
         </form>
       </div>
       <ErrorNotice message={error} onDismiss={() => setError('')} />
@@ -423,80 +442,87 @@ export default function TunnelPanel({
           {translate('tunnels:couldNotReadForwardingListViewDetails')}
         </button>
       )}
-      {items.map((t) => (
-        <div className="tunnel-row" key={t.id} data-state={t.info.state}>
-          <span>
-            {t.spec.kind === 'dynamic'
-              ? 'SOCKS5'
-              : t.spec.kind === 'remote'
-                ? translate('tunnels:remote')
-                : translate('tunnels:local')}{' '}
-            · <code>{t.info.address}</code>
-            <small className="tunnel-destination">
-              →{' '}
+      {!editing && !items.length && !listError && !error && (
+        <p className="tunnel-empty">{translate('tunnels:empty')}</p>
+      )}
+      {!editing &&
+        items.map((t) => (
+          <div className="tunnel-row" key={t.id} data-state={t.info.state}>
+            <span>
               {t.spec.kind === 'dynamic'
                 ? 'SOCKS5'
-                : `${t.spec.target_host.includes(':') ? `[${t.spec.target_host}]` : t.spec.target_host}:${t.spec.target_port}`}
-            </small>
-            <small className="tunnel-state">
-              {
-                (
-                  {
-                    running: translate('tunnels:running'),
-                    starting: translate('tunnels:starting'),
-                    closing: translate('tunnels:closing'),
-                    closed: translate('tunnels:closed'),
-                  } as Record<string, string>
-                )[t.info.state]
-              }{' '}
-              · {t.info.active} {translate('tunnels:connections')}
-            </small>
-            {errorMessage(eventError(t.info)) && (
-              <details className="error">
-                <summary>{translate('tunnels:connectionError')}</summary>
-                {errorMessage(eventError(t.info))}
-              </details>
-            )}
-          </span>
-          {t.info.state === 'running' && (
-            <>
-              <Button
-                size="sm"
-                variant="light"
-                onPress={() => {
-                  navigator.clipboard.writeText(t.info.address).catch((e) => setError(e));
-                }}
-              >
-                {translate('tunnels:copyAddress')}
-              </Button>
-              {t.spec.kind === 'local' && (
-                <>
-                  <Button size="sm" variant="light" onPress={() => openWeb(t.info.address)}>
-                    HTTP
-                  </Button>
-                  <Button size="sm" variant="light" onPress={() => openWeb(t.info.address, true)}>
-                    HTTPS
-                  </Button>
-                </>
+                : t.spec.kind === 'remote'
+                  ? translate('tunnels:remote')
+                  : translate('tunnels:local')}{' '}
+              · <code>{t.info.address}</code>
+              <small className="tunnel-destination">
+                →{' '}
+                {t.spec.kind === 'dynamic'
+                  ? 'SOCKS5'
+                  : `${t.spec.target_host.includes(':') ? `[${t.spec.target_host}]` : t.spec.target_host}:${t.spec.target_port}`}
+              </small>
+              <small className="tunnel-state">
+                {
+                  (
+                    {
+                      running: translate('tunnels:running'),
+                      starting: translate('tunnels:starting'),
+                      closing: translate('tunnels:closing'),
+                      closed: translate('tunnels:closed'),
+                    } as Record<string, string>
+                  )[t.info.state]
+                }{' '}
+                · {t.info.active} {translate('tunnels:connections')}
+              </small>
+              {errorMessage(eventError(t.info)) && (
+                <details className="error">
+                  <summary>{translate('tunnels:connectionError')}</summary>
+                  {errorMessage(eventError(t.info))}
+                </details>
               )}
-            </>
-          )}
-          <Button
-            size="sm"
-            variant="light"
-            onPress={async () => {
-              try {
-                await CloseTunnel(t.id);
-                setItems((await ListTunnels(id)) || []);
-              } catch (e) {
-                setError(e);
+            </span>
+            {t.info.state === 'running' && (
+              <>
+                <IconAction
+                  icon="copy"
+                  label={translate('tunnels:copyAddress')}
+                  onPress={() => {
+                    navigator.clipboard.writeText(t.info.address).catch((e) => setError(e));
+                  }}
+                />
+                {t.spec.kind === 'local' && (
+                  <>
+                    <Button size="sm" variant="bordered" onPress={() => openWeb(t.info.address)}>
+                      HTTP
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="bordered"
+                      onPress={() => openWeb(t.info.address, true)}
+                    >
+                      HTTPS
+                    </Button>
+                  </>
+                )}
+              </>
+            )}
+            <IconAction
+              icon={t.info.state === 'closed' ? 'delete' : 'stop'}
+              color="danger"
+              label={
+                t.info.state === 'closed' ? translate('tunnels:remove') : translate('tunnels:close')
               }
-            }}
-          >
-            {t.info.state === 'closed' ? translate('tunnels:remove') : translate('tunnels:close')}
-          </Button>
-        </div>
-      ))}
+              onPress={async () => {
+                try {
+                  await CloseTunnel(t.id);
+                  setItems((await ListTunnels(id)) || []);
+                } catch (e) {
+                  setError(e);
+                }
+              }}
+            />
+          </div>
+        ))}
     </section>
   );
   if (!onClose) return content;
