@@ -50,7 +50,7 @@ Omit `-g` for a project installation. Specify `--skill termquay` to avoid instal
 <a id="界面预览"></a>
 ## Screenshots
 
-Use the activity bar to open SSH tools. Select the title bar to search workspaces, files and connections. See [workspace controls](docs/development.md#using-the-workbench) for pane layouts and shortcuts. These screenshots use the English interface, light mode and demo data.
+Select an activity bar icon to open the sidebar. Select it again to collapse it. Use the title bar search field to find workspaces, files and connections. See [workspace controls](docs/development.md#using-the-workbench) for pane layouts and shortcuts. These screenshots use the English interface, light mode and demo data.
 
 ![Connection center with groups, protocol filters and latency probes](docs/images/screenshots/connection-center-en.png)
 
