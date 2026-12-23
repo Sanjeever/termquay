@@ -121,6 +121,7 @@ test('assistant searches and previews skills and disambiguates template names', 
   await input.fill('/skill:ng');
   await input.press('Enter');
   await expect(input).toHaveValue('/skill:nginx ');
+  expect(turns).toHaveLength(1);
 });
 
 test('assistant completes commands and attaches a file without submitting the draft', async ({

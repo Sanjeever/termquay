@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from 'react';
 import { t } from '../../i18n';
 import { contextSources } from './AIContext';
 import type { Draft } from '../files/fileDrafts';
@@ -35,6 +43,21 @@ export function useAICompletion(
   const id = useId();
   const list = useRef<HTMLDivElement>(null);
   const trigger = useRef<{ symbol: string; start: number }>();
+  const pendingFocus = useRef<{ context: boolean; position: number }>();
+  // Apply the caret before a subsequent keystroke can change the selection.
+  useLayoutEffect(() => {
+    const pending = pendingFocus.current;
+    if (!pending) return;
+    pendingFocus.current = undefined;
+    const field = pending.context
+      ? input.current?.form?.querySelector<HTMLInputElement>('.ai-context-controls input')
+      : null;
+    if (field) field.focus();
+    else {
+      input.current?.focus();
+      input.current?.setSelectionRange(pending.position, pending.position);
+    }
+  });
   const [range, setRange] = useState<ReturnType<typeof completionAt>>();
   const [index, setIndex] = useState(0);
   const token = enabled ? range?.token : undefined;
@@ -119,17 +142,7 @@ export function useAICompletion(
     if (option.options) setRange({ token: prefix, start: 0, end: prefix.length });
     option.choose?.();
     if (!option.choose || context || group) {
-      requestAnimationFrame(() => {
-        const field = context
-          ? input.current?.form?.querySelector<HTMLInputElement>('.ai-context-controls input')
-          : null;
-        if (field) field.focus();
-        else {
-          input.current?.focus();
-          const pos = range.start + prefix.length;
-          input.current?.setSelectionRange(pos, pos);
-        }
-      });
+      pendingFocus.current = { context: !!context, position: range.start + prefix.length };
     }
   }
   function handleKey(event: KeyboardEvent<HTMLTextAreaElement>) {
