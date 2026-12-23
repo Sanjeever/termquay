@@ -192,6 +192,15 @@ export default function useSSHTabs(
     if (terminal) activate(terminal);
     else void newTerminal();
   }
+  const stacked =
+    split &&
+    !splitColumns &&
+    splitDirection === 'rows' &&
+    !!terminals.length &&
+    !!workspace.fileOrder.length &&
+    terminals.every((id) => paneFor(id) === 1) &&
+    workspace.fileOrder.every((id) => paneFor(id) === 0) &&
+    !workspace.maximized;
   function toggleBottomTerminal() {
     if (creating || restoring) return;
     if (!workspace.fileOrder.length) return focusTerminal();
@@ -200,13 +209,7 @@ export default function useSSHTabs(
       else void newTerminal();
       return;
     }
-    const stacked =
-      split &&
-      !splitColumns &&
-      splitDirection === 'rows' &&
-      terminals.every((id) => paneFor(id) === 1) &&
-      workspace.fileOrder.every((id) => paneFor(id) === 0);
-    if (stacked && !workspace.maximized) panes.mergePanes(paneSelected[0]);
+    if (stacked) panes.mergePanes(paneSelected[0]);
     else panes.pairFileAndTerminal('rows');
   }
   function paneActivation(path: string) {
@@ -263,7 +266,7 @@ export default function useSSHTabs(
   }
   return {
     newTerminal,
-    focusTerminal,
+    stacked,
     toggleBottomTerminal,
     attachTmux,
     unbindTmux,

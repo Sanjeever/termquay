@@ -48,6 +48,7 @@ export default function FileBrowser(props: FileBrowserProps) {
     <aside
       ref={panel}
       className="file-panel"
+      hidden={!visible}
       aria-label={translate('files:remoteFiles')}
       data-file-drop-target={
         readOnly || demoDirectories || !visible || !directory ? undefined : true

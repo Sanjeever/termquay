@@ -119,12 +119,28 @@ export default function WorkspaceSessions({
                 >
                   <SSHWorkspace
                     onTabsChange={state.tabsChanged}
-                    sidebarVisible={state.sidebarVisible && active === w.id}
-                    onShowFiles={() => state.setSidebarOpen(false)}
-                    onDocker={() => state.setDockerOpen(w.sessionID!, true)}
-                    onTransfers={() => state.setTransfersOpen(true)}
+                    onPanelsChange={state.panelsChanged}
+                    connectionHost={state.setConnectionHost}
                     aiState={aiActivity.sessions?.[w.sessionID]}
                     onAISettings={openAISettings}
+                    snippetActions={{
+                      items: state.snippets,
+                      error: state.snippetError,
+                      manage: () => {
+                        state.setSettingsSection('snippets');
+                        state.setSettings(true);
+                      },
+                      insert: (id, terminal) => {
+                        const snippet = state.snippets.find((item) => item.id === id);
+                        if (
+                          snippet &&
+                          terminal &&
+                          active === w.id &&
+                          w.ssh?.current?.insertionTarget() === terminal
+                        )
+                          state.setSnippetInsert({ snippet, workspace: w.id, terminal });
+                      },
+                    }}
                     onSnippets={(terminal) => {
                       setPaletteDraftTarget(terminal ? { workspace: w.id, terminal } : undefined);
                       setPaletteScope('command');

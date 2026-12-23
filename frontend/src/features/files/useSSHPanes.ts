@@ -85,6 +85,7 @@ export default function useSSHPanes(
     previousToolView,
     toolView,
     filesShown,
+    leftShown,
   } = docks;
   useEffect(() => {
     changeCallback.current();
@@ -163,11 +164,14 @@ export default function useSSHPanes(
   ]);
   const active = paneSelected[activePane] || '';
   const center = useRef<HTMLDivElement>(null);
+  const hadSidebar = useRef(false);
   function focusTab(path = active) {
     return focusPaneContent(center.current, path);
   }
   useLayoutEffect(() => {
     if (center.current) center.current.inert = !!toolView;
+    const closed = hadSidebar.current && !leftShown;
+    hadSidebar.current = visible && leftShown;
     if (!visible) {
       previousToolView.current = null;
       return;
@@ -188,7 +192,7 @@ export default function useSSHPanes(
       if (
         focused === document.body ||
         focused?.closest(
-          '.ssh-toolbar, .activity-tools, [data-workspace-panel][hidden], [data-workspace-return]',
+          '.ssh-toolbar, .activity-bar, [data-workspace-panel][hidden], [data-workspace-return]',
         )
       ) {
         if (target?.isConnected && target.getClientRects().length) {
@@ -198,9 +202,12 @@ export default function useSSHPanes(
           toggle.current?.focus({ preventScroll: true });
         }
       }
+    } else if (closed && document.activeElement?.closest('.activity-bar, .workbench-tools')) {
+      focusPaneContent(center.current, active);
     }
   }, [
     active,
+    leftShown,
     toolView,
     visible,
     previousToolView,

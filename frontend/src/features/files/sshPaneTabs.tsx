@@ -8,13 +8,21 @@ import { shortcutLabel } from '../../lib/shortcuts';
 import { fileTabContexts } from './fileTypes';
 import { isDirty } from './fileDrafts';
 
+export function terminalLabel(workspace: ReturnType<typeof useSSHWorkspace>, id: string) {
+  const { terminalOwners, sessionID, state, tmuxBindings, terminals } = workspace;
+  const ended = terminalOwners.current.get(id) !== sessionID || state === 'disconnected';
+  const label = tmuxBindings[id]
+    ? `tmux · ${tmuxBindings[id]}`
+    : translate('files:terminal', { value1: terminals.indexOf(id) + 1 });
+  return ended ? label + translate('files:disconnected2') : label;
+}
+
 export default function sshPaneTabs(
   workspace: ReturnType<typeof useSSHWorkspace>,
   panes: ReturnType<typeof useSSHPanes>,
   tabActions: ReturnType<typeof useSSHTabs>,
 ) {
   const {
-    sessionID,
     state,
     shortcuts,
     drafts,
@@ -25,14 +33,12 @@ export default function sshPaneTabs(
     maximized,
     terminals,
     attention,
-    tmuxBindings,
     fileOrder,
     pinned,
     setPinned,
     previewPath,
     setPreviewPath,
     restoring,
-    terminalOwners,
     creating,
   } = workspace;
   const { tabIDs, paneCount, paneFor, paneSelected, active, panePosition } = panes;
@@ -41,13 +47,9 @@ export default function sshPaneTabs(
   const tabs = tabIDs.map((path) => {
     const draft = drafts.find((d) => d.path === path);
     const terminal = terminals.includes(path);
-    const ended =
-      terminal && (terminalOwners.current.get(path) !== sessionID || state === 'disconnected');
     return {
       id: path,
-      label: terminal
-        ? `${tmuxBindings[path] ? `tmux · ${tmuxBindings[path]}` : translate('files:terminal', { value1: terminals.indexOf(path) + 1 })}${ended ? translate('files:disconnected2') : ''}`
-        : path.split('/').pop() || path,
+      label: terminal ? terminalLabel(workspace, path) : path.split('/').pop() || path,
       context: terminal ? undefined : fileContexts.get(path),
       pinned: pinned.includes(path),
       preview: path === previewPath,

@@ -61,8 +61,14 @@ export default function useWorkbenchPreferences(state: ReturnType<typeof useWork
   useEffect(() => {
     void reload();
   }, [reload]);
+  const needSnippets =
+    !state.appLock.status?.locked &&
+    (palette ||
+      (!state.settings &&
+        !state.current?.docker?.open &&
+        state.current?.panels?.tool === 'snippets'));
   useEffect(() => {
-    if (!palette) {
+    if (!needSnippets) {
       setSnippets([]);
       return;
     }
@@ -82,7 +88,7 @@ export default function useWorkbenchPreferences(state: ReturnType<typeof useWork
       ended = true;
       request.cancel();
     };
-  }, [palette, setSnippetError, setSnippets]);
+  }, [needSnippets, setSnippetError, setSnippets]);
   useEffect(() => {
     try {
       const stored = localStorage.getItem(shortcutStorageKey);

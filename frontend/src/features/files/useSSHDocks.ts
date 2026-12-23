@@ -11,11 +11,9 @@ import useAISettings from '../ai/useAISettings';
 import { addAIReference } from '../ai/references';
 import type { Reference } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
 
-export default function useSSHDocks(
-  workspace: ReturnType<typeof useSSHWorkspace>,
-  sidebarVisible = false,
-  onShowFiles?: () => void,
-) {
+export type LeftTool = 'connections' | 'files' | 'search' | 'terminal' | 'logs' | 'snippets';
+
+export default function useSSHDocks(workspace: ReturnType<typeof useSSHWorkspace>) {
   const {
     id,
     sessionID,
@@ -30,7 +28,9 @@ export default function useSSHDocks(
   } = workspace;
   const [tunnelsOpen, setTunnelsOpen] = useState(false);
   const [tunnelCount, setTunnelCount] = useState(0);
-  const [filesOpen, setFilesOpen] = useState(initialLayout?.files_open ?? true);
+  const [leftOpen, setLeftOpen] = useState(initialLayout?.files_open ?? true);
+  const [leftTool, setLeftTool] = useState<LeftTool>('files');
+  const [searchVisited, setSearchVisited] = useState(false);
   const [filesWidth, setFilesWidth] = useState(
     () =>
       initialLayout?.files_width ??
@@ -76,18 +76,13 @@ export default function useSSHDocks(
   const focusFilePathOnOpen = useRef(false);
   const previousToolView = useRef<WorkspacePanel | null>(null);
   const rightDock = aiOpen && aiEnabled ? 'ai' : monitorOpen ? 'monitor' : null;
-  const filesActive = filesOpen && !sidebarVisible;
   const bothFit = !rightDock || filesWidth + rightDockMinimum[rightDock] <= dockSpace;
-  const dockedFiles = filesActive && (bothFit || preferredDock === 'files');
-  const dockedRight = !filesActive || bothFit || preferredDock !== 'files' ? rightDock : null;
-  const toolView =
-    narrow &&
-    !focus &&
-    !(sidebarVisible && narrowPanel === 'files') &&
-    (narrowPanel !== 'ai' || aiEnabled)
-      ? narrowPanel
-      : null;
-  const filesShown = !focus && (narrow ? toolView === 'files' : dockedFiles);
+  const dockedLeft = leftOpen && (bothFit || preferredDock === 'files');
+  const dockedRight = !leftOpen || bothFit || preferredDock !== 'files' ? rightDock : null;
+  const toolView = narrow && !focus && (narrowPanel !== 'ai' || aiEnabled) ? narrowPanel : null;
+  const leftShown = !focus && (narrow ? toolView === 'files' : dockedLeft);
+  const activeTool = leftShown ? leftTool : null;
+  const filesShown = activeTool === 'files';
   const rightShown = focus ? null : narrow ? toolView : dockedRight;
   const aiShown = rightShown === 'ai';
   const monitorShown = rightShown === 'monitor';
@@ -95,48 +90,58 @@ export default function useSSHDocks(
     if (!narrowPanel) panelReturnFocus.current = lastContentFocus.current;
     setNarrowPanel(toggle && narrowPanel === panel ? null : panel);
   }
-  function showFiles(focusPath = false) {
-    onShowFiles?.();
+  function showLeft(tool: LeftTool, focusPath = false) {
     setFocus(false);
+    setLeftTool(tool);
+    if (tool === 'search') setSearchVisited(true);
     setPreferredDock('files');
+    focusFilePathOnOpen.current = false;
     if (focusPath) {
       if (filesShown) filePathInput.current?.focus({ preventScroll: true });
       else focusFilePathOnOpen.current = true;
     }
     if (narrow) showNarrowPanel('files');
-    else setFilesOpen(true);
+    else setLeftOpen(true);
   }
-  function toggleFiles() {
-    onShowFiles?.();
-    setFocus(false);
-    if (!filesShown) {
-      setPreferredDock('files');
-      focusFilePathOnOpen.current = true;
-    }
-    if (narrow) showNarrowPanel('files', !sidebarVisible);
-    else setFilesOpen(!filesShown);
+  function showFiles(focusPath = false) {
+    showLeft('files', focusPath);
+  }
+  function closeLeft() {
+    setLeftOpen(false);
+    if (narrowPanel === 'files') setNarrowPanel(null);
+  }
+  function toggleLeft(tool: LeftTool) {
+    if (activeTool === tool) closeLeft();
+    else showLeft(tool, tool === 'files');
+  }
+  function toggleSidebar() {
+    toggleLeft(leftTool);
   }
   function toggleMonitor() {
     setFocus(false);
-    if (!monitorShown) setPreferredDock('monitor');
-    if (aiShown) {
+    if (!monitorShown) {
+      setPreferredDock('monitor');
       setAIOpen(false);
-      setMonitorOpen(true);
-      if (narrow) showNarrowPanel('monitor');
-    } else if (narrow) showNarrowPanel('monitor', true);
-    else setMonitorOpen(!monitorShown);
+    }
+    setMonitorOpen(!monitorShown);
+    if (narrow) showNarrowPanel('monitor', true);
   }
   function toggleAI() {
+    if (aiShown) {
+      closeAI();
+      return;
+    }
     if (state !== 'connected' || aiSettings.locked) return;
     if (!aiEnabled) {
       onAISettings();
       return;
     }
     setFocus(false);
-    if (!aiShown) setPreferredDock('ai');
+    setPreferredDock('ai');
+    setMonitorOpen(false);
     setAIVisited(true);
-    if (narrow) showNarrowPanel('ai', true);
-    else setAIOpen(!aiShown);
+    setAIOpen(true);
+    if (narrow) showNarrowPanel('ai');
   }
   function closeAI() {
     setAIOpen(false);
@@ -172,6 +177,7 @@ export default function useSSHDocks(
       setAIReferences(next);
       setFocus(false);
       setPreferredDock('ai');
+      setMonitorOpen(false);
       setAIVisited(true);
       setAIOpen(true);
       if (narrow) showNarrowPanel('ai');
@@ -211,13 +217,19 @@ export default function useSSHDocks(
       const activePanel = active?.closest<HTMLElement>(
         '[data-workspace-panel], [data-workspace-tool][aria-pressed=true]',
       );
-      const panel = (activePanel?.dataset.workspacePanel ||
-        activePanel?.dataset.workspaceTool ||
-        (expanded ? 'monitor' : null)) as WorkspacePanel | null;
+      const name = activePanel?.closest('.activity-bar')
+        ? 'files'
+        : activePanel?.dataset.workspacePanel || activePanel?.dataset.workspaceTool;
+      const panel =
+        name === 'files' || name === 'monitor' || name === 'ai'
+          ? name
+          : expanded
+            ? 'monitor'
+            : null;
       if (next) setNarrowPanel(panel);
       else {
         if (narrowPanel) setPreferredDock(narrowPanel);
-        if (narrowPanel === 'files') setFilesOpen(true);
+        if (narrowPanel === 'files') setLeftOpen(true);
         if (narrowPanel === 'monitor') {
           setAIOpen(false);
           setMonitorOpen(true);
@@ -250,7 +262,10 @@ export default function useSSHDocks(
     tunnelCount,
     setTunnelCount,
     showFiles,
-    filesOpen,
+    filesOpen: leftOpen && leftTool === 'files',
+    activeTool,
+    leftShown,
+    searchVisited,
     filesWidth,
     setFilesWidth,
     monitorOpen,
@@ -281,7 +296,10 @@ export default function useSSHDocks(
     tunnelsShown: tunnelsOpen,
     aiShown,
     monitorShown,
-    toggleFiles,
+    showLeft,
+    toggleLeft,
+    toggleSidebar,
+    closeLeft,
     toggleMonitor,
     toggleAI,
     closeAI,

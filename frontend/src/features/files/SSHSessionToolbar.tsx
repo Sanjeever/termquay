@@ -16,12 +16,14 @@ import WorkspaceToolbar from '../../components/layout/WorkspaceToolbar';
 import { activityLabel } from '../ai/useAIActivity';
 
 export default function SSHSessionToolbar({
+  hasSnippets,
   workspace,
   docks,
   panes,
   tabActions,
   tabStrip,
 }: {
+  hasSnippets: boolean;
   workspace: ReturnType<typeof useSSHWorkspace>;
   docks: ReturnType<typeof useSSHDocks>;
   panes: ReturnType<typeof useSSHPanes>;
@@ -33,10 +35,7 @@ export default function SSHSessionToolbar({
     onReconnect,
     automaticReconnect,
     onCancelReconnect,
-    onDocker,
     aiState,
-    onTransfers,
-    onSnippets,
     busy,
     reconnect,
     activePane,
@@ -48,13 +47,11 @@ export default function SSHSessionToolbar({
     terminals,
     fileOrder,
     restoring,
-    directory,
     preparing,
     creating,
     filesToggle,
     monitorToggle,
     aiToggle,
-    tunnelsToggle,
   } = workspace;
   const {
     tunnelCount,
@@ -67,7 +64,8 @@ export default function SSHSessionToolbar({
     tunnelsShown,
     aiShown,
     monitorShown,
-    toggleFiles,
+    activeTool,
+    toggleLeft,
     toggleMonitor,
     toggleAI,
     toggleTunnels,
@@ -87,7 +85,7 @@ export default function SSHSessionToolbar({
           active: aiShown,
           status: activityLabel(aiState),
           attention: aiState === 'awaiting_approval' || aiState === 'awaiting_answer',
-          disabled: state !== 'connected' || aiSettings.locked,
+          disabled: !aiShown && (state !== 'connected' || aiSettings.locked),
           buttonRef: aiToggle,
           onClick: toggleAI,
         }}
@@ -97,7 +95,7 @@ export default function SSHSessionToolbar({
           icon: 'files',
           active: filesShown,
           buttonRef: filesToggle,
-          onClick: toggleFiles,
+          onClick: () => toggleLeft('files'),
         }}
         monitor={{
           id: 'monitor',
@@ -112,58 +110,31 @@ export default function SSHSessionToolbar({
             id: 'search',
             label: translate('files:searchRemoteFiles'),
             icon: 'search',
-            disabled: state !== 'connected',
-            onClick: () => workspace.setFileTool('search'),
+            active: activeTool === 'search',
+            onClick: () => toggleLeft('search'),
           },
           {
             id: 'terminal',
-            label: translate('common:focusTerminal'),
+            label: translate('terminal:workspaceTerminals'),
             icon: 'console',
-            disabled: creating || restoring || (!terminals.length && state !== 'connected'),
-            onClick: tabActions.focusTerminal,
+            active: activeTool === 'terminal',
+            onClick: () => toggleLeft('terminal'),
           },
           {
             id: 'logs',
             label: translate('common:remoteLog'),
             icon: 'logs',
-            disabled: state !== 'connected',
-            onClick: () => workspace.setFileTool('logs'),
+            active: activeTool === 'logs',
+            onClick: () => toggleLeft('logs'),
           },
-          ...(onTransfers
+          ...(hasSnippets
             ? [
                 {
-                  id: 'transfers',
-                  label: translate('files:fileTransfers'),
-                  icon: 'transfer' as const,
-                  disabled: state !== 'connected',
-                  onClick: () => onTransfers(directory, []),
-                },
-              ]
-            : []),
-          {
-            id: 'snippets',
-            label: translate('common:insertSnippet2').trim(),
-            icon: 'code',
-            disabled: state !== 'connected' || !terminals.includes(active),
-            onClick: () => onSnippets(),
-          },
-          {
-            id: 'tunnels',
-            label: translate('files:portForwarding'),
-            icon: 'tunnel',
-            active: tunnelsShown,
-            count: tunnelCount,
-            buttonRef: tunnelsToggle,
-            onClick: toggleTunnels,
-          },
-          ...(onDocker
-            ? [
-                {
-                  id: 'docker',
-                  label: translate('docker:dockerContainers'),
-                  icon: 'container' as const,
-                  disabled: state !== 'connected',
-                  onClick: onDocker,
+                  id: 'snippets',
+                  label: translate('terminal:commandSnippets'),
+                  icon: 'code' as const,
+                  active: activeTool === 'snippets',
+                  onClick: () => toggleLeft('snippets'),
                 },
               ]
             : []),
@@ -197,6 +168,20 @@ export default function SSHSessionToolbar({
         }
       >
         <div className="ssh-terminal-actions" ref={workspace.setToolbarHost} hidden={!!toolView} />
+        <Tooltip content={translate('files:portForwarding')}>
+          <button
+            className="session-tool"
+            data-workspace-tool="tunnels"
+            ref={workspace.tunnelsToggle}
+            aria-label={translate('files:portForwarding')}
+            aria-haspopup="dialog"
+            aria-expanded={tunnelsShown}
+            onClick={toggleTunnels}
+          >
+            <Icon name="tunnel" />
+            {tunnelCount > 0 && <span className="workspace-tool-count">{tunnelCount}</span>}
+          </button>
+        </Tooltip>
         {!!fileOrder.length && !!terminals.length && !toolView && (
           <Tooltip content={translate('files:pairFileAndTerminal')}>
             <button

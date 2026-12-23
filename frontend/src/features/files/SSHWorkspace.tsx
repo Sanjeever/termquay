@@ -8,6 +8,7 @@ import { type TerminalAction } from '../terminal/TerminalView';
 import ErrorNotice from '../../components/ErrorNotice';
 import type {
   RecoveryDraftInput,
+  Snippet,
   SSHLayout,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import WorkspacePanes from './WorkspacePanes';
@@ -15,7 +16,7 @@ import { type Shortcuts } from '../../lib/shortcuts';
 import { isDirty } from './fileDrafts';
 import type { CommandAttention } from '../terminal/commandAttention';
 import useSSHWorkspace from './useSSHWorkspace';
-import useSSHDocks from './useSSHDocks';
+import useSSHDocks, { type LeftTool } from './useSSHDocks';
 import useSSHPanes from './useSSHPanes';
 import useSSHTabs from './useSSHTabs';
 import useSSHFiles from './useSSHFiles';
@@ -43,7 +44,8 @@ export type SSHWorkspaceHandle = {
   saveAll(): Promise<boolean>;
   prepareReconnect(): Promise<boolean>;
   showFiles(focusPath?: boolean): void;
-  toggleFiles(): void;
+  toggleSidebar(): void;
+  toggleConnections(): void;
   quickFiles(): string[];
   openFile(path: string): void;
   activateTab(id: string): void;
@@ -58,6 +60,14 @@ export type SSHWorkspaceHandle = {
   toggleFocus(): void;
   terminalAction(action: TerminalAction): void;
 };
+export type SSHPanelState = {
+  /** Left panel currently on screen, including temporary narrow views. */
+  tool: LeftTool | null;
+  /** Whether the focus layout is enabled. */
+  focus: boolean;
+  /** Whether a terminal is docked below the file editor. */
+  stacked: boolean;
+};
 export type SSHWorkspaceProps = {
   id: string;
   sessionID: string;
@@ -66,8 +76,8 @@ export type SSHWorkspaceProps = {
   state: string;
   shortcuts: Shortcuts;
   initialLayout?: SSHLayout;
-  sidebarVisible?: boolean;
-  onShowFiles?(): void;
+  connectionHost?: React.RefCallback<HTMLDivElement>;
+  onPanelsChange?(id: string, panels: SSHPanelState): void;
   onTabsChange?(id: string, active: string, files: string[], terminals: string[]): void;
   visible: boolean;
   fontSize?: number;
@@ -80,17 +90,21 @@ export type SSHWorkspaceProps = {
   onAutomaticReconnect(): Promise<{ ok: boolean; retryable: boolean }>;
   automaticReconnect: boolean;
   onCancelReconnect(): void;
-  onDocker?(): void;
   onAISettings(): void;
   aiState?: string;
-  onTransfers?(directory: string, selected: string[]): void;
   onSnippets(draftTerminal?: string): void;
+  snippetActions?: {
+    items: Snippet[];
+    error: string;
+    insert(id: string, terminal: string): void;
+    manage(): void;
+  };
   busy: boolean;
 };
 const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
   function SSHWorkspace(props, ref) {
     const workspace = useSSHWorkspace(props);
-    const docks = useSSHDocks(workspace, props.sidebarVisible, props.onShowFiles);
+    const docks = useSSHDocks(workspace);
     const panes = useSSHPanes(workspace, docks);
     const tabActions = useSSHTabs(workspace, docks, panes);
     const files = useSSHFiles(workspace, docks, panes, tabActions);
@@ -139,7 +153,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
       terminalWidth,
       lastContentFocus,
       toolView,
-      filesShown,
+      leftShown,
       aiShown,
       showFiles,
       toggleMonitor,
@@ -159,8 +173,13 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
     } = panes;
     const { attachTmux, closeTab, workspaceAction } = tabActions;
     const { inlineTabs, paneTabs } = tabStrip;
-    const { onTabsChange, id } = props;
+    const { onTabsChange, onPanelsChange, id } = props;
     const { fileOrder } = workspace;
+    const { activeTool, focus } = docks;
+    const { stacked } = tabActions;
+    useLayoutEffect(() => {
+      onPanelsChange?.(id, { tool: activeTool, focus, stacked });
+    }, [onPanelsChange, id, activeTool, focus, stacked]);
     useLayoutEffect(() => {
       onTabsChange?.(id, active, fileOrder, terminals);
     }, [onTabsChange, id, active, fileOrder, terminals]);
@@ -199,7 +218,8 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
           focusTab();
       },
       showFiles,
-      toggleFiles: docks.toggleFiles,
+      toggleSidebar: docks.toggleSidebar,
+      toggleConnections: () => docks.toggleLeft('connections'),
       quickFiles: () => [...new Set([...fileOrder, ...(workspace.quickFiles.current?.() || [])])],
       openFile(path) {
         if (state !== 'connected') return;
@@ -211,7 +231,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
         tabActions.activate(id);
       },
       searchFiles: () => {
-        if (state === 'connected') workspace.setFileTool('search');
+        if (state === 'connected') docks.showLeft('search');
       },
       toggleBottomTerminal: tabActions.toggleBottomTerminal,
       pairFileAndTerminal: panes.pairFileAndTerminal,
@@ -292,6 +312,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
           }
         >
           <SSHSessionToolbar
+            hasSnippets={!!props.snippetActions}
             workspace={workspace}
             docks={docks}
             panes={panes}
@@ -304,7 +325,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
             style={
               {
                 '--workspace-dock-space': `${dockSpace}px`,
-                '--workspace-right-dock-space': `${dockSpace - (filesShown ? Math.min(filesWidth, dockSpace) : 0)}px`,
+                '--workspace-right-dock-space': `${dockSpace - (leftShown ? Math.min(filesWidth, dockSpace) : 0)}px`,
               } as CSSProperties
             }
           >
@@ -314,7 +335,15 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
               aria-hidden="true"
               style={{ fontSize }}
             />
-            <SSHFilePanel workspace={workspace} files={files} docks={docks} panes={panes} />
+            <SSHFilePanel
+              connectionHost={props.connectionHost}
+              workspace={workspace}
+              files={files}
+              docks={docks}
+              panes={panes}
+              tabActions={tabActions}
+              snippets={props.snippetActions}
+            />
             <div
               className="ssh-center"
               ref={center}
@@ -412,13 +441,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
             </div>
             <SSHSidePanels workspace={workspace} docks={docks} files={files} />
           </div>
-          <SSHFileDialogs
-            workspace={workspace}
-            files={files}
-            tabActions={tabActions}
-            docks={docks}
-            activeFile={workspace.fileOrder.includes(active) ? active : ''}
-          />
+          <SSHFileDialogs workspace={workspace} files={files} tabActions={tabActions} />
         </AttachmentContext.Provider>
       </div>
     );

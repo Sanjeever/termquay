@@ -53,13 +53,15 @@ export default function ConnectionCenter(props: ConnectionCenterProps) {
           props.latencyHost,
         )
       : null;
-  if (props.sidebar)
+  if (props.sidebar) {
+    const sidebar = <ConnectionSidebar catalog={catalog} options={props.sidebar} />;
     return (
       <>
         {latencyInfo}
-        <ConnectionSidebar catalog={catalog} options={props.sidebar} />
+        {props.sidebar.host ? createPortal(sidebar, props.sidebar.host) : sidebar}
       </>
     );
+  }
   return (
     <div
       className="connection-center"
@@ -71,7 +73,7 @@ export default function ConnectionCenter(props: ConnectionCenterProps) {
       }}
     >
       {latencyInfo}
-      <ConnectionGroups {...connectionGroups} />
+      {props.groupsVisible !== false && <ConnectionGroups {...connectionGroups} />}
       <section
         className="connection-catalog"
         aria-label={translate('connections:connectionList')}

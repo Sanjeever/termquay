@@ -27,6 +27,7 @@ import type { SidebarOptions } from './ConnectionSidebar';
 import useCatalogColumns from './useCatalogColumns';
 
 export type ConnectionCenterProps = {
+  groupsVisible?: boolean;
   sidebar?: SidebarOptions;
   latencyHost?: HTMLSpanElement | null;
   currentID?: string;

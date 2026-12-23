@@ -1,6 +1,6 @@
 import { useContext, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
-import { ActivityHost } from './WorkbenchSlots';
+import { ActivityHost, navigateActivity } from './WorkbenchSlots';
 import { useTranslation } from 'react-i18next';
 import { t } from '../../i18n/index.ts';
 import Icon from '../Icon';
@@ -15,9 +15,7 @@ type Tool = {
   icon: ComponentProps<typeof Icon>['name'];
   /** Whether the associated dock is visible. */
   active?: boolean;
-  /** Active operations that must stay visible. */
-  count?: number;
-  /** Activity remains readable when the panel is hidden. */
+  /** Localized activity label for the assistant. */
   status?: string;
   /** Show an exclamation mark even in icon-only layouts. */
   attention?: boolean;
@@ -31,13 +29,8 @@ type Tool = {
 function ToolButton({ tool }: { tool: Tool }) {
   return (
     <Tooltip
-      content={
-        tool.status
-          ? `${tool.label} · ${tool.status}`
-          : tool.count
-            ? `${tool.label} (${tool.count})`
-            : tool.label
-      }
+      placement={tool.id === 'monitor' || tool.id === 'ai' ? 'bottom' : 'right'}
+      content={tool.status ? `${tool.label} · ${tool.status}` : tool.label}
     >
       <button
         ref={tool.buttonRef}
@@ -45,7 +38,7 @@ function ToolButton({ tool }: { tool: Tool }) {
         data-workspace-tool={tool.id}
         aria-label={tool.label}
         aria-pressed={tool.active}
-        aria-description={tool.status || (tool.count ? `${tool.label}: ${tool.count}` : undefined)}
+        aria-description={tool.status}
         disabled={tool.disabled}
         onClick={tool.onClick}
       >
@@ -54,11 +47,6 @@ function ToolButton({ tool }: { tool: Tool }) {
           <span className="ai-activity" role="status">
             {tool.attention ? '!' : '…'}
             <span className="sr-only"> {tool.status}</span>
-          </span>
-        )}
-        {!!tool.count && (
-          <span className="workspace-tool-count" aria-hidden="true">
-            {tool.count}
           </span>
         )}
       </button>
@@ -90,38 +78,12 @@ export default function WorkspaceToolbar({
       className="activity-tools"
       role="group"
       aria-label={t('files:sSHWorkspaceTools')}
-      onKeyDown={(event) => {
-        if (
-          !(event.target instanceof HTMLButtonElement) ||
-          !event.target.matches('[data-workspace-tool]') ||
-          !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)
-        )
-          return;
-        const buttons = Array.from(
-          event.currentTarget.querySelectorAll<HTMLButtonElement>(
-            '[data-workspace-tool]:not(:disabled)',
-          ),
-        );
-        const index = buttons.indexOf(event.target);
-        event.preventDefault();
-        const next =
-          event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? buttons.length - 1
-              : (index +
-                  (['ArrowRight', 'ArrowDown'].includes(event.key) ? 1 : -1) +
-                  buttons.length) %
-                buttons.length;
-        buttons[next]?.focus();
-      }}
+      onKeyDown={navigateActivity}
     >
       <ToolButton tool={files} />
       {tools?.map((tool) => (
         <ToolButton key={tool.id} tool={tool} />
       ))}
-      <ToolButton tool={monitor} />
-      {assistant && <ToolButton tool={assistant} />}
     </div>
   );
   return (
@@ -129,6 +91,10 @@ export default function WorkspaceToolbar({
       {host ? visible && createPortal(buttons, host) : buttons}
       <div className="ssh-toolbar__tabs">{tabs}</div>
       {children}
+      <div className="ssh-toolbar__inspectors">
+        <ToolButton tool={monitor} />
+        {assistant && <ToolButton tool={assistant} />}
+      </div>
     </div>
   );
 }

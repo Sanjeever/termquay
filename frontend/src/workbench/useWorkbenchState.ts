@@ -36,7 +36,9 @@ export default function useWorkbenchState() {
   const { appearance, update: updateAppearance } = useAppearance();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [active, setActive] = useState('');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOwner, setSidebarOwner] = useState('');
+  const [connectionHost, setConnectionHost] = useState<HTMLDivElement | null>(null);
+  const [groupsVisible, setGroupsVisible] = useState(true);
   const [sidebarWidth, setSidebarWidth] = useState(() =>
     Math.max(
       220,
@@ -208,12 +210,25 @@ export default function useWorkbenchState() {
       setPreferenceError(error);
     }
   }
-  const sidebarVisible = !!current && sidebarOpen && !settings && !current.rdp;
+  const sshDock =
+    current?.sessionID && !(current.docker?.open && current.docker.session === current.sessionID)
+      ? current.ssh
+      : undefined;
+  const sidebarVisible =
+    !!current && !settings && (sshDock ? !!connectionHost : sidebarOwner === active);
+  function toggleConnections() {
+    if (!current) setGroupsVisible((value) => !value);
+    else if (sidebarVisible) closeSidebar();
+    else if (sshDock) sshDock.current?.toggleConnections();
+    else setSidebarOwner(active);
+  }
   function closeSidebar() {
-    setSidebarOpen(false);
+    if (sshDock) sshDock.current?.toggleConnections();
+    setSidebarOwner('');
     requestAnimationFrame(() => {
       if (current?.ssh) current.ssh.current?.focus();
       else current?.local?.terminal.current?.focus();
+      current?.view?.current?.focus();
     });
   }
   const tabsChanged = useCallback(
@@ -224,6 +239,9 @@ export default function useWorkbenchState() {
     },
     [],
   );
+  const panelsChanged = useCallback((id: string, panels: Workspace['panels']) => {
+    setWorkspaces((items) => items.map((w) => (w.id === id ? { ...w, panels } : w)));
+  }, []);
   function sshAction(
     action: Extract<(typeof shortcutDefinitions)[number], { scope: 'ssh' }>['id'],
   ) {
@@ -232,7 +250,7 @@ export default function useWorkbenchState() {
     switch (action) {
       case 'toggleSidebar':
         if (sidebarVisible) closeSidebar();
-        else ssh.toggleFiles();
+        else ssh.toggleSidebar();
         break;
       case 'explorer':
         ssh.showFiles(true);
@@ -250,6 +268,7 @@ export default function useWorkbenchState() {
   }
   return {
     tabsChanged,
+    panelsChanged,
     sshAction,
     appearance,
     updateAppearance,
@@ -258,8 +277,11 @@ export default function useWorkbenchState() {
     active,
     setActive,
     sidebarVisible,
+    groupsVisible,
+    toggleConnections,
     sidebarWidth,
-    setSidebarOpen,
+    connectionHost,
+    setConnectionHost,
     resizeSidebar,
     closeSidebar,
     latencyHost,

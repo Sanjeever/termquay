@@ -3,7 +3,7 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useState, type ReactNode, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { ActivityHost, ExplorerHost, VerticalTabs } from './WorkbenchSlots';
+import { ActivityHost, ExplorerHost, VerticalTabs, navigateActivity } from './WorkbenchSlots';
 import TitleBar from './TitleBar';
 import ErrorNotice from '../ErrorNotice';
 
@@ -34,12 +34,25 @@ export default function Workbench({
   const [explorer, setExplorer] = useState<HTMLDivElement | null>(null);
   return (
     <main className="app-shell">
-      <TitleBar tabs={commandCenter} tools={tools} onError={setWindowError} />
+      <TitleBar
+        tabs={commandCenter}
+        tools={
+          <>
+            {tools}
+            {settingsAction}
+          </>
+        }
+        onError={setWindowError}
+      />
       <div className="workbench-layout">
-        <nav className="activity-bar" aria-label={translate('common:activityBar')}>
+        <nav
+          className="activity-bar"
+          aria-label={translate('common:activityBar')}
+          hidden={settings}
+          onKeyDown={navigateActivity}
+        >
           {navigation}
           <div ref={setActivity} className="activity-host" />
-          {settingsAction}
         </nav>
         <div
           className="app-body"

@@ -5,11 +5,13 @@
   }
 }
 .transfer-dock,
-.file-dock:not([hidden]),
 .monitor-dock:not([hidden]),
 .tunnel-dock:not([hidden]),
 .ai-dock:not([hidden]) {
   animation: panel-enter var(--motion-panel) var(--ease-out);
+}
+.file-dock:not([hidden]) {
+  animation: selection-in var(--motion-fast) var(--ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
   *,

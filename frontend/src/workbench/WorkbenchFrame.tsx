@@ -10,7 +10,6 @@ import {
   Monitor,
   PanelLeft,
   PanelBottom,
-  PanelRight,
   Scan,
   LockKeyhole,
   ChevronsLeftRight,
@@ -104,12 +103,10 @@ export default function WorkbenchFrame({
       ]
         .filter(Boolean)
         .join(' — ');
+  const dockerOpen = current?.docker?.open && current.docker.session === current.sessionID;
   const toggleSidebar = () => {
-    if (state.sidebarVisible) state.closeSidebar();
-    else if (current?.ssh?.current && !current.docker?.open && !settings)
-      current.ssh.current.toggleFiles();
-    else if (current && !current.rdp && !settings) state.setSidebarOpen(true);
-    else select('');
+    if (state.sidebarVisible || !current?.ssh?.current || dockerOpen) state.toggleConnections();
+    else current.ssh.current.toggleSidebar();
   };
   const tools = (
     <>
@@ -118,42 +115,53 @@ export default function WorkbenchFrame({
           <button
             className="icon-button"
             aria-label={translate('common:toggleSidebar')}
+            aria-pressed={state.sidebarVisible || (!dockerOpen && !!current.panels?.tool)}
             onClick={toggleSidebar}
           >
             <PanelLeft size={16} />
           </button>
         </Tooltip>
       )}
-      {current?.ssh && current.sessionID && !current.docker?.open && !settings && (
+      {current?.ssh && current.sessionID && !dockerOpen && !settings && (
         <>
           <Tooltip content={translate('files:focusMode')}>
             <button
               className="icon-button"
               aria-label={translate('files:focusMode')}
+              aria-pressed={!!current.panels?.focus}
               onClick={() => current.ssh?.current?.toggleFocus()}
             >
               <Scan size={16} />
             </button>
           </Tooltip>
-          <Tooltip content={translate('common:bottomTerminal')}>
-            <button
-              className="icon-button"
-              aria-label={translate('common:bottomTerminal')}
-              onClick={() => current.ssh?.current?.toggleBottomTerminal()}
-            >
-              <PanelBottom size={16} />
-            </button>
-          </Tooltip>
-          <Tooltip content={translate('common:toggleMonitoringPanel')}>
-            <button
-              className="icon-button"
-              aria-label={translate('common:toggleMonitoringPanel')}
-              onClick={() => current.ssh?.current?.toggleMonitor()}
-            >
-              <PanelRight size={16} />
-            </button>
-          </Tooltip>
+          {!!current.tabs?.files.length && (
+            <Tooltip content={translate('common:bottomTerminal')}>
+              <button
+                className="icon-button"
+                aria-label={translate('common:bottomTerminal')}
+                aria-pressed={!!current.panels?.stacked}
+                onClick={() => current.ssh?.current?.toggleBottomTerminal()}
+              >
+                <PanelBottom size={16} />
+              </button>
+            </Tooltip>
+          )}
         </>
+      )}
+      {current?.ssh && current.sessionID && !settings && (
+        <Tooltip content={translate('docker:dockerContainers')}>
+          <button
+            type="button"
+            className="icon-button"
+            data-workspace-tool="docker"
+            aria-label={translate('docker:dockerContainers')}
+            aria-pressed={!!dockerOpen}
+            disabled={!dockerOpen && current.state !== 'connected'}
+            onClick={() => state.setDockerOpen(current.sessionID!, !dockerOpen)}
+          >
+            <Icon name="container" />
+          </button>
+        </Tooltip>
       )}
       {appLock.status?.available && (
         <button
@@ -196,7 +204,9 @@ export default function WorkbenchFrame({
   return (
     <>
       <Workbench
-        sidebarWidth={state.sidebarVisible ? state.sidebarWidth : undefined}
+        sidebarWidth={
+          state.sidebarVisible && !state.connectionHost ? state.sidebarWidth : undefined
+        }
         commandCenter={
           <CommandCenter
             {...history}
@@ -210,55 +220,17 @@ export default function WorkbenchFrame({
           />
         }
         navigation={
-          <>
-            <Tooltip content={translate('common:connectionCenter')}>
-              <button
-                type="button"
-                className="icon-button catalog-toggle"
-                aria-label={translate('common:connectionCenter')}
-                aria-pressed={state.sidebarVisible || (!active && !settings)}
-                onClick={() => {
-                  if (settings || !current || current.rdp) {
-                    select('');
-                    return;
-                  }
-                  if (state.sidebarVisible) state.closeSidebar();
-                  else state.setSidebarOpen(true);
-                }}
-              >
-                <Monitor size={16} />
-              </button>
-            </Tooltip>
-            {(!current?.ssh || !current.sessionID || current.docker?.open || settings) && (
-              <>
-                <Tooltip content={translate('common:quickOpen')} placement="right">
-                  <button
-                    className="icon-button"
-                    aria-label={translate('common:quickOpen')}
-                    onClick={() => {
-                      setPaletteScope('all');
-                      setPaletteQuery('');
-                      setPalette(true);
-                    }}
-                  >
-                    <Icon name="search" />
-                  </button>
-                </Tooltip>
-                {!settings && (
-                  <Tooltip content={translate('common:viewTransfers')} placement="right">
-                    <button
-                      className="icon-button"
-                      aria-label={translate('common:viewTransfers')}
-                      aria-pressed={transfersOpen}
-                      onClick={() => setTransfersOpen(!transfersOpen)}
-                    >
-                      <Icon name="transfer" />
-                    </button>
-                  </Tooltip>
-                )}
-              </>
-            )}
-          </>
+          <Tooltip content={translate('common:connectionCenter')} placement="right">
+            <button
+              type="button"
+              className="icon-button catalog-toggle"
+              aria-label={translate('common:connectionCenter')}
+              aria-pressed={current ? state.sidebarVisible : state.groupsVisible}
+              onClick={state.toggleConnections}
+            >
+              <Monitor size={16} />
+            </button>
+          </Tooltip>
         }
         settingsAction={settingsButton}
         tabs={
@@ -354,6 +326,8 @@ export default function WorkbenchFrame({
               <button
                 className="session-tool"
                 aria-expanded={transfersOpen}
+                aria-pressed={transfersOpen}
+                data-workspace-tool="transfers"
                 onClick={() => setTransfersOpen(!transfersOpen)}
               >
                 <Icon name="transfer" width="15" />

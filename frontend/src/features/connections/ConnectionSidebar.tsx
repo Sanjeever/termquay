@@ -6,8 +6,11 @@ import ConnectionLatency from './ConnectionLatency';
 import SelectControl from '../../components/SelectControl';
 import ErrorNotice from '../../components/ErrorNotice';
 import ResizeHandle from '../../components/layout/ResizeHandle';
+import { ExplorerWorkspaces } from '../../components/layout/WorkbenchSlots';
 
 export type SidebarOptions = {
+  /** The active SSH dock owns sizing when the sidebar is embedded. */
+  host?: HTMLDivElement | null;
   /** Saved connection of the foreground workspace. */
   current: string;
   /** Preferred width before a narrow window overlays the panel. */
@@ -76,6 +79,7 @@ export default function ConnectionSidebar({
       }}
     >
       <div className="connection-sidebar__body">
+        {!options.host && <ExplorerWorkspaces />}
         <header>
           <button className="session-tool" onClick={options.onManage}>
             <Settings2 size={14} />
@@ -184,13 +188,15 @@ export default function ConnectionSidebar({
           )}
         </div>
       </div>
-      <ResizeHandle
-        label={t('connections:sidebarWidth')}
-        value={options.width}
-        min={220}
-        max={440}
-        onChange={options.onWidth}
-      />
+      {!options.host && (
+        <ResizeHandle
+          label={t('connections:sidebarWidth')}
+          value={options.width}
+          min={220}
+          max={440}
+          onChange={options.onWidth}
+        />
+      )}
     </aside>
   );
 }

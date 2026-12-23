@@ -35,10 +35,8 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     onAutomaticReconnect,
     automaticReconnect,
     onCancelReconnect,
-    onDocker,
     onAISettings,
     aiState,
-    onTransfers,
     onSnippets,
     busy,
   } = props;
@@ -195,11 +193,7 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   const restoreApplied = useRef(!initialLayout);
   const terminalOwners = useRef(new Map([[sessionID, sessionID]]));
   const [directory, setDirectory] = useState(initialLayout?.directory || '');
-  const [fileTool, setFileTool] = useState<'search' | 'logs'>();
   const quickFiles = useRef<() => string[]>(null);
-  useEffect(() => {
-    if (!visible || state !== 'connected') setFileTool(undefined);
-  }, [visible, state]);
   const [followDirectory, setFollowDirectory] = useState(false);
   const [directoryRequest, setDirectoryRequest] = useState<{
     path: string;
@@ -250,10 +244,8 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     onReconnect,
     automaticReconnect,
     onCancelReconnect,
-    onDocker,
     onAISettings,
     aiState,
-    onTransfers,
     onSnippets,
     busy,
     reconnect,
@@ -331,9 +323,7 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     terminalOwners,
     directory,
     setDirectory,
-    fileTool,
     quickFiles,
-    setFileTool,
     followDirectory,
     setFollowDirectory,
     directoryRequest,

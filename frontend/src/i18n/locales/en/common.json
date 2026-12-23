@@ -122,7 +122,7 @@
   "toggleSidebar": "Toggle sidebar",
   "quickOpen": "Quick open",
   "bottomTerminal": "Toggle terminal below the editor",
-  "focusTerminal": "Focus terminal",
+  "manageSnippets": "Manage snippets",
   "remoteLog": "Open remote log",
   "absoluteLogPath": "Absolute path to the log file",
   "openAnotherWorkspaceFor": "New workspace for {{name}}",

@@ -154,15 +154,17 @@ export default function WorkbenchPages({
       )}
       <div
         className={state.sidebarVisible ? 'sidebar-slot' : 'connection-center-page'}
-        hidden={settings || (!!active && !state.sidebarVisible)}
+        hidden={settings || !!state.connectionHost || (!!active && !state.sidebarVisible)}
       >
         <ConnectionCenter
+          groupsVisible={state.groupsVisible}
           currentID={!settings && !appLock.status?.locked ? state.current?.connectionID : undefined}
           latencyHost={state.latencyHost}
           sidebar={
             state.sidebarVisible
               ? {
                   current: state.current?.connectionID || '',
+                  host: state.connectionHost,
                   width: state.sidebarWidth,
                   onWidth: state.resizeSidebar,
                   onManage: () => state.select(''),

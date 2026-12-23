@@ -2,6 +2,9 @@ import type useSSHWorkspace from './useSSHWorkspace';
 import type useSSHFiles from './useSSHFiles';
 import type useSSHDocks from './useSSHDocks';
 import type useSSHPanes from './useSSHPanes';
+import type useSSHTabs from './useSSHTabs';
+import type { SSHWorkspaceProps } from './SSHWorkspace';
+import SSHLeftTools from './SSHLeftTools';
 
 import { t as translate } from '../../i18n/index.ts';
 import FileBrowser from './FileBrowser';
@@ -13,11 +16,17 @@ export default function SSHFilePanel({
   files,
   docks,
   panes,
+  tabActions,
+  snippets,
+  connectionHost,
 }: {
   workspace: ReturnType<typeof useSSHWorkspace>;
   files: ReturnType<typeof useSSHFiles>;
   docks: ReturnType<typeof useSSHDocks>;
   panes: ReturnType<typeof useSSHPanes>;
+  tabActions: ReturnType<typeof useSSHTabs>;
+  snippets: SSHWorkspaceProps['snippetActions'];
+  connectionHost: SSHWorkspaceProps['connectionHost'];
 }) {
   const {
     sessionID,
@@ -37,7 +46,8 @@ export default function SSHFilePanel({
     filesToggle,
   } = workspace;
   const { toggleBrowseOnly, locateInTerminal, openTerminalFile, open, preview } = files;
-  const { filesWidth, setFilesWidth, narrow, filePathInput, filesShown, toggleFiles } = docks;
+  const { filesWidth, setFilesWidth, narrow, filePathInput, filesShown, leftShown, closeLeft } =
+    docks;
   const { active, activeTerminal, directoryFollowStatus } = panes;
 
   return (
@@ -46,10 +56,23 @@ export default function SSHFilePanel({
         className="file-dock"
         data-workspace-panel="files"
         tabIndex={-1}
-        hidden={!filesShown}
+        hidden={!leftShown}
+        data-active-tool={docks.activeTool}
         style={{ width: filesWidth }}
       >
-        {visible && filesShown && <ExplorerWorkspaces />}
+        {visible && leftShown && <ExplorerWorkspaces />}
+        {visible && docks.activeTool === 'connections' && (
+          <div className="ssh-connections" ref={connectionHost} />
+        )}
+        <SSHLeftTools
+          key={sessionID}
+          workspace={workspace}
+          files={files}
+          docks={docks}
+          panes={panes}
+          tabActions={tabActions}
+          snippets={snippets}
+        />
         <FileBrowser
           quickFiles={workspace.quickFiles}
           pathInputRef={filePathInput}
@@ -81,12 +104,12 @@ export default function SSHFilePanel({
           onPreview={preview}
           onOpenFile={openTerminalFile}
           onClose={() => {
-            toggleFiles();
+            closeLeft();
             filesToggle.current?.focus();
           }}
         />
       </div>
-      {filesShown && !narrow && (
+      {leftShown && !narrow && (
         <ResizeHandle
           label={translate('files:filePanelWidth')}
           value={filesWidth}

@@ -37,7 +37,7 @@ export default function SSHSidePanels({
     aiWidth,
     setAIWidth,
     narrow,
-    filesShown,
+    leftShown,
     tunnelsShown,
     aiShown,
     monitorShown,
@@ -62,7 +62,7 @@ export default function SSHSidePanels({
       <MonitorPanel
         id={sessionID}
         visible={visible && monitorShown}
-        leadingDockWidth={filesShown && !narrow ? filesWidth : 0}
+        leadingDockWidth={leftShown && !narrow ? filesWidth : 0}
         onDirectory={(path) => {
           showFiles();
           setDirectoryRequest((previous) => ({

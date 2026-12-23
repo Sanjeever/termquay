@@ -116,35 +116,172 @@
 }
 .activity-bar button:hover {
   color: var(--color-text);
+  background: var(--color-selection-muted);
 }
 .activity-bar button[aria-pressed='true'] {
-  color: var(--color-text);
-  background: transparent;
+  color: var(--color-primary);
+  background: var(--color-selection-muted);
   box-shadow: inset 2px 0 var(--color-primary);
 }
-.activity-bar > button:last-child {
-  order: 20;
-  margin-top: auto;
+.ssh-toolbar__inspectors {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-inline-start: 1px solid var(--color-border);
+  padding-left: 5px;
+  margin-left: 3px;
 }
-.activity-bar [data-workspace-tool='files'] {
-  order: -2;
+.ssh-toolbar__inspectors .workspace-tool {
+  position: relative;
+  height: 26px;
 }
-.activity-bar [data-workspace-tool='search'] {
-  order: -1;
+.ssh-toolbar__inspectors .workspace-tool[aria-pressed='true'] {
+  color: var(--color-primary);
+  background: var(--color-selected);
 }
-.activity-bar .workspace-tool-count,
-.activity-bar .ai-activity {
+.ssh-toolbar__inspectors .ai-activity {
   position: absolute;
-  inset: auto 4px 4px auto;
-  color: var(--color-background);
-  background: var(--color-primary);
+  inset: -2px -2px auto auto;
   font-size: 10px;
-  min-width: 15px;
-  line-height: 15px;
-  border-radius: 10px;
+  line-height: 12px;
+  background: var(--color-elevated);
+  padding-inline: 2px;
 }
-.activity-bar .workspace-tool:disabled {
-  opacity: 0.48;
+.ssh-left-tools {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 9px 12px;
+  font-size: 12px;
+  overscroll-behavior: contain;
+}
+.ssh-left-tools > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  background: var(--color-surface);
+  min-height: 34px;
+}
+.ssh-left-tools h2 {
+  font-size: 12px;
+  font-weight: 600;
+}
+.ssh-left-tools .icon-button {
+  height: 24px;
+  width: 24px;
+}
+.ssh-left-tools .sidebar-context {
+  overflow: hidden;
+  color: var(--color-muted);
+  font: 11px var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 10px;
+}
+.ssh-left-tools .sidebar-entry {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  min-height: 30px;
+  padding: 5px 7px;
+  text-align: left;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.ssh-left-tools .sidebar-entry :is(span, small) {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ssh-left-tools .sidebar-entry span {
+  flex: 1;
+}
+.ssh-left-tools .sidebar-entry small {
+  color: var(--color-muted);
+  max-width: 40%;
+}
+.ssh-left-tools .sidebar-entry:enabled:hover {
+  background: var(--color-hover);
+}
+.ssh-left-tools .sidebar-entry[aria-current='true'] {
+  color: var(--color-primary);
+  background: var(--color-selected);
+}
+.ssh-left-tools .muted {
+  padding: 9px 4px;
+  font-size: 12px;
+}
+.ssh-left-tools form,
+.sidebar-search .dialog-body,
+.sidebar-search .file-search-query {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  overflow: visible;
+  padding: 0;
+}
+.ssh-left-tools form {
+  padding-bottom: 8px;
+}
+.ssh-left-tools input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  min-height: 28px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-control);
+  border-radius: var(--radius);
+  padding: 4px 7px;
+  font-size: 12px;
+}
+.sidebar-search .file-search-query input {
+  flex: none;
+}
+.sidebar-search .select-control {
+  width: 100%;
+  min-width: 0;
+}
+.sidebar-search :is(.session-status, .button-row) {
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+.sidebar-search .file-search-results {
+  max-height: none;
+  overflow: visible;
+}
+.sidebar-search .file-search-results > button {
+  font-size: 12px;
+  padding: 6px 3px;
+  overflow-wrap: anywhere;
+}
+.sidebar-search .file-search-results .file-path {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.connection-sidebar__body > .explorer-workspaces {
+  margin: -6px -8px 0;
+}
+.ssh-connections {
+  min-height: 0;
+  flex: 1;
+}
+.ssh-connections .connection-sidebar {
+  border: none;
+  animation: none;
+}
+.ssh-connections .connection-sidebar__body {
+  padding-top: 0;
+}
+.ssh-connections header {
+  min-height: 34px;
 }
 .workspace-switcher {
   display: flex;
