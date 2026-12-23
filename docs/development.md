@@ -359,6 +359,12 @@ Report unit tests, local protocol integration, browser substitutes, native deskt
 
 Historical evidence and unresolved gaps remain in the [Chinese acceptance ledger](development.zh-CN.md#已有验收记录与缺口), including [AI acceptance](development.zh-CN.md#内置-ai-验收2026-11-06) and [Windows SSH AI adaptation](development.zh-CN.md#windows-ssh-ai-适配验收2026-11-09). Platform input/IME, RDP clipboard/concurrency, native menus/dialogs, real multi-hop reconnect, provider behavior and sustained application-wide resource measurements need environment-specific evidence. Do not present historical results as current checks.
 
+### 1.6.1 workbench verification (2026-12-23)
+
+On Windows amd64, the changes through `94b34ef` passed TypeScript, frontend lint, formatting and documentation checks with Node 26.15.0 and pnpm 11.20.0. Local SSH and model-stream fixtures with Go 1.27.5 covered manual approval, automatic execution and questions that still require an answer. Chromium fixtures covered the SSH toolbar, forwarding in both languages, Docker layout at 750 and 1280 CSS pixels, assistant mode reset on reconnect and scroll tracking during streamed replies and resize.
+
+These checks used simulated Wails calls and local protocol peers. Native WebView interaction, live providers, remote SSH and Docker, RDP, WebDAV and desktop upgrades remain unverified for this patch.
+
 ### 1.6.0 workbench verification (2026-12-22)
 
 On macOS arm64 with Go 1.26.10 and pnpm 11.20.0, the 1.6.0 tree through `11aa2b9` passed `pnpm verify` with the synchronized release resources. Five script tests, 160 frontend tests and 101 Chromium tests passed. Five shell cases and two Windows font cases skipped on this host. Local fixtures covered SSH approvals and invalidation, same-session paste, file conflicts, transfer cancellation, encrypted recovery and RDP bridge verification. Loopback SSE tests ran a tool round trip through Eino for Chat Completions, Responses and Messages. The Wails updater tests used temporary bundles, simulated launchers and injected failures to cover download failure, checksum mismatch, replacement denial and recovery on launch failure.
