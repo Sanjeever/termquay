@@ -169,6 +169,24 @@ test('a failed connection keeps the saved configuration available for another at
   await waitFor(() => expect(props.onClose).toHaveBeenCalledTimes(1));
 });
 
+test('manual quick connect preserves the target and address across review steps', async () => {
+  const user = userEvent.setup();
+  const { props } = setupDialog({ temporary: true });
+  expect(screen.queryByRole('button', { name: 'Connect' })).toBeNull();
+  await user.type(screen.getByRole('textbox', { name: 'Address or SSH command' }), 'dev');
+  await user.click(screen.getByRole('button', { name: 'Enter SSH / RDP manually' }));
+  const host = screen.getByRole<HTMLInputElement>('textbox', { name: /^Host/ });
+  expect(document.activeElement).toBe(host);
+  await user.type(host, saved.host);
+  await user.click(screen.getByRole('button', { name: 'RDP' }));
+  await user.click(screen.getByRole('button', { name: 'Parse SSH address' }));
+  expect(screen.getByDisplayValue('dev')).toBeDefined();
+  await user.click(screen.getByRole('button', { name: 'Enter SSH / RDP manually' }));
+  expect(screen.getByRole('button', { name: 'RDP', pressed: true })).toBeDefined();
+  expect(host.value).toBe(saved.host);
+  expect(props.onConnect).not.toHaveBeenCalled();
+});
+
 test('quick connect parsing errors remain editable and connecting never saves the temporary target', async () => {
   const user = userEvent.setup();
   api.parse.mockRejectedValueOnce(new Error('Unsupported SSH option'));

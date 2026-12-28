@@ -65,32 +65,8 @@ export default function ConnectionAuthFields({
             {translate('connections:replaceCredentials')}
           </Button>
         </div>
-      ) : authKind === 'keyboard_interactive' && protocol === 'ssh' ? (
-        <label className="form-field">
-          {translate('connections:authenticationMethod')}
-          <SelectControl
-            value={authKind}
-            disabled={busy || saving}
-            onChange={(event) => {
-              clearSecrets();
-              setAuthKind(event.target.value);
-            }}
-          >
-            <option value="password">{translate('connections:password')}</option>
-            <option value="private_key">{translate('connections:privateKey')}</option>
-            <option value="agent">SSH Agent</option>
-            <option value="keyboard_interactive">
-              {translate('connections:interactiveAuthenticationVerificationCode')}
-            </option>
-          </SelectControl>
-        </label>
       ) : (
         <>
-          {saved?.credential_id && authKind === 'private_key' && (
-            <div className="muted">
-              {translate('connections:leaveBlankToReuseSavedCredentials')}
-            </div>
-          )}
           {protocol === 'ssh' && (
             <label className="form-field connection-auth">
               {translate('connections:authenticationMethod')}
@@ -111,7 +87,13 @@ export default function ConnectionAuthFields({
               </SelectControl>
             </label>
           )}
-          {protocol === 'ssh' && authKind === 'agent' ? (
+          {saved?.credential_id && authKind === 'private_key' && (
+            <div className="muted">
+              {translate('connections:leaveBlankToReuseSavedCredentials')}
+            </div>
+          )}
+          {protocol === 'ssh' && authKind === 'keyboard_interactive' ? null : protocol === 'ssh' &&
+            authKind === 'agent' ? (
             <Input
               name="identity_agent"
               label={translate('connections:agentAddressOptional')}

@@ -9,7 +9,12 @@ import {
   ModalHeader,
 } from '../../components/ui';
 import ConnectionDiagnostics from './ConnectionDiagnostics';
-import ConnectionEndpointFields from './ConnectionEndpointFields';
+import ConnectionEndpointFields, {
+  ConnectionIdentity,
+  ConnectionProtocol,
+} from './ConnectionEndpointFields';
+import { useLayoutEffect } from 'react';
+import { ArrowLeft, ArrowRight, ChevronRight, Zap } from 'lucide-react';
 import ConnectionAuthFields from './ConnectionAuthFields';
 import ConnectionOptions from './ConnectionOptions';
 
@@ -17,7 +22,6 @@ import useConnectionForm from './useConnectionForm';
 export default function ConnectionDialog(props: Parameters<typeof useConnectionForm>[0]) {
   const model = useConnectionForm(props);
   const {
-    connection,
     temporary,
     busy,
     connectionError,
@@ -38,6 +42,11 @@ export default function ConnectionDialog(props: Parameters<typeof useConnectionF
     submit,
   } = model;
 
+  useLayoutEffect(() => {
+    if (temporary && targetReady)
+      form.current?.querySelector<HTMLInputElement>('input[name="host"]')?.focus();
+  }, [temporary, targetReady, form]);
+
   return (
     <Modal
       isOpen
@@ -54,13 +63,17 @@ export default function ConnectionDialog(props: Parameters<typeof useConnectionF
       scrollBehavior="inside"
     >
       <ModalContent>
-        <ModalHeader>
-          {temporary
-            ? translate('connections:quickConnect')
-            : saved
-              ? translate('connections:editConnection')
-              : translate('connections:newConnection')}
-        </ModalHeader>
+        <div className="connection-dialog__heading">
+          <ModalHeader>
+            {temporary && <Zap size={17} aria-hidden="true" />}
+            {temporary
+              ? translate('connections:quickConnect')
+              : saved
+                ? translate('connections:editConnection')
+                : translate('connections:newConnection')}
+          </ModalHeader>
+          {targetReady && <ConnectionProtocol model={model} />}
+        </div>
         <ModalBody>
           <form
             ref={form}
@@ -72,20 +85,16 @@ export default function ConnectionDialog(props: Parameters<typeof useConnectionF
               else void submit(temporary ? 'connect' : 'both');
             }}
           >
-            {temporary && (
-              <details open={!targetReady} className="quick-entry">
-                <summary>{translate('connections:parseSSHAddress')}</summary>
+            {temporary && !targetReady && (
+              <>
                 <div className="quick-address">
                   <Input
-                    autoFocus={!connection}
+                    autoFocus
                     label={translate('connections:addressOrSSHCommand')}
                     labelPlacement="outside"
                     placeholder="user@host:22 / ssh -p 22 -l user host"
                     value={quickAddress}
-                    onValueChange={(value) => {
-                      setQuickAddress(value);
-                      setTargetReady(false);
-                    }}
+                    onValueChange={setQuickAddress}
                     isDisabled={busy || saving || parsing}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
@@ -94,15 +103,6 @@ export default function ConnectionDialog(props: Parameters<typeof useConnectionF
                       }
                     }}
                   />
-                  <Button
-                    size="sm"
-                    variant="bordered"
-                    isLoading={parsing}
-                    isDisabled={busy || saving || !quickAddress.trim()}
-                    onPress={() => void parseAddress()}
-                  >
-                    {translate('connections:parse')}
-                  </Button>
                 </div>
                 <Button
                   className="manual-connection"
@@ -112,14 +112,16 @@ export default function ConnectionDialog(props: Parameters<typeof useConnectionF
                   onPress={() => setTargetReady(true)}
                 >
                   {translate('connections:enterSSHRDPManually')}
+                  <ChevronRight size={14} aria-hidden="true" />
                 </Button>
-              </details>
+              </>
             )}
-            <div className="connection-target" hidden={!targetReady}>
+            <fieldset className="connection-target" hidden={!targetReady} disabled={!targetReady}>
               <ConnectionEndpointFields model={model} />
               <ConnectionAuthFields model={model} />
+              {!temporary && <ConnectionIdentity model={model} />}
               <ConnectionOptions model={model} />
-            </div>
+            </fieldset>
             {stored && connectionError && (
               <p className="muted">
                 {translate('connections:configurationSavedConnectionDidNotSucceed')}
@@ -142,6 +144,17 @@ export default function ConnectionDialog(props: Parameters<typeof useConnectionF
           </form>
         </ModalBody>
         <ModalFooter>
+          {temporary && targetReady && (
+            <Button
+              className="manual-connection"
+              variant="light"
+              isDisabled={busy || saving}
+              onPress={() => setTargetReady(false)}
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              {translate('connections:parseSSHAddress')}
+            </Button>
+          )}
           {temporary && (
             <span className="temporary-label">{translate('connections:temporaryConnection')}</span>
           )}
@@ -168,10 +181,15 @@ export default function ConnectionDialog(props: Parameters<typeof useConnectionF
             color="primary"
             type="submit"
             form="connection-dialog-form"
-            isDisabled={!targetReady || parsing}
-            isLoading={busy || saving}
+            isDisabled={!targetReady && !quickAddress.trim()}
+            isLoading={busy || saving || parsing}
           >
-            {temporary ? translate('connections:connect') : translate('connections:saveAndConnect')}
+            {!targetReady
+              ? translate('connections:parse')
+              : temporary
+                ? translate('connections:connect')
+                : translate('connections:saveAndConnect')}
+            {!targetReady && <ArrowRight size={14} aria-hidden="true" />}
           </Button>
         </ModalFooter>
       </ModalContent>

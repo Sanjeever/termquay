@@ -20,65 +20,119 @@
   gap: 14px;
   padding: 4px 0 8px;
 }
+.connection-dialog {
+  --control-height: 34px;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.connection-dialog__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px 54px 16px 20px;
+}
+.connection-dialog .connection-dialog__heading header {
+  padding: 0;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+.connection-dialog .dialog-close {
+  top: 18px;
+}
+.connection-dialog .dialog-body {
+  padding-bottom: 10px;
+}
+.connection-dialog footer {
+  background: var(--color-surface);
+}
+.connection-dialog .form-field {
+  gap: 4px;
+  min-width: 0;
+}
+.connection-dialog .form-field,
+.connection-dialog .ui-field__label {
+  font-weight: 500;
+}
+.connection-dialog .select-trigger {
+  font-size: 13px;
+  font-weight: 400;
+}
 .connection-target {
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 12px;
+  gap: 12px 14px;
 }
 .connection-target > * {
   grid-column: 1 / -1;
 }
-.connection-target > .connection-username,
-.connection-target > .connection-auth {
+.connection-target > .connection-username:has(+ .connection-auth),
+.connection-target > .connection-auth,
+.connection-target > .connection-client:has(+ .connection-client),
+.connection-target > .connection-client + .connection-client {
   grid-column: auto;
-}
-.connection-dialog .connection-target {
-  gap: 12px 14px;
-}
-.connection-protocol-picker {
-  justify-self: start;
-  margin-bottom: 2px;
 }
 .connection-protocol-picker button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-width: 92px;
-  padding: 6px 14px;
+  min-width: 78px;
+  padding: 6px 10px;
 }
 .connection-identity {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--color-border);
-}
-.connection-identity .form-field {
-  padding-top: 1px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
 }
 .connection-target > .host-port {
   align-items: start;
 }
-.connection-form details {
+.connection-dialog details {
   border-top: 1px solid var(--color-border);
   padding-top: 8px;
 }
-.connection-form details[open] {
-  padding-bottom: 4px;
-}
-.quick-address {
+.connection-dialog summary {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 8px;
+  list-style: none;
+  font-weight: 500;
 }
-.quick-address > .ui-field {
-  flex: 1;
-  min-width: 0;
+.connection-dialog summary::-webkit-details-marker {
+  display: none;
+}
+.connection-dialog summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-inline: 3px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  transition: transform var(--motion-normal) var(--ease-out);
+}
+.connection-dialog details[open] > summary::before {
+  transform: rotate(135deg);
+}
+.connection-dialog details[open] > summary,
+.connection-dialog summary:hover {
+  color: var(--color-text);
+}
+.quick-address input {
+  font-family: var(--font-mono);
 }
 .manual-connection {
-  align-self: flex-start;
+  align-self: start;
+  margin-left: -8px;
+}
+.connection-dialog .manual-connection {
+  color: var(--color-primary);
 }
 .temporary-label {
   margin-right: auto;
@@ -96,6 +150,21 @@
   display: grid;
   gap: 14px;
   padding: 10px 0 2px;
+  animation: panel-enter var(--motion-normal) var(--ease-out);
+}
+@container (max-width: 455px) {
+  .connection-dialog .connection-target > * {
+    grid-column: 1 / -1;
+  }
+  .connection-identity {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .connection-dialog footer .temporary-label {
+    flex-basis: 100%;
+  }
+  .connection-dialog footer .manual-connection {
+    margin-right: auto;
+  }
 }
 .form-field {
   display: flex;

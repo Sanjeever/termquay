@@ -5,22 +5,74 @@ import SelectControl from '../../components/SelectControl';
 import { Input } from '../../components/ui';
 import Icon from '../../components/Icon';
 
-export default function ConnectionEndpointFields({
-  model,
-}: {
-  model: ReturnType<typeof useConnectionForm>;
-}) {
+type FieldProps = { model: ReturnType<typeof useConnectionForm> };
+
+export function ConnectionProtocol({ model }: FieldProps) {
+  const { busy, saving, protocol, clearSecrets, setAuthKind, setProtocol, setReplace } = model;
+  return (
+    <div
+      className="protocol-filters connection-protocol-picker"
+      role="group"
+      aria-label={translate('connections:protocol')}
+    >
+      {['ssh', 'rdp'].map((value) => (
+        <button
+          type="button"
+          key={value}
+          aria-pressed={protocol === value}
+          disabled={busy || saving}
+          onClick={() => {
+            if (value === protocol) return;
+            clearSecrets();
+            setAuthKind('password');
+            setProtocol(value);
+            setReplace(true);
+          }}
+        >
+          <Icon name={value === 'ssh' ? 'console' : 'desktop'} width="15" />
+          {value.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function ConnectionIdentity({ model }: FieldProps) {
+  const { saved, groups, busy, saving } = model;
+  return (
+    <div className="connection-identity">
+      <Input
+        name="name"
+        label={translate('connections:name')}
+        labelPlacement="outside"
+        placeholder={translate('connections:defaultsToHostAddress')}
+        defaultValue={saved?.name}
+        size="sm"
+        isDisabled={busy || saving}
+      />
+      <label className="form-field">
+        {translate('connections:groups')}
+        <SelectControl name="group" defaultValue={saved?.group_id || ''} disabled={busy || saving}>
+          <option value="">{translate('connections:ungrouped')}</option>
+          {groups.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.name}
+            </option>
+          ))}
+        </SelectControl>
+      </label>
+    </div>
+  );
+}
+
+export default function ConnectionEndpointFields({ model }: FieldProps) {
   const {
     temporary,
-    groups,
     busy,
     systemRDP,
     gateways,
     saved,
     protocol,
-    setProtocol,
-    setAuthKind,
-    setReplace,
     saving,
     parsed,
     rdpResolution,
@@ -29,63 +81,9 @@ export default function ConnectionEndpointFields({
     setRDPClient,
     rdpGateway,
     setRDPGateway,
-    clearSecrets,
   } = model;
-
   return (
     <>
-      <div
-        className="protocol-filters connection-protocol-picker"
-        role="group"
-        aria-label={translate('connections:protocol')}
-      >
-        {['ssh', 'rdp'].map((value) => (
-          <button
-            type="button"
-            key={value}
-            aria-pressed={protocol === value}
-            disabled={busy || saving}
-            onClick={() => {
-              if (value === protocol) return;
-              clearSecrets();
-              setAuthKind('password');
-              setProtocol(value);
-              setReplace(true);
-            }}
-          >
-            <Icon name={value === 'ssh' ? 'terminal' : 'desktop'} width="15" />
-            {value.toUpperCase()}
-          </button>
-        ))}
-      </div>
-      {!temporary && (
-        <div className="connection-identity">
-          <Input
-            name="name"
-            label={translate('connections:name')}
-            labelPlacement="outside"
-            placeholder={translate('connections:defaultsToHostAddress')}
-            defaultValue={saved?.name}
-            size="sm"
-            isDisabled={busy || saving}
-          />
-          <label className="form-field">
-            {translate('connections:groups')}
-            <SelectControl
-              name="group"
-              defaultValue={saved?.group_id || ''}
-              disabled={busy || saving}
-            >
-              <option value="">{translate('connections:ungrouped')}</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-            </SelectControl>
-          </label>
-        </div>
-      )}
       <div className="host-port" key={`address-${parsed?.epoch || 0}`}>
         <Input
           autoFocus={!temporary}
@@ -151,7 +149,7 @@ export default function ConnectionEndpointFields({
         />
       )}
       {protocol === 'rdp' && (
-        <label className="form-field">
+        <label className="form-field connection-client">
           {translate('connections:client')}
           <SelectControl
             value={rdpClient}
@@ -170,7 +168,7 @@ export default function ConnectionEndpointFields({
         </label>
       )}
       {protocol === 'rdp' && rdpClient === 'internal' && (
-        <label className="form-field">
+        <label className="form-field connection-client">
           {translate('connections:connectionRoute')}
           <SelectControl
             value={rdpGateway}
