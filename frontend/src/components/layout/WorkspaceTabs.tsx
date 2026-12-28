@@ -177,7 +177,7 @@ export default function WorkspaceTabs({
                     }
                   }}
                 >
-                  <Icon name={item.rdp ? 'desktop' : 'terminal'} />
+                  <Icon name={item.rdp ? 'desktop' : 'console'} />
                   <span>{item.name}</span>
                   {'environment' in item && item.environment && (
                     <span className={`connection-environment ${item.environment}`}>

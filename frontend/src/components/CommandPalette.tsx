@@ -128,7 +128,7 @@ export default function CommandPalette({
           <Icon
             name={
               command.kind === 'workspace'
-                ? 'terminal'
+                ? 'console'
                 : command.kind === 'connection'
                   ? 'connections'
                   : 'chevron'
@@ -151,7 +151,7 @@ export default function CommandPalette({
       isOpen
       onClose={onClose}
       hideCloseButton
-      disableAnimation
+      size="lg"
       className="app-dialog command-palette"
       placement="top"
       aria-label={translate('common:commandSearch2')}

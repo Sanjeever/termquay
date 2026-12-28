@@ -98,13 +98,13 @@
   grid-row: 1;
 }
 .monitor-panel {
-  --color-monitor-cpu: #72d2b2;
-  --color-monitor-memory: #b69df6;
-  --color-monitor-networkRead: #80bcff;
-  --color-monitor-networkWrite: #ecaf7d;
-  --color-monitor-diskRead: #60c7d7;
-  --color-monitor-diskWrite: #f494a6;
-  --color-monitor-zoom: #96baf430;
+  --color-monitor-cpu: var(--color-primary);
+  --color-monitor-memory: #b899ff;
+  --color-monitor-networkRead: #54d6b4;
+  --color-monitor-networkWrite: var(--color-warning);
+  --color-monitor-diskRead: #62c9f8;
+  --color-monitor-diskWrite: #f58db0;
+  --color-monitor-zoom: color-mix(in srgb, var(--color-primary) 16%, transparent);
   min-width: 0;
   flex: 1;
   padding: 0 12px 12px;
@@ -114,13 +114,10 @@
   container: monitoring / inline-size;
 }
 :root.light .monitor-panel {
-  --color-monitor-cpu: #127d60;
-  --color-monitor-memory: #7652bc;
-  --color-monitor-networkRead: #285fc4;
-  --color-monitor-networkWrite: #a25416;
+  --color-monitor-memory: #7542c2;
+  --color-monitor-networkRead: #078467;
   --color-monitor-diskRead: #147583;
   --color-monitor-diskWrite: #b03858;
-  --color-monitor-zoom: #385eaa20;
 }
 .monitor-error {
   display: flex;
@@ -164,6 +161,9 @@
 .monitor-ranges input:checked + span {
   background: var(--color-elevated);
   color: var(--color-text);
+  box-shadow:
+    0 0 0 1px var(--color-border),
+    var(--shadow-control);
 }
 .monitor-ranges input:focus-visible + span {
   outline: 2px solid var(--color-primary);

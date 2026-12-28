@@ -211,7 +211,7 @@ export default function WorkbenchFrame({
           <CommandCenter
             {...history}
             title={title}
-            shortcut={shortcutLabel(shortcuts.quickOpen)}
+            shortcut={shortcuts.quickOpen ? shortcutLabel(shortcuts.quickOpen) : undefined}
             onOpen={() => {
               setPaletteScope('all');
               setPaletteQuery('');

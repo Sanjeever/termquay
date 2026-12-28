@@ -295,6 +295,12 @@ summary,
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.workspace-tab .connection-environment {
+  flex-shrink: 0;
+  margin-left: 0;
+  white-space: nowrap;
+  font-size: 11px;
+}
 .tab-close {
   display: inline-flex;
   align-items: center;
@@ -302,6 +308,9 @@ summary,
   margin-right: 3px;
   border-radius: 5px;
   opacity: 0;
+  transition:
+    opacity var(--motion-fast) ease,
+    background-color var(--motion-fast) ease;
 }
 .workspace-tab.active .tab-close,
 .workspace-tab:hover .tab-close,

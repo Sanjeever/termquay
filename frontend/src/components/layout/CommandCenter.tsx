@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
+import { Kbd } from '../ui/kbd';
 import { useTranslation } from 'react-i18next';
 import Tooltip from '../Tooltip';
 import { useState } from 'react';
@@ -57,7 +58,7 @@ export default function CommandCenter({
           title={label}
           onClick={run}
         >
-          <Glyph size={16} />
+          <Glyph size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       ))}
       <Tooltip content={[t('commandSearch2'), shortcut].filter(Boolean).join(' · ')}>
@@ -67,7 +68,9 @@ export default function CommandCenter({
           aria-label={t('commandSearch2')}
           onClick={onOpen}
         >
-          <span>{title} — TermQuay</span>
+          <Search size={14} strokeWidth={1.75} aria-hidden="true" />
+          <span>{title}</span>
+          {shortcut && <Kbd>{shortcut}</Kbd>}
         </button>
       </Tooltip>
     </div>

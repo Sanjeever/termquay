@@ -1,32 +1,63 @@
 .app-dialog.command-palette {
-  margin-top: 35px;
-  padding: 7px;
+  margin-top: clamp(24px, 8vh, 88px);
+  overflow: hidden;
   background: var(--color-elevated);
+}
+.command-palette .ui-field__control:not([data-disabled]) {
+  height: 48px;
+  padding-inline: 16px;
+  gap: 10px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.command-palette .ui-field__control input {
+  font-size: 14px;
+}
+.command-palette .ui-field__control:focus-within > svg {
+  color: var(--color-primary);
+}
+.command-palette > .error {
+  padding-inline: 16px;
 }
 .command-results {
   max-height: min(420px, calc(100dvh - 190px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-top: 8px;
+  padding: 6px;
 }
 .command-scopes {
-  padding-top: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-radius: 0;
+  padding: 0 12px 10px;
+  background: transparent;
+  border-bottom: 1px solid var(--color-border);
+}
+.command-scopes button[aria-pressed='true'] {
+  background: var(--color-selection-muted);
+  box-shadow: none;
 }
 .command-group-heading {
-  padding: 8px 10px 2px;
-  font-size: 11px;
+  padding: 10px 10px 4px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--color-muted);
 }
 .command-result {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 5px 9px;
-  border-radius: 4px;
+  padding: 7px 10px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 .command-result.selected {
-  background: var(--color-selected);
+  background: var(--color-selection-muted);
+}
+.command-result.selected > svg {
+  color: var(--color-text);
 }
 .command-result > svg {
   color: var(--color-muted);
@@ -47,7 +78,7 @@
   flex-shrink: 0;
   margin-left: auto;
   color: var(--color-muted);
-  font: 11px var(--font-ui);
+  font: 11px var(--font-mono);
   white-space: nowrap;
 }
 .command-kind {
