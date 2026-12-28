@@ -141,6 +141,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+test('theme choices follow keyboard selection and persist across remounts', async () => {
+  const user = userEvent.setup();
+  const view = (
+    <AppearanceProvider>
+      <AppearanceSettings fontSize={14} onFontSize={vi.fn()} />
+    </AppearanceProvider>
+  );
+  const { unmount } = render(view);
+  expect(screen.getByRole('radio', { name: 'Follow system', checked: true })).toBeDefined();
+  await user.click(screen.getByRole('radio', { name: 'Light' }));
+  await user.keyboard('{ArrowRight}');
+  expect(window.document.documentElement.classList.contains('dark')).toBe(true);
+  unmount();
+  render(view);
+  expect(screen.getByRole('radio', { name: 'Dark', checked: true })).toBeDefined();
+  await user.click(screen.getByRole('radio', { name: 'Follow system' }));
+  expect(window.document.documentElement.classList.contains('light')).toBe(true);
+});
+
 test('language changes retain the selected tab, CodeMirror instance, draft, selection and undo history', async () => {
   const user = userEvent.setup();
   render(

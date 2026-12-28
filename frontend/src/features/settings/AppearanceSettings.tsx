@@ -12,6 +12,41 @@ import {
   type Appearance,
 } from './appearance';
 
+function ThemePicker() {
+  const { appearance, update } = useAppearance();
+  return (
+    <fieldset className="theme-picker">
+      <legend>{translate('settings:theme')}</legend>
+      <div className="theme-picker__options">
+        {(['system', 'light', 'dark'] as const).map((theme) => (
+          <label key={theme} className="theme-picker__option">
+            <input
+              type="radio"
+              name="appearance-theme"
+              value={theme}
+              checked={appearance.theme === theme}
+              onChange={() => update({ ...appearance, theme })}
+            />
+            <span className="theme-picker__preview" data-theme={theme} aria-hidden="true">
+              <svg viewBox="0 0 160 72" fill="none" stroke="currentColor" strokeLinecap="round">
+                <path d="M0 14h160M40 14v58" opacity=".18" />
+                <path d="M9 7h1m6 0h1m6 0h1M9 26h22M9 36h16M9 46h20" opacity=".4" strokeWidth="3" />
+                <path d="m53 26 4 4-4 4m8 0h5" strokeWidth="2" />
+                <path d="M74 30h44M53 44h77M53 54h50" opacity=".55" strokeWidth="3" />
+              </svg>
+            </span>
+            {theme === 'system'
+              ? translate('settings:followSystem')
+              : theme === 'light'
+                ? translate('settings:light')
+                : translate('settings:dark')}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function AppearanceSettings({
   fontSize,
   onFontSize,
@@ -36,36 +71,21 @@ export default function AppearanceSettings({
           {error}
         </p>
       )}
-      {section === 'appearance' && (
-        <div className="settings-row">
-          <label htmlFor="appearance-language">{translate('language')}</label>
-          <SelectControl
-            id="appearance-language"
-            value={appearance.language}
-            onChange={(event) =>
-              update({ ...appearance, language: event.target.value as Appearance['language'] })
-            }
-          >
-            <option value="auto">{translate('system')}</option>
-            <option value="zh-CN">简体中文</option>
-            <option value="en">English</option>
-          </SelectControl>
-        </div>
-      )}
       {section === 'appearance' ? (
         <div className="settings-group">
+          <ThemePicker />
           <div className="settings-row">
-            <label htmlFor="appearance-theme">{translate('settings:theme')}</label>
+            <label htmlFor="appearance-language">{translate('language')}</label>
             <SelectControl
-              id="appearance-theme"
-              value={appearance.theme}
-              onChange={(e) =>
-                update({ ...appearance, theme: e.target.value as Appearance['theme'] })
+              id="appearance-language"
+              value={appearance.language}
+              onChange={(event) =>
+                update({ ...appearance, language: event.target.value as Appearance['language'] })
               }
             >
-              <option value="system">{translate('settings:followSystem')}</option>
-              <option value="light">{translate('settings:light')}</option>
-              <option value="dark">{translate('settings:dark')}</option>
+              <option value="auto">{translate('system')}</option>
+              <option value="zh-CN">简体中文</option>
+              <option value="en">English</option>
             </SelectControl>
           </div>
           <div className="settings-row">

@@ -13,6 +13,9 @@
 .file-dock:not([hidden]) {
   animation: selection-in var(--motion-fast) var(--ease-out);
 }
+:root[data-theme-changing] * {
+  transition-duration: 0s !important;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

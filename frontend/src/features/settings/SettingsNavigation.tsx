@@ -1,4 +1,12 @@
 import { useRef, useState } from 'react';
+import {
+  DatabaseBackup,
+  Keyboard,
+  Settings2,
+  ShieldCheck,
+  Sparkles,
+  SquareTerminal,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { t } from '../../i18n';
 import { Input } from '../../components/ui';
@@ -9,7 +17,6 @@ function pages() {
     [
       'appearance',
       t('settings:appearance'),
-      'settings',
       [
         t('language'),
         t('settings:theme'),
@@ -20,7 +27,6 @@ function pages() {
     [
       'terminal',
       t('settings:terminalAndEditor'),
-      'terminal',
       [
         t('settings:monospaceFont'),
         t('settings:terminalFontSize'),
@@ -33,12 +39,11 @@ function pages() {
         'WebGL',
       ],
     ],
-    ['keyboard', t('settings:keyboardShortcuts'), 'list', ['WezTerm']],
-    ['snippets', t('settings:commandSnippets'), 'code', []],
+    ['keyboard', t('settings:keyboardShortcuts'), ['WezTerm']],
+    ['snippets', t('settings:commandSnippets'), []],
     [
       'credentials',
       t('settings:credentials2'),
-      'eyeOff',
       [
         t('settings:masterPassword'),
         t('settings:privateKey'),
@@ -47,24 +52,13 @@ function pages() {
         t('settings:lockOnSystemLockOrSleep'),
       ],
     ],
-    ['recovery', t('settings:localDraftRecovery'), 'undo', [t('settings:localDrafts')]],
-    [
-      'trust',
-      t('settings:identityTrust'),
-      'connections',
-      [t('settings:importHostFingerprints'), 'known_hosts'],
-    ],
-    [
-      'ai',
-      t('settings:aIAssistant'),
-      'sparkles',
-      [t('settings:modelName'), t('settings:modelTimeoutMinutes')],
-    ],
-    ['cli', t('settings:localCLI'), 'console', []],
+    ['recovery', t('settings:localDraftRecovery'), [t('settings:localDrafts')]],
+    ['trust', t('settings:identityTrust'), [t('settings:importHostFingerprints'), 'known_hosts']],
+    ['ai', t('settings:aIAssistant'), [t('settings:modelName'), t('settings:modelTimeoutMinutes')]],
+    ['cli', t('settings:localCLI'), []],
     [
       'backup',
       t('settings:backupAndRestore'),
-      'transfer',
       [
         t('settings:automaticBackup'),
         t('settings:webDAVURL'),
@@ -76,7 +70,6 @@ function pages() {
     [
       'about',
       t('settings:about'),
-      'desktop',
       [t('settings:automaticallyCheckForUpdates'), t('settings:openSourceLicenses')],
     ],
   ] as const;
@@ -84,12 +77,12 @@ function pages() {
 
 function groups() {
   return [
-    { label: t('settings:general'), ids: ['appearance', 'about'] },
-    { label: t('settings:terminalCategory'), ids: ['terminal', 'snippets'] },
-    { label: t('settings:keyboardShortcuts'), ids: ['keyboard'] },
-    { label: t('settings:aIAssistant'), ids: ['ai'] },
-    { label: t('settings:security'), ids: ['credentials', 'trust', 'cli'] },
-    { label: t('settings:dataBackup'), ids: ['backup', 'recovery'] },
+    { label: t('settings:general'), icon: Settings2, ids: ['appearance', 'about'] },
+    { label: t('settings:terminalCategory'), icon: SquareTerminal, ids: ['terminal', 'snippets'] },
+    { label: t('settings:keyboardShortcuts'), icon: Keyboard, ids: ['keyboard'] },
+    { label: t('settings:aIAssistant'), icon: Sparkles, ids: ['ai'] },
+    { label: t('settings:security'), icon: ShieldCheck, ids: ['credentials', 'trust', 'cli'] },
+    { label: t('settings:dataBackup'), icon: DatabaseBackup, ids: ['backup', 'recovery'] },
   ];
 }
 
@@ -133,7 +126,7 @@ export default function SettingsNavigation({
   const navigation = useRef<HTMLElement>(null);
   const term = query.trim().toLowerCase();
   const entries = pages();
-  const results = groups().flatMap(({ label, ids }) => {
+  const results = groups().flatMap(({ label, ids, icon }) => {
     const options = entries.filter(
       ([id]) => ids.includes(id) && (!demo || id === 'appearance' || id === 'terminal'),
     );
@@ -141,15 +134,15 @@ export default function SettingsNavigation({
     const byTitle = label.toLowerCase().includes(term);
     const entry = byTitle
       ? options[0]
-      : options.find(([, name, , topics]) =>
+      : options.find(([, name, topics]) =>
           [name, ...topics].some((value) => value.toLowerCase().includes(term)),
         );
     if (!entry) return [];
-    const [id, name, , topics] = entry;
+    const [id, name, topics] = entry;
     const match = byTitle
       ? undefined
       : [name, ...topics].find((topic) => topic.toLowerCase().includes(term));
-    return [{ id, label, icon: options[0][2], match, selected: ids.includes(section) }];
+    return [{ id, label, icon, match, selected: ids.includes(section) }];
   });
   const search = t('settings:searchSettings');
   return (
@@ -195,7 +188,7 @@ export default function SettingsNavigation({
         }}
       >
         {!results.length && <p role="status">{t('settings:noMatchingSettings')}</p>}
-        {results.map(({ id, label, icon, match, selected }) => {
+        {results.map(({ id, label, icon: Glyph, match, selected }) => {
           return (
             <button
               key={id}
@@ -205,7 +198,7 @@ export default function SettingsNavigation({
               aria-current={selected ? 'page' : undefined}
               onClick={() => onSelect(id)}
             >
-              <Icon name={icon} width="16" />
+              <Glyph size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>
                 {label}
                 {match && <small>{match}</small>}

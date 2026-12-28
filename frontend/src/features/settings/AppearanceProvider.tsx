@@ -93,11 +93,23 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   }, []);
   useLayoutEffect(() => {
     const root = document.documentElement;
+    // Paint the new palette together before restoring hover transitions.
+    root.dataset.themeChanging = '';
     root.classList.toggle('dark', dark);
     root.classList.toggle('light', !dark);
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => delete root.dataset.themeChanging);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      delete root.dataset.themeChanging;
+    };
+  }, [dark]);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
     root.style.setProperty('--font-ui', uiFonts[current.uiFont]);
     root.style.setProperty('--font-mono', monospaceFont(current));
-  }, [current, dark]);
+  }, [current]);
   function update(value: Appearance) {
     if (preview) {
       setPreview(value);
