@@ -8,7 +8,7 @@
   "connectSSH": "连接 SSH 工作区后查看容器",
   "disconnectedContent": "{{host}} 已断开。保留已读内容，选择已连接的工作区后继续操作。",
   "searchContainers": "搜索容器",
-  "allStates": "全部状态",
+  "copyID": "复制容器 ID",
   "running": "运行中",
   "stopped": "未运行",
   "noMatches": "没有匹配的容器",

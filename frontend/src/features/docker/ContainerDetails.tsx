@@ -1,4 +1,8 @@
 import type useDockerWorkspace from './useDockerWorkspace';
+import { useEffect, useRef, useState } from 'react';
+import { LayoutGrid, Network, ScrollText, SquareTerminal } from 'lucide-react';
+import { Clipboard } from '@wailsio/runtime';
+import { useMessageState } from '../../i18n/useMessageState';
 import { type Action, tabs, stateLabel } from './useDockerWorkspace';
 
 import { Button, DropdownTrigger, DropdownMenu, DropdownItem } from '../../components/ui';
@@ -11,6 +15,47 @@ import SelectControl from '../../components/SelectControl';
 import TerminalView from '../terminal/TerminalView';
 import ContainerResources from './ContainerResources';
 import ContainerLogs from './ContainerLogs';
+
+const viewIcons = {
+  overview: LayoutGrid,
+  logs: ScrollText,
+  terminal: SquareTerminal,
+  mountsAndPorts: Network,
+};
+
+function ContainerID({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  const [error, setError] = useMessageState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copy() {
+    setError('');
+    clearTimeout(timer.current);
+    setCopied(false);
+    try {
+      await Clipboard.SetText(id);
+      setCopied(true);
+      timer.current = setTimeout(() => setCopied(false), 1500);
+    } catch (reason) {
+      setError(reason);
+    }
+  }
+  return (
+    <div className="docker-id">
+      <dt>{translate('docker:containerID')}</dt>
+      <dd>
+        <code>{id}</code>
+        <IconAction
+          icon={copied ? 'check' : 'copy'}
+          label={translate('docker:copyID')}
+          variant="light"
+          onPress={() => void copy()}
+        />
+        <ErrorNotice message={error} onDismiss={() => setError('')} />
+      </dd>
+    </div>
+  );
+}
 
 export default function ContainerDetails({
   model,
@@ -115,16 +160,20 @@ export default function ContainerDetails({
               </Dropdown>
             </header>
             <nav className="docker-tabs" aria-label={translate('docker:containerViews')}>
-              {tabs.map((tab) => (
-                <button
-                  key={tab}
-                  className="session-tool"
-                  aria-current={view === tab ? 'page' : undefined}
-                  onClick={() => setView(tab)}
-                >
-                  {translate(`docker:${tab}`)}
-                </button>
-              ))}
+              {tabs.map((tab) => {
+                const Glyph = viewIcons[tab];
+                return (
+                  <button
+                    key={tab}
+                    className="session-tool"
+                    aria-current={view === tab ? 'page' : undefined}
+                    onClick={() => setView(tab)}
+                  >
+                    <Glyph size={15} strokeWidth={1.75} aria-hidden="true" />
+                    {translate(`docker:${tab}`)}
+                  </button>
+                );
+              })}
             </nav>
           </>
         ) : (
@@ -187,10 +236,7 @@ export default function ContainerDetails({
             {view === 'overview' && (
               <>
                 <dl className="docker-properties">
-                  <div>
-                    <dt>{translate('docker:containerID')}</dt>
-                    <dd className="file-path">{selected.id}</dd>
-                  </div>
+                  <ContainerID key={selection} id={selected.id} />
                   <div>
                     <dt>{translate('docker:host')}</dt>
                     <dd>{target?.address}</dd>
@@ -205,7 +251,9 @@ export default function ContainerDetails({
                     <dl className="docker-properties">
                       <div>
                         <dt>{translate('docker:health')}</dt>
-                        <dd>{details.health || translate('docker:noHealthCheckConfigured')}</dd>
+                        <dd data-health={details.health}>
+                          {details.health || translate('docker:noHealthCheckConfigured')}
+                        </dd>
                       </div>
                       <div>
                         <dt>{translate('docker:restartCount')}</dt>

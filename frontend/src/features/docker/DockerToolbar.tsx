@@ -35,10 +35,14 @@ export default function DockerToolbar({
     <>
       <header className="docker-toolbar">
         <IconAction icon="back" label={translate('docker:sSHWorkspace')} onPress={onBack} />
+        <Icon name="container" width="17" />
+        <strong>Docker</strong>
+        <Icon name="chevron" width="13" />
         <strong title={target.name}>{target.name}</strong>
         <span title={target.address}>
           {live ? target.address : translate('docker:disconnected')}
         </span>
+        <div className="docker-toolbar-spacer" />
         <IconAction
           icon="refresh"
           label={translate('docker:refresh')}
@@ -46,7 +50,6 @@ export default function DockerToolbar({
           isLoading={listBusy}
           onPress={() => setRefresh((value) => value + 1)}
         />
-        <div className="docker-toolbar-spacer" />
         {consoles.length > 0 && (
           <Dropdown>
             <DropdownTrigger>

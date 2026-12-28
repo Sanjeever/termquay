@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test, vi } from 'vitest';
 import DockerWorkspace, { type DockerTarget } from './DockerWorkspace';
 
-const api = vi.hoisted(() => ({ list: vi.fn(), inspect: vi.fn(), stats: vi.fn() }));
+const api = vi.hoisted(() => ({ list: vi.fn(), inspect: vi.fn(), stats: vi.fn(), copy: vi.fn() }));
 vi.mock('../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice', () => ({
   ListContainers: api.list,
   InspectContainer: api.inspect,
@@ -15,6 +15,7 @@ vi.mock('../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice
   StartTunnel: vi.fn(),
 }));
 vi.mock('@wailsio/runtime', () => ({
+  Clipboard: { SetText: api.copy },
   Events: {
     On: () => () => {},
     Types: { Common: {} },
@@ -96,6 +97,27 @@ test.each(['Logs', 'Terminal', 'Mounts and ports'])(
     }
   },
 );
+
+test('ID and state filters preserve the selection and copy its full ID', async () => {
+  const user = userEvent.setup();
+  const stopped = { ...containers[1], id: 'abc123456789', state: 'exited', status: 'Exited' };
+  api.list.mockImplementation(() => response([containers[0], stopped]));
+  setup();
+  await loaded();
+  const filter = screen.getByRole('searchbox', { name: 'Filter' });
+  await user.type(filter, 'ABC12');
+  const list = within(screen.getByRole('complementary', { name: 'Docker containers' }));
+  expect(list.queryByRole('button', { name: /web/ })).toBeNull();
+  await user.click(list.getByRole('button', { name: /worker/ }));
+  await user.click(list.getByRole('button', { name: 'Running' }));
+  expect(list.getByText('No matching containers')).toBeDefined();
+  await user.click(screen.getByRole('button', { name: 'Copy container ID' }));
+  expect(api.copy).toHaveBeenCalledWith(stopped.id);
+  await user.click(filter);
+  await user.keyboard('{Escape}');
+  expect(list.getByRole('button', { name: /web/ })).toBeDefined();
+  expect(screen.getByRole('region', { name: 'worker' })).toBeDefined();
+});
 
 test('disconnect keeps cached containers and stops refresh', async () => {
   const { props, rerender } = setup();

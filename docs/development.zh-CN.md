@@ -241,7 +241,9 @@ RDP 工具栏保留组合键、本地缩放、全屏与断开入口；远端分�
 “进程与服务”诊断中的“端口”按需查询 TCP/UDP 监听地址和可见 PID，需要远端已有 iproute2 `ss`；进程归属受当前用户权限限制。可继续查看进程目录与所属服务，并为 TCP 端口建立回环本地转发、复制地址或打开 HTTP/HTTPS。TCP 探测明确选择本机直连或从当前 SSH 目标发起，后者复用已验证连接的 TCP 通道；结果表示 TCP 建连，不代表应用健康。请求有界、可取消，关闭诊断终止请求。
 
 <a id="docker-containers"></a>
-从 SSH 工作区标题栏打开“Docker 容器”，查看概览、日志、终端、挂载与端口。再次点击同一图标返回工作区。目标需允许 SSH Unix socket 转发，登录用户需已有 socket 权限；rootless 等自定义路径在“连接设置”中显式应用。容器终端属于当前 SSH 实例。
+从 SSH 工作区标题栏打开「Docker 容器」，查看概览、日志、终端、挂载与端口。按名称、镜像、Compose 项目或 ID 前缀搜索，可叠加状态筛选。在搜索框按 Esc 清空搜索词。在概览中点击「复制容器 ID」可复制完整 ID。再次点击标题栏的 Docker 图标返回工作区。
+
+目标需允许 SSH Unix socket 转发，登录用户需已有 socket 权限。rootless 等自定义路径在「连接设置」中显式应用。容器终端属于当前 SSH 实例。
 
 操作、socket 偏好、日志跟随、可见性与断线处理统一见 [Docker containers](development.md#docker-containers)，资源和权限契约见 [产品边界](architecture.zh-CN.md#产品与技术边界)。启停前确认实际主机与完整容器 ID；关闭终端不保证容器进程终止，日志窗口不保证完整归档。Compose 分组用于浏览已有容器，不提供部署编排、镜像管理或 Kubernetes。
 

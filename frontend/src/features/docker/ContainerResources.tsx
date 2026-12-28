@@ -2,6 +2,7 @@ import { t as translate, currentLocale } from '../../i18n/index.ts';
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
+import { ArrowLeftRight, Cpu, HardDrive, MemoryStick } from 'lucide-react';
 import { ReadContainerStats } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { Stats } from '../../../bindings/github.com/Sanjeever/termquay/internal/docker/models';
 
@@ -57,8 +58,16 @@ export default function ContainerResources({
   }, [workspace, socket, id, active, refresh, setError]);
   const amount = (value: number | null | undefined) => (value == null ? '—' : bytes(value));
   return (
-    <section aria-label={translate('docker:containerResources')}>
-      <h3>{translate('docker:resources')}</h3>
+    <section className="docker-resources" aria-label={translate('docker:containerResources')}>
+      <header>
+        <h3>{translate('docker:resources')}</h3>
+        {stats && (
+          <span>
+            {translate('docker:sampledAt')}
+            {new Date(stats.time).toLocaleTimeString(currentLocale())}
+          </span>
+        )}
+      </header>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -66,34 +75,40 @@ export default function ContainerResources({
       )}
       <dl className="docker-properties">
         <div>
-          <dt>CPU</dt>
+          <dt>
+            <Cpu size={15} aria-hidden="true" />
+            CPU
+          </dt>
           <dd>{stats?.cpu == null ? '—' : `${stats.cpu.toFixed(1)}%`}</dd>
         </div>
         <div>
-          <dt>{translate('docker:memoryIncludingCache')}</dt>
+          <dt>
+            <MemoryStick size={15} aria-hidden="true" />
+            {translate('docker:memoryIncludingCache')}
+          </dt>
           <dd>
             {amount(stats?.memory)} / {amount(stats?.memory_limit)}
           </dd>
         </div>
         <div>
-          <dt>{translate('docker:networkTotalReceivedSent')}</dt>
+          <dt>
+            <ArrowLeftRight size={15} aria-hidden="true" />
+            {translate('docker:networkTotalReceivedSent')}
+          </dt>
           <dd>
             {amount(stats?.network_read)} / {amount(stats?.network_write)}
           </dd>
         </div>
         <div>
-          <dt>{translate('docker:diskTotalReadWritten')}</dt>
+          <dt>
+            <HardDrive size={15} aria-hidden="true" />
+            {translate('docker:diskTotalReadWritten')}
+          </dt>
           <dd>
             {amount(stats?.disk_read)} / {amount(stats?.disk_write)}
           </dd>
         </div>
       </dl>
-      {stats && (
-        <p className="session-status">
-          {translate('docker:sampledAt')}
-          {new Date(stats.time).toLocaleTimeString(currentLocale())}
-        </p>
-      )}
     </section>
   );
 }

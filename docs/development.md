@@ -287,7 +287,7 @@ The pinned xterm version supports synchronized output (DEC 2026), allowing parti
 
 ### Docker containers
 
-In a connected SSH workspace, select **Docker containers** in the title bar. Select it again or choose **SSH workspace** to return to your terminals. Resize the container list, filter by name/image/project or state, and use **Overview**, **Logs**, **Terminal**, and **Mounts and ports**. Compose labels group existing containers; this is not Compose deployment, image management, or Kubernetes support.
+In a connected SSH workspace, select **Docker containers** in the title bar. Select it again or choose **SSH workspace** to return to your terminals. Filter by name, image, Compose project or ID prefix and combine the search with a state filter. Press Escape in the search field to clear the text. Use **Copy container ID** in **Overview** to copy the full ID. The other tabs show **Logs**, **Terminal**, and **Mounts and ports**. Compose labels group existing containers for browsing.
 
 The SSH server must allow Unix socket forwarding and the login user must already have socket permissions. **Connection settings** applies a custom/rootless socket explicitly. Saved SSH connections retain it in local [connection preferences](../internal/store/preferences.go); temporary connection changes apply to the current selection. Connection preferences are ordinary local settings, not credential storage. No Docker TCP listener, remote dependency installation, or automatic elevation is needed.
 

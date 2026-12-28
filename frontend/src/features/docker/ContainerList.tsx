@@ -4,7 +4,7 @@ import { stateLabel } from './useDockerWorkspace';
 import { t as translate } from '../../i18n/index.ts';
 import ErrorNotice from '../../components/ErrorNotice';
 import Icon from '../../components/Icon';
-import SelectControl from '../../components/SelectControl';
+import { Input } from '../../components/ui';
 import ResizeHandle from '../../components/layout/ResizeHandle';
 
 export default function ContainerList({ model }: { model: ReturnType<typeof useDockerWorkspace> }) {
@@ -31,22 +31,32 @@ export default function ContainerList({ model }: { model: ReturnType<typeof useD
     <>
       <aside className="docker-sidebar" aria-label={translate('docker:dockerContainers')}>
         <div className="docker-filters">
-          <input
+          <Input
             type="search"
             aria-label={translate('docker:filter')}
             placeholder={translate('docker:searchContainers')}
             value={filter}
-            onChange={(event) => setFilter(event.target.value)}
+            onValueChange={setFilter}
+            startContent={<Icon name="search" width="14" />}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && filter && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.stopPropagation();
+                setFilter('');
+              }
+            }}
           />
-          <SelectControl
-            aria-label={translate('docker:state')}
-            value={stateFilter}
-            onChange={(event) => setStateFilter(event.target.value)}
-          >
-            <option value="all">{translate('docker:allStates')}</option>
-            <option value="running">{translate('docker:running')}</option>
-            <option value="stopped">{translate('docker:stopped')}</option>
-          </SelectControl>
+          <div className="protocol-filters" role="group" aria-label={translate('docker:state')}>
+            {(['all', 'running', 'stopped'] as const).map((state) => (
+              <button
+                key={state}
+                aria-pressed={stateFilter === state}
+                onClick={() => setStateFilter(state)}
+              >
+                {state === 'all' ? translate('common:all') : translate(`docker:${state}`)}
+              </button>
+            ))}
+          </div>
         </div>
         <ErrorNotice
           message={
@@ -61,6 +71,7 @@ export default function ContainerList({ model }: { model: ReturnType<typeof useD
           {Array.from(groups, ([project, items]) => (
             <details key={project} open className="docker-project">
               <summary>
+                <Icon name="chevron" width="13" />
                 {project}
                 <span>{items.length}</span>
               </summary>

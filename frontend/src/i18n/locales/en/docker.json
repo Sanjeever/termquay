@@ -8,7 +8,7 @@
   "connectSSH": "Connect an SSH workspace to view containers",
   "disconnectedContent": "{{host}} disconnected. Previously read content is retained; select a connected workspace to continue.",
   "searchContainers": "Search containers",
-  "allStates": "All states",
+  "copyID": "Copy container ID",
   "running": "Running",
   "stopped": "Not running",
   "noMatches": "No matching containers",

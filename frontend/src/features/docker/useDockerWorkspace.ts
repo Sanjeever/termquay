@@ -386,11 +386,14 @@ export default function useDockerWorkspace({
   }
 
   const groups = new Map<string, Container[]>();
+  const query = filter.trim().toLowerCase();
   for (const item of containers) {
     if (
       (stateFilter === 'running' && item.state !== 'running') ||
       (stateFilter === 'stopped' && item.state === 'running') ||
-      !`${item.name} ${item.image} ${item.project}`.toLowerCase().includes(filter.toLowerCase())
+      (query &&
+        !item.id.startsWith(query) &&
+        !`${item.name} ${item.image} ${item.project}`.toLowerCase().includes(query))
     )
       continue;
     const name = item.project || translate('docker:notInCompose');
