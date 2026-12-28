@@ -4,7 +4,7 @@
 
 Run commands from the repository root. For detailed operating procedures, see the [Chinese user guide](development.zh-CN.md#使用说明).
 
-[First run](#first-run) · [Checks](#changes-and-checks) · [Workbench](#using-the-workbench) · [CLI](#local-cli) · [Packaging](#build-and-local-packaging) · [Releases](#versions-and-releases) · [Verification records](#verification-and-known-gaps)
+[First run](#first-run) · [Checks](#changes-and-checks) · [Workbench](#using-the-workbench) · [SSH assistant](#ssh-assistant) · [CLI](#local-cli) · [Packaging](#build-and-local-packaging) · [Releases](#versions-and-releases) · [Verification records](#verification-and-known-gaps)
 
 <a id="环境与定义入口"></a>
 ## Environment
@@ -117,6 +117,8 @@ Linux hosts also need Playwright system libraries; CI installs them with `--with
 
 ### Browser regressions
 
+For screenshots, start `pnpm dev:frontend` and open `/e2e/workflow.html?scene=connections&language=en&theme=light` on the local Vite server. The [fixture entry point](../frontend/e2e/workflow.tsx) also accepts `terminal` and `editor` for the [demo workbench](../frontend/e2e/demo), `zh-CN` for the language and `dark` for the theme. The packaged desktop has no demo command.
+
 [Playwright configuration](../frontend/playwright.config.ts) defines the isolated loopback Vite server, Chromium selection and worker count. The [browser fixtures and specifications](../frontend/e2e) cover the titlebar/editor, SSH files and auxiliary panels, local terminal layouts, terminal input and rendering. They mount actual components with controlled state and substitute Wails calls, terminal streams and clipboard boundaries. Fixtures stay outside the production entry point and Vitest projects; test names and assertions define current coverage.
 
 Coverage includes mouse/keyboard access, narrow layouts, transfer controls, pane changes, focus return and terminal/editor instance preservation. Editor checks retain document, selection and undo across language, theme and font changes. Terminal checks inspect input bytes and rendered glyphs. Platform variants exercise Chromium styling and available fonts; they do not establish native WebView, clipboard, PTY or real-remote behavior. Browser diagnostics are captured on failure and uploaded by CI.
@@ -148,49 +150,35 @@ Keep the document language, Radix control labels, CodeMirror phrases, xterm acce
 Follow the [localization contract](architecture.md#localization-and-collaboration) for initialization, translation boundaries and state preservation. Keep original error objects/metadata in transient state so open notices can update; retain unknown diagnostics and remote output. Test language changes with pending operations and actual editor selection/history, as in the [frontend tests](#frontend-tests). Preserve published release notes in their original language.
 
 <a id="使用说明"></a>
-<a id="连接与工作区"></a>
 <a id="ssh-工作区与本地终端"></a>
-<a id="远端文件与传输"></a>
-<a id="文件编辑"></a>
-<a id="远程桌面"></a>
-<a id="linux-监控与日志查看"></a>
-<a id="文件预览"></a>
-<a id="设置与演示模式"></a>
-<a id="终端工具与命令片段"></a>
-<a id="本地草稿与布局恢复"></a>
-<a id="备份与恢复"></a>
-<a id="内置-ai-助手"></a>
 ## Using the workbench
 
-In **Pane layout**, use the diagrams to choose two panes, an editor over two terminals, or a four-pane grid. Merging panes preserves the open tabs. A single terminal leaves the tab strip clear. Its actions stay in the workspace header.
-
-The status bar shows the active SSH destination and connection state. Choose **Transfer tasks** to review progress, cancellation and resume options. Check automatic backups in settings.
-
-The RDP toolbar wraps on narrow windows to keep the destination and desktop controls accessible.
+[Connections](#connections) · [Files and transfers](#remote-files-and-transfers) · [Monitoring and RDP](#monitoring-and-remote-desktop) · [Settings and recovery](#settings-and-recovery) · [SSH assistant](#ssh-assistant) · [Terminal tools](#terminal-tools) · [Local terminals](#local-terminal-workspaces) · [Docker](#docker-containers)
 
 The activity bar controls one left sidebar. Select an icon to open its panel, another to switch panels, or the selected icon to collapse it. Use the arrow keys to move between icons and Enter or Space to activate one. In the connection center the monitor-shaped icon toggles the group list.
 
 In SSH workspaces, **Workspace terminals** lists the terminals on that host. Select a terminal to focus it or choose **New terminal**. **Search remote files** starts in content mode and searches when you submit a query. Switching panels cancels a pending search and keeps the query and completed results. **Open remote log** accepts an absolute path or a path from an open file. Choose **Open** to start reading. **Command snippets** lets you filter saved snippets and review one before insertion.
 
-Use the right end of the SSH toolbar for **Monitoring**, **AI assistant** and **Port forwarding**. Monitoring and the assistant share the right panel. Select the active tool again to collapse it. If the assistant is disabled, its button opens settings. Port forwarding opens a dialog. The title bar contains Docker, settings and layout controls. Use **Transfer tasks** in the status bar to toggle the bottom panel.
+Use the right end of the SSH toolbar for **Monitoring**, **AI assistant** and **Port forwarding**. Monitoring and the assistant share the right panel. Select the active tool again to collapse it. If the assistant is disabled, its button opens settings. The title bar contains Docker, settings and layout controls. The status bar shows the active SSH destination and connection state. Select **Transfer tasks** there to review progress, cancel transfers or resume eligible files.
 
-Select the title bar search field or press Command+P on macOS or Ctrl+Alt+P on Windows and Linux. **Quick open** searches workspaces, files, saved connections and actions. File results come from open tabs and regular files already loaded in the current SSH file view. An exact name ranks ahead of a prefix. A saved host can switch to its workspace or open another connection. The back and forward buttons revisit workspaces and open SSH tabs.
+In **Port forwarding**, choose **New** and review the route before starting. Local and dynamic forwards listen on this computer. Remote forwards listen on the SSH host. Closing the dialog retains the draft and running tunnels. See the [SSH workspace guide](development.zh-CN.md#ssh-工作区与本地终端) for presets, listener options and route details.
 
-Command+Shift+P on macOS or Ctrl+Shift+P elsewhere opens the command list. Search for **demo** to find the demo scenes. See the [shortcut definitions](../frontend/src/lib/shortcuts.ts) for platform defaults. Change them in **Settings → Keyboard shortcuts**.
+Select the title bar search field or press Command+P on macOS or Ctrl+Alt+P on Windows and Linux. **Quick open** searches workspaces, files, saved connections and actions. File results come from open tabs and regular files already loaded in the current SSH file view. An exact name ranks ahead of a prefix. A saved host can switch to its workspace or open another connection. Enter an SSH address here to review it in Quick connect or an absolute path to locate it in the current SSH file panel. Search never sends input to a shell. The back and forward buttons revisit workspaces and open SSH tabs.
 
-In a single pane, tabs share the SSH toolbar. Pin a terminal or file tab to move it ahead of unpinned tabs in that pane. Tab pins last until the workspace closes. Closing the active tab returns to the most recently used tab in the same pane when possible.
+Command+Shift+P on macOS or Ctrl+Shift+P elsewhere opens the command list. See the [shortcut definitions](../frontend/src/lib/shortcuts.ts) for platform defaults. Change them in **Settings → Keyboard shortcuts**.
+
+Each workspace holds a connection or local terminals. Inside SSH, terminal and file tabs share the toolbar in a single pane. A lone terminal hides its tab. Duplicate file names show distinguishing parent paths. Pin a tab to move it ahead of unpinned tabs in that pane. Tab pins last until the workspace closes. Closing the active tab returns to the most recently used tab in the same pane when possible.
+
+Middle-click a workspace or terminal/file tab to close it without first selecting it. Local split-pane headers support the same action. Unsaved-file and running-local-terminal confirmations still apply. Saving, restoring or another pending operation can temporarily block closing.
 
 With a terminal and a file open, select **Show terminal and file side by side** to place the most recently used file on the left and terminal on the right. **Toggle terminal below the editor** stacks them. Use the action again to merge them without closing the terminal. **Pane layout** also offers stacked panes, an editor above two terminals and a four-pane grid. Use a pane's **+** to open a terminal. A single pane offers **Split right** and **Split down**. The lower pane in a stacked pair also offers **Split right**. Changing layout preserves terminal instances and editor drafts. Restored workspaces start disconnected. See [pane controls and reconnect](development.zh-CN.md#ssh-工作区与本地终端) and the [layout compatibility contract](architecture.md#communication-backpressure-and-lifecycle).
 
 New SSH workspaces show the remote file tree when space permits. Monitoring starts collapsed. The workspace list sits above the active sidebar panel and moves to a horizontal strip when the sidebar is hidden. Restored workspaces use the saved panel preferences. The workspace reserves room for terminal columns using the configured terminal font. It docks both sides when space permits and gives the most recently opened side priority when space is limited. On a narrow workspace, the active tool uses the main area. Use the header's **Back** button or press Escape from the tool to return to the active tab.
 
-Use **Show remote files** in command search or its default shortcut, Command+L on macOS and Ctrl+L elsewhere, to focus the path from the SSH workspace. When the path field loses focus, the breadcrumb shows up to the last three directory names. Select a parent to go there or the current directory to edit the full path. The folder menu lists all ancestors. Press Down Arrow from the path field to move to the list, then Enter to open the chosen item. Toggle **Directory list** to switch between the tree and the current directory. The header also offers browsing mode and terminal directory following. For refresh, creation, selection and copy/paste, see [remote files and transfers](development.zh-CN.md#远端文件与传输).
+<a id="连接与工作区"></a>
+### Connections
 
-By default, click a file to select it and double-click to open it. Enable **File view options → Preview files on single click** for the current SSH workspace to reuse a temporary tab for regular files. Double-click the file or preview tab, edit the file, or pin the tab to keep it open. Ctrl/Command-click and Shift-click still select multiple entries.
-
-Markdown files open with source and preview side by side. A narrow pane stacks them. Drag the divider or focus it and use the arrow keys to resize. Opening a search match at a line starts in source mode.
-
-Middle-click a workspace or terminal/file tab to close it without first selecting it. Local split-pane headers support the same action. Unsaved-file and running-local-terminal confirmations still apply, and closing remains disabled while the existing save, restore or busy state blocks it. The monitor-shaped **Connection center** button in the activity bar opens the connection sidebar in SSH and local workspaces. Use **Connection center** in the sidebar to manage groups, saved filters and columns. The two views share the query, order and selection.
+The monitor-shaped **Connection center** button in the activity bar opens the connection sidebar in SSH and local workspaces. Use **Connection center** in the sidebar to manage groups, saved filters and columns. The two views share the query, order and selection.
 
 In an empty connection center, choose **New connection** or **Import connections** in the middle of the page. Once you save a connection, both actions move to the header.
 
@@ -198,53 +186,103 @@ For a temporary session, choose **Quick connect**. Enter an SSH address and choo
 
 Choose **Open workspaces** in the connection center to list saved connections with open workspaces, including disconnected ones. You can search and filter this view, but you cannot save its filters. In the wide catalog, a separate status column shows workspace states and counts.
 
-Use **Connect** in a catalog row to open or locate its workspace. Usernames appear alongside host addresses by default. Use the header settings to show a separate username column or resize columns on this device. A narrow catalog combines the enabled address fields beneath the connection name and keeps **Connect** visible. Use the list menu to sort by individual fields. The address action copies the host name or IP and preserves selection. TCP latency refreshes in the wide catalog and sidebar. The status bar shows the probe for the active saved connection.
+Use **Filters** for environment, tags and saved filters. Active conditions remain visible. **Clear filters** also resets the protocol. The catalog footer shows the result count and selection actions.
+
+Select **Connect** to open a saved connection. If it already has a workspace, the row shows **Switch**. To start a separate session, choose **Open another workspace** from the row menu. Usernames appear alongside host addresses by default. Use the header settings to show a separate username column or resize columns on this device. A narrow catalog combines the enabled address fields beneath the connection name and keeps the row action visible. Use the list menu to sort by individual fields. The address action copies the host name or IP and preserves selection. TCP latency refreshes in the wide catalog and sidebar. The status bar shows the probe for the active saved connection.
 
 Connection progress and errors appear on the matching catalog row or workspace. From the row, cancel a pending connection, open diagnostics, or retry a failed saved SSH connection. TCP probe results describe the route measurement. The workspace state shows whether a session is connected.
+
+Verify new fingerprints and certificates against a trusted source. Changed identities block connection. Review legitimate changes in **Settings → Security → Identity trust**. To update a shared credential, review the affected connections under **Security → Credentials**.
+
+<a id="远端文件与传输"></a>
+### Remote files and transfers
+
+Use **Show remote files** in command search or its default shortcut, Command+L on macOS and Ctrl+L elsewhere, to focus the path from the SSH workspace. When the path field loses focus, the breadcrumb shows up to the last three directory names. Select a parent to go there or the current directory to edit the full path. The folder menu lists all ancestors. Press Down Arrow from the path field to move to the list, then Enter to open the chosen item. Toggle **Directory list** to switch between the tree and the current directory. Use **Directory bookmarks** to save or revisit a path.
 
 Choose **Filter files** to match names in expanded folders or the current directory list. Press Down Arrow to focus the first match. Escape in the filter field or a second click on **Filter files** clears the filter and closes it. **Recursive search** opens a separate search by name or content.
 
 **Follow terminal directory** uses reports from the active terminal. If the panel is waiting for a report, use **Enable directory reporting** to set up the current shell. See [directory following](development.zh-CN.md#远端文件与传输).
 
-Use **Quick input** to edit a command draft or add a reviewed snippet. Insert at an empty shell prompt, then press Enter to run. Multiline drafts open a preview and require active bracketed paste. Cancellation or an unavailable paste mode keeps the draft.
+Enable file browsing mode in the header to block new file writes in this SSH workspace. Reads and downloads remain available. The switch does not cancel work already in progress or restrict shell commands.
 
-In **Port forwarding**, choose **New** and review the route before starting. Local and dynamic forwards listen on this computer. Remote forwards listen on the SSH host. Closing the dialog retains the draft and running tunnels. See the [SSH workspace guide](development.zh-CN.md#ssh-工作区与本地终端) for presets, listener options and route details.
+<a id="文件编辑"></a>
+<a id="文件预览"></a>
+#### Editing and preview
 
-- **Connections:** the connection center manages groups, filters and saved metadata. Environment, tags and saved filters are under **Filters**; active conditions remain visible and **Clear filters** also resets the protocol. The catalog footer shows the result count and selection actions. Outer tabs hold connection workspaces and local terminals. SSH inner tabs hold terminals/files. The workspace switcher stays outside the scrolling tab strip, and duplicate file names show distinguishing parent paths. Enter an SSH address in command search to review it in Quick connect. An absolute path opens the location in the current SSH file panel. Search never sends input to a shell.
-- **Identity and credentials:** verify new fingerprints/certificates against a trusted source. Changed identities block connection. Review legitimate changes in identity settings. Shared credential updates require reviewing the affected connection set.
-- **Storage and lock:** explicitly choose master password/session storage if the system keychain is unavailable. Connection metadata is not whole-database encrypted. Application lock blocks new interaction while existing sessions/tasks can continue. Forgotten passwords require an independent backup.
-- **Files:** enable file browsing mode to block new file writes in that SSH workspace. It does not restrict terminal/task commands or cancel operations already started. Upload is in the file panel's options menu; bookmarks and paste use named icon buttons. Saving checks the remote baseline and preserves drafts on conflict. The editor toolbar shows save state; encoding and line endings are in its status bar. Reload and download are in editor options. Recovery actions follow the failed operation, and draft-download errors remain separate from remote save errors. Encoding, sudo authorization and reload are separate decisions.
+By default, click a file to select it and double-click to open it. Enable **File view options → Preview files on single click** for the current SSH workspace to reuse a temporary tab for regular files. Double-click the file or preview tab, edit the file, or pin the tab to keep it open. Ctrl/Command-click and Shift-click still select multiple entries.
+
+Markdown files open with source and preview side by side. A narrow pane stacks them. Drag the divider or focus it and use the arrow keys to resize. Opening a search match at a line starts in source mode.
+
+[Image preview](../internal/app/image_preview.go) supports PNG, JPEG, WebP and the first frame of a GIF. External images in Markdown load on request. Open SVG as source text.
+
+The editor toolbar shows save state. Change encoding and line endings in the status bar. Editor options offer reload and draft download. Saving checks the remote baseline and preserves drafts on conflict. Compare and merge the changes before saving again. Draft-download errors remain separate from remote save errors. [Editing with sudo](architecture.md#remote-files-and-monitoring) requires separate authorization for each read and save.
+
+#### Upload, paste and resume
+
+Use **File view options** to upload files, paste into the current directory or choose **Upload folder contents**. Review the destination and select the folder changes to upload. Copy and paste remote files within the same SSH session. The path toolbar also provides a paste button. See [file operations](development.zh-CN.md#远端文件与传输) for selection, overwrite and deletion rules.
 
 SFTP uploads and saves normally use [automatic staging](architecture.md#remote-files-and-monitoring). For a local upload, select **Write directly** in the upload confirmation. After a failed ordinary editor save, select **Save directly** and confirm the destination. Direct overwrites require a protected directory path. A failed direct write can leave a partial file. Direct uploads restart from the beginning after an interruption.
-- **Transfers:** choose **Upload folder contents** in file options, verify the remote directory, preview changes and select files to upload. Copy and paste remote files within the same SSH session. Resume, record removal and staging cleanup are separate actions. See the [transfer lifecycle contract](architecture.md#communication-backpressure-and-lifecycle) for the effect of each action.
-- **Terminal tools:** snippets await explicit insertion; completion integration is enabled per shell session.
-- **Local terminals:** use the fixed **+** beside the workspace tabs or **Local terminal** in the connection center. The adjacent menu selects a shell, opens a native directory picker or reuses a recent directory. New local tabs inherit the selected local shell's directory. macOS/Linux query the shell process on demand; local OSC 7 reports update labels and supply the confirmed directory on other platforms. Without either source, the launch directory remains the baseline. Remote-host reports are ignored. Tabs show directory names and distinguishing parent paths; manual names survive directory changes. Recent launch directories stay on this device, outside backups. WSL retains its Linux home by default and accepts explicitly selected Windows directories; WSL OSC paths are not mapped to native directories.
-- **Terminal fonts:** under **Settings → Terminal → Terminal and editor → Monospace font → Custom**, enter the family name of a font installed on this computer, for example `JetBrainsMono Nerd Font Mono`. Nerd Font Mono families provide fixed-width icons for prompts such as Powerlevel10k. The preference applies to terminals, editors and the settings preview, persists locally and travels with UI settings backups. All presets and custom-font fallbacks provide explicit local CJK fonts when the selected font lacks Chinese glyphs, retaining the chosen Latin monospace font. The platform fallback chains live in [appearance.ts](../frontend/src/features/settings/appearance.ts); the app does not download fonts. Font changes preserve open sessions and editor drafts/history.
-- **Monitoring/logs:** Open **Monitoring** at the right end of the SSH toolbar to see CPU, memory, network and disk I/O trends alongside root filesystem usage. Choose **Full monitoring view** to use the whole SSH workspace. Choose a time range, hover to read all four charts at the same time, or click a sample to hold it. Focus **Live** and use the arrow keys to step through samples. Press Esc or select **Live** to resume. The overview hides axis labels. Expand a chart to see the axes and zoom into a time range. On a wide window the terminal stays beside the chart. On a narrow window the chart covers the workspace until you return to the overview. Interface, block device and mount readings are available below the overview. See [Linux collection and data gaps](architecture.md#remote-files-and-monitoring). [Docker containers](#docker-containers) use the current workspace over an SSH-forwarded Unix socket.
-- **AI:** Use **Attach to AI conversation** in the editor, monitoring overview, process details or container logs. The editor includes the selection or the current draft. Logs include a bounded excerpt of the displayed matches. Review the pending attachments before sending. Questions, explicitly attached references and tool-read contents go to the configured model service. Review command approvals. Stopping, locking or disconnecting invalidates pending approvals; operations already sent may still have unknown remote state.
-- **RDP:** In **Desktop options**, dynamic resolution with **Fit window** can use the display's pixel density. This defaults on for macOS and requests up to two physical pixels per logical pixel per axis, subject to the [frame budget](../frontend/src/features/rdp/desktopInput.ts). The server may decline resizing. On macOS, **Prefer local** keeps Command shortcuts on the Mac. Select **Remote (⌘ → Ctrl)** to send Command chords as Control chords to the focused desktop. Use the combinations menu for the Windows key. Check the [TLS compatibility boundary](architecture.md#embedded-rdp) before connecting. Clipboard is opt-in per session. The Windows system client owns its authentication/identity UI and does not report remote connection success to the app.
-- **Search settings** filters the sidebar by category and common options such as WebDAV, font or language. Press Enter to open the first result or Escape to clear the search. Searching leaves the current settings page open.
-- **Appearance** follows the system by default. The interface uses bundled Geist and Geist Mono fonts. Choose a system font or change the zoom under **General → Appearance**.
-- **Language** — choose **Settings → General → Appearance → Language**. With `pnpm dev:frontend` running, open `/e2e/workflow.html?scene=connections&language=en&theme=light` on the local Vite server. The [isolated scenes](../frontend/e2e/demo) also accept `terminal` and `editor`, `zh-CN` and `dark`.
-- **Backups:** open **Settings → Data and backup** for the latest status, device history, local restore and WebDAV configuration. Backup encryption passwords are separate from WebDAV login passwords. Explicitly include credentials when needed. Full replacement removes the local credential set even when the snapshot has none. Restored tunnel auto-start is paused; reselect local private key files.
 
-See [AI ownership and approvals](architecture.md#ai-ownership-and-approvals) for run budgets, repeated failure handling and command approvals.
+If a staged single-file transfer retains progress after an interruption, choose resume on a connection to the same verified destination. TermQuay rechecks the route, files and staging length. Removing a record leaves its staging files behind. Use staging cleanup to delete them. See the [transfer lifecycle contract](architecture.md#communication-backpressure-and-lifecycle).
 
-Open **Host library** to inspect [bundled skills](../internal/app/skills.json), import a reviewed SKILL.md, create a note from a reply or save a prompt template. Choose **Skill** or type `/skills` to search by name or description. Select a skill to insert `/skill:name` before your question. Expand the selection to review its text. Sending attaches the current host’s copy within the attachment limits, including in Ask mode. The skill grants no tool permissions. Use `/name arguments` or `/prompt:name arguments` to expand a template, with `$ARGUMENTS` marking the insertion point. Use the latter form for names shared with built-in commands. Investigation and execution expose skill and note descriptions to the selected provider and load their text on demand. Imported files do not install scripts. Local additions are encrypted and scoped to the target and verified SSH route.
+<a id="linux-监控与日志查看"></a>
+### Monitoring and remote desktop
 
-With the run idle, choose **Branch here** on a complete answer to create an independent conversation through that answer. Deleting the original does not delete the branch. Each copy counts toward encrypted history limits.
+Open **Monitoring** at the right end of the SSH toolbar to see CPU, memory, network and disk I/O trends alongside root filesystem usage. Choose **Full monitoring view** to use the whole SSH workspace. Choose a time range, hover to read all four charts at the same time, or click a sample to hold it. Focus **Live** and use the arrow keys to step through samples. Press Esc or select **Live** to resume. The overview hides axis labels. Expand a chart to see the axes and zoom into a time range. On a wide window the terminal stays beside the chart. On a narrow window the chart covers the workspace until you return to the overview. Interface, block device and mount readings are available below the overview. See [Linux collection and data gaps](architecture.md#remote-files-and-monitoring). [Docker containers](#docker-containers) use the current workspace over an SSH-forwarded Unix socket.
 
-Type `/` to browse commands such as `/model`, `/thinking`, `/mode`, `/new` and `/resume`. Use the arrow keys and Tab or Enter to select, or Esc to dismiss. Type `@` at a word boundary to filter sources and open drafts. Confirm **Attach** to capture a bounded snapshot of a remote file, directory, service, resource sample, process list, port list, log or container, or attach an open editor draft. Inspect the attachment before sending it. **Review edit** opens an editable comparison for an exact replacement. Apply it to a clean draft, then save in the editor. A changed file revision or unsaved edits require a fresh review. Answer questions and accept or decline plans in the conversation. Plan acceptance never grants command approval.
+<a id="远程桌面"></a>
+#### Embedded RDP
 
-In **Settings → AI assistant**, save a default provider and optionally add named profiles with separate endpoints, models and keys. Choose a saved model profile in the composer. A reasoning effort override applies to the next turn and resets after sending. The next turn sends conversation context to that provider. Set reasoning effort only for compatible Chat Completions or Responses models. Approval policy applies across profiles.
+The RDP toolbar wraps on narrow windows. In **Desktop options**, dynamic resolution with **Fit window** can use the display's pixel density. This defaults on for macOS and requests up to two physical pixels per logical pixel per axis, subject to the [frame budget](../frontend/src/features/rdp/desktopInput.ts). The server may decline resizing. On macOS, **Prefer local** keeps Command shortcuts on the Mac. Select **Remote (⌘ → Ctrl)** to send Command chords as Control chords to the focused desktop. Use the combinations menu for the Windows key. Check the [TLS compatibility boundary](architecture.md#embedded-rdp) before connecting. Clipboard is opt-in per session. The Windows system client owns its authentication/identity UI and does not report remote connection success to the app.
 
-The assistant opens in **Agent** mode. In an empty conversation, choose a suggested question to fill the draft. Edit it before sending. The assistant can query the current host and propose file edits. Review each command and its interpreter before approving it. Choose **Ask** to use the conversation and explicit attachments without querying the host.
+<a id="设置与演示模式"></a>
+### Settings and recovery
 
-The conversation follows new output. Scroll up to pause. Scroll to the bottom or click the down arrow to resume.
+**Search settings** filters the sidebar by category and common options such as WebDAV, font or language. Press Enter to open the first result or Escape to clear the search. Searching leaves the current settings page open.
+
+**General → Appearance** shows previews for the system, light and dark themes. The default follows the system. Choose the interface language, font and zoom here. TermQuay bundles Geist and Geist Mono. The [browser demo scenes](#browser-regressions) run separately from the packaged desktop.
+
+If the system keychain is unavailable, choose master password protection or temporary session storage. Connection names and addresses remain unencrypted. Configure locking under **Security → Credentials → Storage protection**. Locking a master-password store blocks interaction and cancels assistant turns. Existing sessions, transfers and tunnels can continue. A forgotten master password requires an independent backup.
+
+<a id="本地草稿与布局恢复"></a>
+#### Local recovery
+
+**Data and backup → Local draft recovery** manages encrypted copies of unsaved files on this device. [Restoring a layout](development.zh-CN.md#本地草稿与布局恢复) opens disconnected workspaces. Reconnect and compare a recovered draft with the remote file before saving.
+
+<a id="备份与恢复"></a>
+#### Backups
+
+Open **Data and backup → Backup and restore** for the latest status, device history, local restore and WebDAV configuration. Backup encryption passwords are separate from WebDAV login passwords. Explicitly include credentials when needed.
+
+Review the preview before restoring. Selective import adds independent copies. Full replacement removes the local credential set even when the snapshot has none. Restored tunnels start with automatic startup paused. Reselect local private key files on the destination device. See [backup and recovery](architecture.md#encrypted-backup-and-recovery) for safety copies, migration and older snapshots.
+
+<a id="内置-ai-助手"></a>
+### SSH assistant
+
+In **Settings → AI assistant**, choose Chat Completions, Messages or Responses. Enter the complete request URL, model and API key if required. Enable the assistant and save. Named profiles can use separate endpoints, models and keys. Choose a saved model profile in the composer. The next turn sends conversation context to the selected provider. A reasoning effort override resets after sending. Set reasoning effort only for compatible Chat Completions or Responses models. Approval policy applies across profiles.
+
+The assistant opens in **Agent** mode. In this mode, select a suggested question in an empty conversation to fill the draft. You can edit it before sending. The assistant can query the current host and propose file edits. Review each command and its interpreter before approving it. Choose **Ask** to use the conversation and explicit attachments without querying the host.
 
 Choose **No approval** under **Tool permissions** or enter `/mode auto` to let the assistant accept plans and run commands without prompting. Commands can modify or delete data with the SSH account’s permissions. Questions still wait for your answer. This choice applies to subsequent turns on the current SSH instance until you switch modes or reconnect.
 
-**Terminal shortcuts:** **Settings → Keyboard shortcuts → WezTerm** applies the supported Control-based bindings for new local tabs, tab switching/search, copy/paste, close, find and font size. Existing custom bindings stay until explicitly replaced. Control and Command are distinct on macOS. New local terminals and new terminals inside SSH workspaces have separate actions. Terminal search starts with the current selection.
+The conversation follows new output. Scroll up to pause. Scroll to the bottom or click the down arrow to resume.
+
+Use **Attach to AI conversation** on selected SSH terminal text, an editor, the monitoring overview, process details or container logs. The editor includes the selection or the current draft. Logs include a bounded excerpt of the displayed matches. Review attachments for secrets. The configured model service receives the SSH target and workspace ID, conversation context, attachments and tool results.
+
+Type `/` to browse commands such as `/model`, `/thinking`, `/mode`, `/new` and `/resume`. Use the arrow keys and Tab or Enter to select, or Esc to dismiss. Type `@` at a word boundary to filter sources and open drafts. Confirm **Attach** to capture a bounded snapshot of a remote file, directory, service, resource sample, process list, port list, log or container, or attach an open editor draft. Inspect the attachment before sending it. **Review edit** opens an editable comparison for an exact replacement. Apply it to a clean draft, then save in the editor. A changed file revision or unsaved edits require a fresh review. Answer questions and accept or decline plans in the conversation. Plan acceptance never grants command approval.
+
+Open **Host library** to inspect [bundled skills](../internal/app/skills.json), import a reviewed SKILL.md, create a note from a reply or save a prompt template. Choose **Skill** or type `/skills` to search by name or description. Select a skill to insert `/skill:name` before your question. Expand the selection to review its text. Sending attaches the current host’s copy within the attachment limits, including in Ask mode. The skill grants no tool permissions. Use `/name arguments` or `/prompt:name arguments` to expand a template, with `$ARGUMENTS` marking the insertion point. Use the latter form for names shared with built-in commands. In Agent and No approval modes the provider receives skill and note descriptions and can request their text. Imported files do not install scripts. Local additions are encrypted and scoped to the target and verified SSH route.
+
+With the run idle, choose **Branch here** on a complete answer to create an independent conversation through that answer. Deleting the original does not delete the branch. Each copy counts toward encrypted history limits.
+
+Stopping a turn, locking the application or disconnecting invalidates pending approvals. A remote command already sent may still be running. Check its state before retrying. See [AI ownership and approvals](architecture.md#ai-ownership-and-approvals) for run budgets, repeated failure handling and command approvals.
+
+<a id="终端工具与命令片段"></a>
+### Terminal tools
+
+Use **Quick input** to edit a command draft or add a reviewed snippet. Insert at an empty shell prompt, then press Enter to run. Multiline drafts open a preview and require active bracketed paste. Cancellation or an unavailable paste mode keeps the draft.
+
+**Settings → Keyboard shortcuts → WezTerm** applies the supported Control-based bindings for new local tabs, tab switching/search, copy/paste, close, find and font size. Existing custom bindings stay until explicitly replaced. Control and Command are distinct on macOS. New local terminals and new terminals inside SSH workspaces have separate actions. Terminal search starts with the current selection.
 
 The preset also binds **Shift+Enter** to modified Enter in the focused local terminal for TUI multiline input. When the local PTY enables Windows `win32-input-mode`, [terminal input](../frontend/src/features/terminal/windowsInput.ts) preserves Ctrl+J and modified Enter as Win32 key records. The newline action uses Shift+Enter records in that mode and [CSI-u modified Enter](https://sw.kovidgoyal.net/kitty/keyboard-protocol/) otherwise. Clear **Insert newline in local TUI** for shells/apps that do not consume modified Enter. IME composition keeps its own Enter handling.
 
@@ -273,6 +311,8 @@ Closing an active local terminal requires confirmation; exited terminals close d
 
 ### Local terminal workspaces
 
+Use the fixed **+** beside the workspace tabs or **Local terminal** in the connection center. The adjacent menu selects a shell, opens a native directory picker or reuses a recent directory. New local tabs inherit the selected local shell's directory. macOS/Linux query the shell process on demand; local OSC 7 reports update labels and supply the confirmed directory on other platforms. Without either source, the launch directory remains the baseline. Remote-host reports are ignored. Tabs show directory names and distinguishing parent paths; manual names survive directory changes. Recent launch directories stay on this device, outside backups. WSL retains its Linux home by default and accepts explicitly selected Windows directories; WSL OSC paths are not mapped to native directories.
+
 The [local workspace](../frontend/src/features/terminal/LocalTerminalWorkspace.tsx) supports single, two-column, two-row, three-column, three-row and four-pane layouts. **Terminal layout** offers **Split right**, **Split down** and visual layout presets. Wider workspaces also show both split actions directly on the toolbar. Splitting starts one terminal beside the focused pane in its confirmed directory; unavailable splits are disabled at the layout boundary. Presets rearrange existing sessions without starting processes; empty cells have an explicit new-terminal button. **New terminal** fills an empty cell first, otherwise opens another session in the focused cell. All sessions remain in the toolbar's scrollable session strip, including sessions hidden by a smaller layout or a new terminal. Session buttons show program-reported attention and accept Left/Right/Home/End navigation; selecting one focuses its terminal. Single and maximized views omit the duplicate pane header. Input locking is available under **Terminal actions**, with an explicit unlock button while locked. Drag a pane title onto another pane to exchange positions; drag a divider to resize or double-click to equalize. Divider arrow keys adjust ratios. On a focused pane title, arrows focus neighboring terminals and Shift+arrows exchange positions. **Maximize pane** retains the other sessions. These operations preserve PTYs, xterm instances and buffers.
 
 **New terminal** opens inside the selected local/SSH workspace; **New local terminal** creates an outer workspace. Closing the current tab closes the focused terminal; closing the outer workspace confirms all running sessions, including hidden ones. Local focus-direction shortcuts default to Command+Option+arrows on macOS and Ctrl+Alt+arrows elsewhere, and remain configurable under keyboard settings. The [global local-PTY limit](../internal/app/local_terminal.go) counts every session, including hidden panes.
@@ -281,19 +321,23 @@ Local split, maximize/restore and previous/next session actions are available in
 
 ### Terminal rendering
 
+Under **Settings → Terminal → Terminal and editor → Monospace font → Custom**, enter the family name of a font installed on this computer, for example `JetBrainsMono Nerd Font Mono`. Nerd Font Mono families provide fixed-width icons for prompts such as Powerlevel10k. The preference applies to terminals, editors and the settings preview, persists locally and travels with UI settings backups. All presets and custom-font fallbacks provide explicit local CJK fonts when the selected font lacks Chinese glyphs, retaining the chosen Latin monospace font. The platform fallback chains live in [appearance.ts](../frontend/src/features/settings/appearance.ts); the app does not download fonts. Font changes preserve open sessions and editor drafts/history.
+
 **Settings → Terminal → Terminal and editor** provides separate **Local terminal renderer** and **Terminal renderer** controls. Local terminals default to WebGL; SSH/container terminals default to basic rendering. The [appearance defaults](../frontend/src/features/settings/appearance.ts) define these preferences; [TerminalView](../frontend/src/features/terminal/TerminalView.tsx) selects the applicable one. WebGL loads on demand. Hiding a terminal retains its renderer, with inactive renderers eligible for eviction under the [shared retention policy](../frontend/src/features/terminal/webglRenderer.ts). Closing the terminal releases it. Initialization failure or context loss reports an error and restores basic rendering.
 
 The pinned xterm version supports synchronized output (DEC 2026), allowing participating TUIs to finish a screen update before it becomes visible. Parsing acknowledgements continue during synchronized output. Applications that do not send synchronized updates still require workload-specific flicker checks. Rendering evidence and platform gaps belong in the [verification ledger](#local-terminal-workspaces-and-tui-verification-2026-11-10).
 
 ### Docker containers
 
-In a connected SSH workspace, select **Docker containers** in the title bar. Select it again or choose **SSH workspace** to return to your terminals. Filter by name, image, Compose project or ID prefix and combine the search with a state filter. Press Escape in the search field to clear the text. Use **Copy container ID** in **Overview** to copy the full ID. The other tabs show **Logs**, **Terminal**, and **Mounts and ports**. Compose labels group existing containers for browsing.
+In a connected SSH workspace, select **Docker containers** in the title bar. Select it again or choose **SSH workspace** to return to your terminals. Filter by name, image, Compose project or ID prefix and combine the search with a state filter. **Not running** includes every state other than `running`, including paused and restarting. Press Escape in the search field to clear the text.
 
-The SSH server must allow Unix socket forwarding and the login user must already have socket permissions. **Connection settings** applies a custom/rootless socket explicitly. Saved SSH connections retain it in local [connection preferences](../internal/store/preferences.go); temporary connection changes apply to the current selection. Connection preferences are ordinary local settings, not credential storage. No Docker TCP listener, remote dependency installation, or automatic elevation is needed.
+Filtering can hide the selected container from the list while its details and actions stay available. Verify the host and container in **Overview** before acting. Use **Copy container ID** to copy the full ID. The other tabs show **Logs**, **Terminal**, and **Mounts and ports**. Compose labels group existing containers for browsing.
 
-**Overview** includes health checks and their recent output, exit status, OOM and restart count. Visible running containers sample CPU, memory including cache, and cumulative network/disk I/O; missing metrics remain unknown. Logs load when their page opens and share the bounded log viewer, filtering Worker, copy and scroll controls. **Follow** rereads a recent window and does not guarantee a complete archive. Hidden/minimized/locked pages stop log reads and resource sampling. Switching workspaces preserves selection and read content; disconnect preserves cached content without automatically binding to a new SSH instance.
+The SSH server must allow Unix socket forwarding and the login user must already have socket permissions. **Connection settings** applies a custom/rootless socket explicitly. Saved SSH connections retain it in local [connection preferences](../internal/store/preferences.go); a temporary connection keeps the change for that SSH instance. Connection preferences are ordinary local settings, not credential storage. No Docker TCP listener, remote dependency installation, or automatic elevation is needed.
 
-Container terminals use the shell selector's supported choices, enforced by the [Docker client](../internal/docker/client.go). They remain mounted when selecting other containers or hosts and can be reached from the open-terminal menu. They do not offer host filesystem completion, host tmux management, output logging or snippets. Closing a terminal, or its SSH workspace releases its channel; it does not prove the container process terminated. Confirm the SSH target, container name, full ID and action before start/stop/restart. A completed operation followed by a failed state refresh is reported separately. Canceling a request does not undo a remote state change. Mount actions open host directories; port actions create SSH-workspace-owned local tunnels, which remain manageable after closing Docker. Runtime limits remain in the client and [workspace service](../internal/app/docker.go).
+**Overview** includes health checks and their recent output, exit status, OOM and restart count. While the selected running container’s overview is visible, TermQuay samples CPU, memory including cache and cumulative network and disk I/O. A zero reading can reflect an [incomplete sample](#incomplete-docker-samples). Logs load when their page opens and share the bounded log viewer, filtering Worker, copy and scroll controls. **Follow** rereads a recent window and does not guarantee a complete archive. Hidden/minimized/locked pages stop log reads and resource sampling. Switching workspaces preserves selection and read content; disconnect preserves cached content without automatically binding to a new SSH instance.
+
+Container terminals use the shell selector's supported choices, enforced by the [Docker client](../internal/docker/client.go). They remain mounted when selecting other containers or hosts and can be reached from the open-terminal menu. They do not offer host filesystem completion, host tmux management, output logging or snippets. Closing a terminal or its SSH workspace releases the channel. The container process may continue. Confirm the SSH target, container name, full ID and action before start/stop/restart. A completed operation followed by a failed state refresh is reported separately. Canceling a request does not undo a remote state change. Mount actions open host directories; port actions create SSH-workspace-owned local tunnels, which remain manageable after returning to the SSH view. Runtime limits remain in the client and [workspace service](../internal/app/docker.go).
 
 <a id="本机-cli"></a>
 ## Local CLI
@@ -308,9 +352,9 @@ termquay --help
 termquay status --json --no-input
 ```
 
-Before business commands, check that the status response has no `error`, `data.running=true`, `data.compatible=true`, `data.enabled=true` and `data.locked=false`. Disabled or locked status can still exit with code zero. Open the desktop to initialize or unlock storage if the response reports `storage_unavailable`.
+Before querying or executing commands, check that the status response has no `error`, `data.running=true`, `data.compatible=true`, `data.enabled=true` and `data.locked=false`. A disabled or locked desktop can return exit code zero. While locked, it reports `enabled=false` regardless of the saved setting. Open the desktop to initialize or unlock storage if the response reports `storage_unavailable`.
 
-Discover the SSH workspace and match its `id`, `connection_id`, `target` and `state`. Use the exact ID of a connected workspace. Substitute absolute paths on that host, using a known text file for `file read`.
+Use `connection list` for saved metadata and `workspace list` for SSH instances known to the desktop backend. Match `id`, `connection_id`, `target` and `state`. Temporary connections have an empty `connection_id`. Use the exact ID of a connected workspace and look it up again after reconnecting. Substitute absolute paths on that host, using a known text file for `file read`.
 
 ```sh
 termquay workspace list --json --no-input
@@ -320,7 +364,7 @@ termquay file read --workspace '<exact-workspace-id>' --path '<absolute-remote-t
 
 Use `termquay --help` to discover catalog, service, port, and container queries and `termquay <command> --help` for arguments. Repository definitions are in [CLI help](../internal/cli/help.go) and the [IPC protocol](../internal/localapi/protocol.go).
 
-Queries respect current remote permissions and keep errors, encoding, versions, warnings and truncation visible. An oversized IPC response fails with `response_too_large`. Files and results may contain sensitive text.
+Queries use the remote account's permissions. Check errors, encoding, versions, warnings and truncation. The [CLI directory scan](../internal/app/cli_directory.go) sorts the entries it collected. If `data.truncated` is true, a missing name may be outside that subset. The CLI has no next-page argument. An oversized IPC response fails with `response_too_large`. Files and results may contain sensitive text.
 
 Container queries take their own `--socket` argument; omitting it uses the default in [CLI help](../internal/cli/help.go), independently of the Docker tool's saved connection preference. For rootless Docker, pass the intended socket explicitly. AI container tools likewise take a separate `socket` argument in their [tool definitions](../internal/app/ai_tools.go).
 
@@ -372,6 +416,12 @@ The [historical SSH run](development.zh-CN.md#ssh-verification-2026-11-05) recor
 Report unit tests, local protocol integration, browser substitutes, native desktop, real SSH, real RDP and real WebDAV separately. A browser substitute, local SSH fixture or cross-build cannot establish native/real-remote acceptance.
 
 Historical evidence and unresolved gaps remain in the [Chinese acceptance ledger](development.zh-CN.md#已有验收记录与缺口), including [AI acceptance](development.zh-CN.md#内置-ai-验收2026-11-06) and [Windows SSH AI adaptation](development.zh-CN.md#windows-ssh-ai-适配验收2026-11-09). Platform input/IME, RDP clipboard/concurrency, native menus/dialogs, real multi-hop reconnect, provider behavior and sustained application-wide resource measurements need environment-specific evidence. Do not present historical results as current checks.
+
+### Incomplete Docker samples
+
+The [resource contract](architecture.md#product-and-technology-boundaries) requires unknown readings to stay distinct from zero. For a timestamped response containing `"memory_stats": {}`, the [Go decoder](../internal/docker/stats.go) assigns the missing `usage` field its integer zero value and returns a non-null memory reading. The [overview](../frontend/src/features/docker/ContainerResources.tsx) displays `0 B`. Missing network counters and a block I/O list without a matching read or write entry can also produce zero totals.
+
+This finding comes from source inspection at `3ff9296`. The frequency of these responses on real Docker engines is unknown. Regression coverage should distinguish omitted fields, partial totals and explicit zeros from decoding through display.
 
 ### 1.7.0 workbench verification (2026-12-23)
 

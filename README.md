@@ -6,9 +6,11 @@ TermQuay is an open source desktop workbench for SSH, local terminals and RDP. O
 
 Download the macOS, Windows or Linux archive from [GitHub Releases](https://github.com/Sanjeever/termquay/releases). See the [runtime prerequisites](docs/development.md#packaged-desktop) and [recorded verification limits](docs/development.md#verification-and-known-gaps).
 
+This guide and the screenshots follow `main`. For changes in your installed version, see the [release notes](docs/releases).
+
 ## Interface languages
 
-Choose **Settings → General → Appearance → Language** to follow the system or select English or Simplified Chinese. Both languages are available offline, including before unlock.
+Choose **Settings → General → Appearance → Language** to follow the system or select English or Simplified Chinese. Both languages are available offline, including before unlock. See [settings and recovery](docs/development.md#settings-and-recovery) for theme, storage and backup options.
 
 <a id="当前能力"></a>
 <a id="comparison-with-other-tools"></a>
@@ -20,17 +22,17 @@ Choose **Settings → General → Appearance → Language** to follow the system
 <a id="xterminal--motty"></a>
 ## Features
 
-- **Connections** — groups, filters, configuration imports, encrypted credentials and master password protection.
+- **[Connections](docs/development.md#connections)** — groups, filters, configuration imports, encrypted credentials and master password protection.
 - **[SSH and local terminals](docs/development.md#using-the-workbench)** — split panes, pinned SSH tabs, jump hosts, SOCKS5, port forwarding, reconnect and diagnostics.
-- **Files and transfers** — search, batch uploads and downloads, progress, cancellation and explicit resume.
-- **Remote editing** — syntax highlighting, search and replace, encodings, line endings and conflict merging. Preview Markdown and common image formats.
-- **Terminal tools** — snippets, shell completion, tmux, ANSI output logs.
-- **Linux diagnostics** — resource trends, processes, systemd services, ports, file and service logs.
+- **[Files and transfers](docs/development.md#remote-files-and-transfers)** — search, batch uploads and downloads, progress, cancellation and explicit resume for eligible single files.
+- **[Remote editing](docs/development.md#editing-and-preview)** — syntax highlighting, search and replace, encodings, line endings and conflict merging. Preview Markdown and common image formats.
+- **[Terminal tools](docs/development.md#terminal-tools)** — snippets, shell completion, tmux, ANSI output logs.
+- **[Linux diagnostics](docs/development.md#monitoring-and-remote-desktop)** — resource trends, processes, systemd services, ports, file and service logs.
 - **[Docker containers](docs/development.md#docker-containers)** — inspect, open terminals and manage container state over SSH.
-- **[SSH assistant](docs/development.md#内置-ai-助手)** — attach workspace evidence, query this host, review proposed file edits and approve commands. Conversations stay encrypted locally.
-- **Remote desktop** — embedded RDP, SSH gateways and the Windows system client.
-- **Workspace recovery** — disconnected layouts and encrypted file drafts; appearance and keyboard shortcuts.
-- **Encrypted backups** — local files and WebDAV snapshots with previewed recovery and selective configuration migration.
+- **[SSH assistant](docs/development.md#ssh-assistant)** — attach workspace evidence, query the current host and review edits and commands. The configured model service receives the conversation and tool results. TermQuay encrypts local history.
+- **[Remote desktop](docs/development.md#embedded-rdp)** — embedded RDP, SSH gateways and the Windows system client.
+- **[Workspace recovery](docs/development.md#local-recovery)** — disconnected layouts and encrypted file drafts.
+- **[Encrypted backups](docs/development.md#backups)** — local files and WebDAV snapshots with previewed recovery and selective configuration migration.
 
 See [usage and boundaries](docs/development.md#using-the-workbench), including the [RDP TLS compatibility boundary](docs/architecture.md#embedded-rdp).
 

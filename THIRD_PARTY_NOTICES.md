@@ -15,7 +15,7 @@ TermQuay 采用 Apache-2.0。各依赖保留其原有许可证、版权与声明
 - AI 模型流使用 `github.com/tmaxmax/go-sse` 解析 SSE，采用 MIT；许可原文保存在 Go 许可目录。
 - 文件冲突对比使用 `@codemirror/merge`，采用 MIT；许可原文保存在前端许可目录。
 - SSH 监控图表使用 Apache ECharts（Apache-2.0）及其 Canvas 渲染依赖 zrender（BSD-3-Clause）。ECharts 与 zrender 使用 tslib（0BSD）。许可原文和 ECharts NOTICE 保存在前端许可目录。
-- 多语言高亮、补全与语法提示使用 CodeMirror、Lezer 语言包及 `@codemirror/legacy-modes`，采用 MIT。YAML 诊断使用 `yaml`，采用 ISC；Markdown 预览使用 `react-markdown`、`remark-gfm` 和 `rehype-slug`，采用 MIT。对应生产依赖和许可原文保存在前端许可目录。
+- 多语言语法高亮使用 CodeMirror、Lezer 语言包及 `@codemirror/legacy-modes`，采用 MIT。Markdown 预览使用 `react-markdown`、`remark-gfm` 和 `rehype-slug`，采用 MIT。[版本同步工具](scripts/version.mjs)使用前端依赖 `yaml` 解析平台配置，该包采用 ISC。对应许可原文保存在前端许可目录。
 - WebP 图片预览使用 `golang.org/x/image`，采用 BSD-3-Clause；LICENSE 与 PATENTS 原文保存在 Go 许可目录。
 - 有界目录扫描使用 `github.com/pkg/sftp/v2`，采用 BSD-2-Clause，许可原文保存在 Go 许可目录。采用预发布分页接口的理由及回归要求见 [远端文件契约](docs/architecture.md#远端文件与监控)。
 - Windows SSH Agent 命名管道使用 `github.com/Microsoft/go-winio`，采用 MIT；许可原文保存在 Go 许可目录。
@@ -27,7 +27,6 @@ TermQuay 采用 Apache-2.0。各依赖保留其原有许可证、版权与声明
 - OpenSSH 配置解析使用 `github.com/kevinburke/ssh_config`，采用 MIT；许可原文保存在 Go 许可目录。
 - Xshell 与 MobaXterm 的 INI 配置解析使用 `gopkg.in/ini.v1`，采用 Apache-2.0；许可原文保存在 Go 许可目录。
 - Iron Remote Desktop 和 RDP 后端采用 `MIT OR Apache-2.0`。已核对 npm 发布来源证明、包摘要及源码标签，固定源码提交见 [核对记录](build/licenses/review.json)。[WASM 材料](build/licenses/wasm/) 保存源码锁文件、Rust normal/build 依赖许可清单和原文、来源证明及制品摘要；清单可能包含未链接的依赖。预构建 JavaScript 使用的 Svelte、UAParser.js、esm-env 和 clsx 材料另保存在该目录。
-- `use-composed-ref` 的发布包及对应源码提交均明确声明 MIT，许可目录保存原始包元数据和标准 MIT 条款。上游未提供独立版权行，材料保留这一事实，不推断版权所有者或年份。
 
 许可文件收集覆盖生产依赖树，可能包含未进入最终 bundle 的依赖和模块中的额外声明。发行核对覆盖记录中的 Go 与前端锁定依赖、已识别的预构建 JavaScript 和 WASM；可核验来源与输入摘要见 [核对记录](build/licenses/review.json)。
 
@@ -35,9 +34,9 @@ TermQuay 采用 Apache-2.0。各依赖保留其原有许可证、版权与声明
 
 macOS 应用包和其他平台安装包分发时，需随包携带本文件、项目 `LICENSE` 与适用的依赖许可原文。
 
-主程序通过 [assets.go](assets.go) 内嵌本文件、项目许可和收集的依赖声明，可在“设置 → 关于 → 开源许可”读取。[macOS 打包任务](build/darwin/Taskfile.yml) 另保留资源目录副本。Wails 更新组件使用 `golang.org/x/mod`，采用 BSD-3-Clause，许可原文位于 Go 许可目录。
+主程序通过 [assets.go](assets.go) 内嵌本文件、项目许可和收集的依赖声明，可在“设置 → 通用 → 关于 → 开源许可”读取。[macOS 打包任务](build/darwin/Taskfile.yml) 另保留资源目录副本。Wails 更新组件使用 `golang.org/x/mod`，采用 BSD-3-Clause，许可原文位于 Go 许可目录。
 
-`use-composed-ref` 的源码提交、MIT 声明和所收集条款的 SPDX 来源见 [核对记录](build/licenses/review.json)。发布包未附独立 LICENSE 文件。
+[use-composed-ref 存档](build/licenses/frontend/use-composed-ref/1.4.0)保留早期依赖的包元数据和 MIT 条款。该包已退出前端锁文件。原发布包声明 MIT，未附独立 LICENSE 文件或版权行。源码提交与条款来源见[核对记录](build/licenses/review.json)。
 
 下方标题是 [发行检查](scripts/release-check.mjs) 的待办入口；标题后留空表示无登记待办，新增事项会阻止标签发布。
 
