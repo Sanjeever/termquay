@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { PanelLeftClose, Settings2, Star } from 'lucide-react';
 import { t } from '../../i18n';
+import { connectionStateLabel } from '../../i18n/connectionState';
 import type useConnectionCatalog from './useConnectionCatalog';
 import ConnectionLatency from './ConnectionLatency';
 import SelectControl from '../../components/SelectControl';
@@ -170,7 +171,7 @@ export default function ConnectionSidebar({
                         : preferences[c.id]?.environment === 'development'
                           ? t('common:development')
                           : ''}{' '}
-                    {sessions[c.id]?.join(' · ')}
+                    {sessions[c.id]?.map(connectionStateLabel).join(' · ')}
                   </small>
                 )}
               </button>

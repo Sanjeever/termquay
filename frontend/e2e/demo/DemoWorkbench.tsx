@@ -240,9 +240,7 @@ export default function DemoWorkbench(props: Parameters<typeof useDemoWorkbench>
             connections={demoConnections}
             groups={demoGroups}
             preferences={demoPreferences}
-            sessions={Object.fromEntries(
-              items.map((item) => [item.id, [translate('demo:connected')]]),
-            )}
+            sessions={Object.fromEntries(items.map((item) => [item.id, ['connected']]))}
             demoLatency={demoLatency}
             onOpen={open}
             onEdit={() => {}}

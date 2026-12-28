@@ -78,7 +78,7 @@ test('open workspaces follow live tab changes while preserving the query and swi
   );
   const [first, second] = demoConnections;
   const { rerender } = render(
-    view({ [first.id]: ['Connected', 'Connected'], [second.id]: ['Disconnected'] }),
+    view({ [first.id]: ['connected', 'connected'], [second.id]: ['disconnected'] }),
   );
   await user.click(screen.getByRole('button', { name: 'Open workspaces 2' }));
   expect(screen.getByRole('heading', { name: 'Open workspaces' })).toBeDefined();
@@ -90,7 +90,7 @@ test('open workspaces follow live tab changes while preserving the query and swi
   expect(list.queryByText('Disconnected')).toBeNull();
   await user.click(list.getByRole('button', { name: 'Switch to ' + first.name }));
   expect(onOpen).toHaveBeenCalledWith(first);
-  rerender(view({ [second.id]: ['Disconnected'] }));
+  rerender(view({ [second.id]: ['disconnected'] }));
   expect(screen.getByDisplayValue(first.host)).toBe(search);
   expect(list.queryByRole('button', { name: first.name })).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Clear' }));

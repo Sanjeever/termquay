@@ -179,6 +179,11 @@ for (const language of ['en', 'zh-CN']) {
       );
     }
     await page.setViewportSize({ width: 900, height: 600 });
+    const first = page.locator('.connection-name').first();
+    const title = await first.locator('strong').boundingBox();
+    const address = await first.locator('.connection-address-text').boundingBox();
+    expect(address!.y).toBeGreaterThanOrEqual(title!.y + title!.height - 1);
+    expect(address!.x).toBe(title!.x);
     await page.locator('.catalog-connect:enabled').first().click();
     await expect(page.locator('.xterm:visible')).toBeVisible();
   });

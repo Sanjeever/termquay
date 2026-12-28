@@ -1,7 +1,5 @@
 import { useAIActivity } from '../features/ai/useAIActivity';
 import { eventError } from '../lib/errors.ts';
-import { connectionStateLabel } from '../i18n/connectionState';
-import { currentLocale } from '../i18n/index.ts';
 import { useMessageState } from '../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -149,17 +147,15 @@ export default function useWorkbenchState() {
   const focusedWorkspace = useRef(current);
   focusedWorkspace.current = current;
   const localLabels = localTerminalLabels(workspaces);
-  /* oxlint-disable react/exhaustive-deps -- Locale invalidates connection-state labels read through the shared translation helper. */
   const connectionSessions = useMemo(() => {
     const sessions = new Map<string, string[]>();
     for (const workspace of workspaces) {
       const states = sessions.get(workspace.connectionID) || [];
-      states.push(connectionStateLabel(workspace.state || 'connecting'));
+      states.push(workspace.state || 'connecting');
       sessions.set(workspace.connectionID, states);
     }
     return Object.fromEntries(sessions);
-  }, [workspaces, currentLocale()]);
-  /* oxlint-enable react/exhaustive-deps */
+  }, [workspaces]);
   const rdpGateways = workspaces
     .filter((workspace) => workspace.ssh && workspace.sessionID && workspace.state === 'connected')
     .map((workspace) => ({ id: workspace.sessionID!, name: workspace.name }));

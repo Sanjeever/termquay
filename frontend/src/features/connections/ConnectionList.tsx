@@ -1,6 +1,7 @@
 import { t as translate } from '../../i18n/index.ts';
+import { connectionStateLabel } from '../../i18n/connectionState';
 import Tooltip from '../../components/Tooltip';
-import { Star } from 'lucide-react';
+import { Columns3, Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   DropdownTrigger,
@@ -15,6 +16,22 @@ import { type CatalogSort } from './catalog';
 import ConnectionLatency from './ConnectionLatency';
 import type { ConnectionCatalogViews } from './useConnectionCatalog';
 import { catalogColumns } from './useCatalogColumns';
+
+function WorkspaceStates({ states }: { states?: string[] }) {
+  if (!states?.length) return <span aria-hidden="true">—</span>;
+  const counts = new Map<string, number>();
+  for (const state of states) counts.set(state, (counts.get(state) ?? 0) + 1);
+  return (
+    <>
+      {Array.from(counts, ([state, count]) => (
+        <span key={state} data-state={state}>
+          {connectionStateLabel(state)}
+          {states.length > 1 && ` ×${count}`}
+        </span>
+      ))}
+    </>
+  );
+}
 
 export default function ConnectionList({
   preferences,
@@ -141,7 +158,7 @@ export default function ConnectionList({
           <Popover placement="bottom-end">
             <PopoverTrigger>
               <button className="icon-button" aria-label={translate('connections:columns')}>
-                <Icon name="settings" width="15" />
+                <Columns3 size={15} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </PopoverTrigger>
             <PopoverContent
@@ -269,7 +286,7 @@ export default function ConnectionList({
                   }
                 }}
               />
-              <Icon name={c.protocol === 'rdp' ? 'desktop' : 'terminal'} width="16" />
+              <Icon name={c.protocol === 'rdp' ? 'desktop' : 'console'} width="17" />
               <strong>
                 {preferences[c.id]?.favorite && (
                   <Star
@@ -334,19 +351,7 @@ export default function ConnectionList({
               )}
               {!columns.status?.hidden && (
                 <small className="connection-session-state">
-                  {sessions[c.id]?.length ? (
-                    <span>
-                      {[...new Set(sessions[c.id])]
-                        .map((state) =>
-                          sessions[c.id].length === 1
-                            ? state
-                            : `${state} ×${sessions[c.id].filter((s) => s === state).length}`,
-                        )
-                        .join(' / ')}
-                    </span>
-                  ) : (
-                    <span aria-hidden="true">—</span>
-                  )}
+                  <WorkspaceStates states={sessions[c.id]} />
                 </small>
               )}
             </div>

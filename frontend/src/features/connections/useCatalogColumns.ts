@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 
 export const catalogColumns = [
-  { id: 'name', label: 'connections:name', width: 130, weight: 1.4 },
+  { id: 'name', label: 'connections:name', width: 130, weight: 1.05 },
   { id: 'address', label: 'connections:address', width: 146, weight: 1 },
   { id: 'port', label: 'connections:port', width: 52, weight: 0 },
   { id: 'username', label: 'connections:username', width: 64, weight: 0.55 },

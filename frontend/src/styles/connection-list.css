@@ -60,11 +60,12 @@
   top: 0;
   z-index: 2;
   align-items: center;
-  min-height: var(--control-height);
+  min-height: 36px;
   color: var(--color-muted);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   font-size: 12px;
+  font-weight: 500;
 }
 .catalog-column-sort {
   display: inline-flex;
@@ -133,13 +134,18 @@
   }
 }
 .connection-list {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   overflow: auto;
-  scrollbar-gutter: stable;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-menu);
+  scroll-padding-top: 36px;
+  margin-bottom: 12px;
 }
 .connection-list:not(:has(.connection-row)) {
   flex: 0 0 0;
+  border: 0;
+  margin: 0;
   visibility: hidden;
 }
 .connection-catalog > .sidebar-empty {
@@ -223,9 +229,11 @@
 }
 .connection-row {
   align-items: center;
-  min-height: var(--row-height);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 64%, transparent);
+  min-height: 44px;
   transition: background-color var(--motion-fast) ease;
+}
+.connection-row + .connection-row {
+  border-top: 1px solid var(--color-border);
 }
 .catalog-row-actions {
   display: flex;
@@ -249,12 +257,21 @@
   display: none;
 }
 .catalog-row-actions .catalog-connect {
-  min-block-size: 24px;
-  color: var(--color-muted);
-  padding: 3px 6px;
+  justify-content: center;
+  min-width: 60px;
+  color: var(--color-text);
+  font-weight: 500;
+  padding: 3px 5px;
+  border: 1px solid transparent;
 }
 .connection-row:is(:focus-within, :hover, .selected) .catalog-connect {
-  color: var(--color-primary);
+  background: var(--color-control);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-control);
+}
+.connection-row .catalog-connect:enabled:hover {
+  background: var(--color-text);
+  color: var(--color-background);
 }
 .catalog-column-settings {
   gap: 6px;
@@ -300,7 +317,7 @@
   font-size: 12px;
 }
 .connection-name strong {
-  font-weight: 500;
+  font-weight: 550;
   font-size: 13px;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -319,8 +336,37 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.connection-name .connection-session-state:has(> span:not([aria-hidden])) {
+.connection-name .connection-session-state {
+  display: grid;
+  gap: 3px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 6px;
+  line-height: 1.5;
+}
+.connection-session-state [data-state] {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
   color: var(--color-text);
+}
+.connection-session-state [data-state]::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-muted);
+}
+.connection-session-state [data-state='connected']::before {
+  background: var(--color-success);
+}
+.connection-session-state [data-state='connecting']::before {
+  background: var(--color-warning);
+}
+.connection-session-state
+  :is([data-state='failed'], [data-state='timeout'], [data-state='interrupted'])::before {
+  background: var(--color-danger);
 }
 .connection-list-compact :is(.connection-columns, .connection-row) {
   min-inline-size: 0;
@@ -329,41 +375,55 @@
 .connection-list-compact :is(.latency-heading, .connection-latency),
 .connection-list-compact
   .connection-name-columns
-  > :not(
-    :first-child,
-    .connection-name-heading,
-    .connection-address-heading,
-    .connection-state-heading
-  ),
+  > :not(:first-child, .connection-name-heading, .connection-state-heading),
 .connection-list-compact
   .connection-name
   > :is(.connection-port, .connection-user, .connection-protocol) {
   display: none;
 }
 .connection-list-compact :is(.connection-name, .connection-name-columns) {
-  grid-template-columns: 18px minmax(0, 1fr) minmax(0, 1.25fr) minmax(74px, 18%);
+  grid-template-columns: 18px minmax(0, 1fr) minmax(95px, 22%);
   column-gap: 8px;
 }
+.connection-list-compact .connection-name {
+  padding-block: 6px;
+  row-gap: 0;
+}
+.connection-list-compact .connection-name > svg {
+  grid-row: 1 / 3;
+}
+.connection-list-compact .connection-address-text {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: 11px;
+}
+.connection-list-compact .connection-copy-address {
+  height: 20px;
+}
 .connection-list-compact :is(.connection-session-state, .connection-state-heading) {
-  grid-column: 4;
+  grid-column: 3;
+  grid-row: 1 / 3;
 }
 @media (hover: none) {
   .connection-name .connection-copy-address {
     opacity: 1;
   }
 }
-@container (max-width: 470px) {
+@container (max-width: 420px) {
   .connection-list-compact :is(.connection-name, .connection-name-columns) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding-inline: 5px;
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 8px;
   }
-  .connection-list-compact :is(.connection-session-state, .connection-state-heading) {
-    grid-column: 2;
-  }
-  .connection-list-compact .connection-name :is(.connection-address-text, svg),
   .connection-list-compact
-    .connection-name-columns
-    > :is(:first-child, .connection-address-heading) {
+    .connection-name
+    :is(.connection-session-state, .connection-address-text) {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 0;
+  }
+  .connection-list-compact .connection-name > svg,
+  .connection-list-compact .connection-session-state:has([aria-hidden]),
+  .connection-list-compact .connection-name-columns > :is(:first-child, .connection-state-heading) {
     display: none;
   }
 }
@@ -394,12 +454,19 @@
 .connection-environment.development {
   color: var(--color-primary);
 }
-.connection-session-state {
-  display: block;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  padding-block: 6px;
-  line-height: 1.5;
+.connection-name .connection-environment {
+  display: inline-block;
+  line-height: 18px;
+  vertical-align: 1px;
+  padding-inline: 6px;
+  background: var(--color-selection-muted);
+  color: var(--color-muted);
+  border-radius: 4px;
+  font-weight: 450;
+}
+.connection-name .connection-environment.production {
+  color: var(--color-warning);
+  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
 }
 .row-menu {
   opacity: 0;
