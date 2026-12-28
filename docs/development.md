@@ -238,7 +238,7 @@ Type `/` to browse commands such as `/model`, `/thinking`, `/mode`, `/new` and `
 
 In **Settings → AI assistant**, save a default provider and optionally add named profiles with separate endpoints, models and keys. Choose a saved model profile in the composer. A reasoning effort override applies to the next turn and resets after sending. The next turn sends conversation context to that provider. Set reasoning effort only for compatible Chat Completions or Responses models. Approval policy applies across profiles.
 
-The assistant opens in **Agent** mode. It can query the current host and propose file edits. Review each command and its interpreter before approving it. Choose **Ask** to use the conversation and explicit attachments without querying the host.
+The assistant opens in **Agent** mode. In an empty conversation, choose a suggested question to fill the draft. Edit it before sending. The assistant can query the current host and propose file edits. Review each command and its interpreter before approving it. Choose **Ask** to use the conversation and explicit attachments without querying the host.
 
 The conversation follows new output. Scroll up to pause. Scroll to the bottom or click the down arrow to resume.
 

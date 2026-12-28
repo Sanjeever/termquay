@@ -3,7 +3,7 @@ import { t as translate } from '../../i18n/index.ts';
 import Icon from '../../components/Icon';
 import AIHistory from './AIHistory';
 import AILibraryDialog from './AILibraryDialog';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, History, MessageSquarePlus, Sparkles } from 'lucide-react';
 import AssistantTranscript from './AssistantTranscript';
 import AssistantComposer from './AssistantComposer';
 
@@ -27,7 +27,10 @@ export default function AIPanel(props: Parameters<typeof useAssistantPanel>[0]) 
   return (
     <section className="ai-panel" aria-label={translate('ai:aIAssistant')}>
       <header className="ai-panel-header">
-        <strong>{translate('ai:aIAssistant')}</strong>
+        <strong>
+          <Sparkles size={15} aria-hidden="true" />
+          {translate('ai:aIAssistant')}
+        </strong>
         <div>
           <button
             className="icon-button"
@@ -40,22 +43,25 @@ export default function AIPanel(props: Parameters<typeof useAssistantPanel>[0]) 
           <button
             className="icon-button"
             aria-label={translate('ai:newConversation')}
+            title={translate('ai:newConversation')}
             disabled={ai.busy || ai.loading}
             onClick={() => void newConversation()}
           >
-            <Icon name="plus" width="15" />
+            <MessageSquarePlus size={15} aria-hidden="true" />
           </button>
           <button
             className="icon-button"
             aria-label={translate('ai:conversationHistory')}
+            title={translate('ai:conversationHistory')}
             aria-pressed={history}
             onClick={() => setHistory((value) => !value)}
           >
-            <Icon name="list" width="15" />
+            <History size={15} aria-hidden="true" />
           </button>
           <button
             className="icon-button"
             aria-label={translate('ai:collapseAIAssistant')}
+            title={translate('ai:collapseAIAssistant')}
             onClick={onClose}
           >
             <Icon name="close" width="15" />

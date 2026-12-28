@@ -9,6 +9,30 @@ async function openAssistant(page: Page, language = 'en') {
   return turns;
 }
 
+test('an assistant starter fills an editable draft without sending a turn', async ({ page }) => {
+  const turns: unknown[] = [];
+  await sshWorkflow(page, 'en', false, false, false, turns);
+  await page.route('**/wails/runtime*', (route) => {
+    if (route.request().postDataJSON()?.args?.methodID !== 2699538183) return route.fallback();
+    return route.fulfill({
+      json: {
+        current_target: 'alpha',
+        conversation: { id: 'conversation', target: 'alpha' },
+        messages: [],
+      },
+    });
+  });
+  await page.locator('[data-workspace-tool="ai"]').click();
+  const prompt = 'How much disk space is available?';
+  await page.getByRole('button', { name: prompt }).click();
+  const input = page.locator('.ai-composer textarea');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(prompt);
+  await input.fill('Check only the root filesystem');
+  await expect(page.getByRole('button', { name: prompt })).toHaveCount(0);
+  expect(turns).toEqual([]);
+});
+
 test('assistant defaults to Agent and scopes automatic approval to the SSH instance', async ({
   page,
 }) => {

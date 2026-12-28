@@ -3,7 +3,7 @@ import type useAssistantPanel from './useAssistantPanel';
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { Activity, ArrowDown, ArrowUpRight, HardDrive, Network, Sparkles } from 'lucide-react';
 import Tooltip from '../../components/Tooltip';
 import AIConversation, { ReasoningSummary } from './AIConversation';
 import AIToolCall from './AIToolCall';
@@ -82,6 +82,20 @@ export default function AssistantTranscript({
   } = model;
 
   const content = useRef<HTMLDivElement>(null);
+  const showStarters =
+    model.mode === 'agent' &&
+    !model.running &&
+    !ai.loading &&
+    !ai.busy &&
+    !ai.error &&
+    !ai.browsing &&
+    !targetChanged &&
+    !messages.length &&
+    !model.text &&
+    !model.references.length &&
+    !model.attaching &&
+    !model.completion.open &&
+    !!model.selected;
   useLayoutEffect(() => {
     const host = transcript.current;
     if (!visible || !following || ai.browsing || !host || !content.current) return;
@@ -144,6 +158,30 @@ export default function AssistantTranscript({
           }}
         >
           <div ref={content} className="flow-root">
+            {showStarters && (
+              <div className="ai-starters">
+                {(
+                  [
+                    [Activity, translate('ai:starterProcesses')],
+                    [HardDrive, translate('ai:starterDisk')],
+                    [Network, translate('ai:starterPorts')],
+                  ] as const
+                ).map(([Glyph, prompt]) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    onClick={() => {
+                      model.setText(prompt);
+                      model.input.current?.focus();
+                    }}
+                  >
+                    <Glyph size={16} aria-hidden="true" />
+                    {prompt}
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            )}
             {ai.page?.has_more && (
               <button
                 className="session-tool"
@@ -184,7 +222,10 @@ export default function AssistantTranscript({
             )}
             {!ai.browsing && ai.run?.live_text && (
               <article className="ai-message assistant">
-                <div className="ai-message-role">{translate('ai:assistant')}</div>
+                <div className="ai-message-role">
+                  <Sparkles size={13} aria-hidden="true" />
+                  {translate('ai:assistant')}
+                </div>
                 <div className="ai-stream-text">{ai.run.live_text}</div>
               </article>
             )}
@@ -212,7 +253,7 @@ export default function AssistantTranscript({
           onDecide={(approved, answer) => void ai.decide(approved, answer)}
         />
       )}
-      <AIRequestStatus run={ai.run} visible={visible} />
+      {(!pending || pendingInPage) && <AIRequestStatus run={ai.run} visible={visible} />}
       {ai.run && (ai.run.input_tokens > 0 || ai.run.output_tokens > 0) && (
         <div className="ai-status">
           {(ai.run.input_tokens > 0 || ai.run.output_tokens > 0) &&

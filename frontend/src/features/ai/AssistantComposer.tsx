@@ -291,7 +291,7 @@ export default function AssistantComposer({
                 (targetChanged && !acceptTarget)
               }
             >
-              <ArrowUp size={14} aria-hidden />
+              <ArrowUp size={17} aria-hidden />
             </Button>
           )}
         </div>

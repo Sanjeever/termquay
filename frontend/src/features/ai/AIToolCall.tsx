@@ -2,6 +2,7 @@ import { eventError, errorMessage } from '../../lib/errors.ts';
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import type { EditProposal } from './AIContext';
 import { Button } from '../../components/ui';
 import type { ToolCall } from '../../../bindings/github.com/Sanjeever/termquay/internal/ai/models';
@@ -204,6 +205,7 @@ export default function AIToolCall({
     >
       <details open={pending || (!!result && result.state !== 'complete') || undefined}>
         <summary>
+          <ChevronRight size={14} aria-hidden="true" />
           <span>{names[call.name] || call.name}</span>
           {!!result?.elapsed_ms && (
             <span className="ai-duration">
