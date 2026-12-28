@@ -1,40 +1,40 @@
 :root {
-  --color-background: #222222;
-  --color-surface: #222222;
-  --color-elevated: #2b2b2b;
-  --color-control: #2d2d2c;
-  --color-hover: #323230;
-  --color-border: #30302f;
-  --color-border-strong: #50504b;
-  --color-text: #d1cec5;
-  --color-muted: #a09e96;
-  --color-primary: #83bea4;
-  --color-selected: #33493f;
-  --color-selection-muted: #ffffff0d;
-  --color-success: #79c99e;
-  --color-warning: #e9b872;
-  --color-danger: #f48b91;
-  --color-material: #222222fa;
+  --color-background: #0a0a0a;
+  --color-surface: #111111;
+  --color-elevated: #191919;
+  --color-control: #171717;
+  --color-hover: #242424;
+  --color-border: #292929;
+  --color-border-strong: #404040;
+  --color-text: #ededed;
+  --color-muted: #a1a1a1;
+  --color-primary: #70b8ff;
+  --color-selected: #102a43;
+  --color-selection-muted: #ffffff10;
+  --color-success: #62c28b;
+  --color-warning: #ffb224;
+  --color-danger: #ff8085;
+  --color-material: #111111fa;
   --scrollbar-thumb: #ffffff55;
   --scrollbar-thumb-hover: #ffffff80;
   --scrollbar-thumb-active: #ffffffa0;
-  --shadow-control: 0 1px 1px #00000012;
-  --shadow-floating: 0 8px 24px #00000038, 0 2px 5px #00000024;
+  --shadow-control: 0 1px 2px #0003, inset 0 1px #ffffff08;
+  --shadow-floating: 0 12px 32px #0006, 0 2px 6px #0004;
   --font-mono:
     'Geist Mono Variable', 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono',
     'Microsoft YaHei', monospace;
-  --radius: 4px;
-  --radius-menu: 5px;
-  --radius-dialog: 7px;
+  --radius: 6px;
+  --radius-menu: 8px;
+  --radius-dialog: 12px;
   --control-height: 30px;
   --compact-control-height: 26px;
   --workspace-toolbar-height: 32px;
   --row-height: 32px;
-  --motion-fast: 80ms;
-  --motion-normal: 100ms;
-  --motion-panel: 140ms;
-  --motion-dialog: 150ms;
-  --ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --motion-fast: 100ms;
+  --motion-normal: 140ms;
+  --motion-panel: 160ms;
+  --motion-dialog: 180ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
   --font-ui:
     'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei UI',
@@ -47,26 +47,26 @@
 }
 
 :root.light {
-  --color-background: #faf9f6;
-  --color-surface: #f5f4f0;
+  --color-background: #ffffff;
+  --color-surface: #fafafa;
   --color-elevated: #ffffff;
   --color-control: #ffffff;
-  --color-hover: #e9e7e1;
-  --color-border: #e2dfd7;
-  --color-border-strong: #bdbab2;
-  --color-text: #282723;
-  --color-muted: #6e6b64;
-  --color-primary: #26725d;
-  --color-selected: #d9ece5;
-  --color-selection-muted: #00000006;
-  --color-success: #237747;
-  --color-warning: #956000;
-  --color-danger: #bd3542;
-  --color-material: #f5f4f0fa;
+  --color-hover: #f2f2f2;
+  --color-border: #eaeaea;
+  --color-border-strong: #d6d6d6;
+  --color-text: #171717;
+  --color-muted: #666666;
+  --color-primary: #0068d6;
+  --color-selected: #ebf5ff;
+  --color-selection-muted: #0000000a;
+  --color-success: #087a45;
+  --color-warning: #985200;
+  --color-danger: #c52233;
+  --color-material: #fafafafa;
   --scrollbar-thumb: #00000066;
   --scrollbar-thumb-hover: #00000088;
   --scrollbar-thumb-active: #000000a6;
-  --shadow-control: 0 1px 2px #00000009;
-  --shadow-floating: 0 12px 36px #00000016, 0 2px 8px #0000000d;
+  --shadow-control: 0 1px 2px #0000000a;
+  --shadow-floating: 0 12px 32px #00000012, 0 2px 6px #0000000a;
   color-scheme: light;
 }

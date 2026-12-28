@@ -14,8 +14,8 @@ test('Slate drops obsolete overrides and keeps font selections', () => {
   const migrated = parseAppearance(JSON.stringify(legacy));
   assert.deepEqual(migrated, { ...defaultAppearance, uiFont: 'system' });
   assert.match(monospaceFont(migrated), /Geist Mono/);
-  assert.equal(terminalTheme('theme', true).background, '#222222');
-  assert.equal(terminalTheme('theme', false).background, '#faf9f6');
+  assert.equal(terminalTheme('theme', true).background, '#0a0a0a');
+  assert.equal(terminalTheme('theme', false).background, '#ffffff');
   assert.equal(terminalTheme('dark', false).background, '#101113');
 });
 

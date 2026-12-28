@@ -7,6 +7,13 @@
 .ui-button--solid {
   border-color: var(--color-border-strong);
   background: var(--color-control);
+  box-shadow: var(--shadow-control);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ui-button:is(.ui-button--solid, .ui-button--bordered):enabled:active {
+    box-shadow: none;
+    scale: 0.98;
+  }
 }
 .ui-button--flat {
   background: var(--color-selection-muted);
@@ -45,6 +52,7 @@
   color: var(--color-danger);
 }
 .ui-field__control {
+  box-shadow: var(--shadow-control);
   height: var(--control-height);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
@@ -66,7 +74,7 @@
 }
 .ui-field__control:not([data-disabled]):focus-within {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 16%, transparent);
 }
 .ui-field__control[data-invalid]:not([data-disabled]) {
   border-color: var(--color-danger);
