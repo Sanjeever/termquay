@@ -1,5 +1,6 @@
 import { t as translate } from '../../i18n/index.ts';
 import Tooltip from '../../components/Tooltip';
+import { FolderMinus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { DropdownTrigger, DropdownMenu, DropdownItem } from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
@@ -178,7 +179,7 @@ export default function ConnectionGroups({
             aria-current={!group && view === value ? 'page' : undefined}
             onClick={() => scope(value)}
           >
-            <ScopeIcon size={15} strokeWidth={1.7} aria-hidden="true" />
+            <ScopeIcon size={16} strokeWidth={1.75} aria-hidden="true" />
             {label} <span>{count}</span>
           </button>
         ))}
@@ -203,8 +204,10 @@ export default function ConnectionGroups({
         {tree('')}
         <button
           className={`group-filter ${group === 'ungrouped' ? 'selected' : ''}`}
+          aria-current={group === 'ungrouped' ? 'page' : undefined}
           onClick={() => scope('all', 'ungrouped')}
         >
+          <FolderMinus size={15} strokeWidth={1.7} aria-hidden="true" />
           {translate('connections:ungrouped')}
         </button>
       </div>

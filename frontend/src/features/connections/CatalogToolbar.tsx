@@ -1,6 +1,5 @@
 import Modal from '../../components/Modal';
 import { t as translate, currentLocale } from '../../i18n/index.ts';
-import Tooltip from '../../components/Tooltip';
 import SelectControl from '../../components/SelectControl';
 import { useEffect, useState } from 'react';
 import {
@@ -10,9 +9,6 @@ import {
 import type { ConnectionFilter } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import {
   Button,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
   Input,
   ModalContent,
   ModalHeader,
@@ -21,17 +17,14 @@ import {
   PopoverTrigger,
   PopoverContent,
 } from '../../components/ui';
-import { Dropdown, Popover } from '../../components/Popover';
+import { Popover } from '../../components/Popover';
 import Icon from '../../components/Icon';
 import type { ConnectionCatalogViews } from './useConnectionCatalog';
 
 export default function CatalogToolbar({
   preferences,
-  onNew,
-  busy,
   loading,
   loadError,
-  localTerminalAction,
   demo,
   search,
   setSearch,
@@ -45,7 +38,6 @@ export default function CatalogToolbar({
   group,
   error,
   setError,
-  setImportOpen,
   clearFilters,
   scope,
 }: ConnectionCatalogViews['catalogToolbar']) {
@@ -203,39 +195,6 @@ export default function CatalogToolbar({
               )}
             </PopoverContent>
           </Popover>
-        </div>
-        <Button size="sm" variant="light" isDisabled={busy || demo} onPress={() => onNew(true)}>
-          {translate('connections:quickConnect')}
-        </Button>
-        <div className="catalog-create">
-          {localTerminalAction}
-          <Button size="sm" color="primary" isDisabled={busy || demo} onPress={() => onNew(false)}>
-            <Icon name="plus" width="14" />
-            {translate('connections:newConnection')}
-          </Button>
-          <Dropdown>
-            <DropdownTrigger>
-              <Tooltip content={translate('connections:importConnections')}>
-                <button
-                  className="icon-button"
-                  disabled={busy || demo}
-                  aria-label={translate('connections:importConnections')}
-                >
-                  <Icon name="chevron" width="13" style={{ transform: 'rotate(90deg)' }} />
-                </button>
-              </Tooltip>
-            </DropdownTrigger>
-            <DropdownMenu
-              aria-label={translate('connections:importConnections')}
-              items={[{ id: 'import', name: translate('connections:importConnections') }]}
-              onAction={(key) => {
-                if (demo) return;
-                if (key === 'import') setImportOpen(true);
-              }}
-            >
-              {(item) => <DropdownItem key={item.id}>{item.name}</DropdownItem>}
-            </DropdownMenu>
-          </Dropdown>
         </div>
       </div>
       {(environment || tag || protocol !== 'all') && (

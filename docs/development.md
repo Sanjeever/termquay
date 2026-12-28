@@ -192,6 +192,8 @@ Markdown files open with source and preview side by side. A narrow pane stacks t
 
 Middle-click a workspace or terminal/file tab to close it without first selecting it. Local split-pane headers support the same action. Unsaved-file and running-local-terminal confirmations still apply, and closing remains disabled while the existing save, restore or busy state blocks it. The monitor-shaped **Connection center** button in the activity bar opens the connection sidebar in SSH and local workspaces. Use **Connection center** in the sidebar to manage groups, saved filters and columns. The two views share the query, order and selection.
 
+In an empty connection center, choose **New connection** or **Import connections** in the middle of the page. Once you save a connection, both actions move to the header. **Quick connect** opens a temporary connection form.
+
 Choose **Open workspaces** in the connection center to list saved connections with open workspaces, including disconnected ones. You can search and filter this view, but you cannot save its filters. In the wide catalog, a separate status column shows workspace states and counts.
 
 Use **Connect** in a catalog row to open or locate its workspace. Usernames appear alongside host addresses by default. Use the header settings to show a separate username column or resize columns on this device. A narrow catalog combines the enabled address fields beneath the connection name and keeps **Connect** visible. Use the list menu to sort by individual fields. The address action copies the host name or IP and preserves selection. TCP latency refreshes in the wide catalog and sidebar. The status bar shows the probe for the active saved connection.
