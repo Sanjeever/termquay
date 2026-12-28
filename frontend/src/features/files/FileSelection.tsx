@@ -3,6 +3,7 @@ import { errorMessage, eventError } from '../../lib/errors.ts';
 import { DropdownTrigger, DropdownMenu, DropdownItem } from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
 import Icon from '../../components/Icon';
+import Tooltip from '../../components/Tooltip';
 import type { FileBrowserViews } from './useFileBrowser';
 
 export default function FileSelection({
@@ -34,20 +35,28 @@ export default function FileSelection({
           />
           {selectedEntries.length} {translate('files:items')}
         </label>
-        <button
-          disabled={
-            working || clipboardBusy || !!demoDirectories || !selectedEntries.every(copyable)
-          }
-          onClick={() => void fileClipboard(true)}
-        >
-          {translate('files:copy')}
-        </button>
-        <button
-          disabled={working || !!demoDirectories || !selectedEntries.every(regular)}
-          onClick={() => batchAction('download')}
-        >
-          {translate('files:download')}
-        </button>
+        <Tooltip content={translate('files:copy')}>
+          <button
+            className="icon-button"
+            aria-label={translate('files:copy')}
+            disabled={
+              working || clipboardBusy || !!demoDirectories || !selectedEntries.every(copyable)
+            }
+            onClick={() => void fileClipboard(true)}
+          >
+            <Icon name="copy" width="15" />
+          </button>
+        </Tooltip>
+        <Tooltip content={translate('files:download')}>
+          <button
+            className="icon-button"
+            aria-label={translate('files:download')}
+            disabled={working || !!demoDirectories || !selectedEntries.every(regular)}
+            onClick={() => batchAction('download')}
+          >
+            <Icon name="download" width="15" />
+          </button>
+        </Tooltip>
         <Dropdown>
           <DropdownTrigger>
             <button className="icon-button" aria-label={translate('files:selectedFileActions')}>
@@ -71,6 +80,15 @@ export default function FileSelection({
             </DropdownItem>
           </DropdownMenu>
         </Dropdown>
+        <Tooltip content={translate('files:clearSelection')}>
+          <button
+            className="icon-button"
+            aria-label={translate('files:clearSelection')}
+            onClick={() => setSelection([])}
+          >
+            <Icon name="close" width="15" />
+          </button>
+        </Tooltip>
       </div>
       {!!results.length && (
         <details className="file-results" open>

@@ -1,6 +1,10 @@
 import { t as translate } from '../../i18n/index.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import ErrorNotice from '../../components/ErrorNotice';
+import Icon from '../../components/Icon';
+import Tooltip from '../../components/Tooltip';
+import { Input } from '../../components/ui';
+import { FileSearch } from 'lucide-react';
 import FilePanelHeader from './FilePanelHeader';
 import DirectoryToolbar from './DirectoryToolbar';
 import FileList from './FileList';
@@ -24,6 +28,8 @@ export default function FileBrowser(props: FileBrowserProps) {
     setError,
     directoryFailure,
     load,
+    filterButton,
+    focusEntry,
     filterOpen,
     filter,
     setFilter,
@@ -94,33 +100,53 @@ export default function FileBrowser(props: FileBrowserProps) {
           </button>
         </ErrorNotice>
       )}
-      <div className="file-filters" hidden={!filterOpen && !filter}>
-        <input
-          aria-label={translate(
-            listView
-              ? 'files:filterCurrentDirectory'
-              : 'files:filterFileNamesInExpandedDirectories',
-          )}
-          placeholder={translate(
-            listView ? 'files:filterCurrentDirectory' : 'files:filterExpandedDirectories',
-          )}
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
-              setFilter('');
-              setFilterOpen(false);
-            }
-          }}
-        />
-        <button
-          className="session-tool"
-          disabled={!directory || !!demoDirectories || !onOpenFile}
-          onClick={() => setSearchOpen(true)}
-        >
-          {translate('files:recursiveSearch')}
-        </button>
-      </div>
+      {filterOpen && (
+        <div className="file-filters">
+          <Input
+            autoFocus
+            isClearable
+            startContent={<Icon name="search" width="14" />}
+            onClear={() => setFilter('')}
+            aria-label={translate(
+              listView
+                ? 'files:filterCurrentDirectory'
+                : 'files:filterFileNamesInExpandedDirectories',
+            )}
+            placeholder={translate(
+              listView ? 'files:filterCurrentDirectory' : 'files:filterExpandedDirectories',
+            )}
+            value={filter}
+            onValueChange={setFilter}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                setFilter('');
+                setFilterOpen(false);
+                filterButton.current?.focus();
+              } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                const query = filter.trim().toLowerCase();
+                const first = visibleEntries.find((entry) =>
+                  entry.name.toLowerCase().includes(query),
+                );
+                if (first) focusEntry(first.path);
+              }
+            }}
+          />
+          <Tooltip content={translate('files:recursiveSearch')}>
+            <button
+              className="icon-button"
+              aria-label={translate('files:recursiveSearch')}
+              disabled={!directory || !!demoDirectories || !onOpenFile}
+              onClick={() => setSearchOpen(true)}
+            >
+              <FileSearch size={16} aria-hidden="true" />
+            </button>
+          </Tooltip>
+        </div>
+      )}
       {(loading || root?.loading) && (
         <p className="muted" role="status">
           {translate('files:reading')}
@@ -162,7 +188,7 @@ export default function FileBrowser(props: FileBrowserProps) {
       <FileList {...fileList} />
       <FileSelection {...fileSelection} />
       {root?.entries && !root.loading && !loading && !error && visibleEntries.length === 0 && (
-        <p className="sidebar-empty">
+        <p className="sidebar-empty file-panel__empty">
           {root.entries.length === 0
             ? translate('files:emptyDirectory')
             : filter

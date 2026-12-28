@@ -207,9 +207,7 @@ export default function useDirectoryNavigation({
     navigationFailure || (root?.error ? { path: listingPath, message: root.error } : undefined);
   function focusEntry(path: string) {
     setSelected(path);
-    requestAnimationFrame(() =>
-      list.current?.querySelector<HTMLElement>(`[data-tree-path="${CSS.escape(path)}"]`)?.focus(),
-    );
+    list.current?.querySelector<HTMLElement>(`[data-tree-path="${CSS.escape(path)}"]`)?.focus();
   }
   function toggle(path: string) {
     setError('');

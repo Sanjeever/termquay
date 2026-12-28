@@ -25,9 +25,9 @@ export default function FilePanelHeader({
   setError,
   setAction,
   working,
-  filter,
+  filterButton,
   filterOpen,
-  setFilterOpen,
+  toggleFilter,
   sort,
   setSort,
   descending,
@@ -101,12 +101,13 @@ export default function FilePanelHeader({
         </Dropdown>
         <Tooltip content={translate('files:filterFiles')}>
           <button
+            ref={filterButton}
             className="icon-button"
             aria-label={translate('files:filterFiles')}
-            aria-pressed={filterOpen || !!filter}
-            onClick={() => setFilterOpen((value) => !value)}
+            aria-expanded={filterOpen}
+            onClick={toggleFilter}
           >
-            <Icon name="search" width="15" />
+            <Icon name="filter" width="16" />
           </button>
         </Tooltip>
         <Dropdown

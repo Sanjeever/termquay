@@ -202,6 +202,8 @@ Use **Connect** in a catalog row to open or locate its workspace. Usernames appe
 
 Connection progress and errors appear on the matching catalog row or workspace. From the row, cancel a pending connection, open diagnostics, or retry a failed saved SSH connection. TCP probe results describe the route measurement. The workspace state shows whether a session is connected.
 
+Choose **Filter files** to match names in expanded folders or the current directory list. Press Down Arrow to focus the first match. Escape in the filter field or a second click on **Filter files** clears the filter and closes it. **Recursive search** opens a separate search by name or content.
+
 **Follow terminal directory** uses reports from the active terminal. If the panel is waiting for a report, use **Enable directory reporting** to set up the current shell. See [directory following](development.zh-CN.md#远端文件与传输).
 
 Use **Quick input** to edit a command draft or add a reviewed snippet. Insert at an empty shell prompt, then press Enter to run. Multiline drafts open a preview and require active bracketed paste. Cancellation or an unavailable paste mode keeps the draft.

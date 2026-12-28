@@ -1,6 +1,6 @@
 import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useImperativeHandle, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import type { Entry } from '../../../bindings/github.com/Sanjeever/termquay/internal/files/models';
 import useDirectoryNavigation from './useDirectoryNavigation';
 import useFileOperations from './useFileOperations';
@@ -65,6 +65,7 @@ export default function useFileBrowser({
   const [folderUploadOpen, setFolderUploadOpen] = useState(false);
   const [logPath, setLogPath] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const filterButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!visible) setSearchOpen(false);
   }, [visible]);
@@ -254,6 +255,8 @@ export default function useFileBrowser({
     setError,
     directoryFailure,
     load,
+    filterButton,
+    focusEntry,
     filterOpen,
     filter,
     setFilter,
@@ -288,9 +291,12 @@ export default function useFileBrowser({
       setError,
       setAction,
       working,
-      filter,
+      filterButton,
       filterOpen,
-      setFilterOpen,
+      toggleFilter() {
+        if (filterOpen) setFilter('');
+        setFilterOpen(!filterOpen);
+      },
       sort,
       setSort,
       descending,

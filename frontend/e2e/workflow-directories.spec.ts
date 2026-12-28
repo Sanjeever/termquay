@@ -1,6 +1,34 @@
 import { expect, test } from '@playwright/test';
 import { sshWorkflow } from './ssh-workflow';
 
+test('filtering files focuses matches and closing the filter restores the tree', async ({
+  page,
+}) => {
+  await sshWorkflow(page);
+  const toggle = page.getByRole('button', { name: 'Filter files', exact: true });
+  const filter = page.getByRole('textbox', { name: 'Filter file names in expanded directories' });
+  const file = page.locator('[data-tree-path="/release.conf"]');
+  await toggle.click();
+  await expect(filter).toBeFocused();
+  await filter.fill('release');
+  await filter.press('ArrowDown');
+  await page.keyboard.press('Space');
+  await expect(file).toBeFocused();
+  await expect(file).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('button', { name: 'Clear selection' }).click();
+  await expect(file).toHaveAttribute('aria-selected', 'false');
+  await filter.fill('no-such-file');
+  await expect(file).toHaveCount(0);
+  await filter.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(file).toBeVisible();
+  await toggle.click();
+  await filter.fill('no-such-file');
+  await toggle.click();
+  await expect(filter).toBeHidden();
+  await expect(file).toBeVisible();
+});
+
 test('file refresh keeps the selected directory and reads its branch without reading root', async ({
   page,
 }) => {

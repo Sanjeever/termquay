@@ -56,7 +56,7 @@ export default function DirectoryToolbar({
             disabled={loading || history.index >= history.paths.length - 1}
             onClick={() => void browse(history.paths[history.index + 1], history.index + 1)}
           >
-            <Icon name="back" width="15" style={{ transform: 'rotate(180deg)' }} />
+            <Icon name="chevron" width="15" />
           </button>
         </Tooltip>
         <Tooltip content={translate('files:parentDirectory')}>
@@ -132,7 +132,7 @@ export default function DirectoryToolbar({
               void load(directory, undefined, listView);
             }}
           >
-            <Icon name="list" width="15" />
+            <Icon name="list" width="16" />
           </button>
         </Tooltip>
       </div>
@@ -177,7 +177,7 @@ export default function DirectoryToolbar({
               const current = depth === pathParts.length;
               return (
                 <Fragment key={path}>
-                  <span aria-hidden="true">/</span>
+                  <Icon name="chevron" width="11" />
                   <Tooltip content={path}>
                     <button
                       type="button"
