@@ -70,12 +70,7 @@ func (t *Terminal) runCommandRequest(ctx context.Context, command, input, encodi
 	if err := ctx.Err(); err != nil {
 		return CommandResult{ExitCode: -1, Error: err.Error(), ErrorMessage: appmessage.Describe(err)}
 	}
-	t.mu.Lock()
-	if t.commandRequests == nil {
-		t.commandRequests = make(chan struct{}, 4)
-	}
-	slots := t.commandRequests
-	t.mu.Unlock()
+	slots := t.commandSlots()
 	select {
 	case slots <- struct{}{}:
 	default:

@@ -1,4 +1,5 @@
 {
+  "monitorUnsupported": "Monitoring is unavailable in this remote environment",
   "windowsUploadStaging": "Use staged uploads for Windows targets",
   "windowsPath": "Use an absolute Windows drive path",
   "windowsPowerShellRequired": "This operation requires Windows PowerShell",

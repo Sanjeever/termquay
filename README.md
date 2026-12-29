@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Contributing](CONTRIBUTING.md)
 
-TermQuay is an open source desktop workbench for SSH, local terminals and RDP. Organize saved connections without a commercial count limit, edit remote files and inspect Linux hosts from the same workspace.
+TermQuay is an open source desktop workbench for SSH, local terminals and RDP. Organize saved connections without a commercial count limit, edit remote files and inspect Windows and Linux hosts from the same workspace.
 
 Download the macOS, Windows or Linux archive from [GitHub Releases](https://github.com/Sanjeever/termquay/releases). See the [runtime prerequisites](docs/development.md#packaged-desktop) and [recorded verification limits](docs/development.md#verification-and-known-gaps).
 
@@ -27,7 +27,7 @@ Choose **Settings → General → Appearance → Language** to follow the system
 - **[Files and transfers](docs/development.md#remote-files-and-transfers)** — search, batch uploads and downloads, progress, cancellation and explicit resume for eligible single files.
 - **[Remote editing](docs/development.md#editing-and-preview)** — syntax highlighting, search and replace, encodings, line endings and conflict merging. Preview Markdown and common image formats.
 - **[Terminal tools](docs/development.md#terminal-tools)** — snippets, shell completion, tmux, ANSI output logs.
-- **[Linux diagnostics](docs/development.md#monitoring-and-remote-desktop)** — resource trends, processes, systemd services, ports, file and service logs.
+- **[Windows and Linux monitoring](docs/development.md#monitoring-and-remote-desktop)** covers CPU, memory, network, disk activity and storage capacity.
 - **[Docker containers](docs/development.md#docker-containers)** — inspect, open terminals and manage container state over SSH.
 - **[SSH assistant](docs/development.md#ssh-assistant)** — attach workspace evidence, query the current host and review edits and commands. The configured model service receives the conversation and tool results. TermQuay encrypts local history.
 - **[Remote desktop](docs/development.md#embedded-rdp)** — embedded RDP, SSH gateways and the Windows system client.

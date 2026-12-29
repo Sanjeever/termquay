@@ -31,11 +31,33 @@ func (a *AppService) SubscribeMonitor(id string) error {
 		a.mu.Unlock()
 		return nil
 	}
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(p.ctx)
 	a.monitors[id] = cancel
 	a.mu.Unlock()
 	go func() {
 		var previous *monitor.Sample
+		env := t.Environment(ctx)
+		if env.OS != "linux" {
+			err := appmessage.New("backend:monitorUnsupported", "当前远端环境不支持系统监控")
+			if env.OS == "windows" && env.Shell == "powershell" {
+				err = t.WatchPowerShell(ctx, monitor.WindowsScript, func(data []byte) error {
+					sample, parseErr := monitor.ParseWindows(data, time.Now(), previous)
+					if parseErr != nil {
+						return parseErr
+					}
+					if ctx.Err() != nil {
+						return ctx.Err()
+					}
+					application.Get().Event.Emit("monitor:sample", MonitorEvent{ID: id, Sample: &sample})
+					previous = &sample
+					return nil
+				})
+			}
+			if ctx.Err() == nil && err != nil {
+				application.Get().Event.Emit("monitor:sample", MonitorEvent{ID: id, Error: err.Error(), ErrorMessage: appmessage.Describe(err)})
+			}
+			return
+		}
 		var fileSystems *monitor.FileSystemSample
 		for {
 			select {

@@ -23,6 +23,12 @@ type Counter struct {
 	WriteRate *float64 `json:"write_rate"`
 }
 type Sample struct {
+	// SystemDrive identifies the Windows OS volume.
+	SystemDrive string `json:"system_drive,omitempty"`
+	// Uptime is elapsed seconds since Windows boot.
+	Uptime *uint64 `json:"uptime,omitempty"`
+	// Warnings identify individual unavailable counters.
+	Warnings        []string          `json:"warnings,omitempty"`
 	Time            time.Time         `json:"time"`
 	System          string            `json:"system"`
 	CPUTotal        uint64            `json:"-"`
@@ -126,8 +132,13 @@ func Parse(data []byte, now time.Time, previous *Sample) (Sample, error) {
 	if !cpuFound || s.MemoryTotal == 0 || !availableFound || s.System == "" {
 		return s, appmessage.New("backend:collectionMissingRequiredLinuxMetrics", "采集缺少必要 Linux 指标")
 	}
-	if previous != nil && now.After(previous.Time) {
-		seconds := now.Sub(previous.Time).Seconds()
+	s.calculateRates(previous)
+	return s, nil
+}
+
+func (s *Sample) calculateRates(previous *Sample) {
+	if previous != nil && s.Time.After(previous.Time) {
+		seconds := s.Time.Sub(previous.Time).Seconds()
 		if s.CPUTotal > previous.CPUTotal && s.CPUIdle >= previous.CPUIdle {
 			total, idle := s.CPUTotal-previous.CPUTotal, s.CPUIdle-previous.CPUIdle
 			if idle <= total {
@@ -158,5 +169,4 @@ func Parse(data []byte, now time.Time, previous *Sample) (Sample, error) {
 		rates(s.Network, previous.Network)
 		rates(s.Disks, previous.Disks)
 	}
-	return s, nil
 }

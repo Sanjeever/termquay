@@ -2,7 +2,7 @@
 
 [English](README.md) · [贡献指南](CONTRIBUTING.md)
 
-TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分组管理连接、编辑远端文件和查看 Linux 主机状态，保存连接数量不设商业限制。
+TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分组管理连接、编辑远端文件和查看 Windows 与 Linux 主机状态，保存连接数量不设商业限制。
 
 支持 macOS、Windows 和 Linux。从 [GitHub Releases](https://github.com/Sanjeever/termquay/releases) 下载对应平台的压缩包；运行前提见 [发行包运行环境](docs/development.zh-CN.md#发行包运行环境)，已记录的验证范围与缺口见 [验收记录](docs/development.zh-CN.md#已有验收记录与缺口)。
 
@@ -26,7 +26,7 @@ TermQuay 是面向 SSH、本地终端和 RDP 的开源桌面工作台。可分�
 - [文件管理与传输](docs/development.zh-CN.md#远端文件与传输)支持搜索、批量上传下载、查看进度和取消传输。符合条件的单文件传输可手动续传。
 - [文件编辑](docs/development.zh-CN.md#文件编辑)：语法高亮、查找替换、多编码、换行符与冲突合并；[文件预览](docs/development.zh-CN.md#文件预览) 支持 Markdown 与常见图片。
 - [终端工具](docs/development.zh-CN.md#终端工具与命令片段)：片段与补全、tmux、ANSI 输出日志。
-- [Linux 监控与日志](docs/development.zh-CN.md#linux-监控与日志查看)：资源趋势、进程与服务、端口、文件与服务日志。
+- [Windows 与 Linux 监控](docs/development.zh-CN.md#监控与日志查看)支持查看 CPU、内存、网络、磁盘读写和存储容量。
 - [Docker 容器](docs/development.zh-CN.md#docker-容器)支持通过 SSH 查看容器、打开终端和管理运行状态。
 - [SSH 助手](docs/development.zh-CN.md#内置-ai-助手)支持显式引用、当前主机查询、文件修改审查与命令审批。对话内容与工具结果会发送给配置的模型服务，历史记录在本机加密保存。
 - [远程桌面](docs/development.zh-CN.md#远程桌面)：内嵌 RDP、SSH 网关与 Windows 系统客户端。

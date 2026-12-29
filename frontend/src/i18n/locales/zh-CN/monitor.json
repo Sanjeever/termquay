@@ -1,4 +1,5 @@
 {
+  "uptime": "运行时间 {{hours}} 小时 {{minutes}} 分钟",
   "fullView": "完整监控视图",
   "returnSidebar": "返回侧栏",
   "filesystems": "文件系统",

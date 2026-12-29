@@ -43,6 +43,10 @@ func powerShellCommand(encoding string) string {
 		outputEncoding = "[Text.Encoding]::GetEncoding(54936)"
 	}
 	bootstrap := strings.Replace(powerShellBootstrap, "TERMQUAY_OUTPUT_ENCODING", outputEncoding, 1)
+	return encodedPowerShell(bootstrap)
+}
+
+func encodedPowerShell(bootstrap string) string {
 	units := utf16.Encode([]rune(bootstrap))
 	encoded := make([]byte, len(units)*2)
 	for i, unit := range units {

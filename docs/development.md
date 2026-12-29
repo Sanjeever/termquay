@@ -230,6 +230,8 @@ If a staged single-file transfer retains progress after an interruption, choose 
 <a id="linux-监控与日志查看"></a>
 ### Monitoring and remote desktop
 
+Windows OpenSSH monitoring uses Windows PowerShell and CIM. Expand the system drive summary to see all fixed drives. Missing counters leave gaps in the charts. The systemd and iproute2 operations below apply to Linux.
+
 Open **Monitoring** at the right end of the SSH toolbar to see CPU, memory, network and disk I/O trends alongside root filesystem usage. Choose **Full monitoring view** to use the whole SSH workspace. Choose a time range, hover to read all four charts at the same time, or click a sample to hold it. Focus **Live** and use the arrow keys to step through samples. Press Esc or select **Live** to resume. The overview hides axis labels. Expand a chart to see the axes and zoom into a time range. On a wide window the terminal stays beside the chart. On a narrow window the chart covers the workspace until you return to the overview. Interface, block device and mount readings are available below the overview. See [Linux collection and data gaps](architecture.md#remote-files-and-monitoring). [Docker containers](#docker-containers) use the current workspace over an SSH-forwarded Unix socket.
 
 <a id="远程桌面"></a>

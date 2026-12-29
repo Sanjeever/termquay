@@ -30,6 +30,20 @@ export interface FileSystemSample {
 }
 
 export interface Sample {
+    /**
+     * SystemDrive identifies the Windows OS volume.
+     */
+    "system_drive"?: string;
+
+    /**
+     * Uptime is elapsed seconds since Windows boot.
+     */
+    "uptime"?: number | null;
+
+    /**
+     * Warnings identify individual unavailable counters.
+     */
+    "warnings"?: string[] | null;
     "time": string;
     "system": string;
     "cpu": number | null;

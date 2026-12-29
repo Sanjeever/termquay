@@ -165,7 +165,10 @@ export default function MonitorPanel({
   const filesystemError = errorMessage(eventError(fileSystems));
   const freshFilesystems =
     !!fileSystems && !filesystemError && now - Date.parse(fileSystems.time) <= 45000;
-  const rootFS = freshFilesystems ? fileSystems.items?.find((fs) => fs.target === '/') : undefined;
+  const systemDrive = sample?.system_drive || '/';
+  const rootFS = freshFilesystems
+    ? fileSystems.items?.find((fs) => fs.target === systemDrive)
+    : undefined;
 
   return (
     <div
@@ -287,7 +290,7 @@ export default function MonitorPanel({
               <summary>
                 <span>{t('monitor:filesystems')}</span>
                 <span className="monitor-capacity-value">
-                  / {rootFS ? `${bytes(rootFS.used)} / ${bytes(rootFS.size)}` : '—'}
+                  {systemDrive} {rootFS ? `${bytes(rootFS.used)} / ${bytes(rootFS.size)}` : '—'}
                 </span>
                 {rootFS && rootFS.size > 0 && (
                   <meter
@@ -320,6 +323,19 @@ export default function MonitorPanel({
             </details>
             <DeviceDetails items={sample.network} fresh={!!current} network />
             <DeviceDetails items={sample.disks} fresh={!!current} />
+            {sample.uptime != null && (
+              <div className="metric">
+                {t('monitor:uptime', {
+                  hours: Math.floor(sample.uptime / 3600),
+                  minutes: Math.floor(sample.uptime / 60) % 60,
+                })}
+              </div>
+            )}
+            {sample.warnings?.map((warning) => (
+              <p className="error" key={warning}>
+                {warning}
+              </p>
+            ))}
           </>
         )}
         {sample && (

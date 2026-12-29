@@ -1,4 +1,5 @@
 {
+  "uptime": "Uptime {{hours}} h {{minutes}} min",
   "fullView": "Full monitoring view",
   "returnSidebar": "Return to sidebar",
   "filesystems": "Filesystems",
