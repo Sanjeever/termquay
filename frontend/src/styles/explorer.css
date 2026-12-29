@@ -213,6 +213,28 @@
   background: var(--color-surface);
   min-height: 34px;
 }
+.ssh-resources {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-border);
+}
+.ssh-resources > div:first-child {
+  display: flex;
+  align-items: center;
+}
+.ssh-resources > button {
+  padding-left: 14px;
+}
+.ssh-resources summary {
+  padding: 7px;
+  cursor: pointer;
+}
+.ssh-resources [aria-expanded] svg {
+  transition: transform var(--motion-fast);
+}
+.ssh-resources [aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
 .ssh-left-tools h2 {
   font-size: 12px;
   font-weight: 600;

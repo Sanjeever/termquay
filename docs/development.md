@@ -236,6 +236,8 @@ With the panel closed, the status bar shows metrics for the active SSH instance 
 
 SSH tabs use reported directory names, adding parent paths or terminal numbers to distinguish duplicates. Hover for the full path. A bound tmux session keeps its name.
 
+In **Workspace terminals**, expand tmux or Docker to query the connected instance. Select a session to focus its bound terminal or attach in a new tab. Select a container to inspect it in Docker. Saved connections also offer directory bookmarks and remote services. Opening a bookmark pauses directory following. Service shortcuts use this instance and require a matching saved target.
+
 Windows OpenSSH monitoring uses Windows PowerShell and CIM. Expand the system drive summary to see all fixed drives. Missing counters leave gaps in the charts. The systemd and iproute2 operations below apply to Linux.
 
 Open **Processes and services** to sort Windows processes by CPU or working set, inspect a PID, filter services by name or find the owner of a listening port. Service details show matching Service Control Manager events from the System log. Confirm the target, service and operation before starting, stopping or restarting. The operation uses your SSH account. After an interrupted request, refresh the service state before taking further action.

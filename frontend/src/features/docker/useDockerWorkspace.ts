@@ -41,7 +41,8 @@ export type Action = {
   container: Container;
   kind: 'start' | 'stop' | 'restart';
 };
-export const defaultSocket = '/var/run/docker.sock';
+import { defaultSocket } from './socket';
+export { defaultSocket };
 export const tabs = ['overview', 'logs', 'terminal', 'mountsAndPorts'] as const;
 export function stateLabel(state: string) {
   const keys = {
@@ -58,6 +59,7 @@ export function stateLabel(state: string) {
     : state;
 }
 export default function useDockerWorkspace({
+  reveal,
   open,
   initialTarget,
   live,
@@ -66,6 +68,7 @@ export default function useDockerWorkspace({
   onSocketSaved,
   onError,
 }: {
+  reveal?: string;
   open: boolean;
   initialTarget: DockerTarget;
   live: boolean;
@@ -121,7 +124,19 @@ export default function useDockerWorkspace({
   const mounted = useRef(true);
   const current = useRef({ owner, selection, live });
   current.current = { owner, selection, live };
-  const requestedContainer = useRef<string>();
+  const requestedContainer = useRef(reveal);
+  const previousReveal = useRef(reveal);
+  useEffect(() => {
+    if (previousReveal.current === reveal) return;
+    previousReveal.current = reveal;
+    requestedContainer.current = reveal;
+    if (!reveal) return;
+    setListing(undefined);
+    setFilter('');
+    setStateFilter('all');
+    setView('overview');
+    setRefresh((value) => value + 1);
+  }, [reveal]);
   const lastList = useRef('');
   const lastDetail = useRef('');
   const consoleOpening = useRef(false);
@@ -181,6 +196,9 @@ export default function useDockerWorkspace({
         if (ended) return;
         const items = values || [];
         const requested = requestedContainer.current;
+        if (requested && !items.some((item) => item.id === requested)) {
+          setListError(uiMessage('docker:containerGone'));
+        }
         setListing((previous) => ({
           owner,
           containers: items,

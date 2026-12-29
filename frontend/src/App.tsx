@@ -47,6 +47,7 @@ export default function App() {
             feedback={feedback}
           />
           <WorkspaceSessions
+            serviceActions={serviceActions}
             state={state}
             shells={shells}
             lifecycle={lifecycle}

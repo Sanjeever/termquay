@@ -1,4 +1,5 @@
 {
+  "containerGone": "所选容器已不可用。",
   "searchKeywords": "Docker 容器 Compose 日志 终端",
   "overview": "概览",
   "refresh": "刷新",

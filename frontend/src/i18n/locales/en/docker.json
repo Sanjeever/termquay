@@ -1,4 +1,5 @@
 {
+  "containerGone": "The selected container is no longer available.",
   "searchKeywords": "Docker containers Compose logs terminal",
   "overview": "Overview",
   "refresh": "Refresh",

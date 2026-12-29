@@ -19,7 +19,7 @@ export type Workspace = {
   id: string;
   sessionID?: string;
   // Docker views and consoles belong to one verified SSH instance.
-  docker?: { session: string; open: boolean };
+  docker?: { session: string; open: boolean; container?: string };
   route?: SSHRouteHop[];
   connection?: Connection;
   connectionID: string;

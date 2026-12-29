@@ -11,6 +11,7 @@ import type useSSHTabs from './useSSHTabs';
 import type { SSHWorkspaceProps } from './SSHWorkspace';
 import { terminalLabel } from './sshPaneTabs';
 import { sftpPath } from './remotePath';
+import SSHResources from './SSHResources';
 
 const FileSearchDialog = lazy(() => import('./FileSearchDialog'));
 const RemoteLogDialog = lazy(() => import('./RemoteLogDialog'));
@@ -162,6 +163,15 @@ export default function SSHLeftTools({
             <Icon name="plus" />
             {t('common:newTerminal')}
           </button>
+          {connected && visible && (
+            <SSHResources
+              workspace={workspace}
+              tabActions={tabActions}
+              active={active}
+              showFiles={docks.showFiles}
+              showTerminal={() => setNarrowPanel(null)}
+            />
+          )}
         </>
       )}
       {activeTool === 'logs' && (

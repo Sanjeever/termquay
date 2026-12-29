@@ -128,10 +128,10 @@ export default function useWorkbenchState() {
     terminal: string;
     draft?: boolean;
   }>();
-  function setDockerOpen(session: string, open: boolean) {
+  function setDockerOpen(session: string, open: boolean, container?: string) {
     setWorkspaces((items) =>
       items.map((item) =>
-        item.sessionID === session ? { ...item, docker: { session, open } } : item,
+        item.sessionID === session ? { ...item, docker: { session, open, container } } : item,
       ),
     );
   }

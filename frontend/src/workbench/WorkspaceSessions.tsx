@@ -1,6 +1,7 @@
 import { AttachmentContext } from '../features/ai/AttachContext';
 import { rememberPlatform } from '../features/connections/PlatformIcon';
 import type useWorkbenchState from './useWorkbenchState';
+import type useWorkspaceServices from './useWorkspaceServices';
 import type useLocalShells from './useLocalShells';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
 import type useWorkspaceConnections from './useWorkspaceConnections';
@@ -16,12 +17,14 @@ const DockerWorkspace = lazy(() => import('../features/docker/DockerWorkspace'))
 const SSHWorkspace = lazy(loadSSHWorkspace);
 const LocalTerminalWorkspace = lazy(loadLocalTerminalWorkspace);
 export default function WorkspaceSessions({
+  serviceActions,
   state,
   shells,
   lifecycle,
   connections,
   feedback,
 }: {
+  serviceActions: ReturnType<typeof useWorkspaceServices>;
   state: ReturnType<typeof useWorkbenchState>;
   shells: ReturnType<typeof useLocalShells>;
   lifecycle: ReturnType<typeof useWorkspaceLifecycle>;
@@ -119,6 +122,16 @@ export default function WorkspaceSessions({
                   }}
                 >
                   <SSHWorkspace
+                    resources={{
+                      socket: preferences[w.connectionID]?.docker_socket,
+                      openContainer: (id) => state.setDockerOpen(w.sessionID!, true, id),
+                      services: serviceActions.services.filter(
+                        (entry) => entry.connection_id === w.connectionID,
+                      ),
+                      openService: (entry) => serviceActions.openService(entry, w.sessionID),
+                      manageServices: () => serviceActions.setServicesOpen(true),
+                      serviceError: serviceActions.serviceError,
+                    }}
                     onEnvironment={(environment) => {
                       const session = w.sessionID!;
                       setWorkspaces((items) =>
@@ -211,6 +224,7 @@ export default function WorkspaceSessions({
                         }
                       >
                         <DockerWorkspace
+                          reveal={w.docker.container}
                           key={w.sessionID}
                           open={
                             w.docker.open &&

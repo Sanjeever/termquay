@@ -118,7 +118,7 @@ export default function useSSHTabs(
       const placeholder = !!tmuxBindings[source] && !tmuxAttached.current.has(source);
       setTmuxBindings((previous) => {
         const next = { ...previous, [result.id]: name };
-        delete next[source];
+        if (placeholder) delete next[source];
         return next;
       });
       setTerminals((previous) => [

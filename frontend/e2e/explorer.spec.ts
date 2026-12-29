@@ -83,6 +83,9 @@ async function openWorkbench(page: Page) {
         steps: [],
       },
       545072008: [{ id: 'test', name: 'Print directory', body: 'pwd', group: 'Basics' }],
+      4146110861: [{ id: '$1', name: 'build-work', attached: false }],
+      2823202634: ['/config'],
+      3633674134: [{ id: 'abc', name: 'sidecar', state: 'running' }],
       674335763: {
         matches: [{ path: '/release.conf', line: 1, text: 'original file' }],
         scanned: 1,
@@ -247,6 +250,15 @@ test('terminal list creates and selects live sessions and snippets require revie
   const rail = page.locator('.activity-bar');
   const list = page.locator('.ssh-left-tools');
   await rail.locator('[data-workspace-tool="terminal"]').click();
+  for (const [label, entry] of [
+    ['tmux sessions', 'build-work'],
+    ['Docker containers', 'sidecar'],
+    ['Directory bookmarks', '/config'],
+  ]) {
+    const group = list.getByRole('button', { name: label, exact: true });
+    await group.click();
+    await expect(list.locator('.sidebar-entry').filter({ hasText: entry })).toBeVisible();
+  }
   await list.getByRole('button', { name: 'New terminal' }).click();
   await expect(list.locator('[aria-current]')).toHaveText('Terminal 2');
   await list.getByRole('button', { name: 'Terminal 1' }).click();

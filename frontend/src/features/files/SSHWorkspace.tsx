@@ -69,6 +69,17 @@ export type SSHPanelState = {
   stacked: boolean;
 };
 export type SSHWorkspaceProps = {
+  /** Shortcuts scoped to the current SSH instance. */
+  resources?: {
+    socket?: string;
+    services: import('../../../bindings/github.com/Sanjeever/termquay/internal/app/models').TunnelPreset[];
+    serviceError: string;
+    openContainer(id: string): void;
+    openService(
+      entry: import('../../../bindings/github.com/Sanjeever/termquay/internal/app/models').TunnelPreset,
+    ): Promise<void>;
+    manageServices(): void;
+  };
   onEnvironment?(
     environment: import('../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models').RemoteEnvironment,
   ): void;

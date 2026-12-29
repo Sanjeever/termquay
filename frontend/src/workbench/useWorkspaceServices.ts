@@ -52,7 +52,7 @@ export default function useWorkspaceServices(
     },
     [],
   );
-  async function openService(entry: TunnelPreset) {
+  async function openService(entry: TunnelPreset, requiredSession?: string) {
     if (serviceOpening.current || attempt.busy)
       throw uiMessage('common:waitForTheCurrentConnectionOrServiceStartup');
     const connection = catalog?.connections.find(
@@ -66,12 +66,14 @@ export default function useWorkspaceServices(
           w.connectionID === entry.connection_id &&
           w.ssh &&
           w.sessionID &&
+          (!requiredSession || w.sessionID === requiredSession) &&
           w.state === 'connected' &&
           w.connection &&
           sameTarget(w.connection, connection),
       );
       let session = workspace?.sessionID;
       if (!session) {
+        if (requiredSession) throw uiMessage('common:theServiceHostIsNotConnected');
         setServicesOpen(false);
         const previous = latestWorkspaces.current.find(
           (w) => w.connectionID === entry.connection_id && w.ssh,

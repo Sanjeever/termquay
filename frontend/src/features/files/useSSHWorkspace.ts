@@ -259,6 +259,7 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   const changeCallback = useRef(onStateChange);
   changeCallback.current = onStateChange;
   return {
+    resources: props.resources,
     id,
     remote,
     sessionID,
