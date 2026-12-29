@@ -36,6 +36,11 @@ test('only the active SSH instance contributes readings and file progress', asyn
   const progress = page.locator('.file-transfer-summary');
   await expect(progress).toContainText('host-a.log');
   await expect(progress.locator('progress')).toHaveAttribute('value', '128');
+  await status.getByRole('button', { name: /^CPU/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Processes, services and ports' });
+  await expect(dialog).toContainText('Sort by CPU');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-workspace-tool="monitor"]').click();
   await status.locator('.status-network').click();
   await expect(page.locator('.monitor-dock-expanded')).toBeVisible();
   await expect(status).toBeEmpty();
@@ -47,6 +52,8 @@ async function openWorkbench(page: Page) {
     const request = route.request().postDataJSON()?.args;
     const method = request?.methodID;
     const responses: Record<number, unknown> = {
+      1062881001: { os: 'linux', shell: 'bash', distribution: 'ubuntu' },
+      2883598345: { items: [], time: new Date().toISOString(), truncated: false, warning: '' },
       3198086081: {
         groups: [],
         session_only: true,
@@ -116,6 +123,7 @@ async function openWorkbench(page: Page) {
   await page.getByRole('button', { name: 'Connect to Production', exact: true }).click();
   await ssh.connected();
   await expect(page.locator('.file-panel:visible')).toBeVisible();
+  await expect(page.locator('.connection-feedback:visible')).toHaveCount(0);
   return ssh;
 }
 
