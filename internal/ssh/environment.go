@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/json"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf16"
@@ -34,9 +35,27 @@ type RemoteEnvironment struct {
 	Warning     string `json:"warning,omitempty"`
 }
 
-const powerShellBootstrap = `$ErrorActionPreference='Stop';$ProgressPreference='SilentlyContinue';[Console]::InputEncoding=New-Object System.Text.UTF8Encoding;$OutputEncoding=[Console]::OutputEncoding=TERMQUAY_OUTPUT_ENCODING;try { & ([ScriptBlock]::Create([Console]::In.ReadToEnd()+[Environment]::NewLine+'if (-not $?) {if ($LASTEXITCODE) {exit $LASTEXITCODE};exit 1};exit 0'));exit 0 } catch {[Console]::Error.WriteLine($_.Exception.Message);exit 1}`
+// Read exactly the declared UTF-8 byte count. Win32-OpenSSH can delay EOF even
+// after forwarding the entire script. Never run a partial request.
+const powerShellBootstrap = `$ErrorActionPreference='Stop'
+$ProgressPreference='SilentlyContinue'
+[Console]::InputEncoding=New-Object System.Text.UTF8Encoding
+$OutputEncoding=[Console]::OutputEncoding=TERMQUAY_OUTPUT_ENCODING
+try {
+    $source=[Console]::OpenStandardInput()
+    $buffer=[byte[]]::new(TERMQUAY_SCRIPT_LENGTH)
+    $offset=0
+    while ($offset -lt $buffer.Length) {
+        $count=$source.Read($buffer,$offset,$buffer.Length-$offset)
+        if (!$count) {throw 'Incomplete script input'}
+        $offset+=$count
+    }
+    $text=[Text.UTF8Encoding]::new($false,$true).GetString($buffer)
+    & ([ScriptBlock]::Create($text+[Environment]::NewLine+'if (-not $?) {if ($LASTEXITCODE) {exit $LASTEXITCODE};exit 1};exit 0'))
+    exit 0
+} catch {[Console]::Error.WriteLine($_.Exception.Message);exit 1}`
 
-func powerShellCommand(encoding string) string {
+func powerShellCommand(encoding string, length int) string {
 	outputEncoding := "New-Object System.Text.UTF8Encoding"
 	if encoding == "GBK" {
 		outputEncoding = "[Text.Encoding]::GetEncoding(936)"
@@ -45,10 +64,7 @@ func powerShellCommand(encoding string) string {
 		outputEncoding = "[Text.Encoding]::GetEncoding(54936)"
 	}
 	bootstrap := strings.Replace(powerShellBootstrap, "TERMQUAY_OUTPUT_ENCODING", outputEncoding, 1)
-	return encodedPowerShell(bootstrap)
-}
-
-func encodedPowerShell(bootstrap string) string {
+	bootstrap = strings.Replace(bootstrap, "TERMQUAY_SCRIPT_LENGTH", strconv.Itoa(length), 1)
 	units := utf16.Encode([]rune(bootstrap))
 	encoded := make([]byte, len(units)*2)
 	for i, unit := range units {

@@ -184,7 +184,7 @@ func TestPowerShell51Execution(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
 			defer cancel()
-			args := append([]string{"/d", "/c", powershell}, strings.Fields(strings.TrimPrefix(powerShellCommand("UTF-8"), "powershell.exe "))...)
+			args := append([]string{"/d", "/c", powershell}, strings.Fields(strings.TrimPrefix(powerShellCommand("UTF-8", len(test.script)), "powershell.exe "))...)
 			command := exec.CommandContext(ctx, "cmd.exe", args...)
 			command.Stdin = strings.NewReader(test.script)
 			output, err := command.Output()
@@ -215,7 +215,7 @@ func TestPowerShell51ExplicitOutputEncoding(t *testing.T) {
 		t.Run(encoding, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
 			defer cancel()
-			process := exec.CommandContext(ctx, "cmd.exe", append([]string{"/d", "/c"}, strings.Fields(powerShellCommand(encoding))...)...)
+			process := exec.CommandContext(ctx, "cmd.exe", append([]string{"/d", "/c"}, strings.Fields(powerShellCommand(encoding, len("'中文输出'")))...)...)
 			process.Stdin = strings.NewReader("'中文输出'")
 			output, err := process.Output()
 			if err != nil {
@@ -224,6 +224,42 @@ func TestPowerShell51ExplicitOutputEncoding(t *testing.T) {
 			text, raw, err := decodeCommandOutput(output, encoding, false)
 			if err != nil || raw != "" || strings.TrimSpace(text) != "中文输出" {
 				t.Fatal(text, raw, err)
+			}
+		})
+	}
+}
+
+func TestPowerShellFramedInput(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("requires Windows PowerShell")
+	}
+	for _, shell := range []string{"cmd.exe", "powershell.exe", "pwsh.exe"} {
+		t.Run(shell, func(t *testing.T) {
+			if _, err := exec.LookPath(shell); err != nil {
+				t.Skip("interpreter unavailable")
+			}
+			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+			defer cancel()
+			script := "'中文测试'"
+			args := []string{"-NoProfile", "-NonInteractive", "-Command", powerShellCommand("UTF-8", len(script))}
+			if shell == "cmd.exe" {
+				args = append([]string{"/d", "/c"}, strings.Fields(powerShellCommand("UTF-8", len(script)))...)
+			}
+			process := exec.CommandContext(ctx, shell, args...)
+			input, err := process.StdinPipe()
+			if err != nil {
+				t.Fatal(err)
+			}
+			var out strings.Builder
+			process.Stdout = &out
+			if err = process.Start(); err != nil {
+				t.Fatal(err)
+			}
+			if _, err = io.WriteString(input, script); err != nil {
+				t.Fatal(err)
+			}
+			if err = process.Wait(); err != nil || strings.TrimSpace(out.String()) != "中文测试" {
+				t.Fatal(shell, err, out.String())
 			}
 		})
 	}

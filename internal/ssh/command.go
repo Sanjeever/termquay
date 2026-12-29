@@ -55,7 +55,7 @@ func (t *Terminal) RunScript(ctx context.Context, script, shell, encoding string
 	switch shell {
 	case "sh":
 	case "powershell":
-		command = powerShellCommand(encoding)
+		command = powerShellCommand(encoding, len(script))
 	default:
 		return CommandResult{ExitCode: -1, Error: "不支持的脚本解释器", ErrorMessage: appmessage.Describe(appmessage.New("backend:unsupportedScriptInterpreter", "不支持的脚本解释器"))}
 	}
@@ -70,7 +70,12 @@ func (t *Terminal) runCommandRequest(ctx context.Context, command, input, encodi
 	if err := ctx.Err(); err != nil {
 		return CommandResult{ExitCode: -1, Error: err.Error(), ErrorMessage: appmessage.Describe(err)}
 	}
-	slots := t.commandSlots()
+	t.mu.Lock()
+	if t.commandRequests == nil {
+		t.commandRequests = make(chan struct{}, 4)
+	}
+	slots := t.commandRequests
+	t.mu.Unlock()
 	select {
 	case slots <- struct{}{}:
 	default:

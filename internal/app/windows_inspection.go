@@ -120,28 +120,32 @@ if (!$service -or $service.Status.ToString() -ne $record.State) {throw 'Service 
 	return a.runRemoteScript(ctx, workspace, script, 60, "powershell", "UTF-8")
 }
 
-func (a *AppService) windowsResources(ctx context.Context, workspace string) (monitor.Sample, error) {
-	var previous *monitor.Sample
-	for i := 0; i < 2; i++ {
-		if i != 0 {
-			select {
-			case <-ctx.Done():
-				return monitor.Sample{}, ctx.Err()
-			case <-time.After(500 * time.Millisecond):
-			}
-		}
-		result, err := a.runRemoteScript(ctx, workspace, monitor.WindowsScript, 20, "powershell", "UTF-8")
-		if err != nil {
-			return monitor.Sample{}, err
-		}
-		if result.Error != "" || result.ExitCode != 0 || result.Truncated {
-			return monitor.Sample{}, fmt.Errorf("Windows sample (exit %d, truncated %t): %s %s", result.ExitCode, result.Truncated, result.Error, result.Stderr)
-		}
-		sample, err := monitor.ParseWindows([]byte(result.Stdout), time.Now(), previous)
-		if err != nil {
-			return monitor.Sample{}, err
-		}
-		previous = &sample
+func (a *AppService) windowsSample(ctx context.Context, workspace string, previous *monitor.Sample) (monitor.Sample, error) {
+	// End stdin after each request. Win32-OpenSSH may buffer a persistent pipe
+	// indefinitely when both endpoints wait for the other side's next line.
+	script := monitor.WindowsScript
+	if previous != nil && previous.FileSystems != nil && time.Since(previous.FileSystems.Time) < 30*time.Second {
+		script = "& {\n" + script + "\n} $false"
 	}
-	return *previous, nil
+	result, err := a.runRemoteScript(ctx, workspace, script, 20, "powershell", "UTF-8")
+	if err != nil {
+		return monitor.Sample{}, err
+	}
+	if result.Error != "" || result.ExitCode != 0 || result.Truncated {
+		return monitor.Sample{}, fmt.Errorf("Windows sample (exit %d, truncated %t): %s %s", result.ExitCode, result.Truncated, result.Error, result.Stderr)
+	}
+	return monitor.ParseWindows([]byte(result.Stdout), time.Now(), previous)
+}
+
+func (a *AppService) windowsResources(ctx context.Context, workspace string) (monitor.Sample, error) {
+	previous, err := a.windowsSample(ctx, workspace, nil)
+	if err != nil {
+		return monitor.Sample{}, err
+	}
+	select {
+	case <-ctx.Done():
+		return monitor.Sample{}, ctx.Err()
+	case <-time.After(500 * time.Millisecond):
+	}
+	return a.windowsSample(ctx, workspace, &previous)
 }

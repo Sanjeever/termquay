@@ -40,18 +40,20 @@ func (a *AppService) SubscribeMonitor(id string) error {
 		if env.OS != "linux" {
 			err := appmessage.New("backend:monitorUnsupported", "当前远端环境不支持系统监控")
 			if env.OS == "windows" && env.Shell == "powershell" {
-				err = t.WatchPowerShell(ctx, monitor.WindowsScript, func(data []byte) error {
-					sample, parseErr := monitor.ParseWindows(data, time.Now(), previous)
-					if parseErr != nil {
-						return parseErr
-					}
-					if ctx.Err() != nil {
-						return ctx.Err()
+				for ctx.Err() == nil {
+					var sample monitor.Sample
+					sample, err = a.windowsSample(ctx, id, previous)
+					if err != nil || ctx.Err() != nil {
+						break
 					}
 					application.Get().Event.Emit("monitor:sample", MonitorEvent{ID: id, Sample: &sample})
 					previous = &sample
-					return nil
-				})
+					select {
+					case <-ctx.Done():
+						return
+					case <-time.After(3 * time.Second):
+					}
+				}
 			}
 			if ctx.Err() == nil && err != nil {
 				application.Get().Event.Emit("monitor:sample", MonitorEvent{ID: id, Error: err.Error(), ErrorMessage: appmessage.Describe(err)})
