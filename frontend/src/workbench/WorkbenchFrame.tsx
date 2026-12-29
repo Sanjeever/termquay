@@ -20,6 +20,9 @@ import Workbench from '../components/layout/Workbench';
 import WorkspaceTabs from '../components/layout/WorkspaceTabs';
 import Icon from '../components/Icon';
 import { shortcutLabel } from '../lib/shortcuts';
+import { useState } from 'react';
+import { MonitorHost, TransferSummary } from '../components/layout/WorkbenchSlots';
+import { bytes, transferState } from '../features/files/transferFormat';
 
 export default function WorkbenchFrame({
   state,
@@ -62,6 +65,13 @@ export default function WorkbenchFrame({
     moveWorkspace,
   } = state;
   const { localLauncher } = shells;
+  const [monitorHost, setMonitorHost] = useState<HTMLDivElement | null>(null);
+  const task =
+    current?.sessionID && !transfersOpen
+      ? transfers.items.find(
+          (item) => item.workspace === current.sessionID && item.state === 'running',
+        )
+      : undefined;
   const { closeWorkspace } = lifecycle;
   const { openDialog } = connections;
   const locations = new Map<string, () => void>([
@@ -306,6 +316,7 @@ export default function WorkbenchFrame({
               <span ref={state.setLatencyHost} className="status-latency" />
             )}
             <div className="status-spacer" />
+            {sshTarget && <div ref={setMonitorHost} className="status-metrics" />}
             {errorMessage(eventError(recovery)) && (
               <button
                 className="error"
@@ -338,7 +349,36 @@ export default function WorkbenchFrame({
           </>
         }
       >
-        {children}
+        <MonitorHost.Provider value={monitorHost}>
+          <TransferSummary.Provider
+            value={
+              task && (
+                <button
+                  className="file-transfer-summary"
+                  onClick={() => setTransfersOpen(true)}
+                  title={translate('files:transferTasks')}
+                >
+                  <span>
+                    {transferState(task)} · {errorMessage(task.name_message || task.name)}
+                  </span>
+                  <span>
+                    {bytes(task.completed)}
+                    {task.total > 0 && ' / ' + bytes(task.total)}
+                  </span>
+                  {task.total > 0 && (
+                    <progress
+                      aria-label={translate('files:transferTasks')}
+                      value={task.completed}
+                      max={task.total}
+                    />
+                  )}
+                </button>
+              )
+            }
+          >
+            {children}
+          </TransferSummary.Provider>
+        </MonitorHost.Provider>
       </Workbench>
     </>
   );

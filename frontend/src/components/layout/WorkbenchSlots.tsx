@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 export const ActivityHost = createContext<HTMLDivElement | null>(null);
 export const ExplorerHost = createContext<React.RefCallback<HTMLDivElement> | null>(null);
 export const VerticalTabs = createContext(false);
+export const MonitorHost = createContext<HTMLDivElement | null>(null);
+export const TransferSummary = createContext<React.ReactNode>(null);
 
 // Portal events follow the React tree, so both parts of the rail delegate here.
 export function navigateActivity(event: React.KeyboardEvent<HTMLElement>) {

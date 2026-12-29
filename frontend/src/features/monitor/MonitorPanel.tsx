@@ -2,6 +2,7 @@ import {
   lazy,
   Suspense,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -27,7 +28,9 @@ import Tooltip from '../../components/Tooltip';
 import { currentLocale, t } from '../../i18n';
 import { useMessageState } from '../../i18n/useMessageState';
 import { errorMessage, eventError } from '../../lib/errors';
-import { bytes, rate } from './chartData';
+import { bytes, rate, percent } from './chartData';
+import { createPortal } from 'react-dom';
+import { MonitorHost } from '../../components/layout/WorkbenchSlots';
 import { createHistory, historyPoints, recordSample, sampleGap, type Point } from './history';
 import type { PlotId } from './MonitorCharts';
 
@@ -77,6 +80,8 @@ export default function MonitorPanel({
   remote,
   target,
   visible,
+  showSummary,
+  onShow,
   onClose,
   onDirectory,
   onFile,
@@ -89,6 +94,8 @@ export default function MonitorPanel({
   remote?: import('../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models').RemoteEnvironment;
   target?: string;
   visible: boolean;
+  showSummary?: boolean;
+  onShow?(): void;
   onClose(): void;
   onDirectory?(path: string): void;
   onFile?(path: string): Promise<void>;
@@ -96,6 +103,11 @@ export default function MonitorPanel({
   leadingDockWidth?: number;
 }) {
   useTranslation();
+  const host = useContext(MonitorHost);
+  const summary = showSummary && connected && onShow && host;
+  const readingVisible = visible || !!summary;
+  const capacity = useRef<HTMLDetailsElement>(null);
+  const revealCapacity = useRef(false);
   const [sample, setSample] = useState<Sample>();
   const [points, setPoints] = useState<Point[]>([]);
   const [error, setError] = useMessageState('');
@@ -114,11 +126,21 @@ export default function MonitorPanel({
   const latestReading = useRef<{ sample?: Sample; error?: unknown }>({});
   const displaying = useRef(false);
   const content = useRef<HTMLElement>(null);
+  const previousID = useRef(id);
 
   useEffect(() => {
-    setInspection(undefined);
-    setExpanded(undefined);
-    setFull(false);
+    if (!visible || previousID.current !== id) {
+      setInspection(undefined);
+      setExpanded(undefined);
+      setFull(false);
+    }
+    previousID.current = id;
+    if (visible && revealCapacity.current && capacity.current) {
+      capacity.current.open = true;
+      capacity.current.scrollIntoView({ block: 'nearest' });
+      capacity.current.querySelector('summary')?.focus();
+    }
+    revealCapacity.current = false;
   }, [id, visible]);
   useLayoutEffect(() => {
     history.current = createHistory();
@@ -134,13 +156,13 @@ export default function MonitorPanel({
     setNow(demoSamples && reading.sample ? Date.parse(reading.sample.time) : Date.now());
   }, [demoSamples, setError]);
   useLayoutEffect(() => {
-    displaying.current = visible;
-    if (!visible) return;
+    displaying.current = readingVisible;
+    if (!readingVisible) return;
     displayReadings();
     if (demoSamples || !connected) return;
     const timer = window.setInterval(() => setNow(Date.now()), 3000);
     return () => clearInterval(timer);
-  }, [id, visible, connected, demoSamples, displayReadings]);
+  }, [id, readingVisible, connected, demoSamples, displayReadings]);
   useEffect(() => {
     if (demoSamples) return;
     const timer = window.setTimeout(() => localStorage.setItem(widthKey, String(width)), 180);
@@ -198,6 +220,11 @@ export default function MonitorPanel({
   const rootFS = freshFilesystems
     ? fileSystems.items?.find((fs) => fs.target === systemDrive)
     : undefined;
+  function inspect(order: 'cpu' | 'memory') {
+    onShow?.();
+    if (!demoSamples && remote && ['linux', 'windows'].includes(remote.os)) setInspection(order);
+    else setExpanded(order);
+  }
 
   return (
     <div
@@ -219,6 +246,45 @@ export default function MonitorPanel({
         } as CSSProperties
       }
     >
+      {summary &&
+        createPortal(
+          error || stale ? (
+            <button className="error" onClick={onShow}>
+              {error ? t('monitor:monitoringCollectionFailed') : t('monitor:sampleExpired')}
+            </button>
+          ) : (
+            <>
+              <button onClick={() => inspect('cpu')}>
+                CPU <b>{percent(current?.cpu)}</b>
+              </button>
+              <button onClick={() => inspect('memory')}>
+                {t('monitor:memory')} <b>{percent(current?.memory)}</b>
+              </button>
+              {rootFS && rootFS.size > 0 && (
+                <button
+                  title={t('monitor:filesystems')}
+                  onClick={() => {
+                    revealCapacity.current = true;
+                    onShow();
+                  }}
+                >
+                  {systemDrive} <b>{percent((100 * rootFS.used) / rootFS.size)}</b>
+                </button>
+              )}
+              <button
+                className="status-network"
+                title={t('monitor:network')}
+                onClick={() => {
+                  setExpanded('network');
+                  onShow();
+                }}
+              >
+                ↓ {rate(current?.networkRead)} ↑ {rate(current?.networkWrite)}
+              </button>
+            </>
+          ),
+          summary,
+        )}
       {!full && !expanded && (
         <ResizeHandle
           label={t('monitor:monitoringPanelWidth')}
@@ -322,7 +388,7 @@ export default function MonitorPanel({
         )}
         {!expanded && sample && (
           <>
-            <details className="monitor-details monitor-capacity">
+            <details ref={capacity} className="monitor-details monitor-capacity">
               <summary>
                 <span>{t('monitor:filesystems')}</span>
                 <span className="monitor-capacity-value">

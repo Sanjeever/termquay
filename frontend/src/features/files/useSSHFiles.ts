@@ -210,9 +210,10 @@ export default function useSSHFiles(
       return;
     }
     if (state !== 'connected' || terminalOwners.current.get(terminal) !== sessionID) return;
+    const changed = terminalDirectories.current.get(terminal) !== path;
     terminalDirectories.current.set(terminal, path);
     setDirectorySetups((previous) =>
-      previous[terminal] === 'ready' ? previous : { ...previous, [terminal]: 'ready' },
+      !changed && previous[terminal] === 'ready' ? previous : { ...previous, [terminal]: 'ready' },
     );
     if (followDirectory && terminal === active && directory !== path)
       setDirectoryRequest((previous) => ({ path, sequence: (previous?.sequence || 0) + 1 }));

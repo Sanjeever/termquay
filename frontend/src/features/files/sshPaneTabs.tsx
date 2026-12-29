@@ -12,6 +12,17 @@ export function terminalLabel(workspace: ReturnType<typeof useSSHWorkspace>, id:
   const { terminalOwners, sessionID, state, tmuxBindings, terminals } = workspace;
   const ended = terminalOwners.current.get(id) !== sessionID || state === 'disconnected';
   const shell = workspace.shellFor(id);
+  const path = workspace.terminalDirectories.current.get(id);
+  if (path && !tmuxBindings[id]) {
+    const paths = terminals
+      .filter((key) => !tmuxBindings[key])
+      .map((key) => workspace.terminalDirectories.current.get(key) || '');
+    const parent = fileTabContexts(paths).get(path);
+    const suffix =
+      paths.filter((item) => item === path).length > 1 ? ' · ' + (terminals.indexOf(id) + 1) : '';
+    const label = (path.split('/').pop() || path) + (parent ? ' · ' + parent : '') + suffix;
+    return ended ? label + translate('files:disconnected2') : label;
+  }
   const interpreter =
     workspace.remote?.os === 'windows' && shell
       ? { cmd: 'cmd', powershell: 'Windows PowerShell', pwsh: 'PowerShell 7' }[shell]
@@ -57,6 +68,7 @@ export default function sshPaneTabs(
     return {
       id: path,
       label: terminal ? terminalLabel(workspace, path) : path.split('/').pop() || path,
+      directory: terminal ? workspace.terminalDirectories.current.get(path) : undefined,
       context: terminal ? undefined : fileContexts.get(path),
       pinned: pinned.includes(path),
       preview: path === previewPath,

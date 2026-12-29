@@ -9,7 +9,7 @@ import SSHLeftTools from './SSHLeftTools';
 import { t as translate } from '../../i18n/index.ts';
 import FileBrowser from './FileBrowser';
 import ResizeHandle from '../../components/layout/ResizeHandle';
-import { ExplorerWorkspaces } from '../../components/layout/WorkbenchSlots';
+import { ExplorerWorkspaces, TransferSummary } from '../../components/layout/WorkbenchSlots';
 
 export default function SSHFilePanel({
   workspace,
@@ -108,6 +108,9 @@ export default function SSHFilePanel({
             filesToggle.current?.focus();
           }}
         />
+        {visible && filesShown && (
+          <TransferSummary.Consumer>{(summary) => summary}</TransferSummary.Consumer>
+        )}
       </div>
       {leftShown && !narrow && (
         <ResizeHandle

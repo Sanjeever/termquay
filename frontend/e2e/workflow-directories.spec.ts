@@ -165,11 +165,12 @@ test('directory readiness belongs to the active terminal and SSH instance', asyn
   await expect(page.getByRole('tab', { name: 'Terminal 2', exact: true })).toBeVisible();
   await expect(page.locator('.file-follow-status')).toContainText('Waiting for terminal directory');
   ssh.directory('/config/subdir', 'app.example.invalid', 'host-a');
+  await expect(page.getByRole('tab', { name: 'subdir', exact: true })).toBeVisible();
   await expect(page.locator('.file-follow-status')).toContainText('Waiting for terminal directory');
   await expect(page.getByRole('textbox', { name: 'Remote directory', exact: true })).toHaveValue(
     '/config',
   );
-  await page.getByRole('tab', { name: 'Terminal 1', exact: true }).click();
+  await page.getByRole('tab', { name: 'subdir', exact: true }).click();
   await expect(page.locator('.file-follow-status')).toHaveCount(0);
   await expect(page.getByRole('textbox', { name: 'Remote directory', exact: true })).toHaveValue(
     '/config/subdir',

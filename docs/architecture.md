@@ -75,7 +75,7 @@ SSH trust is keyed by destination, port and the immediate saved jump ID; see the
 <a id="远端文件与监控"></a>
 ## Remote files and monitoring
 
-Each connected SSH instance owns one monitoring subscription. [Polling](../internal/app/monitor.go) waits three seconds after each completed reading. A failure clears the rate baseline and leaves a gap. The [history buffer](../frontend/src/features/monitor/history.ts) keeps bounded trend points in memory while the panel is hidden. Only visible panels refresh charts and run freshness timers. Disconnect cancels polling and reconnect starts a separate history.
+Each connected SSH instance owns one monitoring subscription. [Polling](../internal/app/monitor.go) waits three seconds after each completed reading. A failure clears the rate baseline and leaves a gap. The [history buffer](../frontend/src/features/monitor/history.ts) keeps bounded trend points in memory while the panel is hidden. Charts render when the panel is visible. The active workspace shares one freshness timer between the panel and status summary. Disconnect cancels polling and reconnect starts a separate history.
 
 Windows monitoring sends a [CIM collector](../internal/monitor/windows_sample.ps1) over an independent SSH exec channel per sample. Closing stdin allows Windows OpenSSH to flush the response. Each subscription waits for the previous request to finish before scheduling another. Rate calculations reuse the Linux counter logic, with Windows CPU time measured in 100 ns units.
 

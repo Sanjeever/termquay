@@ -65,6 +65,8 @@ export default function SSHSidePanels({
         remote={workspace.remote}
         target={target}
         visible={visible && monitorShown}
+        showSummary={visible && !monitorShown}
+        onShow={toggleMonitor}
         leadingDockWidth={leftShown && !narrow ? filesWidth : 0}
         onDirectory={(path) => {
           showFiles();

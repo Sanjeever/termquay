@@ -1,5 +1,44 @@
 import { expect, test, type Page } from '@playwright/test';
 import { mockSSH } from './ssh-workflow';
+import { demoSamples } from './demo/data';
+
+test('only the active SSH instance contributes readings and file progress', async ({ page }) => {
+  await openWorkbench(page);
+  const status = page.locator('.status-metrics');
+  await page.evaluate((sample) => {
+    const runtime = Reflect.get(window, '_wails');
+    for (const id of ['host-a', 'host-b']) {
+      runtime.dispatchWailsEvent({
+        name: 'monitor:sample',
+        data: {
+          id,
+          sample: { ...sample, time: new Date().toISOString(), cpu: id === 'host-a' ? 31 : 92 },
+          error: '',
+        },
+      });
+      runtime.dispatchWailsEvent({
+        name: 'transfer:changed',
+        data: {
+          id,
+          workspace: id,
+          sequence: 1,
+          state: 'running',
+          name: id + '.log',
+          completed: 128,
+          total: 512,
+        },
+      });
+    }
+  }, demoSamples[0]);
+  await expect(status).toContainText('31.0%');
+  await expect(status).not.toContainText('92.0%');
+  const progress = page.locator('.file-transfer-summary');
+  await expect(progress).toContainText('host-a.log');
+  await expect(progress.locator('progress')).toHaveAttribute('value', '128');
+  await status.locator('.status-network').click();
+  await expect(page.locator('.monitor-dock-expanded')).toBeVisible();
+  await expect(status).toBeEmpty();
+});
 
 async function openWorkbench(page: Page) {
   const ssh = await mockSSH(page, false, []);

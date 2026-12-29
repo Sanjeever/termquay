@@ -39,6 +39,7 @@ export default function PaneTabs({
     id: string;
     label: string;
     context?: string;
+    directory?: string;
     terminal: boolean;
     dirty?: boolean;
     pinned?: boolean;
@@ -123,7 +124,7 @@ export default function PaneTabs({
               if (!item.closingDisabled) onClose(item.id);
             }}
           >
-            <Tooltip content={item.terminal ? item.label : item.id}>
+            <Tooltip content={item.terminal ? item.directory || item.label : item.id}>
               <button
                 role="tab"
                 aria-label={item.terminal ? item.label : item.id}
