@@ -11,6 +11,16 @@
   flex: 1;
   min-height: 0;
 }
+.session-status .follow-path {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--color-primary);
+  text-align: left;
+}
+.session-status .follow-path:hover {
+  text-decoration: underline;
+}
 .terminal-new-output {
   position: absolute;
   z-index: 5;

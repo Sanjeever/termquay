@@ -163,6 +163,23 @@ export default function SSHLeftTools({
             <Icon name="plus" />
             {t('common:newTerminal')}
           </button>
+          {activeTerminal && workspace.shellFor(active) !== 'cmd' && (
+            <button
+              className="sidebar-entry"
+              disabled={panes.directoryFollowStatus === 'inserted'}
+              onClick={() => {
+                workspace.setFollowDirectory(true);
+                docks.showFiles();
+                if (panes.directoryFollowStatus === 'waiting')
+                  workspace.terminalHandles.current.get(active)?.action('directoryReporting');
+              }}
+            >
+              <Icon name="files" />
+              {panes.directoryFollowStatus === 'ready'
+                ? t('files:followTerminalDirectory')
+                : t('terminal:enableDirectoryReporting')}
+            </button>
+          )}
           {connected && visible && (
             <SSHResources
               workspace={workspace}

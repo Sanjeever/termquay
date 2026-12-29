@@ -74,6 +74,7 @@ export type TerminalViewProps = {
   onQuickInputSnippets?(): void;
   quickInputAvailable?: boolean;
   onDirectory?(path: string, host: string): void;
+  onFollowDirectory?(): void;
   onDirectoryStatus?(status: 'waiting' | 'inserted'): void;
   onFile?(path: string, line: number): void;
   onTitle?(title: string): void;
@@ -256,11 +257,20 @@ const TerminalView = forwardRef<TerminalHandle, TerminalViewProps>(
                   : translate('terminal:disconnected')}
               </span>
             )}
-            {cwd && !local && (
-              <Tooltip content={cwd}>
-                <span className="file-path">{cwd}</span>
-              </Tooltip>
-            )}
+            {cwd &&
+              !local &&
+              (connected && props.onFollowDirectory ? (
+                <Tooltip content={translate('files:followTerminalDirectory') + ' · ' + cwd}>
+                  <button className="file-path follow-path" onClick={props.onFollowDirectory}>
+                    <Icon name="files" width={13} />
+                    {cwd}
+                  </button>
+                </Tooltip>
+              ) : (
+                <Tooltip content={cwd}>
+                  <span className="file-path">{cwd}</span>
+                </Tooltip>
+              ))}
             {exitCode && exitCode !== '0' && (
               <span className="error">
                 {translate('terminal:exitCode3')}

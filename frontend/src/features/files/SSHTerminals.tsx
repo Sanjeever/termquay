@@ -90,6 +90,18 @@ export default function SSHTerminals({
                 .slice(target.lastIndexOf('@') + 1, target.lastIndexOf(':'))
                 .replace(/^\[|\]$/g, '')}
               onDirectory={(path, host) => terminalDirectory(terminal, path, host)}
+              onFollowDirectory={
+                state === 'connected' &&
+                terminalOwners.current.get(terminal) === sessionID &&
+                workspace.directorySetups[terminal] === 'ready'
+                  ? () => {
+                      if (!workspace.terminalDirectories.current.has(terminal)) return;
+                      setActive(terminal);
+                      workspace.setFollowDirectory(true);
+                      docks.showFiles();
+                    }
+                  : undefined
+              }
               onDirectoryStatus={(status) => terminalDirectoryStatus(terminal, status)}
               onFile={
                 state === 'connected' && terminalOwners.current.get(terminal) === sessionID

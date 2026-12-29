@@ -83,7 +83,8 @@ test('directory following is explicit, pauses when disabled and rejects another 
   ssh.directory('/config');
   await expect(cwd).toHaveText('/config');
   await expect(path).toHaveValue('/');
-  await follow.click();
+  await cwd.click();
+  await expect(follow).toHaveAttribute('aria-pressed', 'true');
   await expect(path).toHaveValue('/config');
   await follow.click();
   ssh.directory('/config/subdir');
@@ -93,6 +94,7 @@ test('directory following is explicit, pauses when disabled and rejects another 
   await expect(path).toHaveValue('/config/subdir');
   ssh.directory('/other-host', 'other.example.invalid');
   await expect(cwd).toHaveText('/other-host');
+  await expect(page.locator('.terminal-view .follow-path')).toHaveCount(0);
   await expect(path).toHaveValue('/config/subdir');
   expect(
     ssh.calls
