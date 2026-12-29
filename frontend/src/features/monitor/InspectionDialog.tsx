@@ -7,6 +7,8 @@ import { Button, ModalBody, ModalContent, ModalFooter, ModalHeader } from '../..
 import PortInspection from './PortInspection';
 import ProcessInspection from './ProcessInspection';
 import ServiceInspection from './ServiceInspection';
+import WindowsInspection from './WindowsInspection';
+import type { RemoteEnvironment } from '../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models';
 
 export type Navigation = {
   onAttached?(): void;
@@ -15,7 +17,9 @@ export type Navigation = {
   onService(unit: string): void;
 };
 
-export default function LinuxInspectionDialog({
+export default function InspectionDialog({
+  windows,
+  target,
   workspace,
   initialOrder,
   initialUnit = '',
@@ -24,6 +28,8 @@ export default function LinuxInspectionDialog({
   onClose,
 }: {
   workspace: string;
+  windows?: RemoteEnvironment;
+  target?: string;
   initialOrder: 'cpu' | 'memory' | 'services';
   initialUnit?: string;
   onDirectory?(path: string): void;
@@ -31,7 +37,9 @@ export default function LinuxInspectionDialog({
   onClose(): void;
 }) {
   useTranslation();
-  const [tab, setTab] = useState(initialOrder === 'services' ? 'services' : 'processes');
+  const [tab, setTab] = useState<'services' | 'processes' | 'ports'>(
+    initialOrder === 'services' ? 'services' : 'processes',
+  );
   const [service, setService] = useState(initialUnit);
   function openDirectory(path: string) {
     onDirectory?.(path);
@@ -77,14 +85,25 @@ export default function LinuxInspectionDialog({
               {translate('monitor:ports')}
             </button>
           </div>
-          {tab === 'ports' && (
+          {windows && (
+            <WindowsInspection
+              key={tab}
+              workspace={workspace}
+              environment={windows}
+              target={target || workspace}
+              tab={tab}
+              initialOrder={initialOrder === 'memory' ? 'memory' : 'cpu'}
+              onDirectory={onDirectory ? openDirectory : undefined}
+            />
+          )}
+          {!windows && tab === 'ports' && (
             <PortInspection
               workspace={workspace}
               onDirectory={onDirectory ? openDirectory : undefined}
               onService={openService}
             />
           )}
-          {tab !== 'ports' && (
+          {!windows && tab !== 'ports' && (
             <>
               {tab === 'processes' ? (
                 <ProcessInspection

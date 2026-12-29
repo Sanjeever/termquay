@@ -891,6 +891,108 @@ export interface UploadSubmission {
     "pending": UploadPreview;
 }
 
+export interface WindowsInspection {
+    /**
+     * Items contains the selected query's rows.
+     */
+    "items": WindowsRecord[] | null;
+
+    /**
+     * Truncated indicates a bounded or partial result.
+     */
+    "truncated": boolean;
+}
+
+/**
+ * WindowsRecord holds a process, service, endpoint or SCM event from a bounded query.
+ */
+export interface WindowsRecord {
+    /**
+     * Name is the process name or internal service identifier.
+     */
+    "name"?: string;
+
+    /**
+     * DisplayName is the localized Windows service label.
+     */
+    "display_name"?: string;
+
+    /**
+     * State is the reported service or socket state.
+     */
+    "state"?: string;
+
+    /**
+     * StartMode is the SCM startup policy.
+     */
+    "start_mode"?: string;
+
+    /**
+     * PID identifies the owning process, including zero for inactive services.
+     */
+    "pid": number;
+
+    /**
+     * Parent is the parent process ID.
+     */
+    "parent"?: number;
+
+    /**
+     * Started is the UTC process creation time.
+     */
+    "started"?: string;
+
+    /**
+     * CPU is the processor percentage across logical processors.
+     */
+    "cpu"?: number | null;
+
+    /**
+     * RSS is the working set in bytes.
+     */
+    "rss"?: number | null;
+
+    /**
+     * Path is the visible executable path or service command.
+     */
+    "path"?: string;
+
+    /**
+     * Account identifies the service account.
+     */
+    "account"?: string;
+
+    /**
+     * Protocol identifies TCP or UDP.
+     */
+    "protocol"?: string;
+
+    /**
+     * Host is the local bind address.
+     */
+    "host"?: string;
+
+    /**
+     * Port is the bound port.
+     */
+    "port"?: number;
+
+    /**
+     * Time is the UTC event time.
+     */
+    "time"?: string;
+
+    /**
+     * ID is the SCM event identifier.
+     */
+    "id"?: number;
+
+    /**
+     * Message contains the original event text.
+     */
+    "message"?: string;
+}
+
 export interface WorkspaceDraftUpdate {
     "workspace": string;
     "name": string;

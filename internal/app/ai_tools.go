@@ -244,8 +244,17 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 			}
 		}
 	case "resource_snapshot":
-		value, err = a.aiResources(ctx, workspace)
+		if run.environment.OS == "windows" {
+			value, err = a.windowsResources(ctx, workspace)
+		} else {
+			value, err = a.aiResources(ctx, workspace)
+		}
 	case "process_list":
+		if run.environment.OS == "windows" {
+			args.Limit = 20
+			value, err = a.queryWindowsAI(ctx, workspace, call.Name, args, run.environment)
+			break
+		}
 		var list LinuxProcessList
 		list, err = a.ListLinuxProcesses(ctx, workspace, args.Order)
 		if len(list.Items) > 20 {
@@ -254,6 +263,10 @@ func (a *AppService) invokeAITool(ctx context.Context, run *aiRun, call ai.ToolC
 		}
 		value = list
 	case "process_inspect":
+		if run.environment.OS == "windows" {
+			value, err = a.queryWindowsAI(ctx, workspace, call.Name, args, run.environment)
+			break
+		}
 		value, err = a.ReadLinuxProcessDetails(ctx, workspace, args.PID)
 	case "container_stats":
 		value, err = a.ReadContainerStats(ctx, workspace, args.Socket, args.ID)

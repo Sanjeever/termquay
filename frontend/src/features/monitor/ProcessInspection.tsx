@@ -17,7 +17,7 @@ import ErrorNotice from '../../components/ErrorNotice';
 import SelectControl from '../../components/SelectControl';
 import Tooltip from '../../components/Tooltip';
 import { bytes } from '../files/transferFormat';
-import type { Navigation } from './LinuxInspectionDialog';
+import type { Navigation } from './InspectionDialog';
 
 function ProcessDetails({
   workspace,

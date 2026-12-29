@@ -23,7 +23,7 @@ import { createHistory, historyPoints, recordSample, sampleGap, type Point } fro
 import type { PlotId } from './MonitorCharts';
 
 const MonitorCharts = lazy(() => import('./MonitorCharts'));
-const LinuxInspectionDialog = lazy(() => import('./LinuxInspectionDialog'));
+const InspectionDialog = lazy(() => import('./InspectionDialog'));
 const widthKey = 'termquay.layout.monitor-width';
 const minWidth = 220;
 const maxWidth = 680;
@@ -64,6 +64,8 @@ function DeviceDetails({
 
 export default function MonitorPanel({
   id,
+  remote,
+  target,
   visible,
   onClose,
   onDirectory,
@@ -72,6 +74,8 @@ export default function MonitorPanel({
   leadingDockWidth = 0,
 }: {
   id: string;
+  remote?: import('../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models').RemoteEnvironment;
+  target?: string;
   visible: boolean;
   onClose(): void;
   onDirectory?(path: string): void;
@@ -229,7 +233,7 @@ export default function MonitorPanel({
           <button
             type="button"
             className="session-tool"
-            disabled={!!demoSamples}
+            disabled={!!demoSamples || !remote || !['windows', 'linux'].includes(remote.os)}
             onClick={() => setInspection('services')}
           >
             {t('monitor:processesAndServices')}
@@ -359,7 +363,9 @@ export default function MonitorPanel({
               </p>
             }
           >
-            <LinuxInspectionDialog
+            <InspectionDialog
+              windows={remote?.os === 'windows' ? remote : undefined}
+              target={target}
               key={id}
               workspace={id}
               initialOrder={inspection}

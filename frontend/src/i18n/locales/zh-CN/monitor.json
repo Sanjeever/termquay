@@ -1,4 +1,8 @@
 {
+  "windowsFilter": "输入名称后按 Enter 筛选",
+  "windowsPartial": "结果不完整。请检查权限或缩小查询范围。",
+  "noWindowsRows": "没有匹配记录",
+  "scmEvents": "服务控制管理器事件",
   "uptime": "运行时间 {{hours}} 小时 {{minutes}} 分钟",
   "fullView": "完整监控视图",
   "returnSidebar": "返回侧栏",

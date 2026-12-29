@@ -18,7 +18,7 @@ import type {
 import type { CommandResult } from '../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models';
 import ErrorNotice from '../../components/ErrorNotice';
 import Tooltip from '../../components/Tooltip';
-import type { Navigation } from './LinuxInspectionDialog';
+import type { Navigation } from './InspectionDialog';
 
 const serviceProperties = () =>
   [

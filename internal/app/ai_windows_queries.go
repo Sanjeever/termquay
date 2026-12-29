@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"strconv"
@@ -11,7 +12,13 @@ import (
 	terminal "github.com/Sanjeever/termquay/internal/ssh"
 )
 
-func powerShellLiteral(value string) string { return "'" + strings.ReplaceAll(value, "'", "''") + "'" }
+func powerShellLiteral(value string) string {
+	// PowerShell also recognizes typographic quotes as string delimiters.
+	if strings.ContainsAny(value, "‘’‚‛") {
+		return "[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" + base64.StdEncoding.EncodeToString([]byte(value)) + "'))"
+	}
+	return "'" + strings.ReplaceAll(value, "'", "''") + "'"
+}
 
 func windowsAIQuery(name string, args aiToolArguments, environment terminal.RemoteEnvironment) (string, error) {
 	if len(args.Unit) > 256 || strings.ContainsAny(args.Unit, "\x00\r\n") || len(args.Search) > 256 || strings.ContainsAny(args.Search, "\x00\r\n") {
@@ -19,6 +26,34 @@ func windowsAIQuery(name string, args aiToolArguments, environment terminal.Remo
 	}
 	service := `$services=@(Get-CimInstance -ClassName Win32_Service);`
 	switch name {
+	case "process_list":
+		order := "PercentProcessorTime"
+		if args.Order == "memory" {
+			order = "WorkingSet"
+		} else if args.Order != "cpu" {
+			return "", appmessage.New("backend:unknownWindowsQuery", "未知 Windows 查询")
+		}
+		limit := 128
+		if args.Limit == 20 {
+			limit = 20
+		}
+		return `$limit=` + strconv.Itoa(limit) + `
+$search=` + powerShellLiteral(args.Search) + `
+$cores=[Environment]::ProcessorCount
+$processes=@(Get-CimInstance Win32_PerfFormattedData_PerfProc_Process |
+    Where-Object { $_.IDProcess -gt 0 -and $_.Name.IndexOf($search,[StringComparison]::OrdinalIgnoreCase) -ge 0 } |
+    Sort-Object ` + order + ` -Descending | Select-Object -First ($limit+1))
+$items=@($processes | Select-Object -First $limit | ForEach-Object {
+    @{pid=$_.IDProcess;name=$_.Name;cpu=[Math]::Round($_.PercentProcessorTime/$cores,2);rss=$_.WorkingSet}
+})
+@{items=$items;truncated=($processes.Count -gt $limit)} | ConvertTo-Json -Depth 4 -Compress`, nil
+	case "process_inspect":
+		if args.PID <= 0 || uint64(args.PID) > 4294967295 {
+			return "", appmessage.New("backend:unknownWindowsQuery", "未知 Windows 查询")
+		}
+		return `$p=Get-CimInstance Win32_Process -Filter 'ProcessId=` + strconv.Itoa(args.PID) + `'
+if (!$p) {throw 'Process no longer available'}
+@{name=$p.Name;pid=$p.ProcessId;parent=$p.ParentProcessId;path=$p.ExecutablePath;rss=[uint64]$p.WorkingSetSize;started=$p.CreationDate.ToUniversalTime().ToString('o')} | ConvertTo-Json -Compress`, nil
 	case "service_list":
 		return service + `$search=` + powerShellLiteral(args.Search) + `; $items=@($services | Where-Object {$_.Name.IndexOf($search,[StringComparison]::OrdinalIgnoreCase) -ge 0 -or $_.DisplayName.IndexOf($search,[StringComparison]::OrdinalIgnoreCase) -ge 0} | Sort-Object Name | Select-Object -First 513 | ForEach-Object {@{name=$_.Name;display_name=$_.DisplayName;state=$_.State;start_mode=$_.StartMode;pid=$_.ProcessId}});@{items=@($items | Select-Object -First 512);truncated=($items.Count -gt 512)} | ConvertTo-Json -Depth 4 -Compress`, nil
 	case "service_inspect", "service_logs":

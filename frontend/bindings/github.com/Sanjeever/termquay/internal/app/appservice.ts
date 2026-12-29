@@ -94,6 +94,10 @@ export function ChangeLinuxServiceState(workspace: string, unit: string, action:
     return $Call.ByID(2570689052, workspace, unit, action);
 }
 
+export function ChangeWindowsServiceState(workspace: string, unit: string, state: string, pid: number, action: string): $CancellablePromise<ssh$0.CommandResult> {
+    return $Call.ByID(2943356191, workspace, unit, state, pid, action);
+}
+
 export function CheckSSHFileAccess(workspace: string): $CancellablePromise<void> {
     return $Call.ByID(354512916, workspace);
 }
@@ -464,6 +468,10 @@ export function GetWorkspaceLayout(): $CancellablePromise<$models.WorkspaceLayou
 
 export function InspectContainer(workspace: string, socket: string, id: string): $CancellablePromise<docker$0.Details> {
     return $Call.ByID(1928224569, workspace, socket, id);
+}
+
+export function InspectWindows(workspace: string, query: string, search: string, unit: string, order: string, pid: number): $CancellablePromise<$models.WindowsInspection> {
+    return $Call.ByID(1673907695, workspace, query, search, unit, order, pid);
 }
 
 export function ListAIConversations(workspace: string, offset: number, limit: number): $CancellablePromise<store$0.AIConversation[] | null> {

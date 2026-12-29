@@ -93,6 +93,8 @@ export type {
     UploadPreparation,
     UploadPreview,
     UploadSubmission,
+    WindowsInspection,
+    WindowsRecord,
     WorkspaceDraftUpdate,
     WorkspaceLayout,
     WorkspaceLayoutEntry,

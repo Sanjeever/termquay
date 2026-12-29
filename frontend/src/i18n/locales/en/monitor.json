@@ -1,4 +1,8 @@
 {
+  "windowsFilter": "Filter by name and press Enter",
+  "windowsPartial": "Partial results. Check permissions or narrow the query.",
+  "noWindowsRows": "No matching records",
+  "scmEvents": "Service Control Manager events",
   "uptime": "Uptime {{hours}} h {{minutes}} min",
   "fullView": "Full monitoring view",
   "returnSidebar": "Return to sidebar",

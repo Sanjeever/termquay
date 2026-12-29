@@ -33,7 +33,7 @@ func aiToolUnavailable(environment terminal.RemoteEnvironment, name string) erro
 	available := false
 	switch name {
 	case "resource_snapshot", "process_list", "process_inspect":
-		available = environment.OS == "linux"
+		available = environment.OS == "linux" || environment.OS == "windows" && environment.Services && environment.Shell == "powershell"
 	case "log_search", "propose_edit", "propose_plan", "ask_user":
 		available = environment.OS != "" && environment.OS != "unknown"
 	case "file_list", "file_read", "load_skill":
@@ -72,6 +72,12 @@ func aiToolsForEnvironment(environment terminal.RemoteEnvironment) []ai.Tool {
 		}
 		if environment.OS == "windows" {
 			switch tool.Name {
+			case "resource_snapshot":
+				tool.Description = "Sample Windows CPU, memory, network, disk activity and local volumes"
+			case "process_list":
+				tool.Description = "List Windows processes ordered by CPU or working set"
+			case "process_inspect":
+				tool.Description = "Inspect a Windows process by PID"
 			case "service_list":
 				tool.Description = "查询 Windows 服务，可按 search 筛选名称"
 			case "service_inspect":

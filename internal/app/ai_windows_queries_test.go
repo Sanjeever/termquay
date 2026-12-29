@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"os"
 	"os/exec"
 	"runtime"
 	"strings"
@@ -67,6 +68,25 @@ func TestWindowsAIQueriesThroughLocalSSHAndNativePowerShell(t *testing.T) {
 		})
 	}
 	run.view.Mode = "agent"
+	for _, query := range []string{"process_list", "process_inspect", "service_list", "service_inspect", "service_logs", "port_list"} {
+		view, err := a.InspectWindows(t.Context(), "workspace", query, "", "EventLog", "memory", os.Getpid())
+		if err != nil {
+			t.Fatal(query, err)
+		}
+		if query != "service_logs" && query != "port_list" && len(view.Items) == 0 {
+			t.Fatal(query, "no rows")
+		}
+		if query == "process_inspect" && view.Items[0].PID != os.Getpid() {
+			t.Fatal("different PID")
+		}
+	}
+	snapshot, err := a.windowsResources(t.Context(), "workspace")
+	if err != nil || snapshot.CPU == nil || snapshot.FileSystems == nil || snapshot.SystemDrive == "" {
+		t.Fatal(snapshot, err)
+	}
+	if _, err := a.ChangeWindowsServiceState(t.Context(), "workspace", "EventLog", "Running", 0, "invalid"); err == nil {
+		t.Fatal("unrecognized service action accepted")
+	}
 	run.approval = make(chan bool, 1)
 	run.approval <- true
 	defer func() {
