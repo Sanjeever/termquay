@@ -29,6 +29,17 @@ func validatePortableUI(values map[string]string) error {
 					return appmessage.New("backend:invalidAppearanceSettingsField", "外观设置字段无效")
 				}
 			}
+			for field, options := range map[string][]string{
+				"darkScheme":  {"termquay", "graphite", "nord", "tokyo-night", "mocha", "gruvbox"},
+				"lightScheme": {"termquay", "latte", "gruvbox-light"},
+			} {
+				if raw, ok := settings[field]; ok {
+					var selected string
+					if err := json.Unmarshal(raw, &selected); err != nil || !slices.Contains(options, selected) {
+						return appmessage.New("backend:invalidAppearanceSettingsField", "外观设置字段无效")
+					}
+				}
+			}
 			if raw, ok := settings["customMonoFont"]; ok {
 				var family *string
 				if err := json.Unmarshal(raw, &family); err != nil || family == nil {

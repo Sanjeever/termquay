@@ -70,3 +70,12 @@
   --shadow-floating: 0 12px 32px #00000012, 0 2px 6px #0000000a;
   color-scheme: light;
 }
+:root[data-scheme]:not([data-scheme='termquay']) {
+  --color-control: color-mix(in srgb, var(--color-surface), var(--color-text) 4%);
+  --color-elevated: color-mix(in srgb, var(--color-surface), var(--color-text) 6%);
+  --color-hover: color-mix(in srgb, var(--color-surface), var(--color-text) 10%);
+  --color-border: color-mix(in srgb, var(--color-surface), var(--color-text) 14%);
+  --color-border-strong: color-mix(in srgb, var(--color-surface), var(--color-text) 30%);
+  --color-selected: color-mix(in srgb, var(--color-surface), var(--color-primary) 16%);
+  --color-selection-muted: color-mix(in srgb, var(--color-text) 8%, transparent);
+}

@@ -50,10 +50,16 @@ export function editorTheme(dark: boolean) {
     ),
     syntaxHighlighting(
       HighlightStyle.define([
-        { tag: [tags.keyword, tags.heading], color: dark ? '#84b99f' : '#327967' },
-        { tag: [tags.propertyName, tags.attributeName], color: dark ? '#a5bad2' : '#496899' },
-        { tag: [tags.string, tags.special(tags.string)], color: dark ? '#ce9282' : '#ac5942' },
-        { tag: [tags.number, tags.bool, tags.null], color: dark ? '#d9b47d' : '#7e6244' },
+        {
+          tag: [tags.keyword, tags.heading],
+          color: `var(--color-scheme-magenta, ${dark ? '#84b99f' : '#327967'})`,
+        },
+        {
+          tag: [tags.propertyName, tags.attributeName],
+          color: `var(--color-scheme-blue, ${dark ? '#a5bad2' : '#496899'})`,
+        },
+        { tag: [tags.string, tags.special(tags.string)], color: 'var(--color-success)' },
+        { tag: [tags.number, tags.bool, tags.null], color: 'var(--color-warning)' },
         { tag: tags.comment, color: 'var(--color-muted)', fontStyle: 'italic' },
         {
           tag: [tags.function(tags.variableName), tags.labelName],

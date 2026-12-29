@@ -97,7 +97,7 @@ export default function useTerminalState(props: TerminalViewProps) {
     const text = terminal.current?.getSelection();
     if (canAI && text) onAIReference?.({ workspace, terminal: id, text });
   }
-  const { appearance, dark } = useAppearance();
+  const { appearance, dark, scheme } = useAppearance();
   const localEditor = useRef(appearance.localEditor);
   localEditor.current = appearance.localEditor;
   // xterm caches cell metrics and glyphs until its font option changes. Keep a
@@ -123,7 +123,10 @@ export default function useTerminalState(props: TerminalViewProps) {
       cancelled = true;
     };
   }, [loadingFont, reportError, clearError]);
-  const colors = terminalTheme(appearance.terminalPalette, dark);
+  const colors = useMemo(
+    () => terminalTheme(appearance.terminalPalette, dark, scheme),
+    [appearance.terminalPalette, dark, scheme],
+  );
   const renderer = local ? appearance.localTerminalRenderer : appearance.terminalRenderer;
   const requestFit = useRef<() => void>();
   const search = useRef<SearchAddon>();

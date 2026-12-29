@@ -277,7 +277,7 @@ export default function MonitorCanvas(props: Props) {
     const theme = new MutationObserver(scheduleDraw);
     theme.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['class'],
+      attributeFilter: ['class', 'data-scheme'],
     });
     scheduleDraw();
     return () => {

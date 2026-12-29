@@ -262,6 +262,8 @@ The RDP toolbar wraps on narrow windows. In **Desktop options**, dynamic resolut
 
 **General → Appearance** shows previews for the system, light and dark themes. The default follows the system. Choose the interface language, font and zoom here. TermQuay bundles Geist and Geist Mono. The [browser demo scenes](#browser-regressions) run separately from the packaged desktop.
 
+Under **Workbench colors**, hover or focus a palette to preview it. Move away or press Escape to cancel. Click to save the palette for the current light or dark mode. System mode recalls each choice independently. Both choices travel with appearance settings. An explicit terminal palette overrides the workbench colors in terminals.
+
 If the system keychain is unavailable, choose master password protection or temporary session storage. Connection names and addresses remain unencrypted. Configure locking under **Security → Credentials → Storage protection**. Locking a master-password store blocks interaction and cancels assistant turns. Existing sessions, transfers and tunnels can continue. A forgotten master password requires an independent backup.
 
 <a id="本地草稿与布局恢复"></a>

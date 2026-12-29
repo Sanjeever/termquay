@@ -1,4 +1,6 @@
 import SelectControl from '../../components/SelectControl';
+import { useEffect } from 'react';
+import { darkSchemes, lightSchemes, schemeNames, schemes } from './schemes';
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { Button, Switch } from '../../components/ui';
@@ -11,6 +13,60 @@ import {
   uiZoomLevels,
   type Appearance,
 } from './appearance';
+
+function SchemePicker() {
+  const { appearance, dark, previewScheme, update } = useAppearance();
+  const active = dark ? appearance.darkScheme : appearance.lightScheme;
+  useEffect(() => () => previewScheme(), [dark, previewScheme]);
+  return (
+    <fieldset className="scheme-picker">
+      <legend>{translate('settings:workbenchPalette')}</legend>
+      <div>
+        {(dark ? darkSchemes : lightSchemes).map((key) => {
+          const palette = key === 'termquay' ? undefined : schemes[key];
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={active === key}
+              onMouseEnter={() => previewScheme(key)}
+              onMouseLeave={() => previewScheme()}
+              onFocus={() => previewScheme(key)}
+              onBlur={() => previewScheme()}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  previewScheme();
+                }
+              }}
+              onClick={() => {
+                previewScheme();
+                if (dark && key !== 'latte' && key !== 'gruvbox-light')
+                  update({ ...appearance, darkScheme: key });
+                else if (key === 'latte' || key === 'termquay' || key === 'gruvbox-light')
+                  update({ ...appearance, lightScheme: key });
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{ background: palette?.surface ?? (dark ? '#181b1f' : '#ffffff') }}
+              >
+                {[
+                  palette?.accent ?? (dark ? '#70b8ff' : '#0068d6'),
+                  palette?.green ?? (dark ? '#62c28b' : '#087a45'),
+                  palette?.yellow ?? (dark ? '#ffb224' : '#985200'),
+                ].map((color, i) => (
+                  <i key={i} style={{ background: color }} />
+                ))}
+              </span>
+              {schemeNames[key]}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
 
 function ThemePicker() {
   const { appearance, update } = useAppearance();
@@ -57,8 +113,8 @@ export default function AppearanceSettings({
   section?: 'appearance' | 'terminal';
 }) {
   useTranslation();
-  const { appearance, dark, error, update } = useAppearance();
-  const colors = terminalTheme(appearance.terminalPalette, dark);
+  const { appearance, dark, scheme, error, update } = useAppearance();
+  const colors = terminalTheme(appearance.terminalPalette, dark, scheme);
   return (
     <div className="settings-section">
       <h2>
@@ -74,6 +130,7 @@ export default function AppearanceSettings({
       {section === 'appearance' ? (
         <div className="settings-group">
           <ThemePicker />
+          <SchemePicker />
           <div className="settings-row">
             <label htmlFor="appearance-language">{translate('language')}</label>
             <SelectControl

@@ -23,8 +23,8 @@ export default function TerminalSearch({
   const [regex, setRegex] = useState(false);
   const [invalid, setInvalid] = useState('');
   const [results, setResults] = useState({ resultIndex: -1, resultCount: 0 });
-  const { appearance, dark } = useAppearance();
-  const colors = terminalTheme(appearance.terminalPalette, dark);
+  const { appearance, dark, scheme } = useAppearance();
+  const colors = terminalTheme(appearance.terminalPalette, dark, scheme);
   const input = useRef<HTMLInputElement>(null);
   const find = useCallback(
     (previous = false, incremental = false) => {

@@ -139,7 +139,7 @@
   color: var(--color-muted);
 }
 .file-type-icon:is([data-file-icon^='folder'], [data-file-icon='docker']) {
-  color: var(--color-muted);
+  color: color-mix(in srgb, var(--color-primary) 46%, var(--color-muted));
   fill: var(--color-selection-muted);
 }
 .file-type-icon:is(

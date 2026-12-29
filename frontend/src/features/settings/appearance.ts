@@ -1,6 +1,7 @@
 import { t as translate } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
 import type { LanguagePreference } from '../../i18n/language';
+import { darkSchemes, lightSchemes, schemes, type Scheme } from './schemes';
 export const appearanceKey = 'termquay.appearance';
 export const terminalPalettes = {
   get theme() {
@@ -19,6 +20,9 @@ export const uiZoomLevels = [1, 1.1, 1.25, 1.5, 1.75, 2];
 export type Appearance = {
   language: LanguagePreference;
   theme: 'dark' | 'light' | 'system';
+  /** Workbench palette for each resolved system mode. */
+  darkScheme: (typeof darkSchemes)[number];
+  lightScheme: (typeof lightSchemes)[number];
   uiFont: 'geist' | 'system' | 'yahei' | 'pingfang';
   uiZoom: number;
   monoFont: 'geist' | 'system' | 'cascadia' | 'consolas' | 'jetbrains' | 'custom';
@@ -33,6 +37,8 @@ export type Appearance = {
 export const defaultAppearance: Appearance = {
   language: 'auto',
   theme: 'system',
+  darkScheme: 'termquay',
+  lightScheme: 'termquay',
   uiFont: 'geist',
   uiZoom: 1,
   monoFont: 'geist',
@@ -73,6 +79,8 @@ export function parseAppearance(value: string | null): Appearance {
   if (
     !settings ||
     !['dark', 'light', 'system'].includes(settings.theme) ||
+    (settings.darkScheme !== undefined && !darkSchemes.includes(settings.darkScheme)) ||
+    (settings.lightScheme !== undefined && !lightSchemes.includes(settings.lightScheme)) ||
     !Object.prototype.hasOwnProperty.call(uiFonts, settings.uiFont) ||
     (settings.monoFont !== 'custom' &&
       !Object.prototype.hasOwnProperty.call(monoFonts, settings.monoFont)) ||
@@ -106,6 +114,8 @@ export function parseAppearance(value: string | null): Appearance {
   return {
     language: settings.language ?? 'auto',
     theme: settings.theme,
+    darkScheme: settings.darkScheme ?? defaultAppearance.darkScheme,
+    lightScheme: settings.lightScheme ?? defaultAppearance.lightScheme,
     uiFont: settings.uiFont,
     uiZoom: settings.uiZoom ?? defaultAppearance.uiZoom,
     monoFont: settings.monoFont,
@@ -120,7 +130,38 @@ export function parseAppearance(value: string | null): Appearance {
   };
 }
 
-export function terminalTheme(palette: Appearance['terminalPalette'], dark: boolean) {
+export function terminalTheme(
+  palette: Appearance['terminalPalette'],
+  dark: boolean,
+  scheme: Scheme = 'termquay',
+) {
+  const base = baseTerminalTheme(palette, dark);
+  if (palette !== 'theme' || scheme === 'termquay') return base;
+  const p = schemes[scheme];
+  return {
+    ...base,
+    background: p.surface,
+    foreground: p.text,
+    cursor: p.accent,
+    selectionBackground: dark ? '#41516b' : '#c1d2ea',
+    black: dark ? p.frame : p.text,
+    white: dark ? p.text : p.muted,
+    red: p.red,
+    green: p.green,
+    yellow: p.yellow,
+    blue: p.blue,
+    magenta: p.magenta,
+    cyan: p.cyan,
+    brightRed: p.red,
+    brightGreen: p.green,
+    brightYellow: p.yellow,
+    brightBlue: p.blue,
+    brightMagenta: p.magenta,
+    brightCyan: p.cyan,
+  };
+}
+
+function baseTerminalTheme(palette: Appearance['terminalPalette'], dark: boolean) {
   if (palette === 'one-dark')
     return {
       background: '#282c34',

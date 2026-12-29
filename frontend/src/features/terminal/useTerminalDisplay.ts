@@ -5,7 +5,6 @@ import { message as uiMessage } from '../../i18n/messages.ts';
 import { useEffect, useLayoutEffect } from 'react';
 import { Clipboard } from '@wailsio/runtime';
 import { addLogHighlights } from './logHighlights';
-import { terminalTheme } from '../settings/appearance';
 
 import { terminalCopyText } from './terminalInput';
 import { addWebGLRenderer } from './webglRenderer';
@@ -25,7 +24,7 @@ export default function useTerminalDisplay(
     terminal,
     webgl,
     appearance,
-    dark,
+    colors,
     fontFamily,
     renderer,
     requestFit,
@@ -93,22 +92,16 @@ export default function useTerminalDisplay(
     webgl.current?.setVisible(visible);
   }, [webgl, id, demoOutput, visible, renderer]);
   useEffect(() => {
-    if (terminal.current)
-      terminal.current.options.theme = terminalTheme(appearance.terminalPalette, dark);
-  }, [terminal, id, dark, appearance.terminalPalette]);
+    if (terminal.current) terminal.current.options.theme = colors;
+  }, [terminal, id, colors]);
   useEffect(() => {
     if (terminal.current && visible && appearance.terminalLogHighlight)
-      return addLogHighlights(terminal.current, terminalTheme(appearance.terminalPalette, dark))
-        .dispose;
-  }, [terminal, id, visible, appearance.terminalLogHighlight, appearance.terminalPalette, dark]);
+      return addLogHighlights(terminal.current, colors).dispose;
+  }, [terminal, id, visible, appearance.terminalLogHighlight, colors]);
   useEffect(() => {
     if (terminal.current && visible && keyword)
-      return addLogHighlights(
-        terminal.current,
-        terminalTheme(appearance.terminalPalette, dark),
-        keyword,
-      ).dispose;
-  }, [terminal, id, visible, keyword, appearance.terminalPalette, dark]);
+      return addLogHighlights(terminal.current, colors, keyword).dispose;
+  }, [terminal, id, visible, keyword, colors]);
   useEffect(() => {
     const term = terminal.current;
     if (!term) return;

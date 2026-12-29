@@ -118,6 +118,38 @@ async function openWorkbench(page: Page) {
   return ssh;
 }
 
+test('previewing a workbench palette is transient and committing preserves the terminal', async ({
+  page,
+}) => {
+  await openWorkbench(page);
+  const term = await page.locator('.xterm:visible').first().elementHandle();
+  const settings = page.getByRole('button', { name: 'Settings', exact: true });
+  await settings.click();
+  const nord = page.getByRole('button', { name: 'Nord', exact: true });
+  const root = page.locator('html');
+  await nord.hover();
+  await expect(root).toHaveAttribute('data-scheme', 'nord');
+  await page.mouse.move(5, 5);
+  await expect(root).toHaveAttribute('data-scheme', 'termquay');
+  await nord.click();
+  await settings.click();
+  await expect(root).toHaveAttribute('data-scheme', 'nord');
+  expect(
+    await page
+      .locator('.xterm:visible')
+      .first()
+      .evaluate((node, before) => node === before, term),
+  ).toBe(true);
+  await expect(page.locator('.terminal-view:visible').first()).toHaveCSS(
+    'background-color',
+    'rgb(46, 52, 64)',
+  );
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(root).toHaveAttribute('data-scheme', 'termquay');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(root).toHaveAttribute('data-scheme', 'nord');
+});
+
 test('previous save restores an undoable draft without a second remote write', async ({ page }) => {
   await openWorkbench(page);
   let writes = 0;

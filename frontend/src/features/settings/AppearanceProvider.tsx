@@ -20,6 +20,7 @@ import {
   type Appearance,
 } from './appearance';
 import { Window } from '@wailsio/runtime';
+import { applyScheme, type Scheme } from './schemes';
 import i18n, { systemLanguages } from '../../i18n';
 import { resolveLanguage } from '../../i18n/language';
 import { SetLanguage } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
@@ -28,6 +29,8 @@ const AppearanceContext = createContext<
   | {
       appearance: Appearance;
       dark: boolean;
+      scheme: Scheme;
+      previewScheme(value?: Scheme): void;
       error: string;
       update(value: Appearance): void;
       beginPreview(): void;
@@ -79,6 +82,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('termquay:portable-restored', restore);
   }, [setError]);
   const dark = current.theme === 'system' ? systemDark : current.theme === 'dark';
+  const [hover, setHover] = useState<Scheme>();
+  const scheme = hover ?? (dark ? current.darkScheme : current.lightScheme);
+  useLayoutEffect(() => applyScheme(document.documentElement, scheme), [scheme]);
   useEffect(() => {
     Window.SetZoom(current.uiZoom).catch((error) =>
       setError(uiMessage('settings:couldNotZoomTheInterface', { value1: error })),
@@ -104,7 +110,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
       cancelAnimationFrame(frame);
       delete root.dataset.themeChanging;
     };
-  }, [dark]);
+  }, [dark, scheme]);
   useLayoutEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--font-ui', uiFonts[current.uiFont]);
@@ -128,6 +134,8 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     <AppearanceContext.Provider
       value={{
         appearance: current,
+        scheme,
+        previewScheme: setHover,
         dark,
         error,
         update,

@@ -27,6 +27,22 @@ func TestPortableShortcutCapacity(t *testing.T) {
 	}
 }
 
+func TestPortableSchemes(t *testing.T) {
+	base := `"theme":"system","uiFont":"system","monoFont":"system","terminalPalette":"theme"`
+	for _, pair := range []struct {
+		fields string
+		valid  bool
+	}{
+		{"", true}, {`,"darkScheme":"mocha","lightScheme":"latte"`, true},
+		{`,"darkScheme":"latte"`, false}, {`,"lightScheme":null`, false},
+	} {
+		err := validatePortableUI(map[string]string{"appearance": "{" + base + pair.fields + "}"})
+		if (err == nil) != pair.valid {
+			t.Fatalf("%s: %v", pair.fields, err)
+		}
+	}
+}
+
 func TestPortableLocalEditor(t *testing.T) {
 	base := `"theme":"system","uiFont":"system","monoFont":"system","terminalPalette":"theme"`
 	for _, value := range []string{`"vscode"`, `"vscode-insiders"`} {

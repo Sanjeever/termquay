@@ -119,6 +119,12 @@
   --color-monitor-diskRead: #147583;
   --color-monitor-diskWrite: #b03858;
 }
+:root[data-scheme]:not([data-scheme='termquay']) .monitor-panel {
+  --color-monitor-memory: var(--color-scheme-magenta);
+  --color-monitor-networkRead: var(--color-success);
+  --color-monitor-diskRead: var(--color-scheme-cyan);
+  --color-monitor-diskWrite: var(--color-danger);
+}
 .monitor-error {
   display: flex;
   flex-direction: column;

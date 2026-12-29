@@ -9,6 +9,16 @@ import {
   terminalTheme,
 } from './appearance.ts';
 
+test('workbench palettes migrate independently and respect terminal overrides', () => {
+  const { darkScheme, lightScheme, ...legacy } = defaultAppearance;
+  assert.equal(parseAppearance(JSON.stringify(legacy)).darkScheme, darkScheme);
+  assert.equal(parseAppearance(JSON.stringify(legacy)).lightScheme, lightScheme);
+  assert.throws(() => parseAppearance(JSON.stringify({ ...legacy, darkScheme: 'latte' })));
+  assert.throws(() => parseAppearance(JSON.stringify({ ...legacy, lightScheme: null })));
+  assert.equal(terminalTheme('theme', true, 'mocha').background, '#1e1e2e');
+  assert.deepEqual(terminalTheme('dark', false, 'latte'), terminalTheme('dark', false));
+});
+
 test('Slate drops obsolete overrides and keeps font selections', () => {
   const legacy = { ...defaultAppearance, accent: 'green', compactSSH: true, uiFont: 'system' };
   const migrated = parseAppearance(JSON.stringify(legacy));
