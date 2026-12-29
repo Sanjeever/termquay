@@ -75,6 +75,8 @@ SSH trust is keyed by destination, port and the immediate saved jump ID; see the
 <a id="远端文件与监控"></a>
 ## Remote files and monitoring
 
+Each connected SSH instance owns one monitoring subscription. [Polling](../internal/app/monitor.go) waits three seconds after each completed reading. A failure clears the rate baseline and leaves a gap. The [history buffer](../frontend/src/features/monitor/history.ts) keeps bounded trend points in memory while the panel is hidden. Only visible panels refresh charts and run freshness timers. Disconnect cancels polling and reconnect starts a separate history.
+
 Windows monitoring sends a [CIM collector](../internal/monitor/windows_sample.ps1) over an independent SSH exec channel per sample. Closing stdin allows Windows OpenSSH to flush the response. Each subscription waits for the previous request to finish before scheduling another. Rate calculations reuse the Linux counter logic, with Windows CPU time measured in 100 ns units.
 
 On Windows OpenSSH, [publication](../internal/files/windows_publish.ps1) uses Windows PowerShell 5.1 and local drive paths. The client checks that SFTP can see a fresh private stage before sending content. Replacement matches the staged file's owner SID to the original, retains a recovery copy through DACL verification and rejects reparse points. The editor checks the original content again before replacement. An explicitly confirmed direct save checks the digest through an exclusive handle before overwriting. External changes can still race path checks. A disconnect during publication leaves the outcome uncertain. Inspect the destination and any retained original before retrying. The POSIX rules below apply to Unix targets.

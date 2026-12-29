@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { demoSamples } from './demo/data';
+import { sshWorkflow } from './ssh-workflow';
 
 test('narrow monitoring and workspace controls remain readable in both languages', async ({
   page,
@@ -174,6 +175,41 @@ test('monitor keeps locked readings and history through live updates and collect
   await expect(cpu).toContainText('73.0%');
 
   await panel.getByRole('button', { name: 'Collapse monitoring panel' }).click();
-  await expect.poll(() => subscriptions).toEqual([510329004, 86316371]);
   await expect(canvas).toHaveCount(0);
+  const hiddenTime = Date.now() - started + 1;
+  await emit(29, hiddenTime);
+  await emit(64, hiddenTime + 1000);
+  await page.getByRole('button', { name: 'Monitoring', exact: true }).click();
+  await expect(cpu).toContainText('64.0%');
+  await live.press('ArrowLeft');
+  await expect(cpu).toContainText('29.0%');
+  const switchPage = page.getByRole('button', { name: 'Configuration editor' });
+  await switchPage.click();
+  await expect(page.locator('.monitor-canvas canvas')).toHaveCount(0);
+  await emit(42, hiddenTime + 2000);
+  await switchPage.click();
+  await expect(cpu).toContainText('42.0%');
+  await live.press('ArrowLeft');
+  await expect(cpu).toContainText('64.0%');
+  expect(subscriptions).toEqual([510329004]);
+});
+
+test('SSH monitoring starts collapsed and follows the connection across disconnect and reconnect', async ({
+  page,
+}) => {
+  const ssh = await sshWorkflow(page);
+  const subscriptions = () =>
+    ssh.calls.filter((call) => call.method === 510329004 || call.method === 86316371);
+  const first = { method: 510329004, args: ['host-a'] };
+  const stop = { method: 86316371, args: ['host-a'] };
+  const next = { method: 510329004, args: ['host-a-next'] };
+  await expect(page.locator('.monitor-dock')).toBeHidden();
+  await expect.poll(subscriptions).toEqual([first]);
+  await page.getByRole('button', { name: 'Disconnect SSH' }).click();
+  await expect.poll(subscriptions).toEqual([first, stop]);
+  await page.getByRole('button', { name: 'Reconnect SSH' }).click();
+  await expect.poll(subscriptions).toEqual([first, stop, next]);
+  await page.getByRole('button', { name: 'Monitoring', exact: true }).click();
+  await expect(page.locator('.monitor-dock')).toBeVisible();
+  expect(subscriptions()).toEqual([first, stop, next]);
 });

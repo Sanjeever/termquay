@@ -1,4 +1,13 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { Maximize2, Minimize2 } from 'lucide-react';
 import AttachContext from '../ai/AttachContext';
 import { Button } from '../../components/ui';
@@ -64,6 +73,7 @@ function DeviceDetails({
 
 export default function MonitorPanel({
   id,
+  connected = true,
   remote,
   target,
   visible,
@@ -74,6 +84,8 @@ export default function MonitorPanel({
   leadingDockWidth = 0,
 }: {
   id: string;
+  /** Live SSH ownership is independent of which workbench panel is visible. */
+  connected?: boolean;
   remote?: import('../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models').RemoteEnvironment;
   target?: string;
   visible: boolean;
@@ -99,6 +111,8 @@ export default function MonitorPanel({
   const [inspection, setInspection] = useState<'cpu' | 'memory' | 'services'>();
   const operations = useRef(Promise.resolve());
   const history = useRef(createHistory());
+  const latestReading = useRef<{ sample?: Sample; error?: unknown }>({});
+  const displaying = useRef(false);
   const content = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -106,26 +120,35 @@ export default function MonitorPanel({
     setExpanded(undefined);
     setFull(false);
   }, [id, visible]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     history.current = createHistory();
     for (const entry of demoSamples ?? [])
       recordSample(history.current, entry, Date.parse(entry.time));
-    setPoints(historyPoints(history.current));
-    const latest = demoSamples?.[demoSamples.length - 1];
-    setSample(latest);
-    setNow(latest ? Date.parse(latest.time) : Date.now());
+    latestReading.current = { sample: demoSamples?.[demoSamples.length - 1] };
   }, [id, demoSamples]);
+  const displayReadings = useCallback(() => {
+    const reading = latestReading.current;
+    setPoints(historyPoints(history.current));
+    setSample(reading.sample);
+    setError(reading.error);
+    setNow(demoSamples && reading.sample ? Date.parse(reading.sample.time) : Date.now());
+  }, [demoSamples, setError]);
+  useLayoutEffect(() => {
+    displaying.current = visible;
+    if (!visible) return;
+    displayReadings();
+    if (demoSamples || !connected) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 3000);
+    return () => clearInterval(timer);
+  }, [id, visible, connected, demoSamples, displayReadings]);
   useEffect(() => {
     if (demoSamples) return;
     const timer = window.setTimeout(() => localStorage.setItem(widthKey, String(width)), 180);
     return () => clearTimeout(timer);
   }, [width, demoSamples]);
   useEffect(() => {
-    if (!visible || demoSamples) return;
+    if (!connected || demoSamples) return;
     let disposed = false;
-    setSample(undefined);
-    setError('');
-    setNow(Date.now());
     const off = Events.On('monitor:sample', (event) => {
       const update = event.data as { id: string; sample: Sample | null; error: string };
       if (update.id !== id || disposed) return;
@@ -134,10 +157,11 @@ export default function MonitorPanel({
         update.sample,
         update.sample ? Date.parse(update.sample.time) : Date.now(),
       );
-      setPoints(historyPoints(history.current));
-      setSample((previous) => update.sample ?? previous);
-      setError(eventError(update));
-      setNow(Date.now());
+      latestReading.current = {
+        sample: update.sample ?? latestReading.current.sample,
+        error: eventError(update),
+      };
+      if (displaying.current) displayReadings();
     });
     const subscription = operations.current.then(async () => {
       if (disposed) return false;
@@ -145,30 +169,31 @@ export default function MonitorPanel({
       return true;
     });
     const active = subscription.catch((reason) => {
-      if (!disposed) setError(reason);
+      if (!disposed) {
+        latestReading.current.error = reason;
+        if (displaying.current) displayReadings();
+      }
       return false;
     });
-    const timer = window.setInterval(() => setNow(Date.now()), 3000);
     return () => {
       disposed = true;
       off();
-      clearInterval(timer);
       operations.current = active
         .then(async (subscribed) => {
           if (subscribed) await UnsubscribeMonitor(id);
         })
         .catch((reason) => console.error(reason));
     };
-  }, [id, visible, retry, demoSamples, setError]);
+  }, [id, connected, retry, demoSamples, displayReadings]);
 
   const sampleTime = sample ? Date.parse(sample.time) : undefined;
-  const stale = sampleTime !== undefined && now - sampleTime > sampleGap;
+  const stale = !connected || (sampleTime !== undefined && now - sampleTime > sampleGap);
   const latest = points[points.length - 1];
   const current = !error && !stale && latest?.time === sampleTime ? latest : undefined;
   const fileSystems = sample?.file_systems;
   const filesystemError = errorMessage(eventError(fileSystems));
   const freshFilesystems =
-    !!fileSystems && !filesystemError && now - Date.parse(fileSystems.time) <= 45000;
+    connected && !!fileSystems && !filesystemError && now - Date.parse(fileSystems.time) <= 45000;
   const systemDrive = sample?.system_drive || '/';
   const rootFS = freshFilesystems
     ? fileSystems.items?.find((fs) => fs.target === systemDrive)
@@ -233,7 +258,9 @@ export default function MonitorPanel({
           <button
             type="button"
             className="session-tool"
-            disabled={!!demoSamples || !remote || !['windows', 'linux'].includes(remote.os)}
+            disabled={
+              !connected || !!demoSamples || !remote || !['windows', 'linux'].includes(remote.os)
+            }
             onClick={() => setInspection('services')}
           >
             {t('monitor:processesAndServices')}
@@ -252,7 +279,12 @@ export default function MonitorPanel({
             <p className="error" role="alert">
               {t('monitor:monitoringCollectionFailed')}
             </p>
-            <Button size="sm" variant="bordered" onPress={() => setRetry((v) => v + 1)}>
+            <Button
+              size="sm"
+              variant="bordered"
+              isDisabled={!connected}
+              onPress={() => setRetry((v) => v + 1)}
+            >
               {t('monitor:retry')}
             </Button>
             <details>
@@ -284,7 +316,7 @@ export default function MonitorPanel({
                 setExpanded(plot);
                 if (plot && content.current) content.current.scrollTop = 0;
               }}
-              onInspect={demoSamples ? undefined : setInspection}
+              onInspect={demoSamples || !connected ? undefined : setInspection}
             />
           </Suspense>
         )}

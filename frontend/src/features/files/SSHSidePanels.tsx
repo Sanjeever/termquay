@@ -61,6 +61,7 @@ export default function SSHSidePanels({
       />
       <MonitorPanel
         id={sessionID}
+        connected={state === 'connected'}
         remote={workspace.remote}
         target={target}
         visible={visible && monitorShown}

@@ -58,13 +58,7 @@ function Fixture() {
         <button onClick={() => void i18n.changeLanguage('en')}>English</button>
         <button onClick={() => setTunnels(!tunnels)}>Port forwarding</button>
         <button onClick={() => setFileTree(!fileTree)}>File tree</button>
-        <button
-          onClick={() => {
-            setEditor(true);
-          }}
-        >
-          Configuration editor
-        </button>
+        <button onClick={() => setEditor((open) => !open)}>Configuration editor</button>
       </div>
       {editor && (
         <div style={{ display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0 }}>

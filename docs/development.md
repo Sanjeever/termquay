@@ -230,6 +230,8 @@ If a staged single-file transfer retains progress after an interruption, choose 
 <a id="linux-监控与日志查看"></a>
 ### Monitoring and remote desktop
 
+Every connected Linux or Windows SSH workspace collects resource samples, even before you open **Monitoring**. Switching workspaces, opening settings or hiding the panel keeps the history up to date. Reopen the panel to review recent samples. A failed reading leaves a gap. Collection stops when the connection closes, and reconnecting starts a new history.
+
 Windows OpenSSH monitoring uses Windows PowerShell and CIM. Expand the system drive summary to see all fixed drives. Missing counters leave gaps in the charts. The systemd and iproute2 operations below apply to Linux.
 
 Open **Processes and services** to sort Windows processes by CPU or working set, inspect a PID, filter services by name or find the owner of a listening port. Service details show matching Service Control Manager events from the System log. Confirm the target, service and operation before starting, stopping or restarting. The operation uses your SSH account. After an interrupted request, refresh the service state before taking further action.
