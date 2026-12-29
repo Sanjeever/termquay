@@ -34,7 +34,9 @@ function Restore-Access($acl) {
         [IO.File]::SetAccessControl($target,$current)
         $current=[IO.File]::GetAccessControl($target)
     }
-    if ((Dacl $current) -ne (Dacl $acl) -or $current.Owner -ne $acl.Owner) { throw 'File permissions changed' }
+    if ((Dacl $current) -ne (Dacl $acl) -or $current.GetOwner([Security.Principal.SecurityIdentifier]) -ne $acl.GetOwner([Security.Principal.SecurityIdentifier])) {
+        throw 'File permissions changed'
+    }
 }
 if ($request.action -eq 'create') {
     Check-Directory ([IO.Path]::GetDirectoryName($stage))
@@ -84,7 +86,17 @@ if ($request.action -eq 'direct') {
 }
 if ($request.action -ne 'replace') { throw 'Invalid publication mode' }
 $original=[IO.File]::GetAccessControl($target)
-if ($original.Owner -ne [IO.File]::GetAccessControl($data).Owner) { throw 'Replacement would change the file owner' }
+# An elevated OpenSSH session can create files owned by Administrators even
+# when the original belongs to the signed-in user. Only adjust the staged file.
+$owner=$original.GetOwner([Security.Principal.SecurityIdentifier])
+$staged=[IO.File]::GetAccessControl($data)
+if ($owner -ne $staged.GetOwner([Security.Principal.SecurityIdentifier])) {
+    $staged.SetOwner($owner)
+    [IO.File]::SetAccessControl($data,$staged)
+    if ($owner -ne [IO.File]::GetAccessControl($data).GetOwner([Security.Principal.SecurityIdentifier])) {
+        throw 'Replacement would change the file owner'
+    }
+}
 if ($request.hash) {
     $stream=[IO.File]::OpenRead($target)
     try {

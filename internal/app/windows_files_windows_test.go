@@ -11,6 +11,7 @@ import (
 	"time"
 
 	gossh "golang.org/x/crypto/ssh"
+	"golang.org/x/sys/windows"
 )
 
 func windowsTestSSH(t *testing.T) *AppService {
@@ -83,6 +84,13 @@ func TestWindowsSFTPEdit(t *testing.T) {
 	if err := os.WriteFile(name, []byte("\xef\xbb\xbf{\r\n  \"name\": \"original\"\r\n}\r\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
+	user, err := windows.GetCurrentProcessToken().GetTokenUser()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = windows.SetNamedSecurityInfo(name, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION, user.User.Sid, nil, nil, nil); err != nil {
+		t.Fatal(err)
+	}
 	doc, err := a.ReadRemoteFile(ctx, "workspace", remote)
 	if err != nil {
 		t.Fatal(err)
@@ -92,6 +100,14 @@ func TestWindowsSFTPEdit(t *testing.T) {
 	doc, err = a.SaveRemoteFile(ctx, "workspace", doc)
 	if err != nil {
 		t.Fatal(err)
+	}
+	security, err := windows.GetNamedSecurityInfo(name, windows.SE_FILE_OBJECT, windows.OWNER_SECURITY_INFORMATION)
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner, _, err := security.Owner()
+	if err != nil || !owner.Equals(user.User.Sid) {
+		t.Fatal("file owner changed", err)
 	}
 	if data, err := os.ReadFile(name); err != nil || string(data) != "\xef\xbb\xbf{}\r\n" {
 		t.Fatalf("%q %v", data, err)
