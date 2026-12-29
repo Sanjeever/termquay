@@ -1,5 +1,6 @@
 import type { ILink, IMarker, Terminal } from '@xterm/xterm';
 import { localDirectoryReport } from './localTerminal';
+import { drivePath, sftpPath } from '../files/remotePath';
 
 export type LocalFileReference = {
   path: string;
@@ -51,12 +52,34 @@ export function localFileReferences(text: string): LocalFileReference[] {
   return result.sort((first, second) => first.start - second.start);
 }
 
-export function addLocalFileLinks(
+export function remoteFilePath(path: string, base?: string) {
+  if (
+    path.startsWith('//') ||
+    path.startsWith('\\\\') ||
+    path.startsWith('~/') ||
+    path.includes('://')
+  )
+    return;
+  if (absoluteLocalPath(path)) return sftpPath(path);
+  if (!base?.startsWith('/')) return;
+  const drive = drivePath(base);
+  const parts = base.split('/').filter(Boolean);
+  for (const part of (drive ? path.replace(/\\/g, '/') : path).split('/')) {
+    if (!part || part === '.') continue;
+    if (part === '..') {
+      if (parts.length > (drive ? 1 : 0)) parts.pop();
+    } else parts.push(part);
+  }
+  return '/' + parts.join('/');
+}
+
+export function addTerminalFileLinks(
   term: Terminal,
   hostname: string,
-  kind: string,
+  mode: { localKind: string } | { remote: true },
   open: (reference: LocalFileReference) => void,
 ) {
+  const remote = 'remote' in mode;
   const contexts: { marker: IMarker; directory?: string }[] = [];
   let directory: string | undefined;
   let alternateDirectory: string | undefined;
@@ -76,7 +99,12 @@ export function addLocalFileLinks(
         const path = decodeURIComponent(uri.pathname);
         // oxlint-disable-next-line no-control-regex -- Directory reports cannot contain control characters.
         const accepted = !/[\x00-\x1f\x7f-\x9f]/.test(path)
-          ? localDirectoryReport(path, uri.hostname, hostname, kind)
+          ? remote
+            ? !uri.hostname ||
+              uri.hostname.replace(/^\[|\]$/g, '').toLowerCase() === hostname.toLowerCase()
+              ? sftpPath(path)
+              : undefined
+            : localDirectoryReport(path, uri.hostname, hostname, mode.localKind)
           : undefined;
         if (term.buffer.active.type === 'normal') {
           directory = accepted;
@@ -98,6 +126,10 @@ export function addLocalFileLinks(
     term.registerLinkProvider({
       provideLinks(y, callback) {
         const buffer = term.buffer.active;
+        if (remote && buffer.type !== 'normal') {
+          callback(undefined);
+          return;
+        }
         let start = y - 1;
         let count = 0;
         while (buffer.getLine(start)?.isWrapped && start > 0) {
@@ -147,6 +179,8 @@ export function addLocalFileLinks(
               if (!context.marker.isDisposed && context.marker.line <= first.y - 1)
                 base = context.directory;
           }
+          const path = remote ? remoteFilePath(reference.path, base) : reference.path;
+          if (!path) continue;
           links.push({
             text: reference.path,
             range: {
@@ -154,7 +188,7 @@ export function addLocalFileLinks(
               end: { x: last.x + last.width - 1, y: last.y },
             },
             activate(event) {
-              if (event.ctrlKey || event.metaKey) open({ ...reference, directory: base });
+              if (event.ctrlKey || event.metaKey) open({ ...reference, path, directory: base });
             },
           });
         }

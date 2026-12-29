@@ -1,5 +1,13 @@
 import { expect, test } from 'vitest';
-import { absoluteLocalPath, localFileReferences } from './localFileLinks';
+import { absoluteLocalPath, localFileReferences, remoteFilePath } from './localFileLinks';
+
+test('remote references require a directory for relative paths and stay on their drive', () => {
+  expect(remoteFilePath('../src/main.go', '/srv/app')).toBe('/srv/src/main.go');
+  expect(remoteFilePath('app.conf')).toBeUndefined();
+  expect(remoteFilePath('..\\..\\test.ini', '/C:/tmp')).toBe('/C:/test.ini');
+  expect(remoteFilePath('/etc/hosts')).toBe('/etc/hosts');
+  expect(remoteFilePath('https://example.com/main.go', '/tmp')).toBeUndefined();
+});
 
 test('file references preserve line and column and support native, relative and quoted paths', () => {
   for (const [text, path, line, column] of [

@@ -91,7 +91,11 @@ export default function SSHTerminals({
                 .replace(/^\[|\]$/g, '')}
               onDirectory={(path, host) => terminalDirectory(terminal, path, host)}
               onDirectoryStatus={(status) => terminalDirectoryStatus(terminal, status)}
-              onFile={openTerminalFile}
+              onFile={
+                state === 'connected' && terminalOwners.current.get(terminal) === sessionID
+                  ? openTerminalFile
+                  : undefined
+              }
               onSnippets={() => {
                 setActive(terminal);
                 onSnippets();

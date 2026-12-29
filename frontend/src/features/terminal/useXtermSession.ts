@@ -16,7 +16,7 @@ import { Unicode11Addon } from '@xterm/addon-unicode11';
 import { searchHighlightLimit } from './TerminalSearch';
 import { addShellIntegration } from './shellIntegration';
 import { addProgramStatus } from './programStatus';
-import { addLocalFileLinks, absoluteLocalPath, type LocalFileReference } from './localFileLinks';
+import { addTerminalFileLinks, absoluteLocalPath, type LocalFileReference } from './localFileLinks';
 import { parseCompletionMessage, parseRecordedCommand } from './shellCompletionProtocol';
 import {
   NotifyCommandFinished,
@@ -169,7 +169,6 @@ export default function useXtermSession(
         callbacks.current.onDirectory?.(path, host);
       },
       setExitCode,
-      local ? undefined : (path, line) => callbacks.current.onFile?.(path, line),
       (kind) => complete.current.command(kind),
       (data) => {
         if (commandToken.current && data === `termquay;${commandToken.current};P;powershell`) {
@@ -247,14 +246,15 @@ export default function useXtermSession(
         if (terminal.current === term) reportError('link', error);
       }
     };
-    const localFiles =
-      local && demoOutput === undefined
-        ? addLocalFileLinks(
+    const fileLinks =
+      !containerConsole && demoOutput === undefined
+        ? addTerminalFileLinks(
             term,
             localContext?.hostname ?? host,
-            localContext?.kind ?? 'shell',
+            local ? { localKind: localContext?.kind ?? 'shell' } : { remote: true },
             (reference) => {
-              void openLocalFile(reference);
+              if (local) void openLocalFile(reference);
+              else callbacks.current.onFile?.(reference.path, reference.line);
             },
           )
         : undefined;
@@ -451,7 +451,7 @@ export default function useXtermSession(
       integration.current?.dispose();
       integration.current = undefined;
       programIntegration.current?.dispose();
-      localFiles?.dispose();
+      fileLinks?.dispose();
       programIntegration.current = undefined;
       program.current = undefined;
       observer.disconnect();

@@ -58,6 +58,20 @@ test('file refresh keeps the selected directory and reads its branch without rea
   ).toBe(rootReads);
 });
 
+test('SSH file links retain their original reported directory', async ({ page }) => {
+  const ssh = await sshWorkflow(page);
+  ssh.directory('/config');
+  ssh.send('./release.conf:2\r\n');
+  ssh.directory('/config/subdir');
+  const screen = page.locator('.xterm-screen:visible').first();
+  await screen.hover({ position: { x: 30, y: 8 } });
+  await expect(screen).toHaveClass(/xterm-cursor-pointer/);
+  await screen.click({ position: { x: 30, y: 8 }, modifiers: ['Control'] });
+  await expect
+    .poll(() => ssh.calls.filter((c) => c.method === 482496204).map((c) => c.args[1]))
+    .toEqual(['/config/release.conf']);
+});
+
 test('directory following is explicit, pauses when disabled and rejects another host', async ({
   page,
 }) => {
