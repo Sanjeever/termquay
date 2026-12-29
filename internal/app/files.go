@@ -188,6 +188,9 @@ func (a *AppService) CreateRemoteFile(ctx context.Context, id, remote string) er
 	return file.Close()
 }
 func (a *AppService) RenameRemotePath(ctx context.Context, id, oldPath, newPath string) error {
+	if err := validateRemotePaths([]string{oldPath, newPath}); err != nil {
+		return err
+	}
 	c, close, err := a.fileWriteClient(ctx, id)
 	if err != nil {
 		return err
@@ -264,7 +267,7 @@ func validateRemotePaths(paths []string) error {
 	}
 	seen := map[string]bool{}
 	for _, remote := range paths {
-		if len(remote) > 4096 || !path.IsAbs(remote) || path.Clean(remote) != remote || remote == "/" || seen[remote] {
+		if len(remote) > 4096 || !path.IsAbs(remote) || path.Clean(remote) != remote || files.IsRemoteRoot(remote) || seen[remote] {
 			return appmessage.New("backend:remotePathIsInvalidDuplicatedOrPointsTo", "远端路径无效、重复或指向根目录")
 		}
 		seen[remote] = true

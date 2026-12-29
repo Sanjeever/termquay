@@ -56,6 +56,17 @@ func (l prefixedDirectory) ListAt(entries []os.FileInfo, offset int64) (int, err
 	return count + n, err
 }
 
+func TestRemoteRoots(t *testing.T) {
+	for _, root := range []string{"/", "/C:", "/d:/", "/C:/dir/..", "/D:\\"} {
+		if !IsRemoteRoot(root) {
+			t.Errorf("unprotected %s", root)
+		}
+	}
+	if IsRemoteRoot("/C:/Users") || IsRemoteRoot("/var") {
+		t.Fatal("ordinary directory treated as root")
+	}
+}
+
 func TestDeleteDirectoryEntries(t *testing.T) {
 	for _, nonempty := range []bool{false, true} {
 		t.Run(fmt.Sprint("nonempty=", nonempty), func(t *testing.T) {

@@ -13,8 +13,14 @@ import (
 	"github.com/pkg/sftp/v2"
 )
 
+// IsRemoteRoot also protects drive roots exposed by Windows SFTP servers.
+func IsRemoteRoot(remote string) bool {
+	clean := path.Clean(strings.ReplaceAll(remote, "\\", "/"))
+	return clean == "/" || len(clean) == 3 && clean[0] == '/' && clean[2] == ':' && (clean[1] >= 'A' && clean[1] <= 'Z' || clean[1] >= 'a' && clean[1] <= 'z')
+}
+
 func Delete(ctx context.Context, client *sftp.Client, remote string, progress func(int)) error {
-	if !path.IsAbs(remote) || path.Clean(remote) != remote || remote == "/" || len(remote) > 4096 {
+	if !path.IsAbs(remote) || path.Clean(remote) != remote || IsRemoteRoot(remote) || len(remote) > 4096 {
 		return appmessage.New("backend:deletionDestinationMustBeAnAbsoluteRemotePath", "删除目标必须是非根目录的远端绝对路径")
 	}
 	parent, err := client.RealPath(path.Dir(remote))
