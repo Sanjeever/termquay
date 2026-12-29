@@ -1,4 +1,5 @@
 {
+  "unsupportedDirectoryCommand": "无法安全插入此路径。请打开 PowerShell 终端并选择盘符下的目录。",
   "newItem": "新建",
   "newFile": "新建文件",
   "newTerminalBelow": "在下方新建终端",

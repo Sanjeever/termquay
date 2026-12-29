@@ -55,6 +55,11 @@ export interface HostTrust {
 
 export interface RemoteEnvironment {
     /**
+     * InitialShell is the explicitly selected PTY command, independent of background exec.
+     */
+    "initial_shell"?: string;
+
+    /**
      * Distribution is the Linux os-release identifier used by the catalog.
      */
     "distribution"?: string;
@@ -87,6 +92,10 @@ export interface RemoteEnvironment {
 }
 
 export interface Request {
+    /**
+     * RemoteShell selects an allowlisted Windows interpreter or the SSH server default.
+     */
+    "remote_shell"?: string;
     "connection_id"?: string;
     "host": string;
     "port": number;

@@ -46,6 +46,8 @@ export type TerminalHandle = {
   appendQuickInput?(text: string): boolean;
 };
 export type TerminalViewProps = {
+  /** Detected or explicitly launched SSH interpreter for this PTY. */
+  remoteShell?: string;
   id: string;
   workspace: string;
   host?: string;

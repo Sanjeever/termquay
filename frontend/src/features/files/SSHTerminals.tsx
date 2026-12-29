@@ -75,6 +75,7 @@ export default function SSHTerminals({
                 else terminalHandles.current.delete(terminal);
               }}
               id={terminal}
+              remoteShell={workspace.shellFor(terminal)}
               workspace={terminalOwners.current.get(terminal) || sessionID}
               tmuxSession={tmuxBindings[terminal]}
               tmuxAttached={tmuxAttached.current.has(terminal)}

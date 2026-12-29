@@ -216,6 +216,10 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   >({});
   const restoreApplied = useRef(!initialLayout);
   const terminalOwners = useRef(new Map([[sessionID, sessionID]]));
+  const terminalShells = useRef(new Map<string, string>());
+  function shellFor(id: string) {
+    return terminalShells.current.get(id) ?? (remote?.initial_shell || remote?.default_shell || '');
+  }
   const [directory, setDirectory] = useState(initialLayout?.directory || '');
   const quickFiles = useRef<() => string[]>(null);
   const [followDirectory, setFollowDirectory] = useState(false);
@@ -346,6 +350,8 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
     setPendingErrors,
     restoreApplied,
     terminalOwners,
+    terminalShells,
+    shellFor,
     directory,
     setDirectory,
     quickFiles,

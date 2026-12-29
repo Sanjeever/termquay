@@ -1,4 +1,5 @@
 {
+  "tmuxUnsupported": "此主机不支持 tmux 通道",
   "monitorUnsupported": "当前远端环境不支持系统监控",
   "windowsUploadStaging": "Windows 上传需要使用暂存模式",
   "windowsPath": "请使用 Windows 盘符绝对路径",

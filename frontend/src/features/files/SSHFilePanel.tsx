@@ -89,7 +89,7 @@ export default function SSHFilePanel({
           onBrowseDirectory={() => setFollowDirectory(false)}
           directoryFollowStatus={directoryFollowStatus}
           onEnableDirectoryReporting={
-            activeTerminal
+            activeTerminal && workspace.shellFor(active) !== 'cmd'
               ? () => terminalHandles.current.get(active)?.action('directoryReporting')
               : undefined
           }

@@ -1,7 +1,9 @@
 import { t as translate } from '../../i18n/index.ts';
 import { useTranslation } from 'react-i18next';
 import { useLayoutEffect, useRef } from 'react';
-import { Pin } from 'lucide-react';
+import { Pin, ChevronDown } from 'lucide-react';
+import { Dropdown } from '../../components/Popover';
+import { DropdownTrigger, DropdownMenu, DropdownItem } from '../../components/ui';
 import FileIcon from './FileIcon';
 import Tooltip from '../../components/Tooltip';
 import Icon from '../../components/Icon';
@@ -21,6 +23,8 @@ export default function PaneTabs({
   onSelect,
   onClose,
   onNew,
+  shells,
+  onShell,
   onPin,
   onKeepPreview,
   onSplit,
@@ -52,6 +56,8 @@ export default function PaneTabs({
   onSelect(id: string): void;
   onClose(id: string): void;
   onNew(): void;
+  shells?: { id: string; label: string }[];
+  onShell?(shell: string): void;
   onPin?(id: string): void;
   onKeepPreview?(): void;
   onSplit?(direction: 'rows' | 'columns'): void;
@@ -194,6 +200,22 @@ export default function PaneTabs({
           <Icon name="plus" width="15" />
         </button>
       </Tooltip>
+      {shells && (
+        <Dropdown>
+          <DropdownTrigger>
+            <button disabled={creating} aria-label={translate('connections:remoteShell')}>
+              <ChevronDown size={13} />
+            </button>
+          </DropdownTrigger>
+          <DropdownMenu
+            aria-label={translate('connections:remoteShell')}
+            items={shells}
+            onAction={(key) => onShell?.(key === 'server' ? '' : String(key))}
+          >
+            {(item) => <DropdownItem key={item.id}>{item.label}</DropdownItem>}
+          </DropdownMenu>
+        </Dropdown>
+      )}
       {onSplit &&
         splitDirections.map((direction) => {
           const label = translate(

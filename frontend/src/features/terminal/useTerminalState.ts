@@ -188,6 +188,12 @@ export default function useTerminalState(props: TerminalViewProps) {
     localContext?.kind === 'powershell' ? 'powershell' : local && System.IsMac() ? 'zsh' : 'bash',
   );
   const integratedShell = useRef(shell);
+  useEffect(() => {
+    if (props.remoteShell === 'powershell' || props.remoteShell === 'pwsh') {
+      setShell('powershell');
+      integratedShell.current = 'powershell';
+    }
+  }, [props.remoteShell]);
   const shellSetup = useMemo(
     () =>
       shell === 'powershell'
@@ -219,6 +225,7 @@ export default function useTerminalState(props: TerminalViewProps) {
     tmuxSession,
     tmuxAttached,
     tmuxAvailable,
+    remoteShell: props.remoteShell,
     onTmuxAttach,
     onTmuxUnbind,
     onAttention,

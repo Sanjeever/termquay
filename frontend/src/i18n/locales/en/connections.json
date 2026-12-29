@@ -1,4 +1,6 @@
 {
+  "remoteShell": "Remote terminal",
+  "serverShell": "Server default",
   "platformIcon": "Operating system icon",
   "detectPlatform": "Detect automatically",
   "sidebarWidth": "Connection sidebar width",

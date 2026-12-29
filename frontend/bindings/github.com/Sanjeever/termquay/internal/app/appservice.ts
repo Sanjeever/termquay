@@ -222,6 +222,10 @@ export function CreateRemoteFile(id: string, remote: string): $CancellablePromis
     return $Call.ByID(663104254, id, remote);
 }
 
+export function CreateShellTerminal(workspace: string, shell: string): $CancellablePromise<$models.OpenResult> {
+    return $Call.ByID(605566340, workspace, shell);
+}
+
 export function CreateTerminal(workspace: string): $CancellablePromise<$models.OpenResult> {
     return $Call.ByID(272076810, workspace);
 }

@@ -282,7 +282,8 @@ export default function useXtermSession(
         }
       });
     const ime = addIMEInput(term);
-    const windows = local ? addWindowsInput(term) : undefined;
+    // ConPTY negotiates Windows input with DECSET 9001, including over SSH.
+    const windows = !containerConsole ? addWindowsInput(term) : undefined;
     windowsInput.current = windows;
     term.attachCustomKeyEventHandler(
       (event) => complete.current.key(event) && ime.key(event) && (windows?.key(event) ?? true),

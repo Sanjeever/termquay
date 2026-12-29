@@ -22,6 +22,7 @@ func (a *AppService) GetRemoteEnvironment(ctx context.Context, workspace string)
 	stop := context.AfterFunc(owner.ctx, cancel)
 	defer stop()
 	result := owner.terminal.Environment(ctx)
+	result.InitialShell = owner.terminal.InitialShell
 	return result, ctx.Err()
 }
 
@@ -64,6 +65,13 @@ type TmuxSession struct {
 }
 
 func (a *AppService) ListTmuxSessions(ctx context.Context, workspace string) ([]TmuxSession, error) {
+	env, err := a.GetRemoteEnvironment(ctx, workspace)
+	if err != nil {
+		return nil, err
+	}
+	if env.OS == "windows" {
+		return nil, appmessage.New("backend:tmuxUnsupported", "此主机不支持 tmux 通道")
+	}
 	result, err := a.RunRemoteCommand(ctx, workspace, "tmux list-sessions -F '#{session_id}\t#{session_attached}\t#{session_name}'", 10)
 	if err != nil {
 		return nil, err

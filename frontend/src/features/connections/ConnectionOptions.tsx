@@ -37,6 +37,21 @@ export default function ConnectionOptions({
         >
           <summary>{translate('connections:environmentAndTags')}</summary>
           <div className="connection-options-fields">
+            {protocol === 'ssh' && (
+              <label className="form-field">
+                {translate('connections:remoteShell')}
+                <SelectControl
+                  name="remote_shell"
+                  defaultValue={preference?.remote_shell || ''}
+                  disabled={busy || saving}
+                >
+                  <option value="">{translate('connections:serverShell')}</option>
+                  <option value="cmd">cmd.exe</option>
+                  <option value="powershell">Windows PowerShell</option>
+                  <option value="pwsh">PowerShell 7</option>
+                </SelectControl>
+              </label>
+            )}
             <label className="form-field">
               {translate('connections:platformIcon')}
               <SelectControl

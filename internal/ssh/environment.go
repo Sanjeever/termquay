@@ -11,6 +11,8 @@ import (
 )
 
 type RemoteEnvironment struct {
+	// InitialShell is the explicitly selected PTY command, independent of background exec.
+	InitialShell string `json:"initial_shell,omitempty"`
 	// Distribution is the Linux os-release identifier used by the catalog.
 	Distribution string `json:"distribution,omitempty"`
 	// DefaultShell is the configured Windows OpenSSH interpreter, when known.

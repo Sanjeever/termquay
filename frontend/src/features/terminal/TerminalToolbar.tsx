@@ -255,7 +255,7 @@ export default function TerminalToolbar({
               <DropdownItem key="commandOutput">
                 {translate('terminal:selectLastCommandOutput')}
               </DropdownItem>
-              <DropdownItem key="integration" isDisabled={!connected}>
+              <DropdownItem key="integration" isDisabled={!connected || view.remoteShell === 'cmd'}>
                 {translate('terminal:enableCurrentShellIntegration2')}
               </DropdownItem>
               {local ? (

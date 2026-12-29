@@ -19,6 +19,8 @@ import (
 const ChunkSize = 32 << 10
 
 type Request struct {
+	// RemoteShell selects an allowlisted Windows interpreter or the SSH server default.
+	RemoteShell     string `json:"remote_shell,omitempty"`
 	ConnectionID    string `json:"connection_id,omitempty"`
 	Host            string `json:"host"`
 	Port            int    `json:"port"`
@@ -68,6 +70,8 @@ func (e *HostKeyError) Error() string          { return "SSH 主机身份尚未�
 func (e *HostKeyError) DiagnosticCode() string { return "backend:hostIdentityRequired" }
 
 type Terminal struct {
+	// InitialShell is the explicit interpreter selected at connection time.
+	InitialShell     string
 	client           *gossh.Client
 	jumps            []*gossh.Client
 	forwardSlots     chan struct{}
@@ -109,13 +113,14 @@ func terminalOn(ctx context.Context, client *gossh.Client, r Request) (result *T
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
 	stop := context.AfterFunc(ctx, func() { client.Close() })
-	t, err := newTerminal(client, r.Cols, r.Rows)
+	t, err := newShellTerminal(client, r.Cols, r.Rows, r.RemoteShell)
 	if err != nil {
 		stop()
 		client.Close()
 		return nil, err
 	}
 	t.connectionOwner = true
+	t.InitialShell = r.RemoteShell
 	if !stop() && ctx.Err() != nil {
 		t.Close()
 		return nil, ctx.Err()
@@ -293,8 +298,27 @@ func dialClient(ctx context.Context, r Request, connect func(context.Context, st
 	return client, nil
 }
 
-func newTerminal(client *gossh.Client, cols, rows int) (*Terminal, error) {
-	return newTerminalCommand(client, cols, rows, "")
+func shellCommand(shell string) (string, error) {
+	switch shell {
+	case "":
+		return "", nil
+	case "cmd":
+		return "cmd.exe /D", nil
+	case "powershell":
+		return "powershell.exe -NoLogo", nil
+	case "pwsh":
+		return "pwsh.exe -NoLogo", nil
+	default:
+		return "", appmessage.New("backend:unsupportedScriptInterpreter", "不支持的脚本解释器")
+	}
+}
+
+func newShellTerminal(client *gossh.Client, cols, rows int, shell string) (*Terminal, error) {
+	command, err := shellCommand(shell)
+	if err != nil {
+		return nil, err
+	}
+	return newTerminalCommand(client, cols, rows, command)
 }
 
 func newTerminalCommand(client *gossh.Client, cols, rows int, command string) (*Terminal, error) {
@@ -380,10 +404,14 @@ func (t *Terminal) Disconnect() {
 	t.Close()
 }
 func (t *Terminal) OpenPTY(cols, rows int) (*Terminal, error) {
+	return t.OpenShellPTY(cols, rows, t.InitialShell)
+}
+
+func (t *Terminal) OpenShellPTY(cols, rows int, shell string) (*Terminal, error) {
 	if cols < 1 || cols > 1000 || rows < 1 || rows > 1000 {
 		return nil, appmessage.New("backend:invalidTerminalDimensions", "终端尺寸无效")
 	}
-	return newTerminal(t.client, cols, rows)
+	return newShellTerminal(t.client, cols, rows, shell)
 }
 
 func (t *Terminal) OpenTmuxPTY(sessionID string) (*Terminal, error) {

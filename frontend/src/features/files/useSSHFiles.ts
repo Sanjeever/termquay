@@ -13,6 +13,7 @@ import {
 import { documentFormat, formatKey } from './editorFormat';
 import type { Entry } from '../../../bindings/github.com/Sanjeever/termquay/internal/files/models';
 import { shellQuote } from '../terminal/shellIntegration';
+import { windowsDirectoryCommand, drivePath, sftpPath } from './remotePath';
 import { ReadSudoFile } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import { isDirty, savedEncoding } from './fileDrafts';
 import { SetWorkspaceBrowseOnly } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
@@ -199,6 +200,7 @@ export default function useSSHFiles(
     );
   }
   function terminalDirectory(terminal: string, path: string, host: string) {
+    if (workspace.remote?.os === 'windows') path = sftpPath(path);
     const targetHost = target
       .slice(target.lastIndexOf('@') + 1, target.lastIndexOf(':'))
       .replace(/^\[|\]$/g, '')
@@ -227,8 +229,16 @@ export default function useSSHFiles(
       setError(uiMessage('files:openAnInteractiveTerminalFirst'));
       return;
     }
+    const command =
+      workspace.remote?.os === 'windows' || drivePath(path)
+        ? windowsDirectoryCommand(path, workspace.shellFor(terminal))
+        : `cd -- ${shellQuote(path)}`;
+    if (!command) {
+      setError(uiMessage('files:unsupportedDirectoryCommand'));
+      return;
+    }
     setActive(terminal);
-    terminalHandles.current.get(terminal)?.insert(`cd -- ${shellQuote(path)}`);
+    terminalHandles.current.get(terminal)?.insert(command);
     requestAnimationFrame(() => focusTab(terminal));
   }
   async function openTerminalFile(path: string, line: number) {

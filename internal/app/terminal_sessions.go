@@ -33,7 +33,18 @@ func (a *AppService) CloseTerminal(id string) {
 }
 
 func (a *AppService) CreateTerminal(workspace string) (OpenResult, error) {
-	return a.createTerminal(workspace, "")
+	return a.createTerminal(workspace, "", nil)
+}
+
+func (a *AppService) CreateShellTerminal(ctx context.Context, workspace, shell string) (OpenResult, error) {
+	env, err := a.GetRemoteEnvironment(ctx, workspace)
+	if err != nil {
+		return OpenResult{}, err
+	}
+	if env.OS != "windows" || !(shell == "" || shell == "powershell" && env.Shell == "powershell" || shell == "cmd" && env.Cmd || shell == "pwsh" && env.Pwsh) {
+		return OpenResult{}, appmessage.New("backend:unsupportedScriptInterpreter", "不支持的脚本解释器")
+	}
+	return a.createTerminal(workspace, "", &shell)
 }
 
 func (a *AppService) CreateTmuxTerminal(ctx context.Context, workspace, name string) (OpenResult, error) {
@@ -49,13 +60,13 @@ func (a *AppService) CreateTmuxTerminal(ctx context.Context, workspace, name str
 			if err := ctx.Err(); err != nil {
 				return OpenResult{}, err
 			}
-			return a.createTerminal(workspace, session.ID)
+			return a.createTerminal(workspace, session.ID, nil)
 		}
 	}
 	return OpenResult{}, appmessage.New("backend:boundTmuxSessionNoLongerExistsSelectAn", "绑定的 tmux 会话已不存在，请选择已有会话或在普通终端新建")
 }
 
-func (a *AppService) createTerminal(workspace, tmuxSession string) (OpenResult, error) {
+func (a *AppService) createTerminal(workspace, tmuxSession string, shell *string) (OpenResult, error) {
 	a.mu.Lock()
 	owner := a.workspaces[workspace]
 	count := 0
@@ -74,7 +85,9 @@ func (a *AppService) createTerminal(workspace, tmuxSession string) (OpenResult, 
 	defer func() { a.mu.Lock(); a.opening--; owner.opening--; a.mu.Unlock() }()
 	var t *terminal.Terminal
 	var err error
-	if tmuxSession == "" {
+	if shell != nil {
+		t, err = owner.terminal.OpenShellPTY(100, 30, *shell)
+	} else if tmuxSession == "" {
 		t, err = owner.terminal.OpenPTY(100, 30)
 	} else {
 		t, err = owner.terminal.OpenTmuxPTY(tmuxSession)

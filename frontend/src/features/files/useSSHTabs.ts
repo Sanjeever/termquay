@@ -5,6 +5,7 @@ import type useSSHPanes from './useSSHPanes';
 import { message as uiMessage } from '../../i18n/messages.ts';
 import {
   CreateTerminal,
+  CreateShellTerminal,
   CloseTerminal,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import { type PaneColumns } from './WorkspacePanes';
@@ -64,16 +65,24 @@ export default function useSSHTabs(
     pane = split && splitDirection === 'rows' && !splitColumns ? 1 : activePane,
     direction?: 'rows' | 'columns',
     columns?: PaneColumns,
+    shell?: string,
   ) {
     if (state !== 'connected' || creating || restoring || terminals.length >= 16) return;
     setCreating(true);
     try {
-      const result = await CreateTerminal(sessionID);
+      const result = await (shell === undefined
+        ? CreateTerminal(sessionID)
+        : CreateShellTerminal(sessionID, shell));
       if (disposed.current || instance.current !== sessionID) {
         CloseTerminal(result.id);
         return;
       }
       terminalOwners.current.set(result.id, sessionID);
+      if (shell !== undefined)
+        workspace.terminalShells.current.set(
+          result.id,
+          shell || workspace.remote?.default_shell || '',
+        );
       setTerminals((prev) => [...prev, result.id]);
       if (pane > 0) {
         if (direction) setSplitDirection(direction);
@@ -236,6 +245,7 @@ export default function useSSHTabs(
     }
     selectAfterClose(path);
     terminalOwners.current.delete(path);
+    workspace.terminalShells.current.delete(path);
     tmuxAttached.current.delete(path);
     unbindTmux(path);
     setTerminals((prev) => prev.filter((t) => t !== path));

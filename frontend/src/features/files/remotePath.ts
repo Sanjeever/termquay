@@ -2,6 +2,14 @@ export function drivePath(path: string) {
   return /^\/[a-z]:(?:\/|$)/i.test(path);
 }
 
+export function windowsDirectoryCommand(path: string, shell: string) {
+  if (!drivePath(path) || /["\r\n\0]/.test(path)) return;
+  const value = nativeDrivePath(path);
+  if (shell === 'cmd' && !/[%!]/.test(value)) return 'cd /d "' + value + '"';
+  if (shell === 'powershell' || shell === 'pwsh')
+    return "Set-Location -LiteralPath '" + value.replace(/'/g, "''") + "'";
+}
+
 export function nativeDrivePath(path: string) {
   if (!drivePath(path)) return path;
   return path.slice(1).replace(/\//g, '\\') + (path.length === 3 ? '\\' : '');

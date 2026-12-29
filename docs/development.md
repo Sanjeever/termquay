@@ -284,6 +284,8 @@ Stopping a turn, locking the application or disconnecting invalidates pending ap
 <a id="终端工具与命令片段"></a>
 ### Terminal tools
 
+SSH uses the server's default shell. For Windows, choose **Remote terminal** under **Environment and tags** to set the saved connection's initial shell. The arrow next to the new terminal button lists available Windows interpreters. Directory navigation inserts a command for the selected shell. Check the command before running it if you started another shell inside the terminal. In cmd, paths containing `%` or `!` require manual navigation.
+
 Use **Quick input** to edit a command draft or add a reviewed snippet. Insert at an empty shell prompt, then press Enter to run. Multiline drafts open a preview and require active bracketed paste. Cancellation or an unavailable paste mode keeps the draft.
 
 **Settings → Keyboard shortcuts → WezTerm** applies the supported Control-based bindings for new local tabs, tab switching/search, copy/paste, close, find and font size. Existing custom bindings stay until explicitly replaced. Control and Command are distinct on macOS. New local terminals and new terminals inside SSH workspaces have separate actions. Terminal search starts with the current selection.

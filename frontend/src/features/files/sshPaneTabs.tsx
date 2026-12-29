@@ -11,9 +11,16 @@ import { isDirty } from './fileDrafts';
 export function terminalLabel(workspace: ReturnType<typeof useSSHWorkspace>, id: string) {
   const { terminalOwners, sessionID, state, tmuxBindings, terminals } = workspace;
   const ended = terminalOwners.current.get(id) !== sessionID || state === 'disconnected';
+  const shell = workspace.shellFor(id);
+  const interpreter =
+    workspace.remote?.os === 'windows' && shell
+      ? { cmd: 'cmd', powershell: 'Windows PowerShell', pwsh: 'PowerShell 7' }[shell]
+      : undefined;
   const label = tmuxBindings[id]
     ? `tmux · ${tmuxBindings[id]}`
-    : translate('files:terminal', { value1: terminals.indexOf(id) + 1 });
+    : interpreter
+      ? interpreter + ' ' + (terminals.indexOf(id) + 1)
+      : translate('files:terminal', { value1: terminals.indexOf(id) + 1 });
   return ended ? label + translate('files:disconnected2') : label;
 }
 
@@ -90,6 +97,19 @@ export default function sshPaneTabs(
         onSelect={activate}
         onClose={closeTab}
         onNew={() => void newTerminal(pane)}
+        shells={
+          workspace.remote?.os === 'windows'
+            ? [
+                { id: 'server', label: translate('connections:serverShell') },
+                ...(workspace.remote.cmd ? [{ id: 'cmd', label: 'cmd.exe' }] : []),
+                ...(workspace.remote.shell === 'powershell'
+                  ? [{ id: 'powershell', label: 'Windows PowerShell' }]
+                  : []),
+                ...(workspace.remote.pwsh ? [{ id: 'pwsh', label: 'PowerShell 7' }] : []),
+              ]
+            : undefined
+        }
+        onShell={(shell) => void newTerminal(pane, undefined, undefined, shell)}
         onSplit={
           !split && pane === 0
             ? (direction) => void newTerminal(1, direction)

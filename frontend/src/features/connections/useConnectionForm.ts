@@ -232,6 +232,7 @@ export default function useConnectionForm({
     };
     setError('');
     request.certificate = config.certificate;
+    request.remote_shell = String(data.get('remote_shell') || '');
     request.proxy_address = config.proxy_address;
     try {
       if (mode !== 'connect') {
@@ -246,8 +247,11 @@ export default function useConnectionForm({
         try {
           const latest = (await GetConnectionPreferences())?.[result.id];
           const icon = String(data.get('platform_icon') || '');
-          if (icon !== (latest?.platform_icon || ''))
-            await SetPlatformOptions(result.id, icon, latest?.remote_shell || '');
+          if (
+            icon !== (latest?.platform_icon || '') ||
+            request.remote_shell !== (latest?.remote_shell || '')
+          )
+            await SetPlatformOptions(result.id, icon, request.remote_shell);
           await SetConnectionPreference(
             result.id,
             !!latest?.favorite,

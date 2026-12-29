@@ -1,4 +1,6 @@
 {
+  "remoteShell": "远端终端",
+  "serverShell": "跟随服务器",
   "platformIcon": "操作系统图标",
   "detectPlatform": "自动识别",
   "sidebarWidth": "连接侧栏宽度",

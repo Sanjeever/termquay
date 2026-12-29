@@ -294,11 +294,12 @@ func (a *AppService) requestFromData(d store.Data, id string) (terminal.Request,
 				r.Passphrase = key.Passphrase
 			}
 		}
+		preferences, e := a.store.ConnectionPreferences()
+		if e != nil {
+			return r, c, e
+		}
+		r.RemoteShell = preferences[c.ID].RemoteShell
 		if c.AuthMethod == "private_key" && r.PrivateKey == "" {
-			preferences, e := a.store.ConnectionPreferences()
-			if e != nil {
-				return r, c, e
-			}
 			if name := preferences[c.ID].PrivateKeyPath; name != "" {
 				f, e := os.Open(name)
 				if e != nil {
