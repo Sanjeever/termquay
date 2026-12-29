@@ -191,6 +191,13 @@ func readFileContent(f io.Reader, remote string, info os.FileInfo) (Document, []
 }
 
 func Save(client *sftp.Client, document Document) (result Document, err error) {
+	return Publisher{}.Save(context.Background(), client, document, false)
+}
+
+func (p Publisher) Save(ctx context.Context, client *sftp.Client, document Document, direct bool) (result Document, err error) {
+	if direct && p.PowerShell == nil {
+		return SaveDirect(client, document)
+	}
 	data, err := EncodeDocument(document)
 	if err != nil {
 		return result, err
@@ -202,7 +209,7 @@ func Save(client *sftp.Client, document Document) (result Document, err error) {
 	if current.Revision != document.Revision {
 		return result, appmessage.New("backend:remoteFileChangedReadItAgainAndCompare", "远端文件已变化，请重新读取后比较，当前草稿已保留")
 	}
-	if _, ok := client.HasExtension("posix-rename@openssh.com"); !ok {
+	if _, ok := client.HasExtension("posix-rename@openssh.com"); !ok && p.PowerShell == nil {
 		return result, appmessage.New("backend:serverDoesNotSupportPOSIXRenameCannotSafely", "服务端不支持 POSIX rename，无法安全替换文件")
 	}
 	info, err := client.Lstat(document.Path)
@@ -216,12 +223,12 @@ func Save(client *sftp.Client, document Document) (result Document, err error) {
 	if !ok {
 		return result, appmessage.New("backend:serverDidNotProvideIdentifiableFileAttributes", "服务端未提供可识别的文件属性")
 	}
-	staging, err := CreateStaging(client, path.Dir(document.Path))
+	staging, err := p.Create(ctx, client, document.Path)
 	if err != nil {
 		return result, err
 	}
 	defer func() {
-		cleanupErr := RemoveStaging(client, staging)
+		cleanupErr := p.Remove(ctx, client, staging)
 		if err == nil && cleanupErr != nil {
 			err = appmessage.Errorf("backend:fileSavedButTemporaryDirectoryCleanupFailed", "文件已保存，但临时目录清理失败: %w", cleanupErr)
 		} else {
@@ -237,13 +244,15 @@ func Save(client *sftp.Client, document Document) (result Document, err error) {
 		f.Close()
 		return result, err
 	}
-	if err = f.Chown(int(attributes.UID), int(attributes.GID)); err != nil {
-		f.Close()
-		return result, appmessage.Errorf("backend:couldNotPreserveFileOwnerAndGroup", "无法保留文件属主与用户组: %w", err)
-	}
-	if err = f.Chmod(info.Mode().Perm()); err != nil {
-		f.Close()
-		return result, err
+	if p.PowerShell == nil {
+		if err = f.Chown(int(attributes.UID), int(attributes.GID)); err != nil {
+			f.Close()
+			return result, appmessage.Errorf("backend:couldNotPreserveFileOwnerAndGroup", "无法保留文件属主与用户组: %w", err)
+		}
+		if err = f.Chmod(info.Mode().Perm()); err != nil {
+			f.Close()
+			return result, err
+		}
 	}
 	if err = f.Close(); err != nil {
 		return result, err
@@ -255,7 +264,7 @@ func Save(client *sftp.Client, document Document) (result Document, err error) {
 	if latest.Revision != document.Revision {
 		return result, appmessage.New("backend:remoteFileChangedDuringSaveCurrentDraftPreserved", "保存期间远端文件已变化，当前草稿已保留")
 	}
-	if err = client.PosixRename(temporary, document.Path); err != nil {
+	if err = p.Publish(ctx, client, staging, document.Path, true, document.Revision, direct); err != nil {
 		return result, err
 	}
 	result, err = ReadEncoded(client, document.Path, document.Encoding)

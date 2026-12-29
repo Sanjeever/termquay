@@ -267,7 +267,7 @@ export default function SSHDocuments({
                       {translate('files:retrySave')}
                     </Button>
                   )}
-                  {recovery === 'save' && !d.sudo && workspace.remote?.os !== 'windows' && (
+                  {recovery === 'save' && !d.sudo && (
                     <Button
                       size="sm"
                       variant="light"

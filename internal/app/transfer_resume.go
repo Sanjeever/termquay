@@ -127,7 +127,13 @@ func (a *AppService) resumeTransferOperation(ctx context.Context, workspace stri
 	var target io.WriteCloser
 	var current os.FileInfo
 	var destination os.FileInfo
+	var publish files.Publisher
 	if spec.direction == "upload" {
+		owner, err := a.terminal(workspace)
+		if err != nil {
+			return err
+		}
+		publish = publisher(ctx, owner)
 		file, err := os.Open(spec.local)
 		if err != nil {
 			return err
@@ -147,7 +153,7 @@ func (a *AppService) resumeTransferOperation(ctx context.Context, workspace stri
 		if !sameTransferVersion(state.before, destination, false) {
 			return appmessage.New("backend:remoteDestinationChangedAfterInterruption", "远端目标自中断后已变化")
 		}
-		if err := files.ValidateStaging(client, state.staging); err != nil {
+		if err := publish.Validate(ctx, client, state.staging); err != nil {
 			return err
 		}
 		partial, err := client.Lstat(state.temporary)
@@ -228,8 +234,10 @@ func (a *AppService) resumeTransferOperation(ctx context.Context, workspace stri
 		if !sameTransferVersion(state.before, latest, false) {
 			return appmessage.New("backend:remoteDestinationChangedDuringResume", "远端目标在续传期间已变化")
 		}
-		if err = target.(*sftp.File).Chmod(state.source.Mode().Perm()); err != nil {
-			return err
+		if publish.PowerShell == nil {
+			if err = target.(*sftp.File).Chmod(state.source.Mode().Perm()); err != nil {
+				return err
+			}
 		}
 		if err = target.Close(); err != nil {
 			return err
@@ -237,16 +245,12 @@ func (a *AppService) resumeTransferOperation(ctx context.Context, workspace stri
 		if err = client.Chtimes(state.temporary, state.source.ModTime(), state.source.ModTime()); err != nil {
 			return err
 		}
-		if state.before == nil {
-			err = client.Rename(state.temporary, spec.remote)
-		} else {
-			err = client.PosixRename(state.temporary, spec.remote)
-		}
+		err = publish.Publish(ctx, client, state.staging, spec.remote, state.before != nil, "", false)
 		if err != nil {
 			return err
 		}
 		a.finishTransferResume(ctx)
-		if err := files.RemoveStaging(client, state.staging); err != nil {
+		if err := publish.Remove(ctx, client, state.staging); err != nil {
 			a.retainTransferCleanup(ctx, state.staging)
 			return appmessage.Errorf("backend:filePublishedButStagingDirectoryCleanupFailed", "文件已发布，暂存目录清理失败：%w", err)
 		}
@@ -331,7 +335,12 @@ func (a *AppService) DiscardTransferResume(id, workspace string) error {
 		if openErr != nil {
 			err = openErr
 		} else {
-			err = files.RemoveStaging(client, staging)
+			owner, lookupErr := a.terminal(workspace)
+			if lookupErr != nil {
+				err = lookupErr
+			} else {
+				err = publisher(ctx, owner).Remove(ctx, client, staging)
+			}
 			release()
 		}
 	} else {

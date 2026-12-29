@@ -25,6 +25,10 @@ import (
 )
 
 func aiTestSSH(t *testing.T, execute ...func(string, string) (string, string, uint32)) (*AppService, <-chan string) {
+	return testSSHSubsystem(t, nil, execute...)
+}
+
+func testSSHSubsystem(t *testing.T, serve func(gossh.Channel), execute ...func(string, string) (string, string, uint32)) (*AppService, <-chan string) {
 	t.Helper()
 	_, key, err := ed25519.GenerateKey(rand.Reader)
 	if err != nil {
@@ -75,6 +79,10 @@ func aiTestSSH(t *testing.T, execute ...func(string, string) (string, string, ui
 							continue
 						}
 						request.Reply(true, nil)
+						if serve != nil {
+							serve(channel)
+							return
+						}
 						server := sftp.NewRequestServer(channel, fileHandlers)
 						defer server.Close()
 						_ = server.Serve()

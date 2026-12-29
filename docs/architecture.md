@@ -75,6 +75,8 @@ SSH trust is keyed by destination, port and the immediate saved jump ID; see the
 <a id="远端文件与监控"></a>
 ## Remote files and monitoring
 
+On Windows OpenSSH, [publication](../internal/files/windows_publish.ps1) uses Windows PowerShell 5.1 and local drive paths. The client checks that SFTP can see a fresh private stage before sending content. Replacement checks ownership, retains a recovery copy through DACL verification and rejects reparse points. The editor checks the original content again before replacement. An explicitly confirmed direct save checks the digest through an exclusive handle before overwriting. External changes can still race path checks. A disconnect during publication leaves the outcome uncertain. Inspect the destination and any retained original before retrying. The POSIX rules below apply to Unix targets.
+
 Saving ordinary/sudo files rechecks original remote bytes/attributes. Preserve the local draft and the new remote version on conflict.
 
 Ordinary SFTP saves use a private staging directory, preserve reported POSIX mode/UID/GID and publish using server POSIX rename. Reject special permission bits on the file. If the destination directory is group/other-writable and lacks the sticky bit, [staging](../internal/files/staging.go) checks destination ancestors, the server's starting directory and `/tmp` for a protected location. The server's `statvfs` extension filters for the same filesystem ID. The server can still reject a rename across mount boundaries. SFTP checks and rename are not atomic compare-and-swap against external writers. Staged saves can leave staging and do not preserve ACLs or xattrs.

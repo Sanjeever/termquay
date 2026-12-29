@@ -2,6 +2,8 @@ package app
 
 import (
 	"context"
+	"fmt"
+	"strings"
 
 	"os"
 	"path"
@@ -154,10 +156,28 @@ func (a *AppService) saveRemoteFile(ctx context.Context, id string, document fil
 		return files.Document{}, err
 	}
 	defer close()
-	if direct {
-		return files.SaveDirect(c, document)
+	t, err := a.terminal(id)
+	if err != nil {
+		return files.Document{}, err
 	}
-	return files.Save(c, document)
+	return publisher(ctx, t).Save(ctx, c, document, direct)
+}
+
+func publisher(ctx context.Context, t *terminal.Terminal) files.Publisher {
+	env := t.Environment(ctx)
+	if env.OS != "windows" {
+		return files.Publisher{}
+	}
+	return files.Publisher{PowerShell: func(ctx context.Context, script string) error {
+		if env.Shell != "powershell" {
+			return appmessage.New("backend:windowsPowerShellRequired", "此操作需要 Windows PowerShell")
+		}
+		result := t.RunScript(ctx, script, "powershell", "UTF-8")
+		if result.Error != "" || result.ExitCode != 0 || result.Truncated {
+			return appmessage.Errorf("backend:windowsFileOperationFailed", "Windows 文件操作失败：%w", fmt.Errorf("%d: %s", result.ExitCode, strings.TrimSpace(result.Error+" "+result.Stderr)))
+		}
+		return nil
+	}}
 }
 
 func (a *AppService) CreateRemoteDirectory(ctx context.Context, id, remote string) error {

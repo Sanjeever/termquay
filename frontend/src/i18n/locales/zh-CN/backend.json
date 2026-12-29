@@ -1,4 +1,8 @@
 {
+  "windowsUploadStaging": "Windows 上传需要使用暂存模式",
+  "windowsPath": "请使用 Windows 盘符绝对路径",
+  "windowsPowerShellRequired": "此操作需要 Windows PowerShell",
+  "windowsFileOperationFailed": "Windows 文件操作失败：{{value1}}",
   "linuxOnly": "此操作需要 Linux 主机",
   "invalidAgentLibrary": "检查资源名称、描述和大小。如果资源已更改，请重新打开。",
   "agentEditMismatch": "替换内容必须在文件中恰好出现一次",

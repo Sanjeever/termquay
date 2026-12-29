@@ -71,7 +71,8 @@ func (a *AppService) remoteCopyOperation(workspace, sourcePath, targetPath strin
 		if before != nil && before.Mode()&(os.ModeSetuid|os.ModeSetgid|os.ModeSticky) != 0 {
 			return appmessage.New("backend:cannotOverwriteFilesWithSpecialPermissionBits", "不能覆盖含特殊权限位的文件")
 		}
-		if before != nil {
+		publish := publisher(ctx, targetOwner)
+		if before != nil && publish.PowerShell == nil {
 			if _, ok := d.HasExtension("posix-rename@openssh.com"); !ok {
 				return appmessage.New("backend:serverDoesNotSupportSafeOverwriting", "服务端不支持安全覆盖")
 			}
@@ -88,7 +89,7 @@ func (a *AppService) remoteCopyOperation(workspace, sourcePath, targetPath strin
 			return err
 		}
 		defer input.Close()
-		staging, err := files.CreateStaging(d, path.Dir(targetPath))
+		staging, err := publish.Create(ctx, d, targetPath)
 		if err != nil {
 			return err
 		}
@@ -97,7 +98,7 @@ func (a *AppService) remoteCopyOperation(workspace, sourcePath, targetPath strin
 			defer cancel()
 			client, err := targetOwner.FileClient(cleanup)
 			if err == nil {
-				err = files.RemoveStaging(client, staging)
+				err = publish.Remove(cleanup, client, staging)
 				client.Close()
 			}
 			if err != nil {
@@ -119,19 +120,21 @@ func (a *AppService) remoteCopyOperation(workspace, sourcePath, targetPath strin
 		if n != info.Size() {
 			return appmessage.New("backend:sourceFileSizeChangedDuringCopy", "复制期间源文件大小已变化")
 		}
-		mode := info.Mode().Perm()
-		if before != nil {
-			mode = before.Mode().Perm()
-			attributes, ok := before.Sys().(*sftp.FileStat)
-			if !ok {
-				return appmessage.New("backend:destinationDidNotProvideIdentifiableOwnershipAttributes", "目标未提供可识别的所有者属性")
+		if publish.PowerShell == nil {
+			mode := info.Mode().Perm()
+			if before != nil {
+				mode = before.Mode().Perm()
+				attributes, ok := before.Sys().(*sftp.FileStat)
+				if !ok {
+					return appmessage.New("backend:destinationDidNotProvideIdentifiableOwnershipAttributes", "目标未提供可识别的所有者属性")
+				}
+				if err = output.Chown(int(attributes.UID), int(attributes.GID)); err != nil {
+					return err
+				}
 			}
-			if err = output.Chown(int(attributes.UID), int(attributes.GID)); err != nil {
+			if err = output.Chmod(mode); err != nil {
 				return err
 			}
-		}
-		if err = output.Chmod(mode); err != nil {
-			return err
 		}
 		if err = output.Close(); err != nil {
 			return err
@@ -157,9 +160,6 @@ func (a *AppService) remoteCopyOperation(workspace, sourcePath, targetPath strin
 		if err = ctx.Err(); err != nil {
 			return err
 		}
-		if before != nil {
-			return d.PosixRename(temporary, targetPath)
-		}
-		return d.Rename(temporary, targetPath)
+		return publish.Publish(ctx, d, staging, targetPath, before != nil, "", false)
 	}
 }

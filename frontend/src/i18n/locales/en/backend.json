@@ -1,4 +1,8 @@
 {
+  "windowsUploadStaging": "Use staged uploads for Windows targets",
+  "windowsPath": "Use an absolute Windows drive path",
+  "windowsPowerShellRequired": "This operation requires Windows PowerShell",
+  "windowsFileOperationFailed": "Windows file operation failed: {{value1}}",
   "linuxOnly": "This operation requires a Linux host",
   "invalidAgentLibrary": "Check resource names, descriptions and size, or reopen the library if it changed.",
   "agentEditMismatch": "The replacement must match exactly once in this file",

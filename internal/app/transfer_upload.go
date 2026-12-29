@@ -122,18 +122,22 @@ func (a *AppService) uploadOperationWithMode(id, local, remote string, overwrite
 		if !os.SameFile(info, current) || info.Size() != current.Size() || !info.ModTime().Equal(current.ModTime()) {
 			return appmessage.New("backend:localSourceFileChangedRetryExplicitly", "本地源文件已变化，请显式重试")
 		}
+		publish := publisher(ctx, owner)
+		if direct && publish.PowerShell != nil {
+			return appmessage.New("backend:windowsUploadStaging", "Windows 上传需要使用暂存模式")
+		}
 		if direct {
 			writer := &transferWriter{ctx: ctx, report: report, total: info.Size(), limit: a.transferRate.Load}
 			return uploadDirect(ctx, owner, c, remote, before, source, info, writer)
 		}
-		staging, err := remotefiles.CreateStaging(c, path.Dir(remote))
+		staging, err := publish.Create(ctx, c, remote)
 		if err != nil {
 			return err
 		}
 		temporary := path.Join(staging, "data")
 		target, err := c.OpenFile(temporary, os.O_CREATE|os.O_EXCL|os.O_WRONLY)
 		if err != nil {
-			cleanupErr := remotefiles.RemoveStaging(c, staging)
+			cleanupErr := publish.Remove(ctx, c, staging)
 			if cleanupErr != nil {
 				a.retainTransferCleanup(ctx, staging)
 			}
@@ -146,7 +150,7 @@ func (a *AppService) uploadOperationWithMode(id, local, remote string, overwrite
 				return
 			}
 			if ctx.Err() == nil {
-				cleanupErr := remotefiles.RemoveStaging(c, staging)
+				cleanupErr := publish.Remove(ctx, c, staging)
 				if cleanupErr != nil {
 					a.retainTransferCleanup(ctx, staging)
 				}
@@ -166,7 +170,7 @@ func (a *AppService) uploadOperationWithMode(id, local, remote string, overwrite
 				return
 			}
 			defer cleanup.Close()
-			if err = remotefiles.RemoveStaging(cleanup, staging); err != nil {
+			if err = publish.Remove(cleanupCtx, cleanup, staging); err != nil {
 				a.retainTransferCleanup(ctx, staging)
 				result = errors.Join(result, err)
 			}
@@ -177,8 +181,10 @@ func (a *AppService) uploadOperationWithMode(id, local, remote string, overwrite
 			retained = a.retainTransfer(ctx, &transferResume{source: info, before: before, offset: writer.completed, temporary: temporary, staging: staging})
 			return err
 		}
-		if err = target.Chmod(info.Mode().Perm()); err != nil {
-			return err
+		if publish.PowerShell == nil {
+			if err = target.Chmod(info.Mode().Perm()); err != nil {
+				return err
+			}
 		}
 		if err = target.Close(); err != nil {
 			return err
@@ -212,11 +218,7 @@ func (a *AppService) uploadOperationWithMode(id, local, remote string, overwrite
 				return appmessage.New("backend:destinationChangedDuringUploadOverwriteBlocked", "目标在上传期间已变化，覆盖已阻止")
 			}
 		}
-		if before != nil {
-			err = c.PosixRename(temporary, remote)
-		} else {
-			err = c.Rename(temporary, remote)
-		}
+		err = publish.Publish(ctx, c, staging, remote, before != nil, "", false)
 		if err != nil {
 			return appmessage.Errorf("backend:uploadPublicationFailed", "上传发布失败: %w", err)
 		}
