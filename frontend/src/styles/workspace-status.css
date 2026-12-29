@@ -93,11 +93,15 @@
   color: var(--color-text);
   font-weight: 500;
 }
+.status-cpu-history {
+  fill: var(--color-primary);
+}
 .status-metrics button:hover {
   background: var(--color-hover);
 }
 @container status (width < 1180px) {
-  .status-metrics .status-network {
+  .status-metrics .status-network,
+  .status-cpu-history {
     display: none;
   }
 }

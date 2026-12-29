@@ -126,20 +126,22 @@ export default function SSHResources({
   }
   return (
     <>
-      <ResourceList title={t('terminal:tmuxSessions2')} load={sessions}>
-        {(item) => (
-          <button
-            key={item.id}
-            className="sidebar-entry"
-            disabled={creating || restoring}
-            onClick={() => void attach(item.name)}
-          >
-            <Icon name="terminal" />
-            <span>{item.name}</span>
-            <small>{item.attached ? t('terminal:attached') : t('terminal:detached')}</small>
-          </button>
-        )}
-      </ResourceList>
+      {workspace.remote?.os !== 'windows' && (
+        <ResourceList title={t('terminal:tmuxSessions2')} load={sessions}>
+          {(item) => (
+            <button
+              key={item.id}
+              className="sidebar-entry"
+              disabled={creating || restoring}
+              onClick={() => void attach(item.name)}
+            >
+              <Icon name="terminal" />
+              <span>{item.name}</span>
+              <small>{item.attached ? t('terminal:attached') : t('terminal:detached')}</small>
+            </button>
+          )}
+        </ResourceList>
+      )}
       {resources && (
         <ResourceList title={t('docker:dockerContainers')} load={containers}>
           {(item) => (

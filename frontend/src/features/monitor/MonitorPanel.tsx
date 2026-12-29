@@ -255,7 +255,33 @@ export default function MonitorPanel({
           ) : (
             <>
               <button onClick={() => inspect('cpu')}>
-                CPU <b>{percent(current?.cpu)}</b>
+                CPU
+                {current && (
+                  <svg
+                    className="status-cpu-history"
+                    width="48"
+                    height="14"
+                    viewBox="0 0 48 14"
+                    aria-hidden="true"
+                  >
+                    {points.slice(-16).map((point) => {
+                      const offset = Math.round((current.time - point.time) / 3000);
+                      if (point.cpu == null || offset < 0 || offset >= 16) return null;
+                      const height = Math.max(1, Math.round(14 * Math.min(1, point.cpu / 100)));
+                      return (
+                        <rect
+                          key={point.time}
+                          x={45 - 3 * offset}
+                          y={14 - height}
+                          width="2"
+                          height={height}
+                          rx="1"
+                        />
+                      );
+                    })}
+                  </svg>
+                )}
+                <b>{percent(current?.cpu)}</b>
               </button>
               <button onClick={() => inspect('memory')}>
                 {t('monitor:memory')} <b>{percent(current?.memory)}</b>

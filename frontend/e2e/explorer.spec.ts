@@ -31,6 +31,7 @@ test('only the active SSH instance contributes readings and file progress', asyn
     }
   }, demoSamples[0]);
   await expect(status).toContainText('31.0%');
+  await expect(status.locator('.status-cpu-history rect')).toHaveCount(1);
   await expect(status).not.toContainText('92.0%');
   const progress = page.locator('.file-transfer-summary');
   await expect(progress).toContainText('host-a.log');
@@ -146,8 +147,15 @@ test('previewing a workbench palette is transient and committing preserves the t
   );
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(root).toHaveAttribute('data-scheme', 'termquay');
+  await settings.click();
+  await page.getByRole('button', { name: 'Catppuccin Latte' }).click();
+  await expect(root).toHaveAttribute('data-scheme', 'latte');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(root).toHaveAttribute('data-scheme', 'nord');
+  await page.getByRole('button', { name: 'Restore defaults', exact: true }).click();
+  await expect(root).toHaveAttribute('data-scheme', 'termquay');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(root).toHaveAttribute('data-scheme', 'termquay');
 });
 
 test('previous save restores an undoable draft without a second remote write', async ({ page }) => {

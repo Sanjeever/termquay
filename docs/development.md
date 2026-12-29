@@ -242,7 +242,7 @@ If a staged single-file transfer retains progress after an interruption, choose 
 
 Every connected Linux or Windows SSH workspace collects resource samples, even before you open **Monitoring**. Switching workspaces, opening settings or hiding the panel keeps the history up to date. Reopen the panel to review recent samples. A failed reading leaves a gap. Collection stops when the connection closes, and reconnecting starts a new history.
 
-With the panel closed, the status bar shows metrics for the active SSH instance as space permits. Select CPU or memory for process diagnostics on supported systems, the system drive for capacity, or network rates for the chart. The file sidebar shows the first running transfer for that instance when the transfer panel is closed. Select the progress display to open the queue.
+With the panel closed, the status bar shows recent CPU activity and metrics for the active SSH instance as space permits. Select CPU or memory for process diagnostics on supported systems, the system drive for capacity, or network rates for the chart. The file sidebar shows the first running transfer for that instance when the transfer panel is closed. Select the progress display to open the queue.
 
 Windows OpenSSH monitoring uses Windows PowerShell and CIM. Expand the system drive summary to see all fixed drives. Missing counters leave gaps in the charts. The systemd and iproute2 operations below apply to Linux.
 

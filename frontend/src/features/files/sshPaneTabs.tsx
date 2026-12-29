@@ -17,7 +17,7 @@ export function terminalLabel(workspace: ReturnType<typeof useSSHWorkspace>, id:
     const paths = terminals
       .filter((key) => !tmuxBindings[key])
       .map((key) => workspace.terminalDirectories.current.get(key) || '');
-    const parent = fileTabContexts(paths).get(path);
+    const parent = fileTabContexts(paths.filter(Boolean)).get(path);
     const suffix =
       paths.filter((item) => item === path).length > 1 ? ' · ' + (terminals.indexOf(id) + 1) : '';
     const label = (path.split('/').pop() || path) + (parent ? ' · ' + parent : '') + suffix;

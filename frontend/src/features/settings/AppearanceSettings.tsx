@@ -358,6 +358,8 @@ export default function AppearanceSettings({
             update({
               ...appearance,
               theme: defaultAppearance.theme,
+              darkScheme: defaultAppearance.darkScheme,
+              lightScheme: defaultAppearance.lightScheme,
               uiFont: defaultAppearance.uiFont,
               uiZoom: defaultAppearance.uiZoom,
             });

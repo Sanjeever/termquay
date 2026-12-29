@@ -73,6 +73,7 @@ export default function useSSHSession(
       updateDrafts((prev) =>
         prev.map((d) => ({
           ...d,
+          previousSave: undefined,
           needsReview: true,
           error: uiMessage('files:connectionUpdatedCheckingRemoteVersion'),
         })),
