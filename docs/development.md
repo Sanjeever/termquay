@@ -175,6 +175,12 @@ With a terminal and a file open, select **Show terminal and file side by side** 
 
 New SSH workspaces show the remote file tree when space permits. Monitoring starts collapsed. The workspace list sits above the active sidebar panel and moves to a horizontal strip when the sidebar is hidden. Restored workspaces use the saved panel preferences. The workspace reserves room for terminal columns using the configured terminal font. It docks both sides when space permits and gives the most recently opened side priority when space is limited. On a narrow workspace, the active tool uses the main area. Use the header's **Back** button or press Escape from the tool to return to the active tab.
 
+SSH tabs use reported directory names, adding parent paths or terminal numbers to distinguish duplicates. Hover for the full path. A bound tmux session keeps its name.
+
+Drag an SSH terminal or file tab to the left, right, top or bottom edge to split a single pane. In a split layout, drop onto another pane to move the tab there. Moving the last tab out of one of two panes merges them. Escape cancels a drag. Restore a maximized pane before dragging.
+
+In **Workspace terminals**, expand tmux or Docker to query the connected instance. Select a session to focus its bound terminal or attach in a new tab. Select a container to inspect it in Docker. Saved connections also offer directory bookmarks and remote services. Opening a bookmark pauses directory following. Service shortcuts use this instance and require a matching saved target.
+
 <a id="连接与工作区"></a>
 ### Connections
 
@@ -203,13 +209,17 @@ Use **Show remote files** in command search or its default shortcut, Command+L o
 
 Choose **Filter files** to match names in expanded folders or the current directory list. Press Down Arrow to focus the first match. Escape in the filter field or a second click on **Filter files** clears the filter and closes it. **Recursive search** opens a separate search by name or content.
 
-**Follow terminal directory** uses reports from the active terminal. If the panel is waiting for a report, use **Enable directory reporting** to set up the current shell. See [directory following](development.zh-CN.md#远端文件与传输).
+Click the reported path below a connected terminal to open the file panel and follow that terminal. Without a confirmed directory, choose **Enable directory reporting** in **Workspace terminals** or **Follow terminal directory** in the file panel. Review the integration script, insert it at a blank prompt and press Enter to run it. See [directory following](development.zh-CN.md#远端文件与传输).
+
+Control/Command-click a path in normal SSH output to open the remote file at the indicated line. Relative links use the directory reported for that output. A report naming another host clears the base for subsequent links. Disconnected terminals cannot open files on a new instance.
 
 Enable file browsing mode in the header to block new file writes in this SSH workspace. Reads and downloads remain available. The switch does not cancel work already in progress or restrict shell commands.
 
 <a id="文件编辑"></a>
 <a id="文件预览"></a>
 #### Editing and preview
+
+After saving, use **Compare with previous save** in the editor toolbar to inspect the replaced text and format. Restoring replaces the draft and supports Undo. Save explicitly to write the file. Each open file can retain one previous version in memory for the SSH instance. The [workspace limit](../frontend/src/features/files/fileDrafts.ts) evicts older versions first. Reloading or closing a file clears its version.
 
 By default, click a file to select it and double-click to open it. Enable **File view options → Preview files on single click** for the current SSH workspace to reuse a temporary tab for regular files. Double-click the file or preview tab, edit the file, or pin the tab to keep it open. Ctrl/Command-click and Shift-click still select multiple entries.
 
@@ -233,18 +243,6 @@ If a staged single-file transfer retains progress after an interruption, choose 
 Every connected Linux or Windows SSH workspace collects resource samples, even before you open **Monitoring**. Switching workspaces, opening settings or hiding the panel keeps the history up to date. Reopen the panel to review recent samples. A failed reading leaves a gap. Collection stops when the connection closes, and reconnecting starts a new history.
 
 With the panel closed, the status bar shows metrics for the active SSH instance as space permits. Select CPU or memory for process diagnostics on supported systems, the system drive for capacity, or network rates for the chart. The file sidebar shows the first running transfer for that instance when the transfer panel is closed. Select the progress display to open the queue.
-
-SSH tabs use reported directory names, adding parent paths or terminal numbers to distinguish duplicates. Hover for the full path. A bound tmux session keeps its name.
-
-Click the reported path below a connected terminal to open the file panel and follow that terminal. Without a confirmed directory, choose **Enable directory reporting** in **Workspace terminals** to review the integration script. Insert it at a blank prompt and press Enter to run it.
-
-Drag an SSH terminal or file tab to the left, right, top or bottom edge to split a single pane. In a split layout, drop onto another pane to move the tab there. Moving the last tab out of one of two panes merges them. Escape cancels a drag. Restore a maximized pane before dragging.
-
-After saving, use **Compare with previous save** in the editor toolbar to inspect the replaced text and format. Restoring replaces the draft and supports Undo. Save explicitly to write the file. Each open file can retain one previous version in memory for the SSH instance. The [workspace limit](../frontend/src/features/files/fileDrafts.ts) evicts older versions first. Reloading or closing a file clears its version.
-
-Control/Command-click a path in normal SSH output to open the remote file at the indicated line. Relative links use the directory reported for that output. A report naming another host clears the base for subsequent links. Disconnected terminals cannot open files on a new instance.
-
-In **Workspace terminals**, expand tmux or Docker to query the connected instance. Select a session to focus its bound terminal or attach in a new tab. Select a container to inspect it in Docker. Saved connections also offer directory bookmarks and remote services. Opening a bookmark pauses directory following. Service shortcuts use this instance and require a matching saved target.
 
 Windows OpenSSH monitoring uses Windows PowerShell and CIM. Expand the system drive summary to see all fixed drives. Missing counters leave gaps in the charts. The systemd and iproute2 operations below apply to Linux.
 
