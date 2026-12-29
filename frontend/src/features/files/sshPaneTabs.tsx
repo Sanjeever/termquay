@@ -107,6 +107,9 @@ export default function sshPaneTabs(
         numbered={!!splitColumns}
         creating={state !== 'connected' || creating || restoring || terminals.length >= 16}
         onSelect={activate}
+        onDragTab={
+          tabs.length > 1 && !restoring && !creating && !maximized ? panes.setDragged : undefined
+        }
         onClose={closeTab}
         onNew={() => void newTerminal(pane)}
         shells={

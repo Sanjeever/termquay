@@ -1,7 +1,7 @@
 import type useSSHWorkspace from './useSSHWorkspace';
 import type useSSHDocks from './useSSHDocks';
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SSHLayout } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
 import { type PaneColumns } from './WorkspacePanes';
 import { isImagePath } from './fileTypes';
@@ -164,6 +164,10 @@ export default function useSSHPanes(
   ]);
   const active = paneSelected[activePane] || '';
   const center = useRef<HTMLDivElement>(null);
+  const [dragged, setDragged] = useState('');
+  useEffect(() => {
+    if (!visible || (!terminals.includes(dragged) && !fileOrder.includes(dragged))) setDragged('');
+  }, [visible, dragged, terminals, fileOrder]);
   const hadSidebar = useRef(false);
   function focusTab(path = active) {
     return focusPaneContent(center.current, path);
@@ -315,6 +319,41 @@ export default function useSSHPanes(
     selectInPane(target, active);
     requestAnimationFrame(() => focusTab(active));
   }
+  function dropTab(destination: number, direction?: 'rows' | 'columns') {
+    setDragged('');
+    if (!dragged || !tabIDs.includes(dragged) || restoring || creating) return;
+    if (direction) {
+      const other = 1 - destination;
+      const neighbor = active !== dragged ? active : tabIDs.find((tab) => tab !== dragged);
+      if (!neighbor) return;
+      setPaneAssignments(
+        Object.fromEntries(tabIDs.map((tab) => [tab, tab === dragged ? destination : other])),
+      );
+      const next = ['', '', '', ''];
+      next[destination] = dragged;
+      next[other] = neighbor;
+      setSelection(next);
+      setSplit(true);
+      setSplitColumns(undefined);
+      setSplitDirection(direction);
+      setActivePane(destination);
+    } else {
+      const from = paneFor(dragged);
+      if (
+        from !== destination &&
+        paneCount === 2 &&
+        !tabIDs.some((id) => id !== dragged && paneFor(id) === from)
+      ) {
+        mergePanes(dragged);
+        return;
+      }
+      assignToPane(dragged, destination);
+      selectInPane(destination, dragged);
+    }
+    if (previewPath === dragged) setPreviewPath('');
+    setMaximized(false);
+    requestAnimationFrame(() => focusTab(dragged));
+  }
   function applyColumns(mode: PaneColumns) {
     if (splitColumns === mode) return;
     const ordered = [...new Set([...paneSelected.filter(Boolean), ...tabIDs])];
@@ -442,6 +481,9 @@ export default function useSSHPanes(
     panePosition,
     imageFile,
     moveActive,
+    dragged,
+    setDragged,
+    dropTab,
     applyColumns,
     applyTwoPanes,
     pairFileAndTerminal,

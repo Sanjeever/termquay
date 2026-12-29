@@ -117,6 +117,34 @@ test('pairing keeps the recent SSH terminal and unsaved file side by side', asyn
   expect(ssh.calls.filter((call) => call.method === 272076810)).toHaveLength(calls);
 });
 
+test('dragging an SSH tab splits and merges live panes', async ({ page }) => {
+  const ssh = await sshWorkflow(page);
+  const term = await page.locator('.xterm:visible').first().elementHandle();
+  await page.locator('[data-tree-path="/release.conf"] .file-name').dblclick();
+  const editor = page.locator('.cm-editor:visible');
+  await editor.locator('.cm-content').click();
+  await page.keyboard.type('keep');
+  const tab = page.locator('.pane-tabs').getByRole('tab', { name: 'release.conf' });
+  const area = page.locator('.workspace-panes');
+  const rect = await area.boundingBox();
+  await tab.dragTo(area, { targetPosition: { x: 12, y: rect!.height / 2 } });
+  await expect(page.locator('.pane-tabs:visible')).toHaveCount(2);
+  await expect(page.locator('.xterm:visible')).toBeVisible();
+  expect((await editor.boundingBox())!.x).toBeLessThan(
+    (await page.locator('.xterm:visible').boundingBox())!.x,
+  );
+  await tab.dragTo(area, { targetPosition: { x: rect!.width - 32, y: rect!.height / 2 } });
+  await expect(page.locator('.pane-tabs:visible')).toHaveCount(1);
+  await expect(editor).toContainText('keep');
+  expect(
+    await page
+      .locator('.xterm')
+      .first()
+      .evaluate((node, before) => node === before, term),
+  ).toBe(true);
+  expect(ssh.inputs).toEqual([]);
+});
+
 test('explicit SSH pane layouts preserve the editor and live terminal', async ({ page }) => {
   await sshWorkflow(page);
   await page.locator('[data-tree-path="/release.conf"] .file-name').dblclick();

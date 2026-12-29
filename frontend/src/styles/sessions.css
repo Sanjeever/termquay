@@ -196,6 +196,7 @@
   flex: 1;
 }
 .workspace-panes {
+  position: relative;
   display: grid;
   padding: 4px;
   background: var(--color-background);
@@ -203,6 +204,47 @@
   min-height: 0;
   min-width: 0;
   grid-template-rows: minmax(0, 1fr);
+}
+.pane-drop-target {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+}
+.pane-drop-target[data-side='left'] {
+  clip-path: polygon(0 0, 37% 32%, 37% 68%, 0 100%);
+}
+.pane-drop-target[data-side='right'] {
+  clip-path: polygon(100% 0, 63% 32%, 63% 68%, 100% 100%);
+}
+.pane-drop-target[data-side='top'] {
+  clip-path: polygon(0 0, 100% 0, 63% 32%, 37% 32%);
+}
+.pane-drop-target[data-side='bottom'] {
+  clip-path: polygon(0 100%, 100% 100%, 63% 68%, 37% 68%);
+}
+.workspace-panes:has(.pane-drop-target[data-side][data-over='true'])::after,
+.pane-drop-target:not([data-side])[data-over='true']::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 2px solid var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  border-radius: var(--radius);
+  z-index: 41;
+  pointer-events: none;
+  animation: selection-in var(--motion-fast) ease-out;
+}
+.workspace-panes:has([data-side='left'][data-over='true'])::after {
+  right: 50%;
+}
+.workspace-panes:has([data-side='right'][data-over='true'])::after {
+  left: 50%;
+}
+.workspace-panes:has([data-side='top'][data-over='true'])::after {
+  bottom: 50%;
+}
+.workspace-panes:has([data-side='bottom'][data-over='true'])::after {
+  top: 50%;
 }
 .workspace-pane-separator {
   grid-column: 2;

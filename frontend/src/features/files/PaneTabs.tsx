@@ -21,6 +21,7 @@ export default function PaneTabs({
   stacked = false,
   creating,
   onSelect,
+  onDragTab,
   onClose,
   onNew,
   shells,
@@ -55,6 +56,7 @@ export default function PaneTabs({
   stacked?: boolean;
   creating: boolean;
   onSelect(id: string): void;
+  onDragTab?(id: string): void;
   onClose(id: string): void;
   onNew(): void;
   shells?: { id: string; label: string }[];
@@ -127,6 +129,13 @@ export default function PaneTabs({
             <Tooltip content={item.terminal ? item.directory || item.label : item.id}>
               <button
                 role="tab"
+                draggable={!!onDragTab}
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = 'move';
+                  event.dataTransfer.setData('application/x-termquay-pane', 'move');
+                  onDragTab?.(item.id);
+                }}
+                onDragEnd={() => onDragTab?.('')}
                 aria-label={item.terminal ? item.label : item.id}
                 aria-selected={selected === item.id}
                 aria-description={item.preview ? translate('files:previewTab') : undefined}

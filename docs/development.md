@@ -236,6 +236,8 @@ With the panel closed, the status bar shows metrics for the active SSH instance 
 
 SSH tabs use reported directory names, adding parent paths or terminal numbers to distinguish duplicates. Hover for the full path. A bound tmux session keeps its name.
 
+Drag an SSH terminal or file tab to the left, right, top or bottom edge to split a single pane. In a split layout, drop onto another pane to move the tab there. Moving the last tab out of one of two panes merges them. Escape cancels a drag. Restore a maximized pane before dragging.
+
 After saving, use **Compare with previous save** in the editor toolbar to inspect the replaced text and format. Restoring replaces the draft and supports Undo. Save explicitly to write the file. Each open file can retain one previous version in memory for the SSH instance. The [workspace limit](../frontend/src/features/files/fileDrafts.ts) evicts older versions first. Reloading or closing a file clears its version.
 
 Control/Command-click a path in normal SSH output to open the remote file at the indicated line. Relative links use the directory reported for that output. A report naming another host clears the base for subsequent links. Disconnected terminals cannot open files on a new instance.

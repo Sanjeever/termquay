@@ -1,7 +1,13 @@
 import { t as translate } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
 
-import { forwardRef, useImperativeHandle, useLayoutEffect, type CSSProperties } from 'react';
+import {
+  forwardRef,
+  useImperativeHandle,
+  useLayoutEffect,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { Button } from '../../components/ui';
 import { CloseWorkspace } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import { type TerminalAction } from '../terminal/TerminalView';
@@ -451,6 +457,7 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
                   panes={panes}
                   tabActions={tabActions}
                 />
+                {panes.dragged && <PaneDropTargets panes={panes} />}
               </WorkspacePanes>
             </div>
             <SSHSidePanels workspace={workspace} docks={docks} files={files} />
@@ -463,3 +470,36 @@ const SSHWorkspace = forwardRef<SSHWorkspaceHandle, SSHWorkspaceProps>(
 );
 
 export default SSHWorkspace;
+
+function PaneDropTargets({ panes }: { panes: ReturnType<typeof useSSHPanes> }) {
+  const [over, setOver] = useState('');
+  const split = panes.paneCount > 1;
+  const targets = split
+    ? Array.from({ length: panes.paneCount }, (_, index) => String(index))
+    : ['left', 'right', 'top', 'bottom'];
+  return (
+    <>
+      {targets.map((target, index) => (
+        <div
+          key={target}
+          className="pane-drop-target"
+          data-side={split ? undefined : target}
+          data-over={over === target}
+          aria-hidden="true"
+          style={split ? panes.panePosition(index) : undefined}
+          onDragOver={(event) => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            setOver(target);
+          }}
+          onDragLeave={() => setOver('')}
+          onDrop={(event) => {
+            event.preventDefault();
+            if (split) panes.dropTab(index);
+            else panes.dropTab(index % 2, index < 2 ? 'columns' : 'rows');
+          }}
+        />
+      ))}
+    </>
+  );
+}
