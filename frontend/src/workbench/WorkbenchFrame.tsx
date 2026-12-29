@@ -148,7 +148,7 @@ export default function WorkbenchFrame({
           )}
         </>
       )}
-      {current?.ssh && current.sessionID && !settings && (
+      {current?.ssh && current.sessionID && !settings && state.remote?.unix_socket !== false && (
         <Tooltip content={translate('docker:dockerContainers')}>
           <button
             type="button"

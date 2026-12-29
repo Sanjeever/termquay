@@ -79,7 +79,11 @@ export default function SSHTerminals({
               tmuxSession={tmuxBindings[terminal]}
               tmuxAttached={tmuxAttached.current.has(terminal)}
               tmuxAvailable={state === 'connected' && !creating && !restoring}
-              onTmuxAttach={(name) => attachTmux(name, terminal)}
+              onTmuxAttach={
+                workspace.remote?.os === 'windows'
+                  ? undefined
+                  : (name) => attachTmux(name, terminal)
+              }
               onTmuxUnbind={() => unbindTmux(terminal)}
               host={target
                 .slice(target.lastIndexOf('@') + 1, target.lastIndexOf(':'))

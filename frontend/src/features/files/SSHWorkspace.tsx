@@ -69,6 +69,9 @@ export type SSHPanelState = {
   stacked: boolean;
 };
 export type SSHWorkspaceProps = {
+  onEnvironment?(
+    environment: import('../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models').RemoteEnvironment,
+  ): void;
   id: string;
   sessionID: string;
   connectionID: string;

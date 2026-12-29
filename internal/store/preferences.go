@@ -9,6 +9,10 @@ import (
 )
 
 type ConnectionPreference struct {
+	// PlatformIcon overrides the detected icon without changing remote capabilities.
+	PlatformIcon string `json:"platform_icon,omitempty"`
+	// RemoteShell selects the initial SSH PTY interpreter, empty for the server default.
+	RemoteShell    string     `json:"remote_shell,omitempty"`
 	Favorite       bool       `json:"favorite"`
 	Environment    string     `json:"environment"`
 	Tags           []string   `json:"tags,omitempty"`

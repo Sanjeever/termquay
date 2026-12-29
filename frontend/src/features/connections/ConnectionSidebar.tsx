@@ -4,6 +4,7 @@ import { t } from '../../i18n';
 import { connectionStateLabel } from '../../i18n/connectionState';
 import type useConnectionCatalog from './useConnectionCatalog';
 import ConnectionLatency from './ConnectionLatency';
+import PlatformIcon from './PlatformIcon';
 import SelectControl from '../../components/SelectControl';
 import ErrorNotice from '../../components/ErrorNotice';
 import ResizeHandle from '../../components/layout/ResizeHandle';
@@ -155,6 +156,7 @@ export default function ConnectionSidebar({
                 }}
               >
                 <strong>
+                  <PlatformIcon connection={c} override={preferences[c.id]?.platform_icon} />
                   {preferences[c.id]?.favorite && <Star size={12} fill="currentColor" />}
                   {c.name}
                 </strong>

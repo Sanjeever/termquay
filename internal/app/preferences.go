@@ -43,6 +43,39 @@ func (a *AppService) GetConnectionPreferences() (map[string]store.ConnectionPref
 	return a.connectionPreferences()
 }
 
+func validPlatformOptions(icon, shell string) bool {
+	switch icon {
+	case "", "windows", "darwin", "linux", "ubuntu", "debian", "rocky", "almalinux", "centos", "rhel", "fedora", "arch", "alpine", "opensuse", "freebsd", "openbsd", "netbsd", "unix":
+	default:
+		return false
+	}
+	return shell == "" || shell == "cmd" || shell == "powershell" || shell == "pwsh"
+}
+
+func (a *AppService) SetPlatformOptions(id, icon, shell string) error {
+	if !validPlatformOptions(icon, shell) {
+		return appmessage.New("backend:invalidConnectionPreferenceFieldOrReference", "连接偏好字段或引用无效")
+	}
+	a.storeMu.Lock()
+	defer a.storeMu.Unlock()
+	preferences, err := a.connectionPreferences()
+	if err != nil {
+		return err
+	}
+	valid, err := a.store.ConnectionIDs()
+	if err != nil {
+		return err
+	}
+	if !valid[id] {
+		return appmessage.New("backend:connectionDoesNotExist", "连接不存在")
+	}
+	p := preferences[id]
+	p.PlatformIcon = icon
+	p.RemoteShell = shell
+	preferences[id] = p
+	return a.store.SetConnectionPreferences(preferences)
+}
+
 func (a *AppService) SetDockerSocket(id, socket string) error {
 	if socket != "" && (!path.IsAbs(socket) || path.Clean(socket) != socket || len(socket) > 4096 || strings.ContainsAny(socket, "\x00\r\n")) {
 		return appmessage.New("backend:dockerSocketMustBeAnAbsoluteRemoteUnix", "Docker socket 必须是远端 Unix 绝对路径")

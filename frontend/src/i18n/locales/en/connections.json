@@ -1,4 +1,6 @@
 {
+  "platformIcon": "Operating system icon",
+  "detectPlatform": "Detect automatically",
   "sidebarWidth": "Connection sidebar width",
   "copyAddress": "Copy address",
   "copyHostAddress": "Copy address {{host}}",

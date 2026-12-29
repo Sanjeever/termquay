@@ -7,6 +7,7 @@ export type {
     ForwardInfo,
     ForwardSpec,
     HostTrust,
+    RemoteEnvironment,
     Request,
     TerminalLogStatus
 } from "./models.js";

@@ -140,6 +140,10 @@ export default function useWorkbenchState() {
   const [shortcuts, setShortcuts] = useState<Shortcuts>({ ...defaultShortcuts });
   const [shortcutError, setShortcutError] = useMessageState('');
   const current = workspaces.find((w) => w.id === active);
+  const remote =
+    current?.remote && current.remote.session === current.sessionID
+      ? current.remote.environment
+      : undefined;
   const sshTarget =
     !settings && current?.ssh && current.connection
       ? `${current.connection.username}@${current.connection.host.includes(':') ? '[' + current.connection.host + ']' : current.connection.host}:${current.connection.port}`
@@ -269,6 +273,7 @@ export default function useWorkbenchState() {
     appearance,
     updateAppearance,
     workspaces,
+    remote,
     setWorkspaces,
     active,
     setActive,

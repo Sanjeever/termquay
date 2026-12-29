@@ -41,6 +41,15 @@ export interface Connection {
 }
 
 export interface ConnectionPreference {
+    /**
+     * PlatformIcon overrides the detected icon without changing remote capabilities.
+     */
+    "platform_icon"?: string;
+
+    /**
+     * RemoteShell selects the initial SSH PTY interpreter, empty for the server default.
+     */
+    "remote_shell"?: string;
     "favorite": boolean;
     "environment": string;
     "tags"?: string[] | null;

@@ -167,7 +167,10 @@ export default function toolCommands(
         void openService(entry).catch((e) => setPreferenceError(e));
       },
     })),
-    ...(current?.ssh && current.sessionID && current.state === 'connected'
+    ...(current?.ssh &&
+    current.sessionID &&
+    current.state === 'connected' &&
+    state.remote?.unix_socket !== false
       ? [
           {
             id: 'docker',
@@ -178,7 +181,7 @@ export default function toolCommands(
           },
         ]
       : []),
-    ...(current?.ssh
+    ...(current?.ssh && state.remote?.os === 'linux'
       ? [
           {
             id: 'sudo-edit',

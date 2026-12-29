@@ -105,10 +105,13 @@ func TestEnvironmentDetectionAndConnectionCache(t *testing.T) {
 				if command == "uname -s" {
 					return "Linux\n", "", 0
 				}
-				return "TERMQUAY_SH\nports\nsystemd\n", "", 0
+				return "TERMQUAY_SH\nports\nsystemd\ndistro=\"ubuntu\"\n", "", 0
 			})
 			first := term.Environment(t.Context())
 			second := term.Environment(t.Context())
+			if !windows && first.Distribution != "ubuntu" {
+				t.Fatal(first)
+			}
 			if first != second || !first.Services || !first.TCP || (windows && first.Shell != "powershell") || (!windows && first.Shell != "sh") {
 				t.Fatal(first, second)
 			}

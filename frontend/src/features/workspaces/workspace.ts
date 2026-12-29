@@ -11,6 +11,11 @@ import type { LocalTerminalWorkspaceHandle } from '../terminal/LocalTerminalWork
 import type { CommandAttention } from '../terminal/commandAttention';
 
 export type Workspace = {
+  /** Capability observations are valid only for their owning SSH instance. */
+  remote?: {
+    session: string;
+    environment: import('../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models').RemoteEnvironment;
+  };
   id: string;
   sessionID?: string;
   // Docker views and consoles belong to one verified SSH instance.

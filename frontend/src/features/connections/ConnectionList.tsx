@@ -14,6 +14,7 @@ import { Dropdown, Popover } from '../../components/Popover';
 import Icon from '../../components/Icon';
 import { type CatalogSort } from './catalog';
 import ConnectionLatency from './ConnectionLatency';
+import PlatformIcon from './PlatformIcon';
 import type { ConnectionCatalogViews } from './useConnectionCatalog';
 import { catalogColumns } from './useCatalogColumns';
 
@@ -286,7 +287,7 @@ export default function ConnectionList({
                   }
                 }}
               />
-              <Icon name={c.protocol === 'rdp' ? 'desktop' : 'console'} width="17" />
+              <PlatformIcon connection={c} override={preferences[c.id]?.platform_icon} />
               <strong>
                 {preferences[c.id]?.favorite && (
                   <Star

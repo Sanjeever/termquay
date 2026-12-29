@@ -1,4 +1,5 @@
 import { AttachmentContext } from '../features/ai/AttachContext';
+import { rememberPlatform } from '../features/connections/PlatformIcon';
 import type useWorkbenchState from './useWorkbenchState';
 import type useLocalShells from './useLocalShells';
 import type useWorkspaceLifecycle from './useWorkspaceLifecycle';
@@ -118,6 +119,18 @@ export default function WorkspaceSessions({
                   }}
                 >
                   <SSHWorkspace
+                    onEnvironment={(environment) => {
+                      const session = w.sessionID!;
+                      setWorkspaces((items) =>
+                        items.map((item) =>
+                          item.sessionID === session
+                            ? { ...item, remote: { session, environment } }
+                            : item,
+                        ),
+                      );
+                      if (w.connection && w.connectionID)
+                        rememberPlatform(w.connection, environment);
+                    }}
                     onTabsChange={state.tabsChanged}
                     onPanelsChange={state.panelsChanged}
                     connectionHost={state.setConnectionHost}

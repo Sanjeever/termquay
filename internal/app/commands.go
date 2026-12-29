@@ -10,6 +10,21 @@ import (
 	terminal "github.com/Sanjeever/termquay/internal/ssh"
 )
 
+func (a *AppService) GetRemoteEnvironment(ctx context.Context, workspace string) (terminal.RemoteEnvironment, error) {
+	a.mu.Lock()
+	owner := a.workspaces[workspace]
+	a.mu.Unlock()
+	if owner == nil {
+		return terminal.RemoteEnvironment{}, appmessage.New("backend:sSHWorkspaceClosed", "SSH 工作区已关闭")
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stop := context.AfterFunc(owner.ctx, cancel)
+	defer stop()
+	result := owner.terminal.Environment(ctx)
+	return result, ctx.Err()
+}
+
 func (a *AppService) RunRemoteCommand(ctx context.Context, workspace, script string, timeoutSeconds int) (terminal.CommandResult, error) {
 	return a.runRemoteScript(ctx, workspace, script, timeoutSeconds, "sh", "UTF-8")
 }

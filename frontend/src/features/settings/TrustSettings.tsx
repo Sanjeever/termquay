@@ -4,6 +4,7 @@ import { useMessageState } from '../../i18n/useMessageState.ts';
 import { useTranslation } from 'react-i18next';
 
 import KnownHostsImportDialog from './KnownHostsImportDialog';
+import { clearPlatformCache } from '../connections/PlatformIcon';
 import { useEffect, useState } from 'react';
 import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import {
@@ -145,6 +146,7 @@ export default function TrustSettings() {
                 setBusy(true);
                 try {
                   await ConfirmTrustReview(review.id);
+                  clearPlatformCache();
                   setReview(undefined);
                   await load();
                 } catch (e) {
@@ -178,6 +180,7 @@ export default function TrustSettings() {
                 if (!revoking) return;
                 try {
                   await RevokeTrust(revoking.key);
+                  clearPlatformCache();
                   setRevoking(undefined);
                   await load();
                 } catch (e) {

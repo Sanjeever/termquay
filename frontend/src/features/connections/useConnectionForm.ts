@@ -9,6 +9,7 @@ import {
   SetRDPResolution,
   SetRDPClient,
   SetConnectionPreference,
+  SetPlatformOptions,
   GetConnectionPreferences,
   ReleasePrivateKey,
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
@@ -244,6 +245,9 @@ export default function useConnectionForm({
         onSaved();
         try {
           const latest = (await GetConnectionPreferences())?.[result.id];
+          const icon = String(data.get('platform_icon') || '');
+          if (icon !== (latest?.platform_icon || ''))
+            await SetPlatformOptions(result.id, icon, latest?.remote_shell || '');
           await SetConnectionPreference(
             result.id,
             !!latest?.favorite,

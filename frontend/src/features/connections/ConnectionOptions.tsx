@@ -2,6 +2,7 @@ import type useConnectionForm from './useConnectionForm';
 
 import { t as translate } from '../../i18n/index.ts';
 import SelectControl from '../../components/SelectControl';
+import { platforms } from './PlatformIcon';
 import { Input } from '../../components/ui';
 
 export default function ConnectionOptions({
@@ -36,6 +37,21 @@ export default function ConnectionOptions({
         >
           <summary>{translate('connections:environmentAndTags')}</summary>
           <div className="connection-options-fields">
+            <label className="form-field">
+              {translate('connections:platformIcon')}
+              <SelectControl
+                name="platform_icon"
+                defaultValue={preference?.platform_icon || ''}
+                disabled={busy || saving}
+              >
+                <option value="">{translate('connections:detectPlatform')}</option>
+                {Object.entries(platforms).map(([value, name]) => (
+                  <option key={value} value={value}>
+                    {name}
+                  </option>
+                ))}
+              </SelectControl>
+            </label>
             <label className="form-field">
               {translate('connections:environment')}
               <SelectControl

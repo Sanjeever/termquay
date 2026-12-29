@@ -1,4 +1,6 @@
 {
+  "platformIcon": "操作系统图标",
+  "detectPlatform": "自动识别",
   "sidebarWidth": "连接侧栏宽度",
   "copyAddress": "复制地址",
   "copyHostAddress": "复制地址 {{host}}",

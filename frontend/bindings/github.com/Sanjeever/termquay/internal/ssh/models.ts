@@ -53,6 +53,39 @@ export interface HostTrust {
     "fingerprint": string;
 }
 
+export interface RemoteEnvironment {
+    /**
+     * Distribution is the Linux os-release identifier used by the catalog.
+     */
+    "distribution"?: string;
+
+    /**
+     * DefaultShell is the configured Windows OpenSSH interpreter, when known.
+     */
+    "default_shell"?: string;
+
+    /**
+     * Pwsh indicates whether PowerShell 7 can be started explicitly.
+     */
+    "pwsh": boolean;
+
+    /**
+     * Cmd indicates whether the Windows command interpreter is available.
+     */
+    "cmd": boolean;
+    "os": string;
+    "shell": string;
+    "version"?: string;
+    "systemd": boolean;
+    "services": boolean;
+    "events": boolean;
+    "tcp": boolean;
+    "udp": boolean;
+    "unix_socket": boolean;
+    "oem_code_page"?: number;
+    "warning"?: string;
+}
+
 export interface Request {
     "connection_id"?: string;
     "host": string;

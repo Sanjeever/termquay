@@ -11,6 +11,14 @@ import (
 )
 
 type RemoteEnvironment struct {
+	// Distribution is the Linux os-release identifier used by the catalog.
+	Distribution string `json:"distribution,omitempty"`
+	// DefaultShell is the configured Windows OpenSSH interpreter, when known.
+	DefaultShell string `json:"default_shell,omitempty"`
+	// Pwsh indicates whether PowerShell 7 can be started explicitly.
+	Pwsh bool `json:"pwsh"`
+	// Cmd indicates whether the Windows command interpreter is available.
+	Cmd         bool   `json:"cmd"`
 	OS          string `json:"os"`
 	Shell       string `json:"shell"`
 	Version     string `json:"version,omitempty"`
@@ -86,9 +94,19 @@ func (t *Terminal) detectEnvironment(ctx context.Context) RemoteEnvironment {
 command -v ss >/dev/null 2>&1 && printf 'ports\n'
 if command -v systemctl >/dev/null 2>&1 && test -d /run/systemd/system; then printf 'systemd\n'; fi
 command -v journalctl >/dev/null 2>&1 && printf 'journal\n'
+if test -r /etc/os-release; then
+  sed -n 's/^ID=/distro=/p' /etc/os-release
+fi
 exit 0`)
 		if probe.ExitCode == 0 && probe.Error == "" && strings.HasPrefix(probe.Stdout, "TERMQUAY_SH\n") {
 			environment.Shell = "sh"
+			if os == "Linux" {
+				for _, line := range strings.Split(probe.Stdout, "\n") {
+					if strings.HasPrefix(line, "distro=") && len(line) <= 48 {
+						environment.Distribution = strings.Trim(strings.TrimPrefix(line, "distro="), `"'`)
+					}
+				}
+			}
 			environment.TCP = os == "Linux" && strings.Contains(probe.Stdout, "\nports\n")
 			environment.UDP = environment.TCP
 			environment.Systemd = os == "Linux" && strings.Contains(probe.Stdout, "\nsystemd\n")
@@ -108,7 +126,13 @@ exit 0`)
 
 func (t *Terminal) detectWindows(ctx context.Context, failure RemoteEnvironment) RemoteEnvironment {
 	result := t.RunScript(ctx, `if ($env:OS -ne 'Windows_NT') {throw '目标不是 Windows'}
-@{os='windows';shell='powershell';version=$PSVersionTable.PSVersion.ToString();services=[bool](Get-Command Get-CimInstance -ErrorAction SilentlyContinue);events=[bool](Get-Command Get-WinEvent -ErrorAction SilentlyContinue);tcp=[bool](Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue);udp=[bool](Get-Command Get-NetUDPEndpoint -ErrorAction SilentlyContinue);oem_code_page=[System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage} | ConvertTo-Json -Compress`, "powershell", "UTF-8")
+$key=Get-Item -LiteralPath HKLM:\SOFTWARE\OpenSSH -ErrorAction SilentlyContinue
+$default=''
+if ($key) {
+  $configured=$key.GetValue('DefaultShell','cmd.exe')
+  $default=[IO.Path]::GetFileNameWithoutExtension($configured).ToLowerInvariant()
+}
+@{os='windows';shell='powershell';default_shell=$default;cmd=[bool](Get-Command cmd.exe -CommandType Application -ErrorAction SilentlyContinue);pwsh=[bool](Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue);version=$PSVersionTable.PSVersion.ToString();services=[bool](Get-Command Get-CimInstance -ErrorAction SilentlyContinue);events=[bool](Get-Command Get-WinEvent -ErrorAction SilentlyContinue);tcp=[bool](Get-Command Get-NetTCPConnection -ErrorAction SilentlyContinue);udp=[bool](Get-Command Get-NetUDPEndpoint -ErrorAction SilentlyContinue);oem_code_page=[System.Globalization.CultureInfo]::CurrentCulture.TextInfo.OEMCodePage} | ConvertTo-Json -Compress`, "powershell", "UTF-8")
 	var environment RemoteEnvironment
 	if result.ExitCode == 0 && result.Error == "" && !result.Truncated && json.Unmarshal([]byte(result.Stdout), &environment) == nil && environment.OS == "windows" && environment.Shell == "powershell" {
 		return environment

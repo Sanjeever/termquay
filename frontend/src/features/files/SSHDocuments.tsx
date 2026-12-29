@@ -111,7 +111,7 @@ export default function SSHDocuments({
                       {translate('files:retryReading2')}
                     </Button>
                   )}
-                {failure && (
+                {failure && workspace.remote?.os === 'linux' && (
                   <Button
                     size="sm"
                     variant="light"
@@ -267,7 +267,7 @@ export default function SSHDocuments({
                       {translate('files:retrySave')}
                     </Button>
                   )}
-                  {recovery === 'save' && !d.sudo && (
+                  {recovery === 'save' && !d.sudo && workspace.remote?.os !== 'windows' && (
                     <Button
                       size="sm"
                       variant="light"
@@ -277,7 +277,7 @@ export default function SSHDocuments({
                       {translate('files:saveDirectly')}
                     </Button>
                   )}
-                  {recovery === 'save' && !d.sudo && (
+                  {recovery === 'save' && !d.sudo && workspace.remote?.os === 'linux' && (
                     <Button
                       size="sm"
                       variant="light"

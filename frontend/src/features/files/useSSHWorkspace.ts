@@ -11,6 +11,8 @@ import useFileDrafts from './useFileDrafts';
 import { CreateTmuxTerminal } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 import type { CommandAttention } from '../terminal/commandAttention';
 import { SetWorkspaceBrowseOnly } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
+import { GetRemoteEnvironment } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
+import type { RemoteEnvironment } from '../../../bindings/github.com/Sanjeever/termquay/internal/ssh/models';
 import type { Draft } from './fileDrafts';
 export type WorkspacePanel = 'files' | 'monitor' | 'ai';
 export const minimumDockSpace = 260;
@@ -57,6 +59,28 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
         : `restore-terminal-${index}`,
   );
   const [error, setError] = useMessageState('');
+  const [probe, setProbe] = useState<{ session: string; environment: RemoteEnvironment }>();
+  const remote = probe?.session === sessionID ? probe.environment : undefined;
+  const notify = useRef(props.onEnvironment);
+  notify.current = props.onEnvironment;
+  useEffect(() => {
+    if (state !== 'connected') return;
+    let active = true;
+    const request = GetRemoteEnvironment(sessionID);
+    request
+      .then((environment) => {
+        if (!active) return;
+        setProbe({ session: sessionID, environment });
+        notify.current?.(environment);
+      })
+      .catch((e) => {
+        if (active) setError(e);
+      });
+    return () => {
+      active = false;
+      request.cancel();
+    };
+  }, [sessionID, state, setError]);
   const disposed = useRef(false);
   const instance = useRef(sessionID);
   instance.current = sessionID;
@@ -232,6 +256,7 @@ export default function useSSHWorkspace(props: SSHWorkspaceProps) {
   changeCallback.current = onStateChange;
   return {
     id,
+    remote,
     sessionID,
     connectionID,
     target,

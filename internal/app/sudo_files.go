@@ -46,6 +46,9 @@ func (a *AppService) sudoFile(ctx context.Context, id, remote, password, script 
 	}
 	stop := context.AfterFunc(owner.ctx, cancel)
 	defer stop()
+	if owner.terminal.Environment(ctx).OS == "windows" {
+		return files.Document{}, appmessage.New("backend:linuxOnly", "此操作需要 Linux 主机")
+	}
 	select {
 	case slots <- struct{}{}:
 	case <-ctx.Done():

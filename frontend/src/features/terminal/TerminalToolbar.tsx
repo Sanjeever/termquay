@@ -297,8 +297,8 @@ export default function TerminalToolbar({
               </DropdownItem>
               <DropdownItem
                 key="tmux"
-                className={local || containerConsole ? 'hidden' : ''}
-                isDisabled={local || containerConsole || !connected}
+                className={!view.onTmuxAttach ? 'hidden' : ''}
+                isDisabled={!view.onTmuxAttach || !connected}
               >
                 {translate('terminal:tmuxSessions')}
               </DropdownItem>

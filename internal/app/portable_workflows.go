@@ -94,6 +94,9 @@ func validateWorkflowSettings(values map[string]string, data store.Data, checkRe
 				return nil, nil, err
 			}
 			for id, item := range items {
+				if !validPlatformOptions(item.PlatformIcon, item.RemoteShell) {
+					return nil, nil, appmessage.New("backend:invalidConnectionPreferenceFieldOrReference", "连接偏好字段或引用无效")
+				}
 				if err := validateConnectionTags(item.Tags); err != nil {
 					return nil, nil, err
 				}

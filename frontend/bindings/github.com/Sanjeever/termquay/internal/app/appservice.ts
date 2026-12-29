@@ -418,6 +418,10 @@ export function GetPortableUI(): $CancellablePromise<{ [_ in string]?: string } 
     return $Call.ByID(2024417379);
 }
 
+export function GetRemoteEnvironment(workspace: string): $CancellablePromise<ssh$0.RemoteEnvironment> {
+    return $Call.ByID(1062881001, workspace);
+}
+
 export function GetSSHChallenge(id: string): $CancellablePromise<$models.SSHChallenge | null> {
     return $Call.ByID(548734497, id);
 }
@@ -948,6 +952,10 @@ export function SetFrontendReady(): $CancellablePromise<void> {
 
 export function SetLanguage(language: string): $CancellablePromise<void> {
     return $Call.ByID(3614322636, language);
+}
+
+export function SetPlatformOptions(id: string, icon: string, shell: string): $CancellablePromise<void> {
+    return $Call.ByID(1222519181, id, icon, shell);
 }
 
 export function SetRDPClient(id: string, client: string): $CancellablePromise<void> {
