@@ -4,6 +4,7 @@ import {
   isDirty,
   savedEncoding,
   withSavedDocument,
+  recordSave,
   fileErrorAction,
   type Draft,
 } from './fileDrafts.ts';
@@ -19,6 +20,17 @@ const draft = (): Draft => ({
   saved: 'original',
   error: '',
   saving: false,
+});
+
+test('only a completed save advances the previous version and the workspace budget evicts old baselines', () => {
+  const first = { ...draft(), savedFormat: formatKey(draft()), content: 'new' };
+  const second = { ...first, path: '/second' };
+  const after = recordSave([first, second], first.path, first, 'a', 10);
+  assert.equal(after[0].previousSave?.content, 'original');
+  assert.equal(after[0].saved, 'new');
+  const next = recordSave(after, second.path, second, 'a', 10);
+  assert.equal(next[0].previousSave, undefined);
+  assert.equal(next[1].previousSave?.format.encoding, 'UTF-8');
 });
 
 test('保存完成更新基线并保留保存期间继续输入的正文与格式', () => {

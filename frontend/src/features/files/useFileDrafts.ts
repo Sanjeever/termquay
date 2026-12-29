@@ -10,7 +10,7 @@ import {
 } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/appservice';
 
 import { documentFormat, formatKey } from './editorFormat';
-import { isDirty, savedEncoding, withSavedDocument, type Draft } from './fileDrafts';
+import { isDirty, savedEncoding, recordSave, type Draft } from './fileDrafts';
 import type { SudoAuthorization } from './SudoAuthorizationDialog';
 
 export default function useFileDrafts({
@@ -88,9 +88,7 @@ export default function useFileDrafts({
           ? await SaveSudoFile(sessionID, document, authorization.password)
           : await saveDocument(sessionID, document);
         if (disposed.current || instance.current !== sessionID) return false;
-        updateDrafts((previous) =>
-          previous.map((draft) => (draft.path === path ? withSavedDocument(draft, result) : draft)),
-        );
+        updateDrafts((previous) => recordSave(previous, path, result, sessionID));
         const current = draftsRef.current.find((draft) => draft.path === path);
         return !!current && !isDirty(current);
       } catch (error) {

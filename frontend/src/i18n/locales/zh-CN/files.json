@@ -1,4 +1,8 @@
 {
+  "comparePrevious": "与上次保存前的版本比较",
+  "beforeSave": "上次保存前",
+  "currentDraft": "当前草稿",
+  "restorePrevious": "用上一版本替换草稿",
   "remoteServices": "远端服务",
   "noResources": "暂无条目",
   "unsupportedDirectoryCommand": "无法安全插入此路径。请打开 PowerShell 终端并选择盘符下的目录。",

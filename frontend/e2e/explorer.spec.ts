@@ -84,6 +84,7 @@ async function openWorkbench(page: Page) {
       },
       545072008: [{ id: 'test', name: 'Print directory', body: 'pwd', group: 'Basics' }],
       4146110861: [{ id: '$1', name: 'build-work', attached: false }],
+      1076501247: { ...request?.args?.[1], revision: 'v2' },
       2823202634: ['/config'],
       3633674134: [{ id: 'abc', name: 'sidecar', state: 'running' }],
       674335763: {
@@ -116,6 +117,33 @@ async function openWorkbench(page: Page) {
   await expect(page.locator('.file-panel:visible')).toBeVisible();
   return ssh;
 }
+
+test('previous save restores an undoable draft without a second remote write', async ({ page }) => {
+  await openWorkbench(page);
+  let writes = 0;
+  page.on('request', (request) => {
+    if (
+      request.url().includes('/wails/runtime') &&
+      request.postDataJSON()?.args?.methodID === 1076501247
+    )
+      writes++;
+  });
+  await page.locator('[data-tree-path="/release.conf"] .file-name').dblclick();
+  const editor = page.locator('.editor-tab .cm-content').first();
+  await editor.click();
+  await page.keyboard.type('modified');
+  await page
+    .locator('.editor-toolbar')
+    .getByRole('button', { name: /^Save / })
+    .click();
+  await page.getByRole('button', { name: 'Compare with previous save' }).click();
+  await expect(page.locator('.conflict-editors')).toContainText('original file');
+  await page.getByRole('button', { name: 'Replace draft with previous version' }).click();
+  await expect(editor).not.toContainText('modified');
+  await page.locator('.editor-toolbar').getByRole('button', { name: /^Undo/ }).click();
+  await expect(editor).toContainText('modified');
+  expect(writes).toBe(1);
+});
 
 test('workspace navigation and SSH tools preserve live panes and unsaved files', async ({
   page,

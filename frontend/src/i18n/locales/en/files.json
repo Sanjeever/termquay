@@ -1,4 +1,8 @@
 {
+  "comparePrevious": "Compare with previous save",
+  "beforeSave": "Before last save",
+  "currentDraft": "Current draft",
+  "restorePrevious": "Replace draft with previous version",
   "remoteServices": "Remote services",
   "noResources": "No entries",
   "unsupportedDirectoryCommand": "Cannot insert this path safely. Open a PowerShell terminal and select a drive directory.",

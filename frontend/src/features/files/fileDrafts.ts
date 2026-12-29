@@ -1,7 +1,19 @@
 import type { Document } from '../../../bindings/github.com/Sanjeever/termquay/internal/files/models';
-import { formatKey } from './editorFormat.ts';
+import { formatKey, type EditorFormat } from './editorFormat.ts';
+
+export type PreviousSave = {
+  /** Text replaced by a successful save in the current instance. */
+  content: string;
+  /** Original encoding and line endings. */
+  format: EditorFormat;
+  /** Local save order for eviction within this workspace. */
+  order: number;
+  /** SSH instance that supplied this baseline. */
+  session: string;
+};
 
 export type Draft = Document & {
+  previousSave?: PreviousSave;
   saved: string;
   savedFormat?: string;
   reloadEpoch?: number;
@@ -37,6 +49,41 @@ export function withSavedDocument(draft: Draft, document: Document): Draft {
     error: '',
     errorOperation: undefined,
   };
+}
+
+// Budget in UTF-16 code units. Keep at most one baseline per open tab.
+export function recordSave(
+  drafts: Draft[],
+  path: string,
+  document: Document,
+  session: string,
+  limit = 4 * 1024 * 1024,
+) {
+  const old = drafts.find((item) => item.path === path);
+  if (!old) return drafts;
+  const next = withSavedDocument(old, document);
+  next.previousSave =
+    old.savedFormat && old.saved.length <= limit
+      ? {
+          content: old.saved,
+          format: JSON.parse(old.savedFormat) as EditorFormat,
+          session,
+          order: 1 + drafts.reduce((max, item) => Math.max(max, item.previousSave?.order ?? 0), 0),
+        }
+      : undefined;
+  const updated = drafts.map((item) => (item === old ? next : item));
+  const keep = new Set<Draft>();
+  for (const item of [...updated].sort(
+    (a, b) => (b.previousSave?.order ?? 0) - (a.previousSave?.order ?? 0),
+  )) {
+    const snapshot = item.previousSave;
+    if (!snapshot || snapshot.session !== session || snapshot.content.length > limit) continue;
+    keep.add(item);
+    limit -= snapshot.content.length;
+  }
+  return updated.map((item) =>
+    item.previousSave && !keep.has(item) ? { ...item, previousSave: undefined } : item,
+  );
 }
 
 export function fileErrorAction(

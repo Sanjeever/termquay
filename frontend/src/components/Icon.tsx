@@ -17,6 +17,7 @@ import {
   Eye,
   EyeOff,
   Folder,
+  History,
   List,
   ListFilter,
   Minus,
@@ -46,6 +47,7 @@ import {
 } from 'lucide-react';
 
 const icons = {
+  history: History,
   delete: Trash2,
   stop: Square,
   copy: Copy,

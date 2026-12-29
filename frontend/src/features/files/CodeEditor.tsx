@@ -1,6 +1,8 @@
 import { t as translate } from '../../i18n/index.ts';
 
-import { type CSSProperties } from 'react';
+import { lazy, Suspense, useState, type CSSProperties } from 'react';
+import Modal from '../../components/Modal';
+import { Button, ModalContent, ModalHeader, ModalBody, ModalFooter } from '../../components/ui';
 import { DropdownTrigger, DropdownMenu, DropdownSection, DropdownItem } from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
 import Tooltip from '../../components/Tooltip';
@@ -14,8 +16,12 @@ import { editorEncodings } from './editorFormat';
 
 import AttachContext from '../ai/AttachContext';
 import useCodeEditor from './useCodeEditor';
+const ReadonlyDiffView = lazy(() => import('./ReadonlyDiffView'));
+
 export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
   const model = useCodeEditor(props);
+  const [comparing, setComparing] = useState(false);
+  const previous = props.previousSave;
   const {
     path,
     format,
@@ -110,6 +116,56 @@ export default function CodeEditor(props: Parameters<typeof useCodeEditor>[0]) {
             return editor.sliceDoc(editor.selection.main.from, editor.selection.main.to);
           }}
         />
+        {previous &&
+          action(translate('files:comparePrevious'), 'history', () => setComparing(true), saving)}
+        {previous && comparing && props.visible && (
+          <Modal
+            isOpen
+            className="app-dialog file-conflict-dialog"
+            onClose={() => setComparing(false)}
+          >
+            <ModalContent>
+              <ModalHeader>
+                {translate('files:comparePrevious')} · {path}
+              </ModalHeader>
+              <ModalBody>
+                <div className="conflict-labels">
+                  <span>
+                    {translate('files:beforeSave')} · {previous.format.encoding} ·{' '}
+                    {previous.format.line_ending}
+                    {previous.format.bom && ' · BOM'}
+                  </span>
+                  <span>
+                    {translate('files:currentDraft')} · {format.encoding} · {format.line_ending}
+                    {format.bom && ' · BOM'}
+                  </span>
+                </div>
+                <Suspense fallback={<p>{translate('files:loadingDiffView')}</p>}>
+                  <ReadonlyDiffView
+                    left={previous.content}
+                    right={props.content}
+                    leftLabel={translate('files:beforeSave')}
+                    rightLabel={translate('files:currentDraft')}
+                  />
+                </Suspense>
+              </ModalBody>
+              <ModalFooter>
+                <Button variant="light" onPress={() => setComparing(false)}>
+                  {translate('files:cancel')}
+                </Button>
+                <Button
+                  isDisabled={saving}
+                  onPress={() => {
+                    model.restorePrevious(previous);
+                    setComparing(false);
+                  }}
+                >
+                  {translate('files:restorePrevious')}
+                </Button>
+              </ModalFooter>
+            </ModalContent>
+          </Modal>
+        )}
         <Dropdown>
           <DropdownTrigger>
             <Tooltip content={translate('files:editorViewOptions')}>

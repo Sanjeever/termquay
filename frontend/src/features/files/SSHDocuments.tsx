@@ -330,6 +330,7 @@ export default function SSHDocuments({
                 path={d.path}
                 jumpTo={fileJump?.path === d.path ? fileJump : undefined}
                 content={d.content}
+                previousSave={d.previousSave?.session === sessionID ? d.previousSave : undefined}
                 format={documentFormat(d)}
                 saving={d.saving}
                 dirty={isDirty(d)}

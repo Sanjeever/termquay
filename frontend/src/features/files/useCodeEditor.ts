@@ -72,6 +72,7 @@ export default function useCodeEditor({
   saving: boolean;
   dirty: boolean;
   reloadEpoch?: number;
+  previousSave?: import('./fileDrafts').PreviousSave;
   onChange(value: string, format: EditorFormat): void;
   onSave(): void;
   onReload(encoding: string): void;
@@ -304,6 +305,17 @@ export default function useCodeEditor({
     });
     editor.focus();
   }, [jumpLine, jumpSequence, visible, reloadEpoch]);
+  function restorePrevious(snapshot: import('./fileDrafts').PreviousSave) {
+    const editor = view.current;
+    if (!editor || saving) return;
+    if (snapshot.format.line_ending === 'mixed') mixedContent.current = snapshot.content;
+    editor.dispatch({
+      changes: { from: 0, to: editor.state.doc.length, insert: snapshot.content },
+      effects: changeFormat.of(snapshot.format),
+      annotations: Transaction.userEvent.of('restore.previous'),
+    });
+    editor.focus();
+  }
   function updateFormat(value: Partial<EditorFormat>) {
     const editor = view.current;
     if (editor) {
@@ -350,6 +362,7 @@ export default function useCodeEditor({
     setLanguageEpoch,
     mode,
     updateFormat,
+    restorePrevious,
     preference,
   };
 }

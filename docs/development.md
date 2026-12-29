@@ -236,6 +236,8 @@ With the panel closed, the status bar shows metrics for the active SSH instance 
 
 SSH tabs use reported directory names, adding parent paths or terminal numbers to distinguish duplicates. Hover for the full path. A bound tmux session keeps its name.
 
+After saving, use **Compare with previous save** in the editor toolbar to inspect the replaced text and format. Restoring replaces the draft and supports Undo. Save explicitly to write the file. Each open file can retain one previous version in memory for the SSH instance. The [workspace limit](../frontend/src/features/files/fileDrafts.ts) evicts older versions first. Reloading or closing a file clears its version.
+
 Control/Command-click a path in normal SSH output to open the remote file at the indicated line. Relative links use the directory reported for that output. A report naming another host clears the base for subsequent links. Disconnected terminals cannot open files on a new instance.
 
 In **Workspace terminals**, expand tmux or Docker to query the connected instance. Select a session to focus its bound terminal or attach in a new tab. Select a container to inspect it in Docker. Saved connections also offer directory bookmarks and remote services. Opening a bookmark pauses directory following. Service shortcuts use this instance and require a matching saved target.
