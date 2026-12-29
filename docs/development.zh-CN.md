@@ -464,6 +464,8 @@ CLI 的 `file list` 返回有上限的目录列表，不提供翻页参数。若
 
 ## 已有验收记录与缺口
 
+[1.8.2 候选验证](development.md#182-candidate-verification-2026-12-29)记录三平台压缩包校验、macOS 隔离启动、从 1.8.1 升级与回滚、Windows CI 超时和未覆盖的环境。
+
 [容器采样缺口](development.md#incomplete-docker-samples)涉及内存、网络和磁盘统计。按[资源显示约束](architecture.zh-CN.md#产品与技术边界)，缺失的指标应显示为未知。源码检查发现，当 `memory_stats` 中缺少 `usage` 时，概览会显示 `0 B`。真实 Docker 环境中的出现频率尚未核实。
 
 [1.7.0 工作台验证](development.md#170-workbench-verification-2026-12-23)记录侧栏、键盘焦点、终端与编辑器状态等检查。[1.6.1 工作台验证](development.md#161-workbench-verification-2026-12-23)记录命令审批、转发、容器布局与对话滚动检查。两次浏览器验证均使用替身，原生桌面和真实远端环境需单独验收。

@@ -541,6 +541,7 @@ func TestAIRunBudgetPausesForApproval(t *testing.T) {
 func TestAIRunContinuesBeyond32Tools(t *testing.T) {
 	a, _ := aiTestSSH(t)
 	var calls atomic.Int32
+	progress := make(chan struct{}, 1)
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Tools []any `json:"tools"`
@@ -553,12 +554,34 @@ func TestAIRunContinuesBeyond32Tools(t *testing.T) {
 			aiTestReply(w)
 			return
 		}
+		select {
+		case progress <- struct{}{}:
+		default:
+		}
 		aiTestEvents(w, map[string]any{"choices": []any{map[string]any{"delta": map[string]any{"tool_calls": []any{map[string]any{"index": 0, "id": fmt.Sprint(calls.Load()), "function": map[string]any{"name": "file_list", "arguments": `{"path":"/"}`}}}}, "finish_reason": "tool_calls"}}})
 	}))
 	defer s.Close()
 	aiTestConfigure(t, a, s.URL)
 	aiTestStart(t, a)
-	v := waitAI(t, a, func(v AIRunView) bool { return v.State == "complete" || v.State == "failed" })
+	a.aiMu.Lock()
+	run := a.aiRuns["workspace"]
+	a.aiMu.Unlock()
+	defer run.cancel()
+	// Bound stalls between requests without timing all 40 persisted tool results as one operation.
+waiting:
+	for {
+		select {
+		case <-run.done:
+			break waiting
+		case <-progress:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("AI run stalled after %d model requests", calls.Load())
+		}
+	}
+	v, err := a.GetAIRun("workspace")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if v.State != "complete" || calls.Load() != 41 {
 		t.Fatalf("calls=%d: %+v", calls.Load(), v)
 	}

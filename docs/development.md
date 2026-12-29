@@ -447,6 +447,14 @@ Report unit tests, local protocol integration, browser substitutes, native deskt
 
 Historical evidence and unresolved gaps remain in the [Chinese acceptance ledger](development.zh-CN.md#已有验收记录与缺口), including [AI acceptance](development.zh-CN.md#内置-ai-验收2026-11-06) and [Windows SSH AI adaptation](development.zh-CN.md#windows-ssh-ai-适配验收2026-11-09). Platform input/IME, RDP clipboard/concurrency, native menus/dialogs, real multi-hop reconnect, provider behavior and sustained application-wide resource measurements need environment-specific evidence. Do not present historical results as current checks.
 
+### 1.8.2 candidate verification (2026-12-29)
+
+The [candidate build](https://github.com/Sanjeever/termquay/actions/runs/52532856847) at `08119be` produced all three archives. Their SHA-256 checksums and top-level entries matched. On macOS 27.2.1 arm64, the universal bundle passed strict signature verification, both plist version checks, CLI version and help. Its window opened and closed with isolated locked storage. The CLI reported a running 1.8.2 process awaiting unlock.
+
+Wails 3.0.0 replaced a temporary copy of the public 1.8.1 bundle with the candidate. A test launcher checked the executable version. An injected launch failure restored 1.8.1 and an unwritable installation directory preserved it. Both recovered bundles passed signature verification. Local tests covered interrupted and canceled downloads, digest mismatch, replacement failure, SSH authentication, independent terminals, RDP transport and unsaved draft protection. Live SSH, RDP, WebDAV, native Windows and Linux desktop interaction and Intel Mac execution were outside this check.
+
+The [first Windows CI job](https://github.com/Sanjeever/termquay/actions/runs/52532856900/job/162530526149) and [retry](https://github.com/Sanjeever/termquay/actions/runs/52532856900/job/162539055978) timed out in `TestAIRunContinuesBeyond32Tools`. The test now checks progress between model requests and still requires 41 requests and 40 successful tool results.
+
 ### Incomplete Docker samples
 
 The [resource contract](architecture.md#product-and-technology-boundaries) requires unknown readings to stay distinct from zero. For a timestamped response containing `"memory_stats": {}`, the [Go decoder](../internal/docker/stats.go) assigns the missing `usage` field its integer zero value and returns a non-null memory reading. The [overview](../frontend/src/features/docker/ContainerResources.tsx) displays `0 B`. Missing network counters and a block I/O list without a matching read or write entry can also produce zero totals.
