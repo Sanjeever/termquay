@@ -32,6 +32,8 @@
 
 测试环境变量和执行命令见 [Optional real services](development.md#optional-real-services)。
 
+`TestRealWindowsSSH` 使用已核对指纹的 Windows OpenSSH 目标，验证交互终端、远端临时目录内的文件编辑和冲突保护、资源采样以及只读诊断。远端安装 PowerShell 7 时也检查该终端。
+
 原传输与转发测试仍保留曾在真实链路中超时的内部时限，当前缺口及后续核对要求见 [Known SSH test deadline failures](development.md#known-ssh-test-deadline-failures)。临时延长时限的诊断结果不能记为原测试通过。
 
 密码套件覆盖 PTY、SFTP、Linux 采集、传输、端口转发、[跳板](../internal/app/jump_test.go) 和 [文件夹上传](../internal/app/sync_test.go)。`TestSG1Workflow*` 使用私钥，覆盖认证、命令、编辑、sudo、续传、复制、输出日志、tmux、重连、代理和资源释放。`TestRealWebDAV` 验证密文往返、列表、解密和同名拒绝。具体覆盖以测试断言为准。

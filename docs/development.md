@@ -400,15 +400,17 @@ Real tests opt in through securely injected process settings. Never put real val
 | --- | --- |
 | Password suites matching `TestSG1*`, excluding `TestSG1Workflow*` | `SSH_MCP_SERVER_SG1_HOST`, `SSH_MCP_SERVER_SG1_PORT`, `SSH_MCP_SERVER_SG1_USERNAME`, `SSH_MCP_SERVER_SG1_PASSWORD`, `TERMQUAY_TEST_HOST_FINGERPRINT` |
 | [`TestRealFileOperations`](../internal/app/files_workflow_integration_test.go) | `TERMQUAY_TEST_FILES_HOST`, `TERMQUAY_TEST_FILES_PORT`, `TERMQUAY_TEST_FILES_USERNAME`, `TERMQUAY_TEST_FILES_PASSWORD`, `TERMQUAY_TEST_HOST_FINGERPRINT`; creates and cleans an isolated `/tmp/termquay-files-*` tree |
+| [`TestRealWindowsSSH`](../internal/app/windows_ssh_integration_test.go) | Set `TERMQUAY_WINDOWS_TEST_HOST`, `TERMQUAY_WINDOWS_TEST_PORT`, `TERMQUAY_WINDOWS_TEST_USER`, `TERMQUAY_WINDOWS_TEST_KEY` (test key path) and `TERMQUAY_WINDOWS_TEST_FINGERPRINT`. Requires Windows OpenSSH, PowerShell, CIM and writable local storage under the remote account's TEMP directory. |
 | [`TestSG1Workflow*`](../internal/app/ssh_workflow_integration_test.go) | Host, port, username and verified fingerprint above, plus `TERMQUAY_TEST_PRIVATE_KEY_PATH` pointing to an unencrypted test private key; no password required |
 | [`TestRealWebDAV`](../internal/backup/webdav_test.go) | `TERMQUAY_WEBDAV_URL`, `TERMQUAY_WEBDAV_USERNAME`, `TERMQUAY_WEBDAV_PASSWORD`, `TERMQUAY_WEBDAV_DIRECTORY` for an existing isolated writable collection; creates and cleans a unique child collection |
 
-Independently verify the target fingerprint. File tests create and clean their own `/tmp/termquay-*` directories. Do not change system, SSH, services or business files or install remote tools. Some workflow cases require existing sudo, tmux and Docker socket permissions. The jump test needs TCP forwarding and loopback access to the configured SSH port on the test host. Follow [remote-operation boundaries](../AGENTS.md#credentials-and-remote-operations).
+Independently verify the target fingerprint. File tests create and clean their own `termquay-*` directories in the remote temporary directory. Do not change system, SSH, services or business files or install remote tools. Some workflow cases require existing sudo, tmux and Docker socket permissions. The jump test needs TCP forwarding and loopback access to the configured SSH port on the test host. Follow [remote-operation boundaries](../AGENTS.md#credentials-and-remote-operations).
 
 ```sh
 go test -count=1 -v ./internal/app ./internal/ssh ./internal/files ./internal/monitor -run '^TestSG1' -skip '^TestSG1Workflow'
 go test -count=1 -v -timeout=10m ./internal/app -run '^TestSG1Workflow'
 go test -count=1 -v ./internal/backup -run '^TestRealWebDAV$'
+go test -count=1 -v ./internal/app -run '^TestRealWindowsSSH$'
 go test -count=1 -v ./internal/app -run '^TestRealFileOperations$'
 go test -count=1 -v ./internal/app -run '^TestSavedConnectionFileEditing$'
 ```
