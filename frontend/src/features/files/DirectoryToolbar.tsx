@@ -1,4 +1,5 @@
 import { t as translate } from '../../i18n/index.ts';
+import { nativeDrivePath, sftpPath } from './remotePath';
 import { Fragment } from 'react';
 import { DropdownTrigger, DropdownMenu, DropdownItem } from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
@@ -141,7 +142,7 @@ export default function DirectoryToolbar({
         onSubmit={(event) => {
           event.preventDefault();
           if (pathDraft === undefined) return;
-          void browse(pathDraft);
+          void browse(sftpPath(pathDraft));
           setPathDraft(undefined);
         }}
       >
@@ -200,7 +201,7 @@ export default function DirectoryToolbar({
           ref={pathInputRef}
           data-remote-path-input=""
           aria-label={translate('files:remoteDirectory')}
-          value={pathDraft ?? directory}
+          value={pathDraft ?? nativeDrivePath(directory)}
           spellCheck={false}
           autoCapitalize="off"
           autoComplete="off"

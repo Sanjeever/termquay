@@ -1,4 +1,5 @@
 import { t as translate } from '../../i18n/index.ts';
+import { nativeDrivePath } from './remotePath';
 import { DropdownTrigger, DropdownMenu, DropdownItem } from '../../components/ui';
 import { Dropdown } from '../../components/Popover';
 import Tooltip from '../../components/Tooltip';
@@ -141,7 +142,9 @@ export default function FilePanelHeader({
               if (key === 'terminal') onTerminalDirectory?.(directory);
               if (key === 'folderUpload') setFolderUploadOpen(true);
               if (key === 'copy')
-                navigator.clipboard.writeText(directory).catch((error) => setError(error));
+                navigator.clipboard
+                  .writeText(nativeDrivePath(directory))
+                  .catch((error) => setError(error));
               if (key === 'hidden') setShowHidden((value) => !value);
               if (key === 'preview') onTogglePreview?.();
               if (key === 'direction') setDescending((value) => !value);

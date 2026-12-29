@@ -1,4 +1,5 @@
 import { t as translate, currentLocale } from '../../i18n/index.ts';
+import { nativeDrivePath, drivePath } from './remotePath';
 import { useTranslation } from 'react-i18next';
 import { errorMessage, eventError } from '../../lib/errors.ts';
 import { Fragment } from 'react';
@@ -265,7 +266,9 @@ export default function FileList({
                   <span className="file-metadata file-entry-modified">
                     {new Date(entry.modified).toLocaleDateString(currentLocale())}
                   </span>
-                  {!listView && <span className="file-metadata">{entry.mode}</span>}
+                  {!listView && (
+                    <span className="file-metadata">{drivePath(entry.path) ? '' : entry.mode}</span>
+                  )}
                   <Dropdown
                     isOpen={menu === entry.path}
                     onOpenChange={(open) => setMenu(open ? entry.path : '')}
@@ -322,7 +325,9 @@ export default function FileList({
                         }
                         if (key === 'move' || key === 'delete') batchAction(key, entry);
                         if (key === 'copy')
-                          navigator.clipboard.writeText(entry.path).catch((e) => setError(e));
+                          navigator.clipboard
+                            .writeText(nativeDrivePath(entry.path))
+                            .catch((e) => setError(e));
                         if (key === 'copyFiles') void fileClipboard(true, entry);
                         if (key === 'pasteFiles') void fileClipboard(false, undefined, entry.path);
                         if (key === 'rename') setAction({ kind: 'rename', path: entry.path });

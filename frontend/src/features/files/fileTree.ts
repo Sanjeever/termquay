@@ -1,4 +1,5 @@
 import { errorMessage } from '../../lib/errors.ts';
+import { nativeDrivePath, drivePath } from './remotePath';
 import { t as translate, currentLocale } from '../../i18n/index.ts';
 import type { Entry } from '../../../bindings/github.com/Sanjeever/termquay/internal/files/models';
 import type { Transfer } from '../../../bindings/github.com/Sanjeever/termquay/internal/app/models';
@@ -99,7 +100,7 @@ export function entryMetadata(entry: Entry) {
           value3: entry.size.toLocaleString(currentLocale()),
         });
   return [
-    [translate('files:path'), entry.path],
+    [translate('files:path'), nativeDrivePath(entry.path)],
     [
       translate('files:type'),
       entry.symlink
@@ -126,7 +127,11 @@ export function entryMetadata(entry: Entry) {
       : []),
     [translate('files:size'), size],
     [translate('files:modifiedAt'), new Date(entry.modified).toLocaleString(currentLocale())],
-    [translate('files:permissions'), entry.mode],
-    ['UID / GID', `${entry.uid ?? '—'} / ${entry.gid ?? '—'}`],
+    ...(drivePath(entry.path)
+      ? []
+      : [
+          [translate('files:permissions'), entry.mode],
+          ['UID / GID', `${entry.uid ?? '—'} / ${entry.gid ?? '—'}`],
+        ]),
   ];
 }

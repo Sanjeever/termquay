@@ -23,6 +23,7 @@ import type { Directory } from '../../../bindings/github.com/Sanjeever/termquay/
 import SelectControl from '../../components/SelectControl';
 import Icon from '../../components/Icon';
 import { bytes } from './transferFormat';
+import { drivePath, sftpPath } from './remotePath';
 
 export default function UploadDialog({
   workspaces,
@@ -103,7 +104,7 @@ export default function UploadDialog({
   async function browse(path: string) {
     if (!preview || busy) return;
     pending.current?.cancel();
-    const request = ReadDirectory(preview.workspace, path);
+    const request = ReadDirectory(preview.workspace, sftpPath(path));
     pending.current = request;
     setBrowsing(true);
     setError('');
@@ -153,7 +154,7 @@ export default function UploadDialog({
             setError('');
             try {
               const submit = direct ? ConfirmUploadDirect : ConfirmUpload;
-              const result = await submit(preview.id, directory, overwrite);
+              const result = await submit(preview.id, sftpPath(directory), overwrite);
               const items = result.batch.items || [];
               if (items.length) {
                 onSubmitted(items);
@@ -296,7 +297,7 @@ export default function UploadDialog({
                 {overwrite && (
                   <p className="error">{translate('files:regularFilesWithTheSameNameInThe')}</p>
                 )}
-                {!preview.source && (
+                {!preview.source && !drivePath(sftpPath(directory)) && (
                   <label className="form-field">
                     {translate('files:uploadWriteMode')}
                     <SelectControl

@@ -10,6 +10,7 @@ import type useSSHPanes from './useSSHPanes';
 import type useSSHTabs from './useSSHTabs';
 import type { SSHWorkspaceProps } from './SSHWorkspace';
 import { terminalLabel } from './sshPaneTabs';
+import { sftpPath } from './remotePath';
 
 const FileSearchDialog = lazy(() => import('./FileSearchDialog'));
 const RemoteLogDialog = lazy(() => import('./RemoteLogDialog'));
@@ -171,7 +172,7 @@ export default function SSHLeftTools({
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              setLogPath(log);
+              setLogPath(sftpPath(log));
             }}
           >
             <label className="form-field">
@@ -189,7 +190,7 @@ export default function SSHLeftTools({
               size="sm"
               type="submit"
               color="primary"
-              isDisabled={!connected || !log.startsWith('/') || log.length < 2}
+              isDisabled={!connected || !sftpPath(log).startsWith('/') || log.length < 2}
             >
               {t('files:open')}
             </Button>

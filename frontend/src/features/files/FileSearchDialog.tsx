@@ -1,4 +1,5 @@
 import Modal from '../../components/Modal';
+import { sftpPath } from './remotePath';
 import { eventError, errorMessage } from '../../lib/errors.ts';
 import { t as translate } from '../../i18n/index.ts';
 import { message as uiMessage } from '../../i18n/messages.ts';
@@ -72,7 +73,7 @@ export default function FileSearchDialog({
     setError('');
     setResult(undefined);
     const request = SearchRemoteFiles(workspace, {
-      root,
+      root: sftpPath(root),
       query,
       content,
       case_sensitive: caseSensitive,
