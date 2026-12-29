@@ -23,7 +23,7 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 			jsonMode = true
 		}
 		switch arg {
-		case "--command", "--script-file", "--workspace", "--timeout", "--protocol", "--group", "--search", "--path", "--encoding", "--unit", "--socket", "--id":
+		case "--command", "--script-file", "--workspace", "--workspaces", "--shell", "--timeout", "--protocol", "--group", "--search", "--path", "--encoding", "--unit", "--socket", "--id":
 			i++
 		}
 	}
@@ -70,7 +70,7 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 	if needsWorkspace {
 		fs.StringVar(&r.Workspace, "workspace", "", "精确工作区 ID")
 	}
-	var command, file string
+	var command, file, batch string
 	var timeout time.Duration
 	if op == "connection.list" {
 		fs.StringVar(&r.ProtocolFilter, "protocol", "", "协议")
@@ -78,6 +78,8 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 		fs.StringVar(&r.Search, "search", "", "名称、主机或用户关键词")
 	}
 	if op == "exec" {
+		fs.StringVar(&r.Shell, "shell", "", "sh or powershell")
+		fs.StringVar(&batch, "workspaces", "", "Comma-separated SSH instance IDs")
 		fs.StringVar(&command, "command", "", "脚本正文")
 		fs.StringVar(&file, "script-file", "", "脚本文件或 -")
 		fs.DurationVar(&timeout, "timeout", 30*time.Second, "超时")
@@ -108,7 +110,7 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 	if fs.NArg() != 0 {
 		return fail("不接受位置参数，请通过命令选项提供参数")
 	}
-	if needsWorkspace && r.Workspace == "" {
+	if needsWorkspace && r.Workspace == "" && batch == "" {
 		return fail("必须提供 --workspace 精确工作区 ID")
 	}
 	if strings.HasPrefix(op, "file.") && (!path.IsAbs(r.Path) || len(r.Path) > 4096 || strings.ContainsRune(r.Path, 0)) {
@@ -123,7 +125,13 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 	if op == "exec" {
 		seen := map[string]bool{}
 		fs.Visit(func(f *flag.Flag) { seen[f.Name] = true })
-		if r.Workspace == "" || seen["command"] == seen["script-file"] {
+		if seen["shell"] && r.Shell != "powershell" && r.Shell != "sh" {
+			return fail("--shell must be sh or powershell")
+		}
+		if seen["workspaces"] && (seen["workspace"] || batch == "" || r.Shell == "" || !jsonMode) {
+			return fail("--workspaces requires --shell and --json and excludes --workspace")
+		}
+		if seen["command"] == seen["script-file"] {
 			return fail("必须提供 --workspace，并在 --command 与 --script-file 中选择一个")
 		}
 		if timeout < time.Second || timeout > 600*time.Second || timeout%time.Second != 0 {
@@ -150,12 +158,51 @@ func Run(ctx context.Context, args []string, version string, in io.Reader, out, 
 			return fail("脚本须为 1 至 32768 字节且不能含 NUL")
 		}
 		r.Script = command
+		if batch != "" {
+			ids := strings.Split(batch, ",")
+			seenID := map[string]bool{}
+			if len(ids) > 16 {
+				return fail("At most 16 connected SSH instances per batch")
+			}
+			for _, id := range ids {
+				if id == "" || strings.TrimSpace(id) != id || seenID[id] {
+					return fail("Use distinct, exact SSH instance IDs")
+				}
+				seenID[id] = true
+			}
+			return runBatch(ctx, r, ids, out, stderr, localapi.Call)
+		}
 	}
 	response := localapi.Call(ctx, r)
 	if op == "status" && response.Error != nil && response.Error.Code == "unavailable" {
 		response.Data = json.RawMessage(`{"running":false,"enabled":false,"locked":false,"compatible":false,"version":""}`)
 	}
 	return output(response, jsonMode, out, stderr, 1)
+}
+
+// Write one result per requested instance. Stop before starting another operation on failure.
+func runBatch(ctx context.Context, request localapi.Request, ids []string, out, stderr io.Writer, call func(context.Context, localapi.Request) localapi.Response) int {
+	encoder := json.NewEncoder(out)
+	for _, id := range ids {
+		if err := ctx.Err(); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		request.Workspace = id
+		response := call(ctx, request)
+		if err := encoder.Encode(struct {
+			// Workspace identifies the target even if IPC failed.
+			Workspace string `json:"workspace"`
+			localapi.Response
+		}{id, response}); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		if response.Error != nil {
+			return 1
+		}
+	}
+	return 0
 }
 
 func output(response localapi.Response, jsonMode bool, out, stderr io.Writer, errorExit int) int {

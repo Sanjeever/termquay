@@ -13,11 +13,11 @@ Use `termquay connection list --help` for catalog filters and `termquay workspac
 
 Prefer supported structured queries from the installed program's help. Use `file list` for a directory and `file read` for a regular text file, both with absolute remote paths. A truncated list cannot establish that a name is absent. Preserve encoding, file versions, permission errors and warnings.
 
-Use `service list/inspect/logs` for systemd, `port list` for listening ports and `container list/inspect/logs` for Docker. Use full container IDs from the list and pass `--socket` explicitly for rootless Docker. CLI queries do not inherit the Docker tool's saved socket preference. These queries do not upload files or change service/container state. Enabling CLI access also permits execution.
+Use `service list/inspect/logs` for systemd or Windows services, `port list` for listening ports and `container list/inspect/logs` for Docker. On Windows, use the internal service name and interpret logs as Service Control Manager events. Use full container IDs from the list and pass `--socket` explicitly for rootless Docker. CLI queries do not inherit the Docker tool's saved socket preference. These queries do not upload files or change service/container state. Enabling CLI access also permits execution.
 
 Read `termquay exec --help` before execution. Use `--json --no-input` for automation and choose scripts/timeouts within the user's actual authorization. Commands can modify remote systems. Installing this skill or enabling CLI access does not authorize arbitrary hosts, dangerous operations or elevation.
 
-Exec uses a separate non-PTY `sh -s` session and does not inherit the interactive terminal's directory/environment. Prefer `--script-file <path>` or `--script-file -` with stdin for multiline text to avoid local shell expansion. Do not inject commands into the user's interactive terminal.
+Exec uses a separate non-PTY session and defaults to `sh -s`. On Windows, explicitly select `--shell powershell` if the installed help supports it. Use batch execution only with authorization for every exact workspace. Inspect each JSON line and stop on failure. Prefer `--script-file <path>` or `--script-file -` with stdin for multiline text to avoid local shell expansion. Do not inject commands into the user's interactive terminal.
 
 Check the CLI process exit code, response `error` and `error.remote_state_unknown`. When `data.result` is present, check its `exit_code`, `error` and `truncated` fields. An exit code of `-1` means the remote exit status is unknown. If UTF-8 decoding fails, inspect the bounded `stdout_base64` or `stderr_base64` bytes and verify the encoding without replaying the script.
 

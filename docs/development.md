@@ -383,7 +383,11 @@ termquay exec --help
 termquay exec --workspace '<exact-workspace-id>' --script-file '<local-script-path>' --timeout 30s --json --no-input
 ```
 
-Exec runs in a separate non-PTY `sh -s` session without the interactive terminal's directory or environment. Use `--script-file <path>` or `--script-file -` for multiline scripts. Check the process exit code, response `error` including `remote_state_unknown`, and `data.result.exit_code`, `error` and `truncated`. JSON includes bounded `stdout_base64` and `stderr_base64` on text decoding failure. A timeout, cancellation or disconnect may leave the remote command running. Verify its state before taking further action. See the [distributed skill](../skills/termquay/SKILL.md) for agent use and the [IPC contract](architecture.md#local-cli-boundary) for authorization and cancellation.
+Exec runs in a separate non-PTY session without the interactive terminal's directory or environment. The default is `sh -s`. Use `--shell powershell` for Windows. The desktop checks the interpreter before execution. Use `--script-file <path>` or `--script-file -` for multiline scripts.
+
+For a batch, replace `--workspace` with `--workspaces '<id1>,<id2>'` and provide both `--shell` and `--json`. The CLI executes sequentially, writes one JSON line per attempted target and stops at the first error. Earlier targets may already have changed.
+
+Check the process exit code, response `error` including `remote_state_unknown`, and `data.result.exit_code`, `error` and `truncated`. JSON includes bounded `stdout_base64` and `stderr_base64` on text decoding failure. A timeout, cancellation or disconnect may leave the remote command running. Verify its state before taking further action. See the [distributed skill](../skills/termquay/SKILL.md) for agent use and the [IPC contract](architecture.md#local-cli-boundary) for authorization and cancellation.
 
 <a id="真实-ssh-与-webdav"></a>
 ## Optional real services

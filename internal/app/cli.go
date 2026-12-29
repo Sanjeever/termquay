@@ -79,7 +79,18 @@ func (a *AppService) handleCLI(ctx context.Context, r localapi.Request) localapi
 		if !valid {
 			return localapi.Failure("workspace_unavailable", "SSH 工作区已断开或不存在", false)
 		}
-		result, err := a.RunRemoteCommand(ctx, r.Workspace, r.Script, r.TimeoutSeconds)
+		shell := r.Shell
+		if shell == "" {
+			shell = "sh"
+		}
+		if shell != "powershell" && shell != "sh" {
+			return localapi.Failure("invalid_request", "Unsupported interpreter", false)
+		}
+		env := owner.terminal.Environment(ctx)
+		if env.Shell != shell {
+			return localapi.Failure("unsupported_shell", "Requested interpreter unavailable on this SSH instance: "+shell, false)
+		}
+		result, err := a.runRemoteScript(ctx, r.Workspace, r.Script, r.TimeoutSeconds, shell, "UTF-8")
 		if err != nil {
 			return localapi.Failure("execution", err.Error(), false)
 		}

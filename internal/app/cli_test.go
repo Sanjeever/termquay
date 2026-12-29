@@ -10,6 +10,43 @@ import (
 	"github.com/Sanjeever/termquay/internal/store"
 )
 
+func TestCLIWindowsInterpreter(t *testing.T) {
+	a, _ := aiTestSSH(t, func(command, script string) (string, string, uint32) {
+		if command == "uname -s" {
+			return "", "", 1
+		}
+		if !strings.HasPrefix(command, "powershell.exe ") {
+			t.Error("unexpected interpreter", command)
+			return "", "", 1
+		}
+		if strings.Contains(script, "@{os='windows'") {
+			return `{"os":"windows","shell":"powershell","services":true}`, "", 0
+		}
+		if script == "Get-Date" {
+			return "ok", "", 0
+		}
+		if strings.Contains(script, "Win32_Service") {
+			return `{"items":[],"truncated":false}`, "", 0
+		}
+		t.Error("unexpected script")
+		return "", "", 1
+	})
+	if err := a.SaveCLIAccess(true); err != nil {
+		t.Fatal(err)
+	}
+	req := localapi.Request{Operation: "exec", Workspace: "workspace", Script: "Get-Date", TimeoutSeconds: 5}
+	if response := a.handleCLI(t.Context(), req); response.Error == nil || response.Error.Code != "unsupported_shell" {
+		t.Fatal(response)
+	}
+	req.Shell = "powershell"
+	if response := a.handleCLI(t.Context(), req); response.Error != nil || !strings.Contains(string(response.Data), `"stdout":"ok"`) {
+		t.Fatal(response)
+	}
+	if response := a.handleCLI(t.Context(), localapi.Request{Operation: "service.list", Workspace: "workspace"}); response.Error != nil || !strings.Contains(string(response.Data), `"items":[]`) {
+		t.Fatal(response)
+	}
+}
+
 func TestCLIAuthorizationAndProjection(t *testing.T) {
 	a := NewAppService(BuildInfo{Version: "1.3.0"}, nil)
 	if err := a.UseSessionStorage(); err != nil {

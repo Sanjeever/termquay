@@ -22,6 +22,9 @@ func TestHelpAndVersionWithoutDesktop(t *testing.T) {
 func TestInvalidExecutionJSON(t *testing.T) {
 	for _, args := range [][]string{
 		{"exec", "--json"},
+		{"exec", "--workspaces", "a,a", "--shell", "powershell", "--command", "Get-Date", "--json"},
+		{"exec", "--workspaces", "a,b", "--command", "Get-Date", "--json"},
+		{"exec", "--workspace", "a", "--shell", "other", "--command", "Get-Date", "--json"},
 		{"exec", "--workspace", "id", "--command", "", "--json"},
 		{"exec", "--workspace", "id", "--command", "true", "--script-file", "-", "--json"},
 		{"exec", "--workspace", "id", "--script-file", "-", "--json"},
@@ -35,6 +38,24 @@ func TestInvalidExecutionJSON(t *testing.T) {
 		if err := json.Unmarshal(out.Bytes(), &response); err != nil || response.Error == nil || response.Error.Code != "usage" || stderr.Len() != 0 {
 			t.Fatalf("JSON 契约无效：%s %s", out.String(), stderr.String())
 		}
+	}
+}
+
+func TestBatchStopsAtFirstError(t *testing.T) {
+	var out, stderr bytes.Buffer
+	var ids []string
+	code := runBatch(t.Context(), localapi.Request{Operation: "exec", Shell: "powershell", Script: "Get-Date"}, []string{"a", "b", "c"}, &out, &stderr, func(_ context.Context, r localapi.Request) localapi.Response {
+		if r.Shell != "powershell" || r.Script != "Get-Date" {
+			t.Fatal(r)
+		}
+		ids = append(ids, r.Workspace)
+		if r.Workspace == "b" {
+			return localapi.Failure("transport", "interrupted", true)
+		}
+		return localapi.Result("ok")
+	})
+	if code != 1 || strings.Join(ids, ",") != "a,b" || strings.Count(out.String(), "\n") != 2 || !strings.Contains(out.String(), `"remote_state_unknown":true`) {
+		t.Fatal(code, ids, out.String())
 	}
 }
 

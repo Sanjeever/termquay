@@ -8,6 +8,8 @@ const MaxRequest = 256 << 10
 const MaxResponse = 4 << 20
 
 type Request struct {
+	// Shell binds an exec request to an explicit interpreter. Empty preserves sh.
+	Shell          string `json:"shell,omitempty"`
 	Protocol       int    `json:"protocol"`
 	Operation      string `json:"operation"`
 	ProtocolFilter string `json:"protocol_filter,omitempty"`

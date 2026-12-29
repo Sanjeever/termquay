@@ -20,7 +20,7 @@ AI 历史复用本机 AEAD，AAD 绑定会话及消息序号，防止密文跨�
 
 Agent 由 Go 持有并绑定到当前真实 SSH 实例。工具参数不能选择其他工作区或回落到本机。后端根据连接探测结果提供工具并拒绝不支持的调用。面板默认使用“执行”，逐次审批命令。“免审批”自动接受计划和命令，提问仍需用户回答。“咨询”使用对话与显式引用，模型无法调用主机工具。面板按 SSH 实例在内存中保留选择，每轮开始时固定权限。省略模式的 [Go 请求](../internal/app/ai.go)使用“咨询”。详见[命令批准契约](architecture.md#ai-ownership-and-approvals)。
 
-SSH 脚本执行器提供 POSIX sh 与 Windows PowerShell 通道，均使用独立无 PTY session。PowerShell 用固定短引导命令从标准输入读取 UTF-8 脚本，避免默认 cmd 的命令行长度限制；不修改远端默认 Shell、不安装工具。连接级环境探测有界并随 SSH 实例缓存，未知环境不能推定为 Linux。命令输出按明确编码解码，解码失败返回错误及有界原始字节的 Base64，不能先以替换字符丢弃字节。本机 CLI 保持 `sh -s` 语义。实现见 [执行器](../internal/ssh/command.go) 和 [环境探测](../internal/ssh/environment.go)。
+SSH 脚本执行器提供 POSIX sh 与 Windows PowerShell 通道，均使用独立无 PTY session。PowerShell 用固定短引导命令从标准输入读取 UTF-8 脚本，避免默认 cmd 的命令行长度限制。连接级环境探测有界并随 SSH 实例缓存，未知环境不能推定为 Linux。命令输出按明确编码解码，解码失败返回错误及有界原始字节的 Base64。本机 CLI 默认使用 `sh -s`，Windows 需显式选择 PowerShell。实现见 [执行器](../internal/ssh/command.go) 和 [环境探测](../internal/ssh/environment.go)。
 
 查询结果必须保留权限、扫描范围和工具能力限制，区分成功、部分结果、失败及未执行；缺少查询通道不能推断目标未安装相应软件。结构化正文超过预算时明确失败，禁止切断 JSON 后冒充有效结果。平台操作与限制见 [AI 使用说明](development.zh-CN.md#内置-ai-助手)。
 

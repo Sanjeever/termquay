@@ -27,7 +27,7 @@ Protocol and application versions are independent; use the same distribution if 
   service list|inspect|logs --workspace <id> [--unit <full-unit-name>] [--json]
   port list --workspace <id> [--json]
   container list|inspect|logs --workspace <id> [--id <full-container-id>] [--json]
-  exec --workspace <id> --command <script> [--timeout 30s] [--json] [--no-input]
+  exec --workspace <id> --command <script> [--shell sh|powershell] [--timeout 30s] [--json] [--no-input]
 Examples: termquay workspace list --json --no-input
           termquay exec --workspace '<exact-id>' --command 'uname -a' --json --no-input`)
 	case "status":
@@ -47,12 +47,13 @@ Reads do not save drafts/history or upload files. Encoded JSON responses over 4 
 		fmt.Fprintln(out, `Usage: termquay service list --workspace <exact-id> [--search <service-or-wildcard>] [--json] [--no-input]
        termquay service inspect --workspace <exact-id> --unit <full-name.service> [--json] [--no-input]
        termquay service logs --workspace <exact-id> --unit <full-name.service> [--json] [--no-input]
-Queries systemd with the current remote user's permissions, without service changes or elevation. Missing tools/permissions return real errors.
+On Windows use the internal service name for --unit. Logs show matching Service Control Manager events.
+Linux queries systemd with the current remote user's permissions, without service changes or elevation.
 list returns loaded services, read time and truncation; inspect returns the actual target and properties.
 logs returns recent output and truncation. Restricted journal access is not a complete system log.`)
 	case "port", "port.list":
 		fmt.Fprintln(out, `Usage: termquay port list --workspace <exact-id> [--json] [--no-input]
-Queries TCP/UDP listeners and process ownership visible to the current user; requires existing remote iproute2 ss.
+Queries TCP/UDP listeners and visible process ownership using iproute2 ss on Linux or PowerShell on Windows.
 Does not create tunnels or probe ports. Check read time, warning and truncation.`)
 	case "container", "container.list", "container.inspect", "container.logs":
 		fmt.Fprintln(out, `Usage: termquay container list --workspace <exact-id> [--socket <unix-path>] [--json] [--no-input]
@@ -62,11 +63,14 @@ Default socket: /var/run/docker.sock; explicitly choose a rootless path when nee
 Requires existing socket permissions; no Docker CLI, elevation or container state changes. Use full IDs returned by list.
 Lists states, Compose groups and ports; details include mounts, health and exits; logs return a recent window and truncated.`)
 	case "exec":
-		fmt.Fprintln(out, `Usage: termquay exec --workspace <exact-id> <script-source> [--timeout 30s] [--json] [--no-input]
+		fmt.Fprintln(out, `Usage: termquay exec --workspace <exact-id> <script-source> [--shell sh|powershell] [--timeout 30s] [--json] [--no-input]
+       termquay exec --workspaces <id,id,...> --shell sh|powershell <script-source> --json [--timeout 30s] [--no-input]
+Batch execution uses at most 16 distinct SSH instances in order. It prints one JSON line per attempted ID and stops at the first error.
 Choose one source: --command <script> | --script-file <path> | --script-file - (stdin)
 Script: 1 to 32768 bytes without NUL. Timeout: whole seconds from 1s to 600s, default 30s.
 Example: termquay exec --workspace '<exact-id>' --script-file ./inspect.sh --timeout 60s --json --no-input
-Reuses connected SSH through a separate sh -s session without PTY or the interactive shell's directory/environment.
+Uses a separate non-PTY session. The default is sh -s. Select --shell powershell for Windows PowerShell.
+The requested interpreter must match the detected environment. No interactive directory or environment is inherited.
 Commands may modify remote systems. Result data={workspace,result:{stdout,stderr,exit_code,duration_ms,truncated,error}}.
 Output is UTF-8. On decoding failure result.error reports it; stdout_base64/stderr_base64 retain corresponding raw bytes.
 Response errors are in error; check error.remote_state_unknown. Result errors are in data.result.error.

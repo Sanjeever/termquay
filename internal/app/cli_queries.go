@@ -26,6 +26,20 @@ func (a *AppService) readCLIWorkspace(ctx context.Context, r localapi.Request) l
 	defer stop()
 	var value any
 	var err error
+	if strings.HasPrefix(r.Operation, "service.") || r.Operation == "port.list" {
+		env := owner.terminal.Environment(ctx)
+		if env.OS == "windows" {
+			query := strings.Replace(r.Operation, ".", "_", 1)
+			if err = aiToolUnavailable(env, query); err != nil {
+				return localapi.Failure("query", err.Error(), false)
+			}
+			value, err = a.queryWindowsAI(ctx, r.Workspace, query, aiToolArguments{Search: r.Search, Unit: r.Unit}, env)
+			if err != nil {
+				return localapi.Failure("query", err.Error(), false)
+			}
+			return localapi.Result(value)
+		}
+	}
 	switch r.Operation {
 	case "file.list", "file.read":
 		if !path.IsAbs(r.Path) || len(r.Path) > 4096 || strings.ContainsRune(r.Path, 0) {
