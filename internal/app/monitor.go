@@ -2,7 +2,6 @@ package app
 
 import (
 	"context"
-
 	"time"
 
 	appmessage "github.com/Sanjeever/termquay/internal/message"
@@ -35,38 +34,24 @@ func (a *AppService) SubscribeMonitor(id string) error {
 	a.monitors[id] = cancel
 	a.mu.Unlock()
 	go func() {
-		var previous *monitor.Sample
 		env := t.Environment(ctx)
+		if ctx.Err() != nil {
+			return
+		}
+		emit := func(event MonitorEvent) { application.Get().Event.Emit("monitor:sample", event) }
+		if env.OS == "windows" && env.Shell == "powershell" {
+			pollMonitor(ctx, id, func(previous *monitor.Sample) (monitor.Sample, error) {
+				return a.windowsSample(ctx, id, previous)
+			}, emit)
+			return
+		}
 		if env.OS != "linux" {
 			err := appmessage.New("backend:monitorUnsupported", "当前远端环境不支持系统监控")
-			if env.OS == "windows" && env.Shell == "powershell" {
-				for ctx.Err() == nil {
-					var sample monitor.Sample
-					sample, err = a.windowsSample(ctx, id, previous)
-					if err != nil || ctx.Err() != nil {
-						break
-					}
-					application.Get().Event.Emit("monitor:sample", MonitorEvent{ID: id, Sample: &sample})
-					previous = &sample
-					select {
-					case <-ctx.Done():
-						return
-					case <-time.After(3 * time.Second):
-					}
-				}
-			}
-			if ctx.Err() == nil && err != nil {
-				application.Get().Event.Emit("monitor:sample", MonitorEvent{ID: id, Error: err.Error(), ErrorMessage: appmessage.Describe(err)})
-			}
+			emit(MonitorEvent{ID: id, Error: err.Error(), ErrorMessage: appmessage.Describe(err)})
 			return
 		}
 		var fileSystems *monitor.FileSystemSample
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			default:
-			}
+		pollMonitor(ctx, id, func(previous *monitor.Sample) (monitor.Sample, error) {
 			if fileSystems == nil || time.Since(fileSystems.Time) >= 30*time.Second {
 				request, stop := context.WithTimeout(ctx, 5*time.Second)
 				data, err := t.Exec(request, monitor.FileSystemScript, 256<<10)
@@ -83,35 +68,41 @@ func (a *AppService) SubscribeMonitor(id string) error {
 			request, stop := context.WithTimeout(ctx, 10*time.Second)
 			data, err := t.Exec(request, monitor.Script, 256<<10)
 			stop()
-			if ctx.Err() != nil {
-				return
-			}
-			event := MonitorEvent{ID: id}
-			if err == nil {
-				sample, parseErr := monitor.Parse(data, time.Now(), previous)
-				err = parseErr
-				if err == nil {
-					sample.FileSystems = fileSystems
-					event.Sample = &sample
-					previous = &sample
-				}
-			}
 			if err != nil {
-				event.Error = err.Error()
-				event.ErrorMessage = appmessage.Describe(err)
-				previous = nil
+				return monitor.Sample{}, err
 			}
-			application.Get().Event.Emit("monitor:sample", event)
-			timer := time.NewTimer(3 * time.Second)
-			select {
-			case <-ctx.Done():
-				timer.Stop()
-				return
-			case <-timer.C:
-			}
-		}
+			sample, err := monitor.Parse(data, time.Now(), previous)
+			sample.FileSystems = fileSystems
+			return sample, err
+		}, emit)
 	}()
 	return nil
+}
+
+// A failed sample leaves a gap. The next scheduled reading starts a new baseline.
+func pollMonitor(ctx context.Context, id string, collect func(*monitor.Sample) (monitor.Sample, error), emit func(MonitorEvent)) {
+	var previous *monitor.Sample
+	for ctx.Err() == nil {
+		sample, err := collect(previous)
+		if ctx.Err() != nil {
+			return
+		}
+		event := MonitorEvent{ID: id}
+		if err != nil {
+			event.Error = err.Error()
+			event.ErrorMessage = appmessage.Describe(err)
+			previous = nil
+		} else {
+			event.Sample = &sample
+			previous = &sample
+		}
+		emit(event)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(3 * time.Second):
+		}
+	}
 }
 
 func (a *AppService) UnsubscribeMonitor(id string) {
