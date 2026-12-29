@@ -34,6 +34,7 @@
   justify-content: space-between;
 }
 .connection-sidebar header .session-tool {
+  margin-right: auto;
   font-weight: 550;
   gap: 7px;
 }
@@ -87,6 +88,26 @@
 }
 .connection-sidebar__target strong {
   font-weight: 500;
+}
+.connection-sidebar header [aria-pressed='true'] {
+  color: var(--color-primary);
+  background: var(--color-selected);
+}
+.connection-sidebar__list[data-compact='true'] small {
+  display: none;
+}
+.connection-sidebar__list[data-compact='true'] .connection-sidebar__target {
+  display: flex;
+  align-items: center;
+  padding-block: 4px;
+  min-height: 29px;
+}
+.connection-sidebar__target .connection-environment {
+  flex: none;
+}
+.connection-sidebar__target svg:first-child {
+  color: var(--color-muted);
+  vertical-align: middle;
 }
 .connection-sidebar__target svg {
   display: inline;

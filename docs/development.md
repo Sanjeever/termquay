@@ -180,7 +180,7 @@ New SSH workspaces show the remote file tree when space permits. Monitoring star
 
 After SSH authentication, the connection center and sidebar remember the detected operating system on this device. Change the icon under **Environment and tags** to override its appearance. The override travels with connection preferences and never selects the remote interpreter. Unknown targets retain their protocol icon.
 
-The monitor-shaped **Connection center** button in the activity bar opens the connection sidebar in SSH and local workspaces. Use **Connection center** in the sidebar to manage groups, saved filters and columns. The two views share the query, order and selection.
+The monitor-shaped **Connection center** button in the activity bar opens the connection sidebar in SSH and local workspaces. Use **Connection center** in the sidebar to manage groups, saved filters and columns. The two views share the query, order and selection. **Compact connections** keeps production labels visible in a single row. Hover or focus a host to check its address, group, environment and session state. The density stays on this device. A gold line marks the SSH toolbar in production.
 
 In an empty connection center, choose **New connection** or **Import connections** in the middle of the page. Once you save a connection, both actions move to the header.
 

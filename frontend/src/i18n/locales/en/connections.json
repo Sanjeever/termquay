@@ -1,4 +1,5 @@
 {
+  "compactRows": "Compact connections",
   "remoteShell": "Remote terminal",
   "serverShell": "Server default",
   "platformIcon": "Operating system icon",

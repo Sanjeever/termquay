@@ -125,6 +125,7 @@ const TerminalView = forwardRef<TerminalHandle, TerminalViewProps>(
     return (
       <div
         className="terminal-view"
+        style={{ background: colors.background }}
         data-file-drop-target={
           local && visible && connected && !locked && demoOutput === undefined ? true : undefined
         }
@@ -155,7 +156,6 @@ const TerminalView = forwardRef<TerminalHandle, TerminalViewProps>(
         <div
           className="terminal-canvas"
           ref={container}
-          style={{ background: colors.background }}
           onContextMenu={(event) => {
             const text = terminal.current?.getSelection();
             if (!canAI || !text) return;

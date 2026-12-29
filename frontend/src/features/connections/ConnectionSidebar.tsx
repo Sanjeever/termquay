@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
-import { PanelLeftClose, Settings2, Star } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ListCollapse, PanelLeftClose, Settings2, Star } from 'lucide-react';
+import Tooltip from '../../components/Tooltip';
 import { t } from '../../i18n';
 import { connectionStateLabel } from '../../i18n/connectionState';
 import type useConnectionCatalog from './useConnectionCatalog';
@@ -42,9 +43,12 @@ export default function ConnectionSidebar({
     setError,
   } = catalog;
   const { group, view, scope, groups, scopes } = connectionGroups;
+  const groupNames = new Map(groups.map((item) => [item.id, item.name]));
   const { preferences, sessions, onOpen, busy, pick, selectedSet, attempt } = connectionList;
   const { search, setSearch, protocol, setProtocol } = catalogToolbar;
   const input = useRef<HTMLInputElement>(null);
+  const densityKey = 'termquay.sidebar.compact';
+  const [compact, setCompact] = useState(() => localStorage.getItem(densityKey) === 'true');
   useEffect(() => {
     input.current?.focus({ preventScroll: true });
   }, []);
@@ -87,6 +91,19 @@ export default function ConnectionSidebar({
             <Settings2 size={14} />
             {t('common:connectionCenter')}
           </button>
+          <Tooltip content={t('connections:compactRows')}>
+            <button
+              className="icon-button"
+              aria-label={t('connections:compactRows')}
+              aria-pressed={compact}
+              onClick={() => {
+                if (!connectionList.demo) localStorage.setItem(densityKey, String(!compact));
+                setCompact(!compact);
+              }}
+            >
+              <ListCollapse size={15} />
+            </button>
+          </Tooltip>
           <button className="icon-button" aria-label={t('common:close')} onClick={options.onClose}>
             <PanelLeftClose size={15} />
           </button>
@@ -138,54 +155,66 @@ export default function ConnectionSidebar({
         )}
         <ErrorNotice message={error} onDismiss={() => setError('')} />
         <ErrorNotice message={latency.error} />
-        <div className="connection-sidebar__list" aria-label={scopeName}>
-          {visible.map((c) => (
-            <div
-              className="connection-sidebar__row"
-              key={c.id}
-              data-selected={selectedSet.has(c.id)}
-              data-current={c.id === options.current}
-            >
-              <button
-                className="connection-sidebar__target"
-                aria-current={c.id === options.current ? 'page' : undefined}
-                disabled={busy}
-                onClick={() => {
-                  pick(c.id);
-                  onOpen(c);
-                }}
+        <div className="connection-sidebar__list" data-compact={compact} aria-label={scopeName}>
+          {visible.map((c) => {
+            const environment = preferences[c.id]?.environment;
+            const address = `${c.protocol.toUpperCase()} · ${c.username ? c.username + '@' : ''}${c.host}:${c.port}`;
+            const label =
+              environment === 'production'
+                ? t('common:production')
+                : environment === 'staging'
+                  ? t('common:staging')
+                  : environment === 'development'
+                    ? t('common:development')
+                    : '';
+            const status = sessions[c.id]?.map(connectionStateLabel).join(' · ');
+            const details = [c.name, address, groupNames.get(c.group_id), label, status]
+              .filter(Boolean)
+              .join('\n');
+            return (
+              <div
+                className="connection-sidebar__row"
+                key={c.id}
+                data-selected={selectedSet.has(c.id)}
+                data-current={c.id === options.current}
               >
-                <strong>
-                  <PlatformIcon connection={c} override={preferences[c.id]?.platform_icon} />
-                  {preferences[c.id]?.favorite && <Star size={12} fill="currentColor" />}
-                  {c.name}
-                </strong>
-                <small>
-                  {c.protocol.toUpperCase()} · {c.username && c.username + '@'}
-                  {c.host}:{c.port}
-                </small>
-                {(preferences[c.id]?.environment || sessions[c.id]?.length > 0) && (
-                  <small className="connection-sidebar__status">
-                    {preferences[c.id]?.environment === 'production'
-                      ? t('common:production')
-                      : preferences[c.id]?.environment === 'staging'
-                        ? t('common:staging')
-                        : preferences[c.id]?.environment === 'development'
-                          ? t('common:development')
-                          : ''}{' '}
-                    {sessions[c.id]?.map(connectionStateLabel).join(' · ')}
-                  </small>
-                )}
-              </button>
-              <ConnectionLatency
-                name={c.name}
-                demo={connectionList.demo}
-                measurement={(connectionList.demoLatency || latency.measurements)[c.id]}
-                onRefresh={() => latency.refresh(c.id)}
-              />
-              {attempt?.connectionID === c.id && attempt.content}
-            </div>
-          ))}
+                <Tooltip placement="right" content={details} passEscape>
+                  <button
+                    className="connection-sidebar__target"
+                    aria-description={compact ? details : undefined}
+                    aria-current={c.id === options.current ? 'page' : undefined}
+                    disabled={busy}
+                    onClick={() => {
+                      pick(c.id);
+                      onOpen(c);
+                    }}
+                  >
+                    <strong>
+                      <PlatformIcon connection={c} override={preferences[c.id]?.platform_icon} />
+                      {preferences[c.id]?.favorite && <Star size={12} fill="currentColor" />}
+                      {c.name}
+                    </strong>
+                    <small>{address}</small>
+                    {compact && environment === 'production' && (
+                      <span className="connection-environment production">{label}</span>
+                    )}
+                    {(label || status) && (
+                      <small className="connection-sidebar__status">
+                        {label} {status}
+                      </small>
+                    )}
+                  </button>
+                </Tooltip>
+                <ConnectionLatency
+                  name={c.name}
+                  demo={connectionList.demo}
+                  measurement={(connectionList.demoLatency || latency.measurements)[c.id]}
+                  onRefresh={() => latency.refresh(c.id)}
+                />
+                {attempt?.connectionID === c.id && attempt.content}
+              </div>
+            );
+          })}
           {!visible.length && (
             <p className="sidebar-empty">{t('connections:noMatchingConnections')}</p>
           )}

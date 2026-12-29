@@ -23,11 +23,13 @@ type Props = Omit<TriggerProps, 'children' | 'content'> & {
   children: ReactElement<TriggerProps>;
   content?: ReactNode;
   isDisabled?: boolean;
+  /** Let Escape close the owning panel in the same keystroke. */
+  passEscape?: boolean;
   placement?: Primitive.TooltipContentProps['side'];
 };
 
 export default forwardRef<HTMLElement, Props>(function Tooltip(
-  { children, content, isDisabled = false, placement, ...triggerProps },
+  { children, content, isDisabled = false, passEscape, placement, ...triggerProps },
   ref,
 ) {
   const [open, setOpen] = useState(false);
@@ -98,7 +100,7 @@ export default forwardRef<HTMLElement, Props>(function Tooltip(
       'keydown',
       (event) => {
         if (event.key === 'Escape') {
-          if (shown.current) event.stopPropagation();
+          if (shown.current && !passEscape) event.stopPropagation();
           dismiss();
         } else if (
           (event.ctrlKey || event.metaKey) &&

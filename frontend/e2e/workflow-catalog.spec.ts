@@ -255,6 +255,11 @@ test('the connection sidebar keeps filters, selection and the foreground termina
   const filter = panel.getByRole('searchbox');
   await expect(filter).toBeFocused();
   const name = await panel.locator('.connection-sidebar__target[aria-current] strong').innerText();
+  await panel.getByRole('button', { name: 'Compact connections' }).click();
+  const current = panel.locator('.connection-sidebar__target[aria-current]');
+  await expect(current.locator('small').first()).toBeHidden();
+  await current.hover();
+  await expect(page.getByRole('tooltip')).toContainText('SSH');
   await filter.fill(name);
   await expect(panel.locator('.connection-sidebar__row')).toHaveCount(1);
   await page.setViewportSize({ width: 900, height: 600 });

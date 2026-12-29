@@ -110,6 +110,9 @@
   display: contents;
 }
 .activity-bar button {
+  transition:
+    background-color var(--motion-normal),
+    color var(--motion-normal);
   position: relative;
   display: flex;
   align-items: center;
@@ -133,8 +136,36 @@
   background: var(--color-selection-muted);
 }
 .activity-bar button[aria-pressed='true'] {
-  color: var(--color-background);
-  background: var(--color-text);
+  color: var(--color-primary);
+  background: var(--color-selected);
+}
+.activity-bar button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: 8px auto 8px -5px;
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: activity-select var(--motion-panel) var(--ease-out);
+}
+@keyframes activity-select {
+  from {
+    transform: scaleY(0.45);
+  }
+}
+.workspace-tab,
+.inner-tabs > div {
+  transition:
+    background-color var(--motion-normal),
+    color var(--motion-normal);
+}
+.app-shell:has(> .workbench-status .connection-environment.production) .ssh-toolbar {
+  box-shadow: inset 0 2px color-mix(in srgb, var(--color-warning) 75%, transparent);
+}
+.workbench-status .connection-environment.production {
+  background: color-mix(in srgb, var(--color-warning) 12%, transparent);
+  border-radius: 4px;
+  padding: 1px 5px;
 }
 .activity-bar button[aria-pressed='true']:focus-visible {
   outline-offset: 1px;
@@ -327,7 +358,7 @@
   left: 8px;
   right: 8px;
   height: 2px;
-  background: var(--color-text);
+  background: var(--color-primary);
   border-radius: 2px 2px 0 0;
   animation: tab-indicator var(--motion-panel) var(--ease-out);
 }
@@ -375,8 +406,8 @@
   padding-inline: 8px 2px;
 }
 .explorer-list .workspace-tab.active {
-  color: var(--color-text);
-  background: var(--color-selection-muted);
+  color: var(--color-primary);
+  background: var(--color-selected);
   box-shadow: none;
 }
 .explorer-list .workspace-tab [role='tab'] {

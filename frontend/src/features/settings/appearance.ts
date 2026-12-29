@@ -170,9 +170,9 @@ export function terminalTheme(palette: Appearance['terminalPalette'], dark: bool
   const useDark = palette === 'theme' ? dark : palette === 'dark';
   return useDark
     ? {
-        background: palette === 'theme' ? '#0a0a0a' : '#101113',
-        foreground: palette === 'theme' ? '#ededed' : '#e6e7ea',
-        cursor: palette === 'theme' ? '#ededed' : '#91aeff',
+        background: palette === 'theme' ? '#181b1f' : '#101113',
+        foreground: palette === 'theme' ? '#e2e6ea' : '#e6e7ea',
+        cursor: palette === 'theme' ? '#e2e6ea' : '#91aeff',
         selectionBackground: palette === 'theme' ? '#153a61' : '#29395a',
         black: '#282c34',
         red: '#e88b88',
