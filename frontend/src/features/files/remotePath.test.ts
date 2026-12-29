@@ -9,6 +9,8 @@ test('Windows directory insertion uses literal paths and rejects cmd expansion',
   for (const value of ['/C:/%TEMP%', '/D:/bad!', '/D:/x\rnext'])
     expect(windowsDirectoryCommand(value, 'cmd')).toBeUndefined();
   expect(windowsDirectoryCommand('/C:', 'other')).toBeUndefined();
+  expect(windowsDirectoryCommand('/C:/name’withquote', 'pwsh')).toBeUndefined();
+  expect(windowsDirectoryCommand('/C:/name\u001b', 'cmd')).toBeUndefined();
 });
 
 test('drive paths round trip without changing Unix filenames', () => {

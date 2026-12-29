@@ -203,7 +203,7 @@ export default function useTerminalInput(view: ReturnType<typeof useTerminalStat
     if (name === 'terminalCompletion') {
       clearError('completion');
       term.focus();
-      if (integratedShell.current === 'powershell') sendFrame('\t');
+      if (view.remoteShell === 'cmd' || integratedShell.current === 'powershell') sendFrame('\t');
       else completion.request();
       return;
     }
